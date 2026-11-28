@@ -1065,11 +1065,19 @@ def solve_transient_layered_slab(temperature, times, dx, x_wall_temperatures, *,
                     torch.as_tensor(contact_resistance_x,dtype=state.dtype,device=state.device))
         if i:
             thickness,contacts = thickness.flip((0,)),contacts.flip((0,))
-        distance = thickness.cumsum(0)-.5*thickness+torch.cat((thickness.new_zeros(1),contacts.cumsum(0)))
+        # Only the gradient on the wall-connected component contributes to
+        # its reflected load. Keep the unused continuation finite across cuts.
+        blocked = torch.isposinf(contacts)
+        reference_contacts = torch.where(blocked, 0., contacts)
+        distance = thickness.cumsum(0)-.5*thickness+torch.cat((thickness.new_zeros(1),reference_contacts.cumsum(0)))
         reference = -(distance.flip((0,)) if i else distance)[None,:]
         fixed = [None,None]
         fixed[i] = 0.
         mode = response(reference,fixed)[0]-response(reference,(None,None))[0]
+        if blocked.any():
+            # An open face within kernel support removes some reflected links.
+            # Preserve the prescribed total power on the remaining links.
+            mode = mode/(dx*mode.sum())
         if cw:
             col = 0 if i==0 else nx-1
             h,ambient = (0.,0.) if film is None else film

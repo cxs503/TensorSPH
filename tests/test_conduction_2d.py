@@ -3805,3 +3805,62 @@ def test_internal_insulation_at_fixed_wall_temperatures(backend, cut, direction,
         assert error < 2e-11
     with pytest.raises(ValueError, match="disconnected steady component"):
         solve_harmonic_layered_slab(source[0], .125, (None, 300.), 0., **opts)
+
+
+@pytest.mark.parametrize("drive_east", [False, True])
+def test_fixed_wall_step_at_internal_insulator(drive_east, record_property):
+    import numpy as np
+    from tensorsph.heat_conduction_2d import solve_transient_layered_slab
+
+    # Unit upward step, k=C=1 in the driven half. The opposite half starts
+    # at its wall temperature and is separated by an open contact.
+    times = np.array([0., .01, .04, .12])
+    length = .5
+    wave = (np.arange(64)+.5)*np.pi/length
+    decay = np.exp(-times[1:, None]*wave**2)
+    exact_uptake = length-(2/length)*(decay/wave**2).sum(axis=1)
+    previous = None
+    for n in (16, 32, 64):
+        mid, dx = n//2, 1/n
+        contacts = np.zeros(n-1)
+        contacts[mid-1] = np.inf
+        k = np.repeat([1., 3.], mid)
+        if drive_east:
+            k = k[::-1].copy()
+        states, heat = solve_transient_layered_slab(np.zeros(n), times, dx, (0., 1.) if drive_east else (1., 0.),
+            conductivity=k, volumetric_heat_capacity=k, contact_resistance_x=contacts,
+            method="exponential", return_x_heat=True)
+        field, cumulative = states[1:].numpy(), heat.cumsum(0).numpy()
+        if drive_east:
+            field, cumulative = field[:, ::-1], -cumulative[:, ::-1]
+        x = (np.arange(mid)+.5)*dx
+        exact = 1-(2/length)*(decay/wave) @ np.sin(wave[:, None]*x)
+        error = np.array([np.max(abs(field[:, :mid]-exact)), np.max(abs(cumulative[:, 0]-exact_uptake))])
+        residual = np.max(abs(dx*field[:, :mid].sum(axis=1)-cumulative[:, 0]))
+        leakage = np.max(abs(cumulative[:, mid]))
+        assert np.max(abs(field[:, mid:])) < 1e-13 and max(leakage, residual) < 1e-12
+        for name, value in zip(("field_K", "uptake_J_m2", "balance_J_m2", "leakage_J_m2"), (*error, residual, leakage)):
+            record_property(f"n{n}_{name}", value)
+        if previous is not None:
+            assert np.all(previous > 3*error)
+        previous = error
+
+
+@pytest.mark.parametrize("east", [False, True])
+def test_imposed_flux_into_single_column_with_open_contact(east):
+    import numpy as np
+    from tensorsph.heat_conduction_2d import solve_transient_layered_slab
+
+    dx = .125
+    contacts = np.zeros(7)
+    col, cut = (7, 7) if east else (0, 1)
+    contacts[cut-1] = np.inf
+    times = np.array([0., .013, .04])
+    field, heat = solve_transient_layered_slab(np.zeros(8), times, dx, (None, None),
+        conductivity=np.ones(8), volumetric_heat_capacity=2., h_factor=2.1,
+        x_wall_inward_flux=(0., 3.) if east else (3., 0.), contact_resistance_x=contacts,
+        method="exponential", return_x_heat=True)
+    exact = np.zeros((3, 8))
+    exact[:, col] = 3*times/(2*dx)
+    np.testing.assert_allclose(field, exact, atol=2e-13, rtol=0.)
+    np.testing.assert_allclose(heat[:, cut], 0., atol=1e-13)
