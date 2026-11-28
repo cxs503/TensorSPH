@@ -1,0 +1,41 @@
+{
+  "source_commit": "04906d1a512ba893b15cfcc2db02a7e2adb9b188",
+  "command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m pytest -q tests/test_conduction_2d.py -o junit_family=legacy --junitxml=/tmp/sph-cut-transient.xml",
+  "reference": "Fixed wall step of 1 K in either direction, insulating cut at L=0.5 m. At times 0.01, 0.04, 0.12 s compare the particle field with the Dirichlet-Neumann diffusion series and wall uptake with its spatial integral. Use 64 half-integer sine modes, k=C=1 in the driven component and exponential time integration. Independent imposed-flux control: an isolated wall-adjacent column has delta T=q*t/(C*dx).",
+  "regression": {
+    "tests": 296,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "measurements": {
+    "test_fixed_wall_step_at_internal_insulator[False]": {
+      "n16_field_K": 0.020218907236094652,
+      "n16_uptake_J_m2": 0.003562276073445017,
+      "n16_balance_J_m2": 2.7755575615628914e-15,
+      "n16_leakage_J_m2": 5.329070518200751e-17,
+      "n32_field_K": 0.004724400821355834,
+      "n32_uptake_J_m2": 0.0008491723260788536,
+      "n32_balance_J_m2": 1.3711254354120683e-14,
+      "n32_leakage_J_m2": 1.3322676295501878e-17,
+      "n64_field_K": 0.0011559346092021583,
+      "n64_uptake_J_m2": 0.00021021213312137632,
+      "n64_balance_J_m2": 6.755707104844078e-14,
+      "n64_leakage_J_m2": 1.7763568394002505e-17
+    },
+    "test_fixed_wall_step_at_internal_insulator[True]": {
+      "n16_field_K": 0.020218907236094985,
+      "n16_uptake_J_m2": 0.0035622760734449616,
+      "n16_balance_J_m2": 3.774758283725532e-15,
+      "n16_leakage_J_m2": 0.0,
+      "n32_field_K": 0.0047244008213550015,
+      "n32_uptake_J_m2": 0.0008491723260789369,
+      "n32_balance_J_m2": 1.4488410471358293e-14,
+      "n32_leakage_J_m2": 0.0,
+      "n64_field_K": 0.0011559346091994938,
+      "n64_uptake_J_m2": 0.00021021213312164,
+      "n64_balance_J_m2": 6.866729407306593e-14,
+      "n64_leakage_J_m2": 0.0
+    }
+  }
+}
