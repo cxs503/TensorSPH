@@ -1,0 +1,4 @@
+beta_deg,dx,velocity,cp_band_peak_median,cp_band_spread_rel,cp_centre_mean,cp_footprint_max,steps,wall_seconds,wagner_cp_max,wagner_cp_centre,zf_com_cp_max,err_band_peak_vs_zf,err_band_peak_vs_wagner,judgeable
+10,0.004,1,34.4497,0.209207,14.4318,51.9532,209,10.2,80.3601,17.8169,77.84,0.55743,0.571309,False
+20,0.004,1,15.4237,0.237001,4.56847,21.0288,269,12.7,19.6255,8.63145,17.78,0.132525,0.214099,False
+30,0.004,1,10.0415,0.23533,5.02483,21.1342,329,13.7,8.4022,5.4414,6.92,0.451081,0.195101,False

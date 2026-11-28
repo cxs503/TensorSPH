@@ -1,0 +1,100 @@
+{
+ "case": "CASE-SPH-WEDGE-ENTRY-2D",
+ "convergence_beta30": [
+  {
+   "cp_band_peak_median": 10.041483876237576,
+   "dx": 0.004,
+   "err_vs_wagner_median": 0.19510127483598894,
+   "spread_rel": 0.23532990691078393
+  },
+  {
+   "cp_band_peak_median": 6.070821030113392,
+   "dx": 0.002,
+   "err_vs_wagner_median": -0.2774727279542174,
+   "spread_rel": 0.1182695652941803
+  },
+  {
+   "cp_band_peak_median": 6.804966366578175,
+   "dx": 0.001,
+   "err_vs_wagner_median": -0.19009739196426398,
+   "spread_rel": 0.03155891765150737
+  },
+  {
+   "cp_band_peak_median": 8.984200407341307,
+   "dx": 0.0005,
+   "err_vs_wagner_median": 0.06926720119563079,
+   "spread_rel": 0.0
+  }
+ ],
+ "design": {
+  "angles_deg": [
+   10.0,
+   20.0,
+   30.0
+  ],
+  "c0_factor": 20.0,
+  "dx": 0.004,
+  "frames": 61,
+  "velocity": 1.0
+ },
+ "mission": "m28205",
+ "rows": [
+  {
+   "beta_deg": 10.0,
+   "cp_band_peak_median": 34.44968183254455,
+   "cp_band_spread_rel": 0.20920711683213386,
+   "cp_centre_mean": 14.43178890981994,
+   "cp_footprint_max": 51.95324858813872,
+   "dx": 0.004,
+   "err_band_peak_vs_wagner": 0.5713086295932086,
+   "err_band_peak_vs_zf": 0.5574295756353476,
+   "judgeable": false,
+   "n_fluid": null,
+   "steps": 209,
+   "velocity": 1.0,
+   "wagner_C": 8.908428650474175,
+   "wagner_cp_centre": 17.81685730094835,
+   "wagner_cp_max": 80.36010102058913,
+   "wall_seconds": 10.2,
+   "zf_com_cp_max": 77.84
+  },
+  {
+   "beta_deg": 20.0,
+   "cp_band_peak_median": 15.423703248877526,
+   "cp_band_spread_rel": 0.23700052136544486,
+   "cp_centre_mean": 4.568468114957119,
+   "cp_footprint_max": 21.028784278389825,
+   "dx": 0.004,
+   "err_band_peak_vs_wagner": 0.21409897136565412,
+   "err_band_peak_vs_zf": 0.13252512660981297,
+   "judgeable": false,
+   "n_fluid": null,
+   "steps": 269,
+   "velocity": 1.0,
+   "wagner_C": 4.315727438431242,
+   "wagner_cp_centre": 8.631454876862485,
+   "wagner_cp_max": 19.62550332282829,
+   "wall_seconds": 12.7,
+   "zf_com_cp_max": 17.78
+  },
+  {
+   "beta_deg": 30.0,
+   "cp_band_peak_median": 10.041483876237576,
+   "cp_band_spread_rel": 0.23532990691078393,
+   "cp_centre_mean": 5.0248259961968325,
+   "cp_footprint_max": 21.134215813242687,
+   "dx": 0.004,
+   "err_band_peak_vs_wagner": 0.19510127483598894,
+   "err_band_peak_vs_zf": 0.4510814850054301,
+   "judgeable": false,
+   "n_fluid": null,
+   "steps": 329,
+   "velocity": 1.0,
+   "wagner_C": 2.720699046351327,
+   "wagner_cp_centre": 5.441398092702654,
+   "wagner_cp_max": 8.402203300817021,
+   "wall_seconds": 13.7,
+   "zf_com_cp_max": 6.92
+  }
+ ]
+}
