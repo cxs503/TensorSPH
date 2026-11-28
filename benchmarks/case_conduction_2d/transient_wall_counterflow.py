@@ -1,4 +1,5 @@
 """Row-resolved inward and outward heat at fixed slab temperatures (unit thickness)."""
+import argparse
 import json
 import math
 
@@ -10,11 +11,18 @@ from tensorsph.heat_conduction_2d import (
 )
 
 
-def reference(y, dx, end):
+def reference(y, dx, end, *, stored_mode=False):
     # T = 1-x + sin(pi*x)*cos(2*pi*y)*exp(-5*pi²*t).
     # Average the inward Fourier flux over each physical wall segment first.
-    rate = 5*math.pi**2
-    amplitude = -math.pi*math.sin(math.pi*dx)/(math.pi*dx)*torch.cos(2*math.pi*y)
+    if stored_mode:
+        # sin(3πx)cos(4πy) and sin(5πx) have the same Laplacian eigenvalue.
+        # The latter contributes a nonzero mean flux at both walls.
+        rate = 25*math.pi**2
+        row_cosine = math.sin(2*math.pi*dx)/(2*math.pi*dx)*torch.cos(4*math.pi*y)
+        amplitude = -math.pi*(3*row_cosine + 5*.15)
+    else:
+        rate = 5*math.pi**2
+        amplitude = -math.pi*math.sin(math.pi*dx)/(math.pi*dx)*torch.cos(2*math.pi*y)
     result = []
     for bias in (1., -1.):
         # At most one reversal per row. Split the time integral at that root.
@@ -30,10 +38,14 @@ def reference(y, dx, end):
     return torch.stack(result, dim=1)
 
 
-def measure(n):
-    dx, end = 1/n, .04
+def measure(n, *, stored_mode=False):
+    dx, end = 1/n, .012 if stored_mode else .04
     y = (torch.arange(n, dtype=torch.float64)+.5)*dx
-    field = 1-y + torch.cos(2*math.pi*y)[:, None]*torch.sin(math.pi*y)
+    if stored_mode:
+        field = (1-y + torch.cos(4*math.pi*y)[:, None]*torch.sin(3*math.pi*y)
+                 + .15*torch.sin(5*math.pi*y))
+    else:
+        field = 1-y + torch.cos(2*math.pi*y)[:, None]*torch.sin(math.pi*y)
     initial = field
     walls = (1., 0.)
     offsets = lattice_offsets(dx, 1.3*dx)
@@ -48,18 +60,35 @@ def measure(n):
         field = field+dt/factor*rhs
         heat[0] += dt/factor*power.clamp_min(0)
         heat[1] += dt/factor*(-power).clamp_min(0)
-    expected = reference(y, dx, end)
+    expected = reference(y, dx, end, stored_mode=stored_mode)
     error = (heat-expected).abs()/dx
-    balance = (field-initial).sum()*dx**2 - (heat[0]-heat[1]).sum()
-    return dict(n=n, steps=steps, row_in_error_J_m2=error[0].max().item(),
+    stored = ((field-initial).sum()*dx**2).item()
+    balance = stored - (heat[0]-heat[1]).sum()
+    result = dict(n=n, steps=steps, row_in_error_J_m2=error[0].max().item(),
                 row_out_error_J_m2=error[1].max().item(), balance_J=abs(balance.item()),
                 inward_wall_heat_J=heat[0].sum(dim=1).tolist(),
                 outward_wall_heat_J=heat[1].sum(dim=1).tolist())
 
+    if stored_mode:
+        exact = .15*2/(5*math.pi)*math.expm1(-25*math.pi**2*end)
+        result.update(stored_heat_J=stored, analytic_stored_heat_J=exact,
+                      storage_error_J=abs(stored-exact))
+    return result
+
 
 if __name__ == "__main__":
-    runs = [measure(n) for n in (16, 32, 64)]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stored-mode", action="store_true",
+                        help="superpose a fifth axial mode to test net stored heat")
+    args = parser.parse_args()
+    sizes = (16, 32, 64, 128) if args.stored_mode else (16, 32, 64)
+    runs = [measure(n, stored_mode=args.stored_mode) for n in sizes]
     print(json.dumps(runs, indent=2, allow_nan=False))
-    for key in ("row_in_error_J_m2", "row_out_error_J_m2"):
-        assert all(b[key] < a[key]/3.5 for a, b in zip(runs, runs[1:]))
+    keys = ["row_in_error_J_m2", "row_out_error_J_m2"]
+    if args.stored_mode:
+        keys.append("storage_error_J")
+    for key in keys:
+        assert all(b[key] < a[key] for a, b in zip(runs, runs[1:]))
+        # The coarse grid has only 3.2 cells per half-wave of the fifth mode.
+        assert all(b[key] < a[key]/3.5 for a, b in zip(runs[-3:], runs[-2:]))
     assert max(row["balance_J"] for row in runs) < 1e-12
