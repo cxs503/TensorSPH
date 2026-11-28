@@ -38,6 +38,16 @@ def reference(y, dx, end, *, stored_mode=False):
     return torch.stack(result, dim=1)
 
 
+def midpoint_steps(field, offsets, dx, walls, steps, dt, factor):
+    """Yield updated temperature, midpoint field and uncalibrated wall power."""
+    for _ in range(steps):
+        predictor = stencil_rhs_2d(field, offsets, x_wall_temperatures=walls)
+        midpoint = field+.5*dt/factor*predictor
+        rhs, power = stencil_rhs_with_wall_power_2d(midpoint, offsets, dx, walls, power_by_row=True)
+        field = field+dt/factor*rhs
+        yield field, midpoint, power
+
+
 def measure(n, *, stored_mode=False, section_budget=False):
     if section_budget and (not stored_mode or n % 8):
         raise ValueError("the section budget requires the stored mode and n divisible by eight")
@@ -58,15 +68,11 @@ def measure(n, *, stored_mode=False, section_budget=False):
     if section_budget:
         face = 3*n//8
         section_heat = field.new_zeros(2)
-    for _ in range(steps):
-        predictor = stencil_rhs_2d(field, offsets, x_wall_temperatures=walls)
-        midpoint = field+.5*dt/factor*predictor
-        rhs, power = stencil_rhs_with_wall_power_2d(midpoint, offsets, dx, walls, power_by_row=True)
+    for field, midpoint, power in midpoint_steps(initial, offsets, dx, walls, steps, dt, factor):
         if section_budget:
             power_x = stencil_x_face_power_2d(midpoint, offsets, dx, face, walls)
             section_heat[0] += dt/factor*power_x.clamp_min(0)
             section_heat[1] += dt/factor*(-power_x).clamp_min(0)
-        field = field+dt/factor*rhs
         heat[0] += dt/factor*power.clamp_min(0)
         heat[1] += dt/factor*(-power).clamp_min(0)
     expected = reference(y, dx, end, stored_mode=stored_mode)
