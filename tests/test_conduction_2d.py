@@ -3610,3 +3610,39 @@ def test_mode_decay_diffusivity_scaling(integrator, alpha, record_property):
     error = abs(result.amplitude_end / result.amplitude_start / cfg.amplitude_end - 1)
     record_property("relative_amplitude_error", error)
     assert error < (0.003 if integrator == "euler" else 1e-9)
+
+
+def test_directional_wall_grazing_quadrature(record_property):
+    from tensorsph import heat_conduction_2d as slab
+
+    # 1 - cos(t) - e*sin(t) changes sign at 0 and 2*atan(e).
+    # Its primitive is t - sin(t) + e*(cos(t)-1). At t=u*e
+    # this is e**3*(u**3/6-u**2/2) up to relative O(e**2).
+    worst = 0.
+    for e in (1e-9, 1e-12):
+        for sign in (1., -1.):
+            wave, bias = sign*complex(-1., e), sign
+            minor = int(sign > 0)
+            roots = slab.harmonic_wall_reversal_times(wave, 1., steady_flux=bias)
+            assert roots[minor].item() == 0.
+            checks = [(roots[1-minor], 2*math.atan(e))]
+            duration = slab.directional_wall_cycle_duration(wave, 1., steady_flux=bias)
+            heat = slab.directional_wall_cycle_heat(wave, 1., steady_flux=bias)
+            checks.extend(((duration[minor], 2*math.atan(e)), (heat[minor], 2*e**3/3)))
+            for u, v in ((0., 1.), (-1., 1.), (1., 3.)):
+                a, b = max(u, 0.), min(v, 2.)
+                def primitive(x):
+                    return e**3*(x**3/6-x**2/2)
+                small = primitive(a)-primitive(b)
+                large = primitive(v)-primitive(u)+small
+                duration = slab.directional_wall_interval_duration(wave, 1., u*e, v*e, steady_flux=bias)
+                heat = slab.directional_wall_interval_heat(wave, 1., u*e, v*e, steady_flux=bias)
+                checks.extend(((duration[minor], (b-a)*e), (heat[minor], small)))
+                if large:
+                    checks.append((heat[1-minor], large))
+                else:
+                    assert heat[1-minor].item() == 0.
+            for actual, expected in checks:
+                worst = max(worst, abs(actual.item()/expected-1))
+    record_property("max_relative_error", worst)
+    assert worst < 1e-13

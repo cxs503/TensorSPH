@@ -1889,6 +1889,16 @@ def recover_dirichlet_wall_flux_2d(temperature, dx, conductivity, wall_mean_flux
     return recovered if side is None else recovered[0]
 
 
+def _amplitude_excess(flux, amplitude, bias):
+    # Rationalize hypot(major, minor) - major when the small component
+    # contributes less than one ulp to the stored amplitude.
+    major = torch.maximum(flux.real.abs(), flux.imag.abs())
+    minor = torch.minimum(flux.real.abs(), flux.imag.abs())
+    scale = torch.where(amplitude > 0, amplitude, 1.)
+    increment = minor*((minor/scale)/(1 + major/scale))
+    return torch.where(minor < .125*major, (major-bias.abs())+increment, amplitude-bias.abs())
+
+
 def harmonic_wall_interval_heat(wall_flux, angular_frequency, start_time, end_time, *, steady_flux=0.):
     """Signed inward heat per wall row (J/m²) between two times in seconds.
 
@@ -1927,12 +1937,7 @@ def harmonic_wall_interval_heat(wall_flux, angular_frequency, start_time, end_ti
         chord_imag = unit.imag - sign*math.sin(midpoint_phase)
         cosine_loss = (chord_real.square() + chord_imag.square()) / 2
         correction = amplitude*(sinc_loss + average*cosine_loss)
-        # A small quadrature component can change the amplitude by less than
-        # one ulp. Rationalize hypot(major, minor) - major in that case.
-        major = torch.maximum(flux.real.abs(), flux.imag.abs())
-        minor = torch.minimum(flux.real.abs(), flux.imag.abs())
-        increment = minor*((minor/scale)/(1 + major/scale))
-        gap = torch.where(minor < .125*major, (bias.abs()-major)-increment, bias.abs()-amplitude)
+        gap = -_amplitude_excess(flux, amplitude, bias)
         mean = torch.where(near_zero, sign*(gap + correction), mean)
     return duration * mean
 
@@ -1947,9 +1952,10 @@ def _wall_cycle_geometry(wall_flux, angular_frequency, steady_flux):
     amplitude = flux.abs()
     if not torch.isfinite(amplitude).all() or not torch.isfinite(bias).all():
         raise ValueError("wall fluxes must be finite")
-    crossing = amplitude > bias.abs()
+    excess = _amplitude_excess(flux, amplitude, bias)
+    crossing = excess > 0
     safe_amplitude = torch.where(crossing, amplitude, 1.)
-    gap = torch.where(crossing, (amplitude-bias.abs())/safe_amplitude, 0.)
+    gap = torch.where(crossing, excess/safe_amplitude, 0.)
     cosine = torch.where(crossing, bias.abs()/safe_amplitude, 1.)
     half_width = torch.atan2(torch.sqrt(gap*(1+cosine)), cosine)
     return flux, bias, amplitude, crossing, half_width
@@ -1965,7 +1971,7 @@ def harmonic_wall_reversal_times(wall_flux, angular_frequency, *, steady_flux=0.
     """
     flux, bias, _, crossing, half_width = _wall_cycle_geometry(wall_flux, angular_frequency, steady_flux)
     # Locate both roots relative to the extremum of the smaller lobe.
-    center = torch.where(bias > 0, math.pi*torch.ones_like(bias), 0.) - flux.angle()
+    center = -torch.where(bias > 0, -flux, flux).angle()
     offset = torch.where(bias > 0, half_width, -half_width)
     absorption = torch.remainder(center+offset, 2*math.pi)/angular_frequency
     release = torch.remainder(center-offset, 2*math.pi)/angular_frequency
@@ -2003,7 +2009,7 @@ def directional_wall_interval_duration(wall_flux, angular_frequency, start_time,
     cycles, remainder = divmod(duration, period)
     extent = angular_frequency*remainder
     # Measure phase from the centre of the shorter directional window.
-    phase = flux.angle() - torch.where(bias > 0, torch.full_like(bias, math.pi), 0.)
+    phase = torch.where(bias > 0, -flux, flux).angle()
     start = math.remainder(start_time, period)*angular_frequency + phase
     start = torch.where(start.abs() <= math.pi, start, torch.remainder(start+math.pi, 2*math.pi)-math.pi)
     minor = cycles*(2*half_width/angular_frequency)
@@ -2044,38 +2050,44 @@ def directional_wall_interval_heat(wall_flux, angular_frequency, start_time, end
     if not math.isfinite(start_time) or not math.isfinite(end_time) or end_time < start_time:
         raise ValueError("provide finite, nondecreasing integration times")
     cycle = directional_wall_cycle_heat(wall_flux, angular_frequency, steady_flux=steady_flux)
-    flux = torch.as_tensor(wall_flux, dtype=torch.complex128)
-    amplitude = flux.abs()
-    bias = torch.as_tensor(steady_flux, dtype=amplitude.dtype, device=amplitude.device)
+    flux, bias, amplitude, crossing, width = _wall_cycle_geometry(wall_flux, angular_frequency, steady_flux)
     period = 2*math.pi/angular_frequency
     cycles, remaining = divmod(end_time-start_time, period)
     extent = remaining*angular_frequency
-    phase = math.remainder(start_time, period)*angular_frequency + flux.angle()
+    phase = math.remainder(start_time, period)*angular_frequency + torch.where(bias > 0, -flux, flux).angle()
+    start = torch.where(phase.abs() <= math.pi, phase, torch.remainder(phase+math.pi, 2*math.pi)-math.pi)
 
-    def integrate(sign, cycle_heat):
-        offset = sign*bias
-        start = torch.remainder(phase + (math.pi if sign < 0 else 0.) + math.pi, 2*math.pi) - math.pi
-        # Positive flux lies within +/-limit around each peak. Compute the
-        # shorter angular distance first to resolve nearly grazing reversals.
-        safe_amp = torch.where(amplitude > 0, amplitude, 1.)
-        small = 2*torch.asin(torch.sqrt(((amplitude-offset.abs())/(2*safe_amp)).clamp(0, .5)))
-        limit = torch.where(offset >= 0, math.pi-small, small)
-        heat = cycles*cycle_heat
-        for peak in (0., 2*math.pi):
-            left = (peak-limit-start).clamp(0, extent)
-            right = (peak+limit-start).clamp(0, extent)
-            half = (right-left)/2
-            mid = (start-peak) + (left+right)/2
-            # cos(mid)*sinc(half)-cos(limit), without subtracting near-equal cosines.
-            h2 = half.square()
-            sinc_loss = torch.where(half < .05, h2*(1/6-h2*(1/120-h2/5040)),
-                                    1-torch.sinc(half/math.pi))
-            cosine_gap = 2*torch.sin((limit+mid)/2)*torch.sin((limit-mid)/2)
-            mean = (offset-amplitude).clamp_min(0) + amplitude*(cosine_gap-mid.cos()*sinc_loss)
-            heat = heat + (right-left)/angular_frequency * mean.clamp_min(0)
-        return heat
+    def segment(left, right, center, direction):
+        # Integrate cos(phase) - cos(width) relative to the minor lobe.
+        half = (right-left)/2
+        mid = (start-center) + (left+right)/2
+        h2 = half.square()
+        sinc_loss = torch.where(half < .05, h2*(1/6-h2*(1/120-h2/5040)),
+                                1-torch.sinc(half/math.pi))
+        gap = 2*torch.sin((width+mid)/2)*torch.sin((width-mid)/2)
+        mean = direction*(gap-mid.cos()*sinc_loss)
+        return amplitude*((right-left)/angular_frequency)*mean.clamp_min(0)
 
-    return integrate(1, cycle[0]), integrate(-1, cycle[1])
+    minor = torch.zeros_like(start)
+    major = torch.zeros_like(start)
+    previous = torch.zeros_like(start)
+    for center in (0., 2*math.pi):
+        offset = start-center
+        left = (-width-offset).clamp(0, extent)
+        right = (width-offset).clamp(0, extent)
+        major = major + segment(previous, left, 0., -1.)
+        minor = minor + segment(left, right, center, 1.)
+        previous = right
+    major = major + segment(previous, torch.full_like(start, extent), 2*math.pi, -1.)
+    # A one-directional row includes any steady excess above its amplitude.
+    if cycles:
+        start_time = math.remainder(start_time, period)
+        end_time = start_time + remaining
+    net = harmonic_wall_interval_heat(flux, angular_frequency, start_time, end_time, steady_flux=bias)
+    inward = torch.where(bias >= 0, major, minor)
+    outward = torch.where(bias >= 0, minor, major)
+    return (cycles*cycle[0] + torch.where(crossing, inward, net.clamp_min(0)),
+            cycles*cycle[1] + torch.where(crossing, outward, (-net).clamp_min(0)))
 
 
 def harmonic_fixed_wall_cycle_heat_2d(temperature, dx, conductivity, wall_mean_flux, angular_frequency, *,
