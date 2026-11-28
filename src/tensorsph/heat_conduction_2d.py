@@ -172,7 +172,8 @@ def stencil_rhs_2d(temperature: torch.Tensor,
                    *, x_wall_temperatures: SlabWalls | None = None,
                    layered_x: bool = False, contact_resistance_x: torch.Tensor | None = None,
                    dx: float | None = None,
-                   specific_heat: float | torch.Tensor | None = None) -> torch.Tensor:
+                   specific_heat: float | torch.Tensor | None = None,
+                   split_interface_links: bool = False) -> torch.Tensor:
     """``dT/dt`` of the pair operator on a *periodic* 2-D grid (fast path).
 
     ``dT_i/dt = (2/rho) sum_offsets a (T_i - T_{i+offset})`` with the offsets
@@ -192,10 +193,12 @@ def stencil_rhs_2d(temperature: torch.Tensor,
     (m² K/W) at faces between x columns, in order of increasing x. Supply
     nx-1 faces for fixed walls or nx faces (including the seam) for periodic x.
     specific_heat may be a positive scalar or broadcastable particle field in
-    J/(kg K). Its default is unity.
+    J/(kg K). Its default is unity. With split_interface_links in a layered
+    slab, oblique links crossing a material jump, contact or temperature wall
+    transfer normally at the same row and conduct tangentially within each material.
     """
     rate, _ = _stencil_exchange(temperature, offsets, rho, conductivity, x_wall_temperatures, layered_x,
-                                dx, contact_resistance_x, specific_heat)
+                                dx, contact_resistance_x, specific_heat, split_interface_links=split_interface_links)
     return rate
 
 
@@ -204,7 +207,7 @@ def stencil_rhs_with_wall_power_2d(
     dx: float, x_wall_temperatures: SlabWalls,
     rho: float = 1.0, conductivity: torch.Tensor | None = None, *, layered_x: bool = False,
     contact_resistance_x: torch.Tensor | None = None, specific_heat: float | torch.Tensor | None = None,
-    power_by_row: bool = False,
+    power_by_row: bool = False, split_interface_links: bool = False,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Temperature rate and integrated inward power at the left and right walls.
 
@@ -213,13 +216,15 @@ def stencil_rhs_with_wall_power_2d(
     diffusivity calibration must multiply the rate and powers equally.
     With power_by_row=True the powers have shape (2, ny), assigned to the
     reflected ghost's wall row. Sum over rows for the two total powers.
+    Use the same split_interface_links setting as stencil_rhs_2d.
     """
     if not math.isfinite(dx) or dx <= 0:
         raise ValueError("dx must be finite and positive")
     if x_wall_temperatures is None:
         raise ValueError("wall powers require two x wall temperatures")
     return _stencil_exchange(temperature, offsets, rho, conductivity, x_wall_temperatures, layered_x,
-                             dx, contact_resistance_x, specific_heat, collect_power=True, power_by_row=power_by_row)
+                             dx, contact_resistance_x, specific_heat, collect_power=True, power_by_row=power_by_row,
+                             split_interface_links=split_interface_links)
 
 
 def _heat_loss(value):
@@ -2223,6 +2228,7 @@ def stencil_x_face_power_2d(
     face: int, x_wall_temperatures: SlabWalls,
     conductivity: torch.Tensor | None = None, *, layered_x: bool = False,
     contact_resistance_x: torch.Tensor | None = None, power_by_row: bool = False,
+    split_interface_links: bool = False,
 ) -> torch.Tensor:
     """Power crossing x=face*dx from left to right for a slab of unit thickness.
 
@@ -2232,13 +2238,16 @@ def stencil_x_face_power_2d(
     diffusivity calibration used in the evolution to obtain calibrated flux.
     With power_by_row, distribute each link's power linearly to the two row
     centers bracketing its intersection with the cut, periodically in y.
+    With split_interface_links, the normal portion of a split link stays at
+    its particle row. Use the same setting as for the temperature update.
     """
     if not isinstance(face, int) or not 0 < face < temperature.shape[-1]:
         raise ValueError("face must be an interior column boundary")
     if x_wall_temperatures is None or not math.isfinite(dx) or dx <= 0:
         raise ValueError("face power requires fixed walls and positive finite dx")
     _, power = _stencil_exchange(temperature, offsets, 1., conductivity, x_wall_temperatures,
-                                 layered_x, dx, contact_resistance_x, None, cut=face, power_by_row=power_by_row)
+                                 layered_x, dx, contact_resistance_x, None, cut=face, power_by_row=power_by_row,
+                                 split_interface_links=split_interface_links)
     return power
 
 
@@ -2263,6 +2272,8 @@ def _contact_faces(values, field, dx, layered_x, fixed_walls, width):
 
 def _stencil_exchange(temperature, offsets, rho, conductivity, x_wall_temperatures,
                       layered_x, dx, contact_resistance_x, specific_heat, collect_power=False, cut=None, power_by_row=False, transverse_phase=None, modal_flux=False, split_interface_links=False):
+    if split_interface_links and (not layered_x or x_wall_temperatures is None):
+        raise ValueError("split interface links require an x-layered slab with wall conditions")
     complex_field = torch.as_tensor(temperature).is_complex()
     if not complex_field and x_wall_temperatures is not None:
         complex_field = any(torch.as_tensor(wall).is_complex()
@@ -2337,7 +2348,7 @@ def _stencil_exchange(temperature, offsets, rho, conductivity, x_wall_temperatur
                 a = a * abs(n) / resistance
             else:
                 a = a * _pair_conductivity(k, neighbor)
-            if split_interface_links and m and n and transverse_phase:
+            if split_interface_links and m and n and (transverse_phase is None or transverse_phase != 0.):
                 # Identify jumps along the whole link, even when its two
                 # endpoints belong to the same material around a thin layer.
                 split = torch.zeros_like(k[0], dtype=torch.bool)
@@ -2372,10 +2383,16 @@ def _stencil_exchange(temperature, offsets, rho, conductivity, x_wall_temperatur
             difference = difference + (ghost_error - torch.roll(ghost_error, shifts, (0, 1)))
         transfer = a * difference
         if split is not None:
-            normal = a * (t - torch.roll(t, -n, dims=1))
+            normal_difference = t - torch.roll(t, -n, dims=1)
+            if ghost_error is not None:
+                normal_difference += ghost_error - torch.roll(ghost_error, -n, dims=1)
+            normal = a * normal_difference
             transfer = torch.where(split, normal, transfer)
-            lateral = 2 * math.sin(m*transverse_phase/2)**2
-            acc += (kernel_weight * lateral) * k * t * split
+            if transverse_phase is None:
+                lateral_difference = t - torch.roll(t, -m, dims=0)
+            else:
+                lateral_difference = (2 * math.sin(m*transverse_phase/2)**2) * t
+            acc += kernel_weight * k * lateral_difference * split
         acc = acc + transfer
         if cut is not None and n > 0:
             # transfer is positive INTO the left partner; report outward power.
@@ -2386,8 +2403,9 @@ def _stencil_exchange(temperature, offsets, rho, conductivity, x_wall_temperatur
                     along = m*(n-j-.5)/n
                     lower = math.floor(along)
                     frac = along-lower
-                    power += (1-frac)*torch.roll(crossing[:,j],lower)
-                    power += frac*torch.roll(crossing[:,j],lower+1)
+                    oblique = ((1-frac)*torch.roll(crossing[:,j],lower)
+                               + frac*torch.roll(crossing[:,j],lower+1))
+                    power += oblique if split is None else torch.where(split[stop-n+j], crossing[:,j], oblique)
             else:
                 power = power + crossing.sum()
         if modal_flux and n>0:
@@ -2419,7 +2437,11 @@ def _stencil_exchange(temperature, offsets, rho, conductivity, x_wall_temperatur
                 else:
                     power[-1] -= value
             elif power_by_row:
-                power[int(n > 0)] += torch.roll(crossing.sum(dim=1), shifts=m, dims=0)
+                if split is None:
+                    power[int(n > 0)] += torch.roll(crossing.sum(dim=1), shifts=m, dims=0)
+                else:
+                    wall_rows = torch.where(split[start:start+abs(n)], crossing, torch.roll(crossing, m, dims=0))
+                    power[int(n > 0)] += wall_rows.sum(dim=1)
             else:
                 power[int(n > 0)] += crossing.sum()
     if power is not None:

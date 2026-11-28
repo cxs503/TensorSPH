@@ -3646,3 +3646,92 @@ def test_directional_wall_grazing_quadrature(record_property):
                 worst = max(worst, abs(actual.item()/expected-1))
     record_property("max_relative_error", worst)
     assert worst < 1e-13
+
+
+def _transverse_contact_errors(n, split):
+    from tensorsph import heat_conduction_2d as sph
+
+    dx = 1/n
+    a, b = 1.5*math.pi, math.pi
+    rate = a*a+b*b
+    resistance = 1.25*math.sin(a/2)/(-a*math.cos(a/2))
+    end = .03
+    x = (torch.arange(n, dtype=torch.float64)+.5)*dx
+    # Even continuation across both insulated y walls on a periodic strip.
+    y = (torch.arange(2*n, dtype=x.dtype)+.5)*dx
+    k = torch.where(x < .5, torch.ones_like(x), 4.)
+    contacts = x.new_zeros(n-1)
+    contacts[n//2-1] = resistance
+    axial = torch.where(x < .5, torch.sin(a*x), -.25*torch.sin(a*(1-x)))
+    axial *= math.sin(a*dx/2)/(a*dx/2)
+    transverse = torch.cos(b*y)*math.sin(b*dx/2)/(b*dx/2)
+    initial = transverse[:, None]*axial
+    field = initial.clone()
+    offsets = sph.lattice_offsets(dx, 1.3*dx)
+    factor = sph.lattice_diffusion_factor_2d(1.3, dx, mode="moment")
+    options = dict(conductivity=k, layered_x=True, contact_resistance_x=contacts, split_interface_links=split)
+    def rhs(t):
+        return sph.stencil_rhs_2d(t, offsets, dx=dx, x_wall_temperatures=(0.,0.),
+                                  specific_heat=k, **options)/factor
+    steps = math.ceil(end/(.16*dx**2))
+    dt = end/steps
+    heat = torch.zeros_like(y)
+    max_temperature = max_heat = 0.
+    for step in range(steps):
+        midpoint = field + .5*dt*rhs(field)
+        field += dt*rhs(midpoint)
+        power = sph.stencil_x_face_power_2d(midpoint, offsets, dx, n//2, (0.,0.), power_by_row=True, **options)
+        heat += dt*power/(factor*dx)
+        time = (step+1)*dt
+        exact_heat = (-a*math.cos(a/2))*transverse*(-math.expm1(-rate*time)/rate)
+        max_temperature = max(max_temperature, float((field[:n]-math.exp(-rate*time)*initial[:n]).abs().max()))
+        max_heat = max(max_heat, float((heat[:n]-exact_heat[:n]).abs().max()))
+    return max_temperature,max_heat
+
+
+def test_transient_transverse_contact_particle_rows(record_property):
+    previous = None
+    for n in (8, 16, 32, 64):
+        temperature, heat = _transverse_contact_errors(n, True)
+        record_property(f"n{n}_temperature_K", temperature)
+        record_property(f"n{n}_row_contact_heat_J_m2", heat)
+        if previous:
+            assert temperature < previous[0]/3.5 and heat < previous[1]/3.5
+        previous = temperature, heat
+    assert temperature < 4e-4 and heat < 6e-5
+
+
+def test_split_particle_row_powers_agree_with_modal_cuts():
+    from tensorsph import heat_conduction_2d as sph
+
+    n, ny, dx = 18, 12, 1/18
+    profile = torch.linspace(-.3, .8, n, dtype=torch.float64).square()
+    phase = 2*math.pi/ny
+    wave = torch.exp(1j*torch.arange(ny, dtype=profile.dtype)*phase)
+    k = torch.ones_like(profile)
+    k[n//2:] = 3.
+    contacts = torch.zeros_like(k[:-1])
+    contacts[n//2-1] = .2
+    offsets = sph.lattice_offsets(dx, 1.6*dx)
+    factor = sph.lattice_diffusion_factor_2d(1.6, dx, mode="moment")
+    options = dict(conductivity=k, contact_resistance_x=contacts, split_interface_links=True)
+    walls = (.2*wave, -.4*wave)
+    field = wave[:, None]*profile
+    rate, wall = sph.stencil_rhs_with_wall_power_2d(field, offsets, dx, walls, layered_x=True,
+                                                     power_by_row=True, **options)
+    def modal(face):
+        return sph.layered_slab_modal_cut_flux(profile, dx, face, (.2, -.4), h_factor=1.6,
+                                               transverse_wavenumber=phase/dx, **options)
+    for face in (0, 1, n//2-1, n//2, n//2+1, n-1, n):
+        if face in (0, n):
+            power = wall[0] if face == 0 else -wall[1]
+        else:
+            power = sph.stencil_x_face_power_2d(field, offsets, dx, face, walls, layered_x=True,
+                                                power_by_row=True, **options)
+        torch.testing.assert_close(power/(dx*factor), modal(face)*wave, rtol=1e-11, atol=1e-11)
+    # Add a nonuniform mean so that the integrated energy exchange is nonzero.
+    rate, wall = sph.stencil_rhs_with_wall_power_2d(field+profile, offsets, dx, walls, layered_x=True,
+                                                     power_by_row=True, **options)
+    cut = sph.stencil_x_face_power_2d(field+profile, offsets, dx, n//2, walls, layered_x=True, **options)
+    torch.testing.assert_close(dx**2*rate[:, :n//2].sum(), wall[0].sum()-cut)
+    torch.testing.assert_close(dx**2*rate[:, n//2:].sum(), wall[1].sum()+cut)
