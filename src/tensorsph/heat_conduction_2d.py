@@ -319,7 +319,9 @@ def solve_harmonic_layered_slab(heat_source, dx, x_wall_temperatures, angular_fr
 
     Use one source (W/m³) and conductivity (W/(m K)) per x column, a scalar
     or per-column heat capacity (J/(m³ K)), and optional interface resistances
-    (m² K/W). heat_loss_coefficient is a scalar or per-column nonnegative
+    (m² K/W). A +inf interior face blocks all particle links crossing it.
+    For the uniform steady mode with insulating cuts, anchor each disconnected
+    component with a temperature wall or positive bulk exchange. heat_loss_coefficient is a scalar or per-column nonnegative
     bulk exchange coefficient H (W/(m³ K)), contributing H*(Ta-T). The ambient_temperature
     phasor Ta defaults to zero and may be scalar, per-column or sampled on the source grid.
     For a modal vector Ta uses the same transverse Fourier mode as the source.
@@ -434,6 +436,15 @@ def solve_harmonic_layered_slab(heat_source, dx, x_wall_temperatures, angular_fr
     for wall in (left, right):
         if wall is not None and (torch.as_tensor(wall).ndim or not cmath.isfinite(wall)):
             raise ValueError("wall phasors must be finite scalars")
+    if angular_frequency == 0 and contact_resistance_x is not None and abs(
+            math.remainder(transverse_wavenumber*dx, math.tau)) <= math.ulp(math.tau):
+        contacts = torch.as_tensor(contact_resistance_x, dtype=DTYPE, device=source.device)
+        if contacts.shape == (source.numel()-1,) and torch.isposinf(contacts).any():
+            cuts = (torch.where(torch.isposinf(contacts))[0]+1).tolist()
+            for first, stop in zip([0, *cuts], [*cuts, source.numel()]):
+                anchored = (first == 0 and left is not None) or (stop == source.numel() and right is not None)
+                if not anchored and not torch.any(loss.expand_as(source)[first:stop] > 0):
+                    raise ValueError("each disconnected steady component needs a temperature wall or bulk exchange")
     homogeneous = tuple(None if wall is None else 0. for wall in (left, right))
     response, offsets = _layered_response(dx,h_factor,conductivity,contact_resistance_x,transverse_wavenumber,split_interface_links)
     load = response(torch.zeros_like(source)[None, :], (left, right))[0]
@@ -737,7 +748,7 @@ def _polynomial_exponential_step(state, generator, capacity, load_start, load_en
     return state+propagator[:n,-2],state+propagator[:n,-1]
 
 
-def layered_slab_contact_jumps(x_flux, contact_resistance_x):
+def layered_slab_contact_jumps(x_flux, contact_resistance_x, *, contact_temperatures=None):
     """Return left-minus-right temperature drops (K) at resistive interior cuts.
 
     Supply rightward section fluxes (W/m²) including the two end walls, as
@@ -746,6 +757,7 @@ def layered_slab_contact_jumps(x_flux, contact_resistance_x):
     and time dimensions and complex phase are preserved. This law applies to
     contacts with continuous normal heat flux; for an interval mean use the
     integrated section heat per area divided by that interval's duration.
+    For +inf cuts, supply the matching pair from layered_slab_contact_temperatures.
     """
     raw_flux = torch.as_tensor(x_flux)
     dtype = torch.complex128 if raw_flux.is_complex() else DTYPE
@@ -756,8 +768,17 @@ def layered_slab_contact_jumps(x_flux, contact_resistance_x):
         raise ValueError("contact resistance must be real")
     resistance = torch.as_tensor(contact_resistance_x, dtype=DTYPE, device=flux.device)
     cuts = flux[..., 1:-1]
-    if resistance.shape not in ((), cuts.shape[-1:]) or not torch.all(torch.isfinite(resistance) & (resistance >= 0)):
-        raise ValueError("provide a finite nonnegative resistance per interior cut or a scalar")
+    if resistance.shape not in ((), cuts.shape[-1:]) or not torch.all(resistance >= 0):
+        raise ValueError("provide a nonnegative resistance per interior cut or a scalar")
+    insulated = torch.isposinf(resistance)
+    if cuts.numel() and insulated.any():
+        if contact_temperatures is None:
+            raise ValueError("insulated cuts need contact_temperatures")
+        left, right = (torch.as_tensor(t, device=flux.device) for t in contact_temperatures)
+        if left.shape != cuts.shape or right.shape != cuts.shape:
+            raise ValueError("contact temperatures must match the interior flux shape")
+        finite_jump = cuts * torch.where(insulated, 0., resistance)
+        return torch.where(insulated, left-right, finite_jump)
     return resistance*cuts
 
 
@@ -2282,8 +2303,8 @@ def _contact_faces(values, field, dx, layered_x, fixed_walls, width):
     faces = torch.as_tensor(values, device=field.device, dtype=field.dtype)
     if faces.shape != (field.shape[1] - int(fixed_walls),):
         raise ValueError("provide one contact resistance for each internal or periodic x face")
-    if not torch.all(torch.isfinite(faces) & (faces >= 0)):
-        raise ValueError("contact resistance must be finite and nonnegative")
+    if not torch.all(faces >= 0):
+        raise ValueError("contact resistance must be nonnegative")
     if fixed_walls:
         zero = faces.new_zeros(1)
         if width:

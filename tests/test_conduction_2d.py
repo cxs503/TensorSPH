@@ -3777,3 +3777,31 @@ def test_layered_contact_jump_input_layouts():
     for invalid in ([1., 2.], -1., float("inf"), 1j):
         with pytest.raises(ValueError):
             layered_slab_contact_jumps(flux, invalid)
+
+
+@pytest.mark.parametrize("backend", ["torch", "banded"])
+@pytest.mark.parametrize("cut", [2, 6])
+@pytest.mark.parametrize("direction", [-1., 1.])
+def test_internal_insulation_at_fixed_wall_temperatures(backend, cut, direction, record_property):
+    from tensorsph.heat_conduction_2d import (
+        layered_slab_contact_jumps, layered_slab_contact_temperatures, solve_harmonic_layered_slab,
+    )
+
+    k = torch.tensor([2.]*2+[.5]*4+[4.]*2, dtype=torch.float64)
+    r = torch.zeros(7, dtype=k.dtype)
+    r[[1, 5]] = .25
+    r[cut-1] = torch.inf
+    opts = dict(conductivity=k, volumetric_heat_capacity=1., contact_resistance_x=r, backend=backend)
+    source = torch.zeros((3, 8), dtype=k.dtype)
+    cell, flux = solve_harmonic_layered_slab(source, .125, (300.+direction, 300.), 0.,
+                                             return_x_flux="by_row", **opts)
+    traces = layered_slab_contact_temperatures(cell, flux, .125, k)
+    jump = layered_slab_contact_jumps(flux, r, contact_temperatures=traces)
+    exact = 300.+direction*(torch.arange(8) < cut).to(k.dtype)
+    assert torch.count_nonzero(flux[:, cut]) == 0
+    for name, error in (("max_flux_W_m2", flux.abs().max()), ("max_field_error_K", (cell-exact).abs().max()),
+                        ("max_jump_error_K", (jump+exact.diff()).abs().max())):
+        record_property(name, error.item())
+        assert error < 2e-11
+    with pytest.raises(ValueError, match="disconnected steady component"):
+        solve_harmonic_layered_slab(source[0], .125, (None, 300.), 0., **opts)
