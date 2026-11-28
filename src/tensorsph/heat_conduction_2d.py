@@ -736,6 +736,30 @@ def _polynomial_exponential_step(state, generator, capacity, load_start, load_en
     return state+propagator[:n,-2],state+propagator[:n,-1]
 
 
+def layered_slab_contact_jumps(x_flux, contact_resistance_x):
+    """Return left-minus-right temperature drops (K) at resistive interior cuts.
+
+    Supply rightward section fluxes (W/m²) including the two end walls, as
+    returned by a layered slab solve with return_x_flux enabled. The contact
+    resistance (m² K/W) is scalar or one value per interior cut. Leading row
+    and time dimensions and complex phase are preserved. This law applies to
+    contacts with continuous normal heat flux; for an interval mean use the
+    integrated section heat per area divided by that interval's duration.
+    """
+    raw_flux = torch.as_tensor(x_flux)
+    dtype = torch.complex128 if raw_flux.is_complex() else DTYPE
+    flux = torch.as_tensor(x_flux, dtype=dtype, device=raw_flux.device)
+    if flux.ndim == 0 or flux.shape[-1] < 2 or not torch.isfinite(flux).all():
+        raise ValueError("provide finite section fluxes including both end walls")
+    if torch.as_tensor(contact_resistance_x).is_complex():
+        raise ValueError("contact resistance must be real")
+    resistance = torch.as_tensor(contact_resistance_x, dtype=DTYPE, device=flux.device)
+    cuts = flux[..., 1:-1]
+    if resistance.shape not in ((), cuts.shape[-1:]) or not torch.all(torch.isfinite(resistance) & (resistance >= 0)):
+        raise ValueError("provide a finite nonnegative resistance per interior cut or a scalar")
+    return resistance*cuts
+
+
 def layered_slab_contact_temperatures(temperature, x_flux, dx, conductivity, *, axial_flux_curvature=None):
     """Reconstruct temperatures on both material sides of all interior cuts.
 
@@ -755,7 +779,7 @@ def layered_slab_contact_temperatures(temperature, x_flux, dx, conductivity, *, 
     (d²q/dx² in W/m⁴, broadcastable to the field) for a quadratic flux profile
     inside each column. In steady one-dimensional conduction this equals the
     volumetric source gradient. The temperature jump
-    can thus be checked independently against resistance times section flux.
+    can thus be checked independently against layered_slab_contact_jumps.
     """
     center = torch.as_tensor(temperature)
     if center.ndim<1 or center.shape[-1]==0 or not torch.isfinite(center).all():

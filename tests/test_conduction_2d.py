@@ -3735,3 +3735,45 @@ def test_split_particle_row_powers_agree_with_modal_cuts():
     cut = sph.stencil_x_face_power_2d(field+profile, offsets, dx, n//2, walls, layered_x=True, **options)
     torch.testing.assert_close(dx**2*rate[:, :n//2].sum(), wall[0].sum()-cut)
     torch.testing.assert_close(dx**2*rate[:, n//2:].sum(), wall[1].sum()+cut)
+
+
+@pytest.mark.parametrize("backend", ["torch", "banded"])
+@pytest.mark.parametrize("direction", [-1., 1.])
+def test_subspacing_layered_contact_jump(backend, direction, record_property):
+    from tensorsph.heat_conduction_2d import (
+        layered_slab_contact_jumps, layered_slab_contact_temperatures, solve_harmonic_layered_slab,
+    )
+
+    n, dx = 8, .125
+    k = torch.tensor([2.]*4+[.5]*4, dtype=torch.float64)
+    r = torch.zeros(n-1, dtype=k.dtype)
+    r[3] = 1e-15
+    phase = direction*(1+.5j)
+    datum = 300.+300.j
+    # Zero-frequency linear conduction applies independently to each quadrature.
+    # Both axial layers occupy half a metre, with one resistive interior cut.
+    wall_left = torch.full((3,), datum+phase, dtype=torch.complex128)
+    source = torch.zeros(3, n, dtype=torch.complex128)
+    cell, flux = solve_harmonic_layered_slab(source, dx, (wall_left, datum), 0.,
+        conductivity=k, volumetric_heat_capacity=1., contact_resistance_x=r,
+        backend=backend, return_x_flux="by_row")
+    jump = layered_slab_contact_jumps(flux, r)
+    exact = phase*1e-15/(.5/2+.5/.5+1e-15)
+    assert jump.shape == (3, n-1)
+    error = (jump[:, 3]/exact-1).abs().max().item()
+    record_property("relative_jump_error", error)
+    assert error < 1e-11
+    assert torch.count_nonzero(jump[:, r == 0]) == 0
+    left, right = layered_slab_contact_temperatures(cell, flux, dx, k)
+    record_property("trace_subtraction_max_abs_error_K", (left[:, 3]-right[:, 3]-exact).abs().max().item())
+
+
+def test_layered_contact_jump_input_layouts():
+    from tensorsph.heat_conduction_2d import layered_slab_contact_jumps
+
+    flux = torch.ones(2, 3, 5, dtype=torch.float64)
+    assert torch.equal(layered_slab_contact_jumps(flux, .25), .25*flux[..., 1:-1])
+    assert layered_slab_contact_jumps([1., 1.], []).shape == (0,)
+    for invalid in ([1., 2.], -1., float("inf"), 1j):
+        with pytest.raises(ValueError):
+            layered_slab_contact_jumps(flux, invalid)
