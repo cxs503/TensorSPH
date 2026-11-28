@@ -54,7 +54,7 @@ def measure(n):
 
 
 if __name__ == "__main__":
-    runs = [measure(n) for n in (16, 32, 64)]
+    runs = [measure(n) for n in (16, 32, 64, 128)]
     print(json.dumps(runs, indent=2, allow_nan=False))
     for key in ("reversal_error_s", "directional_error_J"):
         assert all(b[key] < a[key]/3.5 for a, b in zip(runs, runs[1:]))
