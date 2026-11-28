@@ -1,0 +1,59 @@
+{
+  "source_commit": "a189055381b92dab86938b76b2ccd32ada389020",
+  "benchmark_command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python benchmarks/case_conduction_2d/transient_wall_counterflow.py",
+  "regression_command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m pytest -q tests/test_conduction_2d.py",
+  "regression": {
+    "tests": 279,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "reference": "Unit square, periodic transverse direction, fixed walls 1 and 0, unit conductivity and volumetric heat capacity. Average the exact normal flux over each row and integrate its positive and negative parts separately to t=0.04, splitting at its analytic zero.",
+  "runs": [
+    {
+      "n": 16,
+      "steps": 64,
+      "row_in_error_J_m2": 0.00024568217907442944,
+      "row_out_error_J_m2": 0.00024568217907445025,
+      "balance_J": 2.0111950299606107e-17,
+      "inward_wall_heat_J": [
+        0.04439684158716205,
+        0.004396841587162052
+      ],
+      "outward_wall_heat_J": [
+        0.004396841587162044,
+        0.04439684158716205
+      ]
+    },
+    {
+      "n": 32,
+      "steps": 256,
+      "row_in_error_J_m2": 6.154522824389913e-05,
+      "row_out_error_J_m2": 6.154522824389826e-05,
+      "balance_J": 9.0801931945661e-18,
+      "inward_wall_heat_J": [
+        0.044491844938712416,
+        0.004491844938712417
+      ],
+      "outward_wall_heat_J": [
+        0.004491844938712412,
+        0.044491844938712416
+      ]
+    },
+    {
+      "n": 64,
+      "steps": 1024,
+      "row_in_error_J_m2": 1.5427047194522744e-05,
+      "row_out_error_J_m2": 1.5427047194542694e-05,
+      "balance_J": 1.4094628242311558e-17,
+      "inward_wall_heat_J": [
+        0.04451713652601862,
+        0.004517136526018612
+      ],
+      "outward_wall_heat_J": [
+        0.004517136526018603,
+        0.04451713652601861
+      ]
+    }
+  ]
+}
