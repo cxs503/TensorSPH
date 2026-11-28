@@ -94,6 +94,7 @@ __all__ = [
     "solve_transient_layered_slab",
     "two_column_sheet_materials",
     "layered_slab_contact_temperatures",
+    "layered_slab_contact_jumps",
     "layered_slab_modal_cut_flux",
     "extrapolate_layered_face_flux",
     "solve_low_frequency_layered_slab",
