@@ -259,3 +259,29 @@ With `--beam-modes`, the solver also projects the accepted transverse nodal load
 At density ratio 1, normalized stiffness 5600 and a 1 s inlet ramp, the two three-iteration runs advanced 14423 steps. All 21 original channels match sample for sample with and without modal recording. Between 5.40072 and 14.99992 s the tip signal has a 0.208 s autocorrelation period and a second-half to first-half amplitude ratio of 1.725. Peak speed exceeds sound speed and both tip excursions exceed the rod length during this interval. The canonical amplitude score is withheld. First-mode, second-mode and remaining-motion signed variance shares are 96.47%, −0.31% and 3.84% over the full measurement window. These shares include the interval after the trajectory leaves the physical range. [Controls, gate and comparison channels](assets/legacy_cap3_15s_audit.json) · [Tip, modal and speed histories](assets/legacy_cap3_15s_audit.npz)
 
 With continuous relaxation and the same density-ratio-one control, raising the iteration cap from three to six reduces unconverged steps from 1028 to 3 among the 9616 samples between 5.00032 and 14.99992 s. Peak particle speed drops from 27.699 to 0.907 m/s. The six-iteration transverse half range is 20.839 mm, its amplitude ratio is 0.857 and the autocorrelation period is 0.27664 s. The six-iteration control stays within the physical excursion limits but its period is outside the 1.667–3.846 s admission band and its materials differ from canonical FSI2. Both benchmark scores are withheld. [Matched 15 s results](assets/continuous_aitken_caps_15s.json) · [Sampled displacements, speed and iteration histories](assets/continuous_aitken_caps_15s.npz)
+
+### Published inlet ramp through 25 s
+
+At dx = 0.02 m and coupling cap six, the first beam-tip wall exit occurs
+at 15.35560 s (tip height 0.410213 m, channel height 0.410 m). Across the
+15–25 s measurement window the fluid inventory falls from 2136 to 682,
+with a minimum of 499. Ten coupling steps fail the convergence criterion.
+The peak particle speed reaches 11.71 m/s. These results withhold the
+displacement and frequency scores against Turek–Hron FSI2.
+
+In the quarter-second intervals directly before and after the exit, mean
+whole-body drag changes from 8.15 to −41.36 N/m and mean lift from −124.81
+to −138.13 N/m. Particle counts fall from 2129 to 2099 and then to 2072.
+These are diagnostics of the failing run. Replay the wall, inventory,
+load and stationarity checks from the archived full history:
+
+```sh
+p=docs/xval_fsi2/assets/canonical_dx002_25s
+PYTHONPATH=src python benchmarks/xval_fsi2/audit_canonical_window.py "$p.json" "$p.npz"
+```
+
+The separate 1000-step matched outlet experiment from 13.104 s injects 216
+particles in each branch. The default outlet removes 308 and the reflected
+outlet removes 169. Peak speeds are 0.664 and 2.387 m/s respectively.
+The 1.04 s comparison ends before the first wall exit. Its per-branch
+diagnostics are in `assets/outlet_shared_state_1000.json`.

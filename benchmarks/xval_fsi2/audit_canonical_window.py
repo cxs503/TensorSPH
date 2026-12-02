@@ -1,0 +1,62 @@
+"""Re-evaluate a complete similarity-driver FSI2 history at the published inlet conditions."""
+import argparse
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+
+from run_similarity_corrected import (
+    build_case, coupling_window, first_tip_wall_exit, particle_balance_window, tip_comparison,
+    tip_frequency_window, whole_body_force_window, window_stats,
+)
+from tensorsph.fsi2_similarity import similarity_report
+
+
+def audit(info, history):
+    conf, run = info["case"], info["run"]
+    case = build_case(conf["dx"], conf["u_mean"], conf["c0"], conf["rho_s_over_rho_f"],
+                      conf["Ae"], conf["ramp_time"])
+    sim = similarity_report(case)
+    if not sim["passed"] or not math.isclose(conf["ramp_time"], 2 / conf["u_mean"]):
+        raise ValueError("expected benchmark material groups and rescaled inlet ramp")
+    t = np.asarray(history["t"])
+    if (run["aborted"] or not len(t) or len(t) != run["requested_steps"] or
+            not np.allclose(t, conf["dt"]*np.arange(1, len(t)+1), rtol=0, atol=1e-9)):
+        raise ValueError("expected a complete contiguous startup-to-end trajectory")
+    start = info["window"]["t_start"]
+    if not t[0] <= start < t[-1]:
+        raise ValueError("measurement interval not covered")
+    first = int(np.searchsorted(t, start))
+    measured = window_stats(history, start)
+    gate = tip_comparison(history, measured, case, sim, False)
+    result = dict(case=conf, run=run, window=measured, gate=gate,
+                  frequency=tip_frequency_window(history, first, case, gate),
+                  particle_balance=particle_balance_window(history, first),
+                  coupling=coupling_window(history, first, case.beam_length),
+                  peak_particle_speed_m_s=float(np.max(history["max_speed"][first:])))
+    event = first_tip_wall_exit(history, case)
+    if event:
+        intervals = {}
+        for label, lower, upper in (("before", event["time_s"]-.25, event["time_s"]),
+                                    ("after", event["time_s"], event["time_s"]+.25)):
+            mask = (t >= lower) & (t < upper)
+            if not mask.any():
+                continue
+            idx = np.flatnonzero(mask)
+            intervals[label] = dict(start_s=float(t[idx[0]]), end_s=float(t[idx[-1]]),
+                                    first_particles=int(history["n_fluid"][idx[0]]),
+                                    last_particles=int(history["n_fluid"][idx[-1]]),
+                                    peak_speed_m_s=float(np.max(history["max_speed"][mask])),
+                                    whole_body_forces=whole_body_force_window(history, mask, case))
+        result["wall_exit_intervals"] = intervals
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("metadata", type=Path)
+    parser.add_argument("trajectory", type=Path)
+    args = parser.parse_args()
+    with np.load(args.trajectory) as history:
+        print(json.dumps(audit(json.loads(args.metadata.read_text()), history), indent=2, allow_nan=False))

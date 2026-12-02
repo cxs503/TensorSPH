@@ -317,3 +317,22 @@ def test_particle_count_balance_excludes_left_endpoint_and_preserves_older_histo
     del h["injected"]
     assert drv.particle_balance_window(h, 1)["count_change"] == -2
     assert "maximum_step_count_defect" not in drv.particle_balance_window(h, 1)
+
+
+def test_canonical_history_audit_preserves_earlier_exit_and_requires_complete_trajectory():
+    from audit_canonical_window import audit
+
+    c = dict(dx=.02, u_mean=.2, c0=5., rho_s_over_rho_f=10., Ae=1400., ramp_time=10., dt=.05)
+    t = np.arange(1, 501)*c["dt"]
+    y = .0806*np.sin(2*np.pi*t/2.5)
+    y[10] = .22
+    hist = dict(t=t, tip_y=y, tip_x=.01244*np.sin(2*np.pi*t/1.25),
+                max_speed=np.full_like(t, .2), n_fluid=np.full_like(t, 100))
+    info = dict(case=c, run=dict(aborted=False, requested_steps=len(t)), window=dict(t_start=15.))
+    summary = audit(info, hist)
+    assert summary["gate"]["first_tip_wall_exit"]["time_s"] == t[10]
+    assert summary["frequency"]["tip_y"]["status"] == "withheld"
+    assert summary["wall_exit_intervals"]["before"]["end_s"] < t[10]
+    assert summary["particle_balance"]["count_change"] == 0
+    with pytest.raises(ValueError, match="complete contiguous"):
+        audit(info, {**hist, "t": t[:-1]})
