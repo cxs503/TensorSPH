@@ -375,3 +375,15 @@ def test_beam_surface_crossing_with_tip_inside_and_partial_restart():
     assert diag["samples"] == 2 and diag["total_samples"] == 3
     assert diag["first_observed_exit"] == dict(time_s=3., wall="top",
                                               clearance_m=crossed["beam_top_clearance_m"])
+
+
+@pytest.mark.parametrize("dx,sensitive_body", [(.02, "beam"), (.01, "cylinder")])
+def test_resting_fluid_recovers_zero_acceleration_on_complete_lattice(dx, sensitive_body):
+    from verify_startup_equilibrium import measure
+
+    result = measure(dx)
+    controls = result["frozen_wall_quadrature"]
+    assert sum(region["particles"] for region in result["regions"].values()) == result["particles"]
+    assert result["regions"]["interior"]["peak_m_s2"] < 1e-8
+    assert controls["lattice_both"]["peak_m_s2"] < 1e-8
+    assert controls["lattice_" + sensitive_body]["peak_m_s2"] < 1e-8

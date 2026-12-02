@@ -316,3 +316,20 @@ wall crossing requires a separate time-dependent control.
 
 Run `PYTHONPATH=src python benchmarks/xval_fsi2/verify_startup_equilibrium.py`.
 [Regional RMS and peak acceleration, counts and physical coordinates](assets/startup_equilibrium.json)
+
+A frozen geometry control replaces the beam or cylinder wall samples used
+by the fluid density and force sum with the originally excluded lattice
+sites. Fluid positions, masses and velocities are identical. At 0.02 m
+spacing, replacing the beam samples alone removes the startup peak; at
+0.01 m the cylinder samples must be replaced. Replacing both reduces
+the peak acceleration to 5.36e−12 and 2.24e−11 m/s², respectively. These
+results isolate the wall quadrature error in the undeformed geometry.
+A moving beam also needs a consistent deformed volume and surface traction.
+
+A replay from 13.104 s retained both wall clearances through 15.45024 s.
+Its times, tip displacements, peak fluid speeds and particle counts match
+the archived canonical history exactly. The first observed upper-face
+crossing in this interval is at 15.05296 s. The surface is 0.107 mm outside
+and the tip centreline is at 0.400259 m. The tip centreline crosses the
+0.410 m wall at 15.35560 s, 0.30264 s later. Face history before 13.104 s
+was unavailable. [2256 accepted steps with both wall clearances](assets/beam_surface_onset_dx002.npz)

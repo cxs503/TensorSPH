@@ -41,6 +41,32 @@
         "peak_m_s2": 5.356063996380769e-12,
         "rms_m_s2": 1.4640954440036096e-12
       }
+    },
+    "frozen_wall_quadrature": {
+      "surface_rows": {
+        "cylinder_sites": 16,
+        "beam_sites": 34,
+        "peak_m_s2": 132.4360048280904,
+        "rms_m_s2": 7.144450900385373
+      },
+      "lattice_cylinder": {
+        "cylinder_sites": 32,
+        "beam_sites": 34,
+        "peak_m_s2": 132.4360048280904,
+        "rms_m_s2": 7.206636537313046
+      },
+      "lattice_beam": {
+        "cylinder_sites": 16,
+        "beam_sites": 34,
+        "peak_m_s2": 5.356063996380769e-12,
+        "rms_m_s2": 1.1410894899464146e-12
+      },
+      "lattice_both": {
+        "cylinder_sites": 32,
+        "beam_sites": 34,
+        "peak_m_s2": 5.356063996380769e-12,
+        "rms_m_s2": 1.1410894899464146e-12
+      }
     }
   },
   {
@@ -84,6 +110,32 @@
         "particles": 6690,
         "peak_m_s2": 2.2395859123928134e-11,
         "rms_m_s2": 4.0495568859298785e-12
+      }
+    },
+    "frozen_wall_quadrature": {
+      "surface_rows": {
+        "cylinder_sites": 32,
+        "beam_sites": 70,
+        "peak_m_s2": 281.0878282442901,
+        "rms_m_s2": 11.628518308825283
+      },
+      "lattice_cylinder": {
+        "cylinder_sites": 88,
+        "beam_sites": 70,
+        "peak_m_s2": 2.2395859123928134e-11,
+        "rms_m_s2": 3.6686301613600134e-12
+      },
+      "lattice_beam": {
+        "cylinder_sites": 32,
+        "beam_sites": 144,
+        "peak_m_s2": 281.0878282442901,
+        "rms_m_s2": 11.63053397832046
+      },
+      "lattice_both": {
+        "cylinder_sites": 88,
+        "beam_sites": 144,
+        "peak_m_s2": 2.2395859123928134e-11,
+        "rms_m_s2": 3.6686301613600134e-12
       }
     }
   }
