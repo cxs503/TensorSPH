@@ -167,6 +167,35 @@ def whole_body_force_window(hist, mask, case):
     return summarise_body_forces(px + vx, py + vy, case.rho0, case.inlet_u_mean(), case.cylinder_d)
 
 
+def coupling_window(history, first, beam_length):
+    """Summarize accepted coupling decisions and scale the interface residual to metres."""
+    times = np.asarray(history["t"], dtype=float)
+    steps = len(times) - first
+    if steps < 1:
+        return {"n_samples": 0}
+    result = {"n_samples": steps, "start_s": float(times[first]), "end_s": float(times[-1])}
+    for key in ("coupling_iterations", "coupling_converged", "coupling_residual",
+                "coupling_residual_abs", "aitken_omega"):
+        channel = history.get(key, [])
+        if len(channel) != len(times):
+            continue
+        values = np.asarray(channel[first:], dtype=float)
+        if not np.isfinite(values).all():
+            continue
+        if key == "coupling_iterations":
+            counts, frequency = np.unique(values.astype(int), return_counts=True)
+            result["iteration_counts"] = dict(zip(map(str, counts), map(int, frequency)))
+        elif key == "coupling_converged":
+            result["unconverged_steps"] = int(np.count_nonzero(values == 0))
+        elif key == "coupling_residual":
+            result["max_relative_residual"] = float(values.max())
+        elif key == "coupling_residual_abs":
+            result["max_interface_residual_norm_m"] = float(values.max() * beam_length)
+        else:
+            result["aitken_omega_range"] = [float(values.min()), float(values.max())]
+    return result
+
+
 def interface_work_window(history, first):
     """Sum complete accepted steps between the first and last tip samples."""
     times = history["t"]
@@ -392,6 +421,7 @@ def main() -> int:
         "gate": gate,
         "forces": forces,
         "whole_body_forces": whole_body_force_window(hist, mask, case),
+        "coupling_window": coupling_window(hist, int(np.searchsorted(t, t_start)), case.beam_length),
         "interface_work": interface_work_window(hist, int(np.searchsorted(t, t_start))),
         "tip_y_dominant_frequency_hz": f_tip,
         "tip_y_dominant_strouhal": (f_tip * case.cylinder_d / (args.u_mean * 1.0)

@@ -200,3 +200,15 @@ def test_interface_work_window_uses_complete_steps_and_separates_motion_and_load
     assert budget["wall_motion_difference_J_m"] == 2.
     assert budget["load_relaxation_difference_J_m"] == 0.5
     assert budget["absolute_step_work_difference_J_m"] == 2.5
+
+
+def test_coupling_window_recovers_physical_norm_and_excludes_missing_restart_samples():
+    history = dict(t=[1., 2., 3.], coupling_iterations=[2, 3, 2], coupling_converged=[1, 0, 1],
+                   coupling_residual=[.1, .01, .001], coupling_residual_abs=[np.nan, .02, .001],
+                   aitken_omega=[np.nan, .2, .4])
+    budget = drv.coupling_window(history, 1, .35)
+    assert budget["iteration_counts"] == {"2": 1, "3": 1}
+    assert budget["unconverged_steps"] == 1
+    assert budget["max_interface_residual_norm_m"] == pytest.approx(.007)
+    assert budget["aitken_omega_range"] == [.2, .4]
+    assert "max_interface_residual_norm_m" not in drv.coupling_window(history, 0, .35)

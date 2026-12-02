@@ -231,3 +231,9 @@ Compare the former and corrected accelerators at the same 5,192 times, using the
 | Largest relative coupling residual | 0.007261 | 0.000495 |
 
 The corrected three-iteration run meets the inner coupling tolerance throughout the measured window. Estimating the benchmark oscillation period requires a longer trajectory. Reproduce with `PYTHONPATH=src python benchmarks/xval_fsi2/run_similarity_corrected.py --dx .02 --solver aitken --max-iter 3 --t-end 5.4 --t-measure-start 5 --ckpt-every 200 --ckpt /tmp/fsi2-cap3.pt --tag fixed-iter3-onset`. [Corrected run controls](assets/similarity_corrected_fixed-iter3-onset.json) · [Corrected histories](assets/similarity_corrected_fixed-iter3-onset.npz) · [Former histories](assets/similarity_corrected_dx002-iter3-onset.npz)
+
+### Physical scale of the interface iteration residual
+
+The strong-coupling history now records the Euclidean norm of the interface position residual divided by beam length, alongside the residual divided by its value at the first iteration of that step. The Aitken history also records the relaxation factor carried into the next step. The window summary converts the first norm back to metres. It omits a diagnostic when legacy samples in the measurement window lack that channel.
+
+The three-iteration checkpoint at step 5192 was advanced another 50 steps. Every previously archived channel (21 in total) matched the independent continuation from the same checkpoint bit for bit over all 5242 samples. From 5.40072 to 5.45168 s every step converged in two iterations. The largest interface position residual norm was 3.2592 × 10⁻⁸ m and the largest relative residual was 7.7714 × 10⁻⁵. The carried relaxation factor ranged from 0.99999426 to 1. These are per-step coupling diagnostics. The benchmark tip-amplitude comparison uses the longer physical window. [Fifty measured steps, physical controls and matched channels](assets/aitken_interface_residual_50.json)
