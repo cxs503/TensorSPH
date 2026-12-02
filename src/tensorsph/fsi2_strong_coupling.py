@@ -393,7 +393,7 @@ def step_fsi2_strong(state: FSI2State, case: FSI2Case, dt: float,
 
     counters = {"injected": 0, "removed": 0}
     if case.open_boundaries:
-        counters = _apply_open_boundaries(state, case)
+        counters = _apply_open_boundaries(state, case, dt)
 
     stats = CouplingStats()
     fluid_pos = state.fluid_pos.clone()
@@ -582,7 +582,7 @@ def run_fsi2_strong(case: FSI2Case, n_steps: int,
         "raw_nodal_work_J_m": [], "applied_nodal_work_J_m": [],
         "body_drag_fit": [], "body_lift_fit": [],
         "drag_viscous": [], "lift_viscous": [],
-        "max_speed": [], "n_fluid": [], "coupling_iterations": [],
+        "max_speed": [], "n_fluid": [], "injected": [], "removed": [], "coupling_iterations": [],
         "coupling_residual": [], "coupling_residual_abs": [], "coupling_converged": [],
     }
     if tip_mode_weights is not None:

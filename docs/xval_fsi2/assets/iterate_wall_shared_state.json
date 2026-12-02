@@ -41,6 +41,19 @@
           1.0
         ]
       },
+      "particle_balance": {
+        "n_steps": 64,
+        "start_s": 13.103999999997685,
+        "end_s": 13.170559999997666,
+        "initial_particles": 2312,
+        "final_particles": 2308,
+        "minimum_particles": 2308,
+        "maximum_particles": 2312,
+        "count_change": -4,
+        "injected": 14,
+        "removed": 18,
+        "maximum_step_count_defect": 0
+      },
       "peak_speed_m_s": 0.5508446401869616,
       "tip_wall_exit": null,
       "terminal_tip_m": [
@@ -77,6 +90,19 @@
           0.9997561815687896,
           1.0
         ]
+      },
+      "particle_balance": {
+        "n_steps": 64,
+        "start_s": 13.103999999997685,
+        "end_s": 13.170559999997666,
+        "initial_particles": 2312,
+        "final_particles": 2308,
+        "minimum_particles": 2308,
+        "maximum_particles": 2312,
+        "count_change": -4,
+        "injected": 14,
+        "removed": 18,
+        "maximum_step_count_defect": 0
       },
       "peak_speed_m_s": 0.5508446401869616,
       "tip_wall_exit": null,

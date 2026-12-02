@@ -163,3 +163,31 @@ def test_ramped_startup_delivers_no_volume_at_t_zero():
     ramp = 0.5 * (1.0 - math.cos(math.pi * 0.5))
     assert abs(ramp - 0.5) < 1e-12
     assert 0.0 < float(state.inflow_deficit_rows.max()) < case.dx
+
+def test_open_inlet_ramp_and_velocity_use_all_configured_buffer_rows():
+    case = _case()
+    case.inlet_ramp_time = 2.
+    case.inlet_zone = 3.
+    state = initial_state(case)
+    assert torch.count_nonzero(state.fluid_vel) == 0
+    state.time = 1.
+    state.fluid_vel[:] = .07
+    _apply_open_boundaries(state, case, case.dt())
+    x, y = state.fluid_pos.T
+    zone = x < 3 * case.dx
+    assert bool(((x > 2 * case.dx) & zone).any())
+    torch.testing.assert_close(state.fluid_vel[zone, 0], .5 * _row_u(case, y[zone]))
+    assert torch.count_nonzero(state.fluid_vel[zone, 1]) == 0
+    assert torch.all(state.fluid_vel[~zone] == .07)
+
+
+def test_strong_substep_advances_the_row_clock_by_its_actual_duration():
+    from tensorsph.fsi2_strong_coupling import step_fsi2_strong
+
+    case = _case()
+    state = initial_state(case)
+    dt = .25 * case.dt()
+    row, _ = step_fsi2_strong(state, case, dt, interface_solver="aitken", max_iter=3)
+    assert row["injected"] == 0
+    torch.testing.assert_close(state.inflow_deficit_rows, _row_u(case, _rows(case)) * dt,
+                               atol=1e-15, rtol=1e-12)

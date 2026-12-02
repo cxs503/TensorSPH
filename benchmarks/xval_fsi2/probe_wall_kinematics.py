@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 from run_similarity_corrected import (
-    build_case, coupling_window, first_tip_wall_exit, interface_work_window, load_checkpoint,
+    build_case, coupling_window, first_tip_wall_exit, interface_work_window, load_checkpoint, particle_balance_window,
 )
 from tensorsph.fsi2_strong_coupling import run_fsi2_strong
 from tensorsph.fsi2_turek_hron import initial_state
@@ -42,10 +42,12 @@ def probe(path, steps):
             raise ValueError("accepted times differ")
         common = times
         # The restored state supplies the left endpoint of the first work increment.
-        work = interface_work_window({k: [start if k == "t" else 0.] + list(v)
-                                      for k, v in hist.items()}, 0)
+        endpoints = {"t": start, "n_fluid": len(initial.fluid_pos)}
+        series = {k: [endpoints.get(k, 0.)] + list(v) for k, v in hist.items()}
+        work = interface_work_window(series, 0)
         result["runs"].append(dict(iterate_wall_velocity=use_iterate, work=work,
             coupling=coupling_window(hist, 0, case.beam_length),
+            particle_balance=particle_balance_window(series, 0),
             peak_speed_m_s=float(np.max(hist["max_speed"])), tip_wall_exit=first_tip_wall_exit(hist, case),
             terminal_tip_m=[hist["tip_x"][-1], hist["tip_y"][-1]]))
     return result

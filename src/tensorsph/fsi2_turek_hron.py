@@ -485,16 +485,16 @@ def build_fluid_particles(case: FSI2Case, device) -> Tuple[torch.Tensor, torch.T
     return pos, mass
 
 
+def _inlet_profile(case: FSI2Case, y: torch.Tensor) -> torch.Tensor:
+    height = case.channel_height
+    return case.inlet_u_max * 4.0 * y * (height - y) / height**2
+
+
 def set_inlet_velocity(case: FSI2Case, pos: torch.Tensor) -> torch.Tensor:
-    """Parabolic inlet velocity profile: u(y) = U_max * 4 * y*(H-y) / H²."""
-    H = case.channel_height
-    u_max = case.inlet_u_max
+    """Steady parabolic velocity in the configured inlet buffer."""
     vel = torch.zeros_like(pos)
-    # Only set velocity for particles near the inlet (x < 2*dx)
-    near_inlet = pos[:, 0] < 2.0 * case.dx
-    y = pos[near_inlet, 1]
-    u = u_max * 4.0 * y * (H - y) / (H ** 2)
-    vel[near_inlet, 0] = u
+    near_inlet = pos[:, 0] < case.inlet_zone * case.dx
+    vel[near_inlet, 0] = _inlet_profile(case, pos[near_inlet, 1])
     return vel
 
 
@@ -1166,6 +1166,8 @@ def initial_state(case: FSI2Case) -> FSI2State:
     # Fluid
     pos, mass = build_fluid_particles(case, device)
     vel = set_inlet_velocity(case, pos)
+    if case.open_boundaries:
+        vel *= _inlet_ramp(case, 0.)
 
     # Walls
     wall_static = build_channel_walls(case, device)
@@ -1238,8 +1240,8 @@ def _apply_open_boundaries(state: "FSI2State", case: FSI2Case,
     be stalled by a single slow particle, and it injects the volume the inlet
     boundary condition actually delivers.
 
-    Particle count therefore stays within one lattice column of its initial
-    value; the exact count is logged in ``state.history``.
+    The fluid particle count changes by injected minus removed on each step.
+    The outlet flux depends on the computed particle motion.
     """
     dx = case.dx
     injected = removed = 0
@@ -1262,8 +1264,7 @@ def _apply_open_boundaries(state: "FSI2State", case: FSI2Case,
     if state.inflow_deficit_rows is None or state.inflow_deficit_rows.numel() != n_rows:
         state.inflow_deficit_rows = torch.zeros(n_rows, dtype=dtype, device=device)
     # local inlet speed of every row: u(y_j) = U_max 4 y (H - y) / H^2
-    H = case.channel_height
-    u_row = case.inlet_u_max * 4.0 * ys * (H - ys) / (H * H)
+    u_row = _inlet_profile(case, ys)
     state.inflow_deficit_rows += u_row * dt * _inlet_ramp(case, state.time)
     fired = state.inflow_deficit_rows >= dx
     if bool(fired.any()):
@@ -1278,7 +1279,8 @@ def _apply_open_boundaries(state: "FSI2State", case: FSI2Case,
             # keep the inlet row clear of the cylinder / beam footprint
             col = col[((col[:, 0] - cx) ** 2 + (col[:, 1] - cy) ** 2) > r ** 2]
             if col.shape[0]:
-                vel = set_inlet_velocity(case, col) * _inlet_ramp(case, state.time)
+                vel = torch.zeros_like(col)
+                vel[:, 0] = _inlet_profile(case, col[:, 1]) * _inlet_ramp(case, state.time)
                 mass = torch.full((col.shape[0],), di.lattice_mass_unit(case.fluid_config()),
                                   dtype=dtype, device=device)
                 state.fluid_pos = torch.cat((state.fluid_pos, col), dim=0)

@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from run_similarity_corrected import build_case, first_tip_wall_exit, interface_work_window
+from run_similarity_corrected import build_case, first_tip_wall_exit, interface_work_window, particle_balance_window
 
 
 def compare(left, right, through, *, vary="ramp_time"):
@@ -57,8 +57,10 @@ def compare(left, right, through, *, vary="ramp_time"):
                           meta.get("ae", 5600.), ramp)
         result["first_tip_wall_exit"] = first_tip_wall_exit(
             {"t": times, "tip_y": hist["tip_y"][:n]}, case)
+        prefix = {k: v[:n] for k, v in hist.items()}
+        result["particle_balance"] = particle_balance_window(prefix, 0)
         if vary == "iterate_wall_velocity":
-            result["work"] = interface_work_window({k: v[:n] for k, v in hist.items()}, 0)
+            result["work"] = interface_work_window(prefix, 0)
         runs.append(result)
     if runs[0][label] == runs[1][label]:
         raise ValueError(f"{vary} is identical")

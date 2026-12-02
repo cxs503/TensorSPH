@@ -1,0 +1,71 @@
+{
+  "matched_solver_settings": {
+    "dx": 0.02,
+    "c0": 5.0,
+    "ratio": 10.0,
+    "ae": 1400.0,
+    "solver": "aitken",
+    "u_mean": 0.2,
+    "max_iter": 6,
+    "tol": 0.001,
+    "iterate_wall_velocity": false
+  },
+  "requested_end_s": 12.0,
+  "start_s": 0.0010400000000000001,
+  "end_s": 11.999519999997995,
+  "samples": 11538,
+  "runs": [
+    {
+      "inlet_ramp_s": 1.0,
+      "tip_x": {
+        "min_m": -0.5827762236204492,
+        "max_m": 0.011741189692561327
+      },
+      "tip_y": {
+        "min_m": -0.3308321037632256,
+        "max_m": 0.33765340356027157
+      },
+      "peak_particle_speed_m_s": 3.9198535798324374,
+      "unconverged_steps": 8,
+      "first_tip_wall_exit": {
+        "time_s": 6.03719999999967,
+        "tip_height_m": -0.00027299071505063055,
+        "wall": "bottom"
+      },
+      "particle_balance": {
+        "n_steps": 11537,
+        "start_s": 0.0010400000000000001,
+        "end_s": 11.999519999997995,
+        "initial_particles": 2559,
+        "final_particles": 624,
+        "minimum_particles": 624,
+        "maximum_particles": 2675,
+        "count_change": -1935
+      }
+    },
+    {
+      "inlet_ramp_s": 10.0,
+      "tip_x": {
+        "min_m": -0.006994954710119572,
+        "max_m": 0.001957854783229851
+      },
+      "tip_y": {
+        "min_m": -0.047473240304391456,
+        "max_m": 0.031107523627335182
+      },
+      "peak_particle_speed_m_s": 1.1363775796302817,
+      "unconverged_steps": 0,
+      "first_tip_wall_exit": null,
+      "particle_balance": {
+        "n_steps": 11537,
+        "start_s": 0.0010400000000000001,
+        "end_s": 11.999519999997995,
+        "initial_particles": 2559,
+        "final_particles": 2395,
+        "minimum_particles": 2395,
+        "maximum_particles": 2620,
+        "count_change": -164
+      }
+    }
+  ]
+}

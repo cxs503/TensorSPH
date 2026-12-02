@@ -302,3 +302,16 @@ def test_iterate_wall_work_discrepancy_is_bounded_by_interface_residual():
         assert discrepancy <= bound + 1.e-15
         peak_work = max(peak_work, abs(row["wall_traction_work_J_m"]))
     assert peak_work > 1.e-12
+
+
+def test_particle_count_balance_excludes_left_endpoint_and_preserves_older_histories():
+    h = dict(t=[0., 1., 2., 3.], n_fluid=[9, 10, 11, 8],
+             injected=[np.nan, 5, 2, 1], removed=[np.nan, 4, 1, 4])
+    b = drv.particle_balance_window(h, 1)
+    assert b["injected"] == 3 and b["removed"] == 5
+    assert b["count_change"] == -2 and b["maximum_step_count_defect"] == 0
+    h["removed"][-1] += 1
+    assert drv.particle_balance_window(h, 1)["maximum_step_count_defect"] == 1
+    del h["injected"]
+    assert drv.particle_balance_window(h, 1)["count_change"] == -2
+    assert "maximum_step_count_defect" not in drv.particle_balance_window(h, 1)

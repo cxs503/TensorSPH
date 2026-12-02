@@ -237,6 +237,30 @@ def coupling_window(history, first, beam_length):
     return result
 
 
+def particle_balance_window(history, first):
+    """Count fluxes over complete steps bracketed by observed particle counts."""
+    times = history["t"][first:]
+    if len(times) < 2:
+        return {"n_steps": 0}
+    counts = np.asarray(history["n_fluid"][first:])
+    if not np.isfinite(counts).all():
+        return {"n_steps": 0, "reason": "missing fluid particle counts"}
+    result = dict(n_steps=len(counts)-1, start_s=float(times[0]), end_s=float(times[-1]),
+                  initial_particles=int(counts[0]), final_particles=int(counts[-1]),
+                  minimum_particles=int(counts.min()), maximum_particles=int(counts.max()),
+                  count_change=int(counts[-1]-counts[0]))
+    for key in ("injected", "removed"):
+        if len(history.get(key, ())) != len(history["t"]):
+            return result
+    injected = np.asarray(history["injected"][first+1:])
+    removed = np.asarray(history["removed"][first+1:])
+    if np.isfinite(injected).all() and np.isfinite(removed).all():
+        defect = np.diff(counts) - injected + removed
+        result.update(injected=int(injected.sum()), removed=int(removed.sum()),
+                      maximum_step_count_defect=int(np.max(np.abs(defect))))
+    return result
+
+
 def interface_work_window(history, first):
     """Sum complete accepted steps between the first and last tip samples."""
     times = history["t"]
@@ -487,6 +511,7 @@ def main() -> int:
         "forces": forces,
         "whole_body_forces": whole_body_force_window(hist, mask, case),
         "coupling_window": coupling_window(hist, int(np.searchsorted(t, t_start)), case.beam_length),
+        "particle_balance": particle_balance_window(hist, int(np.searchsorted(t, t_start))),
         "interface_work": interface_work_window(hist, int(np.searchsorted(t, t_start))),
         "tip_y_dominant_frequency_hz": f_tip,
         "tip_y_dominant_strouhal": (f_tip * case.cylinder_d / (args.u_mean * 1.0)
