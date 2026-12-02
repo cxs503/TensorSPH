@@ -182,6 +182,23 @@ def test_tip_scoring_requires_similar_physics_and_stationary_cycles():
         assert verdict["rows"] == []
 
 
+@pytest.mark.parametrize("height,wall", [(-.001, "bottom"), (.411, "top")])
+def test_tip_exit_before_stationary_window_invalidates_score(height, wall):
+    case = drv.build_case(.02, .2, 5., 10.)
+    t = np.arange(0., 25., .05)
+    y = .0806 * np.sin(2 * np.pi * t / 2.5)
+    y[1] = height - case.cylinder_y
+    hist = dict(t=t, tip_x=.01244 * np.sin(2 * np.pi * t / 2.5),
+                tip_y=y, max_speed=np.ones_like(t))
+    gate = drv.tip_comparison(hist, drv.window_stats(hist, 2.), case,
+                              similarity_report(case), False)
+    assert gate["status"] == "withheld"
+    event = gate["first_tip_wall_exit"]
+    assert event["time_s"] == t[1] and event["wall"] == wall
+    assert event["tip_height_m"] == pytest.approx(height)
+    assert gate["reasons"] == ["beam-tip centreline left the channel during integration"]
+
+
 def test_body_coefficients_sum_synchronous_tractions_before_taking_ranges():
     case = drv.build_case(0.02, 0.2, 5., 1.)
     h = {"body_drag_fit": [100, 5, 1], "drag_viscous": [0, -3, 1],

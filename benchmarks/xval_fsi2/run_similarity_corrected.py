@@ -92,6 +92,17 @@ def window_stats(series: dict, t_start: float) -> dict:
     }
 
 
+def first_tip_wall_exit(hist, case):
+    """First accepted beam-tip centreline position outside the physical channel."""
+    y = case.cylinder_y + np.asarray(hist["tip_y"], dtype=float)
+    outside = np.flatnonzero((y < 0.) | (y > case.channel_height))
+    if len(outside):
+        i = int(outside[0])
+        return {"time_s": float(hist["t"][i]), "tip_height_m": float(y[i]),
+                "wall": "bottom" if y[i] < 0. else "top"}
+    return None
+
+
 def tip_comparison(hist, stats, case, similarity, aborted):
     """Qualify the actual tip window before computing its reference errors."""
     t = np.asarray(hist["t"], dtype=float)
@@ -113,8 +124,11 @@ def tip_comparison(hist, stats, case, similarity, aborted):
         values = np.asarray(hist[field], dtype=float)[first:]
         if not np.all(np.isfinite(values) & (np.abs(values) <= limit)):
             reasons.append(f"{field} outside finite physical range")
+    exit_event = first_tip_wall_exit(hist, case)
+    if exit_event:
+        reasons.append("beam-tip centreline left the channel during integration")
     if reasons:
-        return {"status": "withheld", "reasons": reasons, "periodicity": cycles,
+        return {"first_tip_wall_exit": exit_event, "status": "withheld", "reasons": reasons, "periodicity": cycles,
                 "rows": [], "passed_15": False, "passed_3": False, "worst_rel_error": None}
     return {**compare_to_benchmark(stats), "status": "scored", "periodicity": cycles}
 
