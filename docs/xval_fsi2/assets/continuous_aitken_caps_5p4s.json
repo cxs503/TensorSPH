@@ -1,0 +1,92 @@
+{
+  "case": {
+    "dx": 0.02,
+    "dt": 0.0010400000000000001,
+    "c0": 5.0,
+    "u_mean": 0.2,
+    "u_max_inlet": 0.30000000000000004,
+    "viscosity": 0.2,
+    "Re": 100.0,
+    "Ae": 5600.0,
+    "beam_E": 224000.00000000003,
+    "beam_rho": 1000.0,
+    "beam_length": 0.35,
+    "beam_thickness": 0.02,
+    "rho_s_over_rho_f": 1.0,
+    "n_beam_nodes": 18,
+    "ramp_time": 1.0,
+    "beam_f1_hz": 0.39472650782658075,
+    "beam_period_s": 2.5333996581738063
+  },
+  "solver": "aitken",
+  "relative_tolerance": 0.001,
+  "steps": 5192,
+  "checkpoint_interval_steps": 200,
+  "runs": {
+    "3": {
+      "n_samples": 385,
+      "start_s": 5.000319999999961,
+      "end_s": 5.399679999999849,
+      "iteration_counts": {
+        "2": 385
+      },
+      "unconverged_steps": 0,
+      "max_relative_residual": 0.0004946209283695074,
+      "tip_x": 0.0013543340110566682,
+      "tip_y": 0.013434364332699594,
+      "max_speed": 0.5527882459817975,
+      "max_iter": 3,
+      "restored_steps": 800,
+      "interface_work": {
+        "n_steps": 384,
+        "start_s": 5.000319999999961,
+        "end_s": 5.399679999999849,
+        "face_virtual_work_J_m": -0.0015751057355291797,
+        "wall_traction_work_J_m": -0.0016326102900464346,
+        "raw_nodal_work_J_m": -0.0015751057355291808,
+        "applied_nodal_work_J_m": -0.0015751057355291808,
+        "max_transfer_error_J_m": 5.878408653944844e-19,
+        "wall_motion_difference_J_m": 5.7504554517255095e-05,
+        "load_relaxation_difference_J_m": 0.0,
+        "absolute_step_work_difference_J_m": 0.0002126583842056759
+      }
+    },
+    "6": {
+      "n_samples": 385,
+      "start_s": 5.000319999999961,
+      "end_s": 5.399679999999849,
+      "iteration_counts": {
+        "2": 385
+      },
+      "unconverged_steps": 0,
+      "max_relative_residual": 0.0006661453934267998,
+      "tip_x": 0.0018648209438985042,
+      "tip_y": 0.014672149990293454,
+      "max_speed": 0.5596426814528964,
+      "max_iter": 6,
+      "restored_steps": 0,
+      "interface_work": {
+        "n_steps": 384,
+        "start_s": 5.000319999999961,
+        "end_s": 5.399679999999849,
+        "face_virtual_work_J_m": -0.0050760452498074485,
+        "wall_traction_work_J_m": -0.005692025813485278,
+        "raw_nodal_work_J_m": -0.0050760452498074485,
+        "applied_nodal_work_J_m": -0.0050760452498074485,
+        "max_transfer_error_J_m": 2.710505431213761e-20,
+        "wall_motion_difference_J_m": 0.0006159805636778296,
+        "load_relaxation_difference_J_m": 0.0,
+        "absolute_step_work_difference_J_m": 0.0014667328948490767
+      }
+    }
+  },
+  "first_differing_step": {
+    "coupling_iterations": 2930,
+    "coupling_residual": 2930,
+    "coupling_converged": 2930,
+    "tip_x": 2930,
+    "tip_y": 2930,
+    "max_speed": 2931,
+    "n_fluid": null
+  }
+}
