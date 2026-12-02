@@ -133,3 +133,10 @@ def test_canonical_cosine_ramp_matches_kratos_at_rescaled_convective_times():
     for speed in (1., .2):
         case = similarity_corrected_case(U_mean=speed)
         np.testing.assert_allclose([_inlet_ramp(case, t/speed) for t in times], expected, atol=1.e-15)
+
+def test_upcrossing_interpolates_irregular_samples_and_excludes_level_touches():
+    t = [0., .2, .35, .7, .9, 1.6, 1.9, 2.4, 3.1, 4.]
+    y = [-1., 0., 0., -1., 1., -1., 0., 0., 1., 0.]
+    np.testing.assert_allclose(ref.upcrossing_times(t, y, 0.), [.8, 1.9])
+    with pytest.raises(ValueError, match="increasing"):
+        ref.upcrossing_times([.1, .1], [-1., 1.], 0.)

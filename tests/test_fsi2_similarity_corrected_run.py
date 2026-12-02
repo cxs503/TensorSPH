@@ -245,3 +245,22 @@ def test_complete_bending_basis_accounts_for_all_transverse_load_work():
     np.testing.assert_allclose(np.sum(work, axis=0), h["transverse_load_work_J_m"], rtol=1e-12, atol=1e-22)
     np.testing.assert_allclose(np.add(h["axial_load_work_J_m"], h["transverse_load_work_J_m"]),
                                h["applied_nodal_work_J_m"], rtol=1e-12, atol=1e-22)
+
+def test_tip_frequency_uses_complete_cycles_and_scales_axes_independently():
+    # Deliberately nonuniform times. A two-tone test checks x and y separately.
+    t = np.arange(0., 24., .019)
+    t += .002 * np.sin(t*11.)
+    case = drv.build_case(.02, .2, 5., 10.)
+    y = .0806 * np.sin(2*np.pi*.4*t)
+    x = .01244 * np.sin(2*np.pi*.76*t + .13)
+    hist = {"t": t, "tip_x": x, "tip_y": y}
+    window = drv.tip_frequency_window(hist, 0, case, {"status": "scored"})
+    for axis, expected in (("tip_x", .76), ("tip_y", .4)):
+        assert window[axis]["status"] == "scored"
+        assert window[axis]["reference_hz"] == pytest.approx(expected)
+        assert window[axis]["measured_hz"] == pytest.approx(expected, abs=3.e-6)
+        assert abs(window[axis]["relative_error"]) < 1.e-5
+    rejected = drv.tip_frequency_window(hist, 0, case, {"status": "withheld"})
+    assert rejected["tip_x"]["relative_error"] is None
+    short = drv.tip_frequency_window(hist, np.searchsorted(t, 22.), case, {"status": "scored"})
+    assert short["tip_y"]["status"] == "withheld"

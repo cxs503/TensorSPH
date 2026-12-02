@@ -423,7 +423,7 @@ def reference_period(run: str = "0", *, u_mean: float = 1.0) -> Dict[str, float]
     cross-checked by zero crossings of the detrended signal, so the number is
     measured from data, not quoted from the paper.
     """
-    from .fsi2_reference import load_tip_series
+    from .fsi2_reference import load_tip_series, upcrossing_times
 
     n, pos = load_tip_series(run)
     if not np.isfinite(u_mean) or u_mean <= 0:
@@ -438,9 +438,8 @@ def reference_period(run: str = "0", *, u_mean: float = 1.0) -> Dict[str, float]
     f_peak = float(freqs[1 + int(np.argmax(spec[1:]))])
     # Consecutive upward crossings delimit one full cycle. Interpolate
     # within each sample interval before averaging the elapsed times.
-    lo = np.flatnonzero((y[:-1] < 0.0) & (y[1:] >= 0.0))
-    crossing_times = (lo - y[lo] / (y[lo + 1] - y[lo])) * dt_out
-    period_zc = float(np.mean(np.diff(crossing_times))) if lo.size >= 2 else float("nan")
+    crossing_times = upcrossing_times(np.arange(n) * dt_out, y, 0.)
+    period_zc = float(np.mean(np.diff(crossing_times))) if crossing_times.size >= 2 else float("nan")
     period_fft = 1.0 / f_peak if f_peak > 0 else float("inf")
     period_used = float(max(period_fft, period_zc))
     return {

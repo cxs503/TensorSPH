@@ -51,7 +51,26 @@
     ],
     "min_m": -0.08001791790422305,
     "max_m": 0.08366805096452169,
-    "half_range_m": 0.08184298443437238
+    "half_range_m": 0.08184298443437238,
+    "upward": {
+      "crossing_level_m": 0.0018250665301493205,
+      "times_s": [
+        34.1817351000803,
+        34.69855540623619
+      ],
+      "frequency_hz": 1.9349084935110419,
+      "relative_error": -0.03254575324447906
+    },
+    "downward": {
+      "crossing_level_m": 0.0018250665301493205,
+      "times_s": [
+        34.439870641094416,
+        34.95690147105389
+      ],
+      "frequency_hz": 1.934120640501037,
+      "relative_error": -0.03293967974948153
+    }
   },
-  "source_inlet_ramp_s": 2.0
+  "source_inlet_ramp_s": 2.0,
+  "source_axial_frequency_hz": 3.8
 }

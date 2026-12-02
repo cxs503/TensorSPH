@@ -149,5 +149,29 @@
       "rms_fluctuation_m": 0.05190252924363761,
       "tip_variance_fraction": 0.03844538302945701
     }
+  },
+  "tip_frequency_window": {
+    "tip_x": {
+      "reference_hz": 0.76,
+      "complete_cycles": 174,
+      "measured_hz": 30.343488702558467,
+      "relative_error": null,
+      "status": "withheld",
+      "crossing_level_m": -0.35391454032498426,
+      "first_upcrossing_s": 9.187771002421796,
+      "last_upcrossing_s": 14.922114923967273,
+      "autocorrelation_frequency_hz": 4.831851565521265
+    },
+    "tip_y": {
+      "reference_hz": 0.4,
+      "complete_cycles": 227,
+      "measured_hz": 25.85331238373905,
+      "relative_error": null,
+      "status": "withheld",
+      "crossing_level_m": 0.0014968958429205648,
+      "first_upcrossing_s": 6.216530379435967,
+      "last_upcrossing_s": 14.9968366175943,
+      "autocorrelation_frequency_hz": 4.807692307693658
+    }
   }
 }

@@ -44,6 +44,8 @@ __all__ = [
     "REFERENCE_DIR",
     "LENGTH_SCALE",
     "BENCHMARK_TIP",
+    "BENCHMARK_TIP_FREQUENCIES_HZ",
+    "upcrossing_times",
     "BENCHMARK_FORCES",
     "OSS_VISCOUS_FORCE_SCALED",
     "parse_tip_series",
@@ -78,6 +80,9 @@ BENCHMARK_TIP: Dict[str, float] = {
     "tip_x_amplitude": 12.44e-3,
     "tip_y_amplitude": 80.6e-3,
 }
+
+#: Axial and transverse tip frequencies in the dimensional case at U_mean = 1 m/s.
+BENCHMARK_TIP_FREQUENCIES_HZ = {"tip_x": 3.8, "tip_y": 2.0}
 
 #: Dimensional force per depth divided by 0.5 rho U_mean² D = 50 N/m.
 BENCHMARK_FORCES: Dict[str, float] = {
@@ -297,6 +302,21 @@ def compare_body_forces(summary: Dict[str, float],
 # --------------------------------------------------------------------------- #
 # acceptance gate
 # --------------------------------------------------------------------------- #
+def upcrossing_times(times, values, level):
+    """Interpolate upward crossings of a level in a finite, ordered series."""
+    t = np.asarray(times, dtype=float)
+    y = np.asarray(values, dtype=float)
+    if t.ndim != 1 or t.shape != y.shape or not np.isfinite(level):
+        raise ValueError("a scalar level and matching time and value series are required")
+    if not (np.isfinite(t).all() and np.isfinite(y).all() and (np.diff(t) > 0.).all()):
+        raise ValueError("crossings require finite samples with strictly increasing times")
+    # A plateau counts once at first contact only if the signal emerges above it.
+    off_level = np.flatnonzero(y != level)
+    before, after = off_level[:-1], off_level[1:]
+    i = before[(y[before] < level) & (y[after] > level)]
+    return t[i] + (level - y[i]) * (t[i+1] - t[i]) / (y[i+1] - y[i])
+
+
 def compare_to_benchmark(
     summary: Dict[str, float],
     reference: Optional[Dict[str, float]] = None,

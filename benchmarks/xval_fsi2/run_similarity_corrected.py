@@ -28,7 +28,8 @@ sys.path.insert(0, str(HERE))
 
 from verdict_body_force_transient import periods_in_window, viv_period_band, BLOWUP_MACH_LIMIT, TIP_EXCURSION_LIMIT
 from tensorsph.fsi2_parameter_gate import MIN_CYCLES_AMPLITUDE
-from tensorsph.fsi2_reference import BENCHMARK_TIP, compare_to_benchmark, summarise_body_forces  # noqa: E402
+from tensorsph.fsi2_reference import (BENCHMARK_FLUID, BENCHMARK_TIP, BENCHMARK_TIP_FREQUENCIES_HZ,
+                                     compare_to_benchmark, summarise_body_forces, upcrossing_times)
 from tensorsph.fsi2_similarity import (  # noqa: E402
     BENCHMARK_FSI2, similarity_corrected_case, similarity_report,
 )
@@ -116,6 +117,35 @@ def tip_comparison(hist, stats, case, similarity, aborted):
         return {"status": "withheld", "reasons": reasons, "periodicity": cycles,
                 "rows": [], "passed_15": False, "passed_3": False, "worst_rel_error": None}
     return {**compare_to_benchmark(stats), "status": "scored", "periodicity": cycles}
+
+
+def tip_frequency_window(hist, first, case, gate):
+    """Score complete cycles only in a physically admitted, stationary window."""
+    t = np.asarray(hist["t"], dtype=float)[first:]
+    scale = (case.inlet_u_mean()/case.cylinder_d) / (BENCHMARK_FLUID["u_mean"]/BENCHMARK_FLUID["D"])
+    result = {}
+    for axis, frequency in BENCHMARK_TIP_FREQUENCIES_HZ.items():
+        reference = frequency * scale
+        row = {"reference_hz": reference, "complete_cycles": 0, "measured_hz": None,
+               "relative_error": None, "status": "withheld"}
+        result[axis] = row
+        signal = np.asarray(hist[axis], dtype=float)[first:]
+        if len(t) < 2 or not np.isfinite(signal).all():
+            continue
+        level = .5 * (float(signal.min()) + float(signal.max()))
+        crossings = upcrossing_times(t, signal, level)
+        cycles = max(0, len(crossings)-1)
+        row.update(complete_cycles=cycles, crossing_level_m=level)
+        if len(crossings):
+            row.update(first_upcrossing_s=float(crossings[0]), last_upcrossing_s=float(crossings[-1]))
+        if cycles:
+            row["measured_hz"] = cycles / float(crossings[-1] - crossings[0])
+        periodicity = periods_in_window(t, signal, 0)
+        period = periodicity["period_s"]
+        row["autocorrelation_frequency_hz"] = 1./period if period else None
+        if gate["status"] == "scored" and cycles >= MIN_CYCLES_AMPLITUDE and periodicity["amplitude_stationary"]:
+            row.update(status="scored", relative_error=row["measured_hz"]/reference - 1.)
+    return result
 
 
 def whole_body_force_window(hist, mask, case):
@@ -433,6 +463,7 @@ def main() -> int:
         },
         "window": stats,
         "gate": gate,
+        "tip_frequency_window": tip_frequency_window(hist, int(np.searchsorted(t, t_start)), case, gate),
         "forces": forces,
         "whole_body_forces": whole_body_force_window(hist, mask, case),
         "coupling_window": coupling_window(hist, int(np.searchsorted(t, t_start)), case.beam_length),
