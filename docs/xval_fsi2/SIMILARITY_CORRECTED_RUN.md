@@ -217,3 +217,17 @@ The strong solver now retains the last relaxation factor on its state and writes
 Both runs started from the same initial state at dx = 0.02 m, with otherwise identical settings and no restart through 5.39968 s. In the 385 samples starting at 5.00032 s, increasing the maximum number of iterations from three to six reduced peak particle speed from 4.417 to 0.620 m/s and peak absolute axial displacement from 208.845 to 3.976 mm. Two steps missed the coupling tolerance at cap three and all steps met it at cap six. Neither run crossed the 5 m/s sound-speed threshold during these 5.4 s. The earlier 100-step-cadence run crossed it at 5.06584 s. [Three-iteration histories](assets/similarity_corrected_dx002-iter3-onset.npz)
 
 Continuing the six-iteration trajectory to 15 s with the former checkpoint behavior gave a peak speed of 0.769 m/s in the 5–15 s window. Its transverse half-range was 41.343 mm and the second-half/first-half amplitude ratio was 1.062. Its autocorrelation period was 0.386 s against the expected 1.667–3.846 s band, so the amplitude score remains withheld. These records precede the cadence fix. [Full run and verdict](assets/similarity_corrected_dx002-iter6-15s.json) · [Accepted histories](assets/similarity_corrected_dx002-iter6-15s.npz)
+
+### Three-iteration cap with continuous Aitken relaxation
+
+Compare the former and corrected accelerators at the same 5,192 times, using the same physical inputs, three-iteration cap, relative tolerance 0.001 and 200-step output interval. The corrected job recovered its saved relaxation factor and particle state at step 800. Both histories contain the initial 800 samples. Tip displacement, peak speed and coupling residual first differ at step 201, the first step after the initial chunk. Particle counts first differ at step 1967.
+
+| Quantity over 5.00032–5.39968 s (385 samples) | Former reset | Continuous relaxation |
+|---|---:|---:|
+| Peak particle speed (m/s) | 4.41681 | 0.55279 |
+| Maximum absolute axial tip displacement (mm) | 208.845 | 1.354 |
+| Maximum absolute transverse tip displacement (mm) | 133.035 | 13.434 |
+| Steps outside the coupling tolerance | 2 | 0 |
+| Largest relative coupling residual | 0.007261 | 0.000495 |
+
+The corrected three-iteration run meets the inner coupling tolerance throughout the measured window. Estimating the benchmark oscillation period requires a longer trajectory. Reproduce with `PYTHONPATH=src python benchmarks/xval_fsi2/run_similarity_corrected.py --dx .02 --solver aitken --max-iter 3 --t-end 5.4 --t-measure-start 5 --ckpt-every 200 --ckpt /tmp/fsi2-cap3.pt --tag fixed-iter3-onset`. [Corrected run controls](assets/similarity_corrected_fixed-iter3-onset.json) · [Corrected histories](assets/similarity_corrected_fixed-iter3-onset.npz) · [Former histories](assets/similarity_corrected_dx002-iter3-onset.npz)
