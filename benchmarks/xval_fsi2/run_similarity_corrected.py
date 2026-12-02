@@ -280,6 +280,7 @@ def load_checkpoint(path: Path, state):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--beam-modes", action="store_true", help="record first and second dry bending-mode contributions to tip y")
     ap.add_argument("--dx", type=float, default=0.02)
     ap.add_argument("--t-end", type=float, default=10.0)
     ap.add_argument("--t-measure-start", type=float, default=None,
@@ -337,6 +338,10 @@ def main() -> int:
             raise SystemExit(f"checkpoint/case mismatch on {bad}")
         print(f"[resume] t={state.time:.4f} s, {len(hist['t'])} samples", flush=True)
 
+    weights = None
+    if args.beam_modes:
+        from tensorsph.fsi2_modal import transverse_tip_projection
+        frequencies, weights = transverse_tip_projection(case)
     t0 = time.time()
     restored_steps = len(hist["t"])
     done = restored_steps
@@ -347,7 +352,9 @@ def main() -> int:
         n = min(args.ckpt_every, n_steps - done)
         state, chunk = run_fsi2_strong(
             case, n, interface_solver=args.solver,
-            max_iter=args.max_iter, tol=args.tol, state=state, stop_on_abort=True)
+            max_iter=args.max_iter, tol=args.tol, state=state, stop_on_abort=True, tip_mode_weights=weights)
+        for k in hist.keys() - chunk["history"].keys():
+            hist[k].extend([float("nan")] * int(chunk["n_steps"]))
         for k in chunk["history"]:
             if k not in hist:
                 hist[k] = [float("nan")] * done
@@ -428,11 +435,13 @@ def main() -> int:
                                     if math.isfinite(f_tip) else float("nan")),
     }
 
+    if weights is not None:
+        payload["dry_bending_frequencies_hz"] = frequencies.tolist()
     os.makedirs(args.out_dir, exist_ok=True)
     base = Path(args.out_dir) / f"similarity_corrected_{tag}"
-    with open(base.with_suffix(".json"), "w") as fh:
+    with open(base.parent / (base.name + ".json"), "w") as fh:
         json.dump(payload, fh, indent=2)
-    with open(base.with_suffix(".csv"), "w", newline="") as fh:
+    with open(base.parent / (base.name + ".csv"), "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["t", "tip_x", "tip_y", "drag", "lift", "max_speed",
                     "coupling_iterations", "coupling_residual"])
@@ -441,7 +450,7 @@ def main() -> int:
                         hist["drag"][i], hist["lift"][i], hist["max_speed"][i],
                         hist["coupling_iterations"][i], hist["coupling_residual"][i]])
     np.savez_compressed(
-        base.with_suffix(".npz"),
+        base.parent / (base.name + ".npz"),
         **{k: np.asarray(v, dtype=float) for k, v in hist.items()})
 
     print(json.dumps({k: payload[k] for k in

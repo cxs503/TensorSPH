@@ -44,6 +44,7 @@ from .fsi2_beam_modes import cantilever_frequency_hz
 __all__ = [
     "discrete_modes",
     "modal_ladder",
+    "transverse_tip_projection",
     "free_decay_period",
     "modal_summary",
 ]
@@ -56,8 +57,7 @@ def _free_mass_vector(case) -> "torch.Tensor":
     return np.repeat(m[1:], 2)  # node 0 clamped; interleaved (x, y) per node
 
 
-def discrete_modes(case, n_modes: int = 4) -> dict:
-    """Linearised modal frequencies [Hz] of the shipped discrete rod."""
+def _mass_normalized_stiffness(case):
     from .fsi2_turek_hron import beam_energy, beam_initial_nodes
 
     nodes = beam_initial_nodes(case, torch.device("cpu")).reshape(-1)
@@ -71,13 +71,34 @@ def discrete_modes(case, n_modes: int = 4) -> dict:
         raise ValueError("hessian/mass shape mismatch")
     # Symmetric whitening: eigenvalues of M^-1/2 H M^-1/2 are omega^2.
     a = h / np.sqrt(np.outer(m, m))
-    lam = np.linalg.eigvalsh(0.5 * (a + a.T))
-    lam = np.clip(lam, 0.0, None)
-    order = np.argsort(lam)
-    lam = lam[order]
-    freqs = np.sqrt(lam) / (2.0 * math.pi)
-    modes = torch.tensor(np.linalg.eigh(0.5 * (a + a.T))[1][:, order],
-                         dtype=torch.float64)
+    return 0.5 * (a + a.T), m
+
+
+def transverse_tip_projection(case, n_modes: int = 2):
+    """Dry bending frequencies and mass-weighted rows mapping nodal y to tip motion.
+
+    The straight rod separates into axial and transverse linear subspaces.
+    For whitened mode v the physical tip contribution to a displacement y is
+    v_tip / sqrt(m_tip) times the inner product of v and sqrt(M) y.
+    The clamped node is excluded from the returned rows.
+    """
+    stiffness, mass = _mass_normalized_stiffness(case)
+    transverse_mass = mass[1::2]
+    if not 1 <= n_modes <= len(transverse_mass):
+        raise ValueError("requested bending modes must fit the free transverse degrees of freedom")
+    values, shapes = np.linalg.eigh(stiffness[1::2, 1::2])
+    shapes = shapes[:, :n_modes]
+    frequencies = np.sqrt(values[:n_modes].clip(min=0.)) / (2 * math.pi)
+    weights = shapes.T * shapes[-1, :, None] * np.sqrt(transverse_mass / transverse_mass[-1])
+    return frequencies, torch.from_numpy(weights)
+
+
+def discrete_modes(case, n_modes: int = 4) -> dict:
+    """Linearised modal frequencies [Hz] of the shipped discrete rod."""
+    stiffness, m = _mass_normalized_stiffness(case)
+    values, vectors = np.linalg.eigh(stiffness)
+    freqs = np.sqrt(values.clip(min=0.)) / (2.0 * math.pi)
+    modes = torch.from_numpy(vectors)
     return {
         "n_nodes": int(case.n_beam_nodes),
         "n_dof": int(m.size),

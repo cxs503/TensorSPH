@@ -32,6 +32,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -183,3 +184,11 @@ def test_archived_runs_stay_inadmissible_under_the_new_yardstick():
         assert period / period_struct < 0.5, (name, period, period_struct)
         checked += 1
     assert checked == 2, "archived verdict artefacts missing"
+
+def test_transverse_mode_contributions_recover_arbitrary_tip_displacement():
+    case = FSI2Case(n_beam_nodes=18)
+    frequencies, weights = fsi2_modal.transverse_tip_projection(case, case.n_beam_nodes - 1)
+    unconstrained = torch.linspace(-.02, .04, case.n_beam_nodes - 1, dtype=weights.dtype)
+    assert float((weights @ unconstrained).sum()) == pytest.approx(float(unconstrained[-1]), abs=1.e-14)
+    modes = fsi2_modal.discrete_modes(case, n_modes=2)
+    np.testing.assert_allclose(frequencies[:2], modes["frequencies_hz"], rtol=1.e-7)

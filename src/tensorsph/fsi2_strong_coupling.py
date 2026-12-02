@@ -569,7 +569,7 @@ def run_fsi2_strong(case: FSI2Case, n_steps: int,
                     wall_impedance: bool = False,
                     wall_velocity_from_iterate: bool = False,
                     state: Optional[FSI2State] = None,
-                    stop_on_abort: bool = True):
+                    stop_on_abort: bool = True, tip_mode_weights: Optional[torch.Tensor] = None):
     """Integrate ``n_steps`` with strong coupling; return state + time history."""
     if state is None:
         state = initial_state(case)
@@ -584,6 +584,12 @@ def run_fsi2_strong(case: FSI2Case, n_steps: int,
         "max_speed": [], "n_fluid": [], "coupling_iterations": [],
         "coupling_residual": [], "coupling_residual_abs": [], "coupling_converged": [],
     }
+    if tip_mode_weights is not None:
+        if tip_mode_weights.ndim != 2 or tip_mode_weights.shape[1] != case.n_beam_nodes - 1:
+            raise ValueError("tip mode weights must span the free beam nodes")
+        tip_mode_weights = tip_mode_weights.to(state.beam_nodes)
+        channels = [f"tip_y_mode_{k+1}_m" for k in range(tip_mode_weights.shape[0])]
+        hist.update({key: [] for key in channels})
     aborted = False
     accel, _ = _make_accelerator(interface_solver)
     if isinstance(accel, AitkenRelaxation):
@@ -599,6 +605,9 @@ def run_fsi2_strong(case: FSI2Case, n_steps: int,
         state.aitken_omega = accel.omega if isinstance(accel, AitkenRelaxation) else None
         if isinstance(accel, AitkenRelaxation):
             row["aitken_omega"] = accel.omega
+        if tip_mode_weights is not None:
+            displacement = state.beam_nodes[1:, 1] - case.cylinder_y
+            row.update(zip(channels, (tip_mode_weights @ displacement).tolist()))
         for key in hist:
             hist[key].append(float(row[key]))
         if stats.aborted:
