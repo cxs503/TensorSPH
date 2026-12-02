@@ -54,6 +54,7 @@ from .fsi2_turek_hron import (
     FSI2Case,
     FSI2State,
     _apply_open_boundaries,
+    _fluid_rhs,
     beam_advance,
     beam_boundary_geometry,
     beam_nodal_mass,
@@ -308,8 +309,7 @@ def _fluid_load(state: FSI2State, case: FSI2Case, dt: float,
 
     all_pos = torch.cat((fluid_pos, wall), dim=0)
     pairs = cell_linked_pairs(all_pos, 2.0 * case.h())
-    rho, pressure, acc = di.rhs(fluid_pos, fluid_vel, fluid_mass, cfg,
-                                pairs=pairs, wall=wall, dt=dt, wall_vel=wall_vel)
+    rho, pressure, acc = _fluid_rhs(case, fluid_pos, fluid_vel, fluid_mass, cfg, pairs, wall, dt, wall_vel)
 
     p_wall, w_sum = boundary_pressure_from_fluid(
         fluid_pos, pressure, wall, wall_start, pairs, case.h(),

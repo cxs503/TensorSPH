@@ -180,6 +180,8 @@ class FSI2Case:
 
     device: str = "cpu"
 
+    reflected_outlet: bool = False  # zero-gradient fluid extension at the open exit
+
     # -- derived --------------------------------------------------------- #
 
     def h(self) -> float:
@@ -252,6 +254,8 @@ class FSI2Case:
         return n
 
     def validate(self) -> None:
+        if self.reflected_outlet and not self.open_boundaries:
+            raise ValueError("reflected outlet requires an open channel")
         if self.dx <= 0:
             raise ValueError("dx must be positive")
         if self.cylinder_d <= 0:
@@ -320,6 +324,8 @@ def build_channel_walls(case: FSI2Case, device) -> torch.Tensor:
         parts.append(torch.stack((xs, torch.full_like(xs, -off)), dim=-1))
         # top wall
         parts.append(torch.stack((xs, torch.full_like(xs, case.channel_height + off)), dim=-1))
+    if case.reflected_outlet:
+        return torch.cat(parts, dim=0)
     # outlet wall (right side)
     ys = torch.arange(0, case.channel_height, dx, dtype=torch.float64, device=device) + 0.5 * dx
     for k in range(1, wall_layers + 1):
@@ -1300,6 +1306,22 @@ def _apply_open_boundaries(state: "FSI2State", case: FSI2Case,
     return {"injected": injected, "removed": removed}
 
 
+def _fluid_rhs(case, pos, vel, mass, cfg, pairs, wall, dt, wall_vel):
+    """Evaluate the physical particles, optionally completing outlet support with fluid images."""
+    if not case.reflected_outlet:
+        return di.rhs(pos, vel, mass, cfg, pairs=pairs, wall=wall, dt=dt, wall_vel=wall_vel)
+    length = case.channel_length
+    # Images within one support radius influence physical particles. Their own
+    # summation density requires source particles up to two support radii away.
+    near = (pos[:, 0] < length) & (pos[:, 0] >= length - 4 * case.h())
+    image = pos[near].clone()
+    image[:, 0] = 2 * length - image[:, 0]
+    rho, pressure, acceleration = di.rhs(
+        torch.cat((pos, image)), torch.cat((vel, vel[near])), torch.cat((mass, mass[near])),
+        cfg, wall=wall, dt=dt, wall_vel=wall_vel)
+    return rho[:len(pos)], pressure[:len(pos)], acceleration[:len(pos)]
+
+
 def step_fsi2(state: FSI2State, case: FSI2Case, dt: float) -> Dict[str, float]:
     """Advance the coupled FSI2 system by one step."""
     cfg = case.fluid_config()
@@ -1332,9 +1354,8 @@ def step_fsi2(state: FSI2State, case: FSI2Case, dt: float) -> Dict[str, float]:
 
     all_pos = torch.cat((state.fluid_pos, wall), dim=0)
     pairs = cell_linked_pairs(all_pos, 2.0 * case.h())
-    rho, pressure, acc = di.rhs(state.fluid_pos, state.fluid_vel, state.fluid_mass,
-                                cfg, pairs=pairs, wall=wall, dt=dt,
-                                wall_vel=wall_vel)
+    rho, pressure, acc = _fluid_rhs(case, state.fluid_pos, state.fluid_vel, state.fluid_mass,
+                                      cfg, pairs, wall, dt, wall_vel)
 
     # Force on the beam from the fluid: each face carries its own normal
     p_wall, w_sum = boundary_pressure_from_fluid(

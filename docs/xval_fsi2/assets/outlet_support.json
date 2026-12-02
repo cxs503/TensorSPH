@@ -1,0 +1,77 @@
+{
+  "time_s": 13.103999999997685,
+  "settings": {
+    "dx": 0.02,
+    "c0": 5.0,
+    "ratio": 10.0,
+    "ae": 1400.0,
+    "ramp_time": 10.0,
+    "solver": "aitken",
+    "u_mean": 0.2,
+    "max_iter": 6,
+    "tol": 0.001
+  },
+  "reference_density_kg_m3": 1000.0,
+  "plug": {
+    "particles": 30,
+    "kernel_radius_m": 0.052000000000000005,
+    "mean_axial_velocity_m_s": 0.2,
+    "methods": {
+      "stationary_end_rows": {
+        "rho_mean_kg_m3": 941.8690926047628,
+        "rms_density_difference_from_rho0_kg_m3": 95.33970929449632,
+        "pressure_rms_Pa": 0.0,
+        "axial_acceleration_mean_m_s2": 0.0,
+        "axial_acceleration_rms_m_s2": 0.0,
+        "rms_change_from_stationary_rows_m_s2": 0.0
+      },
+      "truncated": {
+        "rho_mean_kg_m3": 917.9003483084265,
+        "rms_density_difference_from_rho0_kg_m3": 136.78957924701947,
+        "pressure_rms_Pa": 0.0,
+        "axial_acceleration_mean_m_s2": 0.0,
+        "axial_acceleration_rms_m_s2": 0.0,
+        "rms_change_from_stationary_rows_m_s2": 0.0
+      },
+      "reflected_fluid": {
+        "rho_mean_kg_m3": 999.9999999999953,
+        "rms_density_difference_from_rho0_kg_m3": 6.381974449986996e-12,
+        "pressure_rms_Pa": 0.0,
+        "axial_acceleration_mean_m_s2": 0.0,
+        "axial_acceleration_rms_m_s2": 0.0,
+        "rms_change_from_stationary_rows_m_s2": 0.0
+      }
+    }
+  },
+  "frozen_state": {
+    "particles": 24,
+    "kernel_radius_m": 0.052000000000000005,
+    "mean_axial_velocity_m_s": 0.27684091541454153,
+    "methods": {
+      "stationary_end_rows": {
+        "rho_mean_kg_m3": 903.9804313879989,
+        "rms_density_difference_from_rho0_kg_m3": 134.45996661812572,
+        "pressure_rms_Pa": 0.0,
+        "axial_acceleration_mean_m_s2": 0.0024673278279640424,
+        "axial_acceleration_rms_m_s2": 0.00668538083029785,
+        "rms_change_from_stationary_rows_m_s2": 0.0
+      },
+      "truncated": {
+        "rho_mean_kg_m3": 876.9540059752256,
+        "rms_density_difference_from_rho0_kg_m3": 178.42469481661425,
+        "pressure_rms_Pa": 0.0,
+        "axial_acceleration_mean_m_s2": 0.002432896776525658,
+        "axial_acceleration_rms_m_s2": 0.0066699188638930295,
+        "rms_change_from_stationary_rows_m_s2": 0.00012643208995318523
+      },
+      "reflected_fluid": {
+        "rho_mean_kg_m3": 965.6704994424111,
+        "rms_density_difference_from_rho0_kg_m3": 96.53545288225982,
+        "pressure_rms_Pa": 1653.321835119279,
+        "axial_acceleration_mean_m_s2": -23.952136951451937,
+        "axial_acceleration_rms_m_s2": 41.48738321557009,
+        "rms_change_from_stationary_rows_m_s2": 41.4912878706697
+      }
+    }
+  }
+}

@@ -223,3 +223,28 @@ def test_reconstructed_inlet_budget_matches_counted_entries_and_exits():
         assert budget["inferred_removals"] == sum(removed[:n]) > 0
         exact = case.channel_height * .2 * (history["t"][n-1] - .05)
         assert math.isclose(budget["reference_inlet_area_m2"], exact, rel_tol=1e-13)
+
+
+def test_reflected_outlet_preserves_plug_density_and_axial_momentum():
+    from tensorsph.fsi2_turek_hron import _fluid_rhs
+    from tensorsph.neighbor_search import cell_linked_pairs
+
+    for dx in (.02, .025):
+        case = _case(dx)
+        case.reflected_outlet = True
+        state = initial_state(case)
+        assert torch.all(state.wall_static[:, 0] < case.channel_length)
+        pos = state.fluid_pos
+        vel = torch.zeros_like(pos)
+        vel[:, 0] = .2
+        wall = state.wall_static
+        pairs = cell_linked_pairs(torch.cat((pos, wall)), 2 * case.h())
+        rho, p, acc = _fluid_rhs(case, pos, vel, state.fluid_mass, case.fluid_config(),
+                                 pairs, wall, case.dt(), torch.zeros_like(wall))
+        radius = 2 * case.h()
+        core = (pos[:, 0] > case.channel_length-radius) & (pos[:, 1] > 2*radius) & (
+            pos[:, 1] < case.channel_height-2*radius)
+        assert core.any() and rho.shape == (len(pos),) and acc.shape == vel.shape
+        torch.testing.assert_close(rho[core], torch.full_like(rho[core], case.rho0), rtol=1e-12, atol=0.)
+        assert float(p[core].abs().max()) < 1.e-7
+        assert float(acc[core].abs().max()) < 1.e-8

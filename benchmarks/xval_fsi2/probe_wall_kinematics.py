@@ -1,7 +1,6 @@
 """Advance both moving-wall formulas from one saved FSI2 state and compare traction work."""
 
 import argparse
-from copy import deepcopy
 import json
 from pathlib import Path
 
@@ -15,7 +14,7 @@ from tensorsph.fsi2_strong_coupling import run_fsi2_strong
 from tensorsph.fsi2_turek_hron import initial_state
 
 
-def probe(path, steps):
+def probe(path, steps, vary="iterate_wall_velocity"):
     if steps < 1:
         raise ValueError("at least one accepted step required")
     meta = torch.load(path, weights_only=True, map_location="cpu")["meta"]
@@ -23,14 +22,16 @@ def probe(path, steps):
     common = None
     case = build_case(meta["dx"], meta["u_mean"], meta["c0"], meta["ratio"],
                       meta.get("ae", 5600.), meta.get("ramp_time", 1.))
-    initial = initial_state(case)
-    previous, restored = load_checkpoint(path, initial)
-    if restored != meta or previous["t"][-1] != initial.time:
-        raise ValueError("inconsistent checkpoint metadata or physical time")
-    start = initial.time
-    result["initial_step"] = len(previous["t"])
-    for use_iterate in (False, True):
-        state = deepcopy(initial)
+    for enabled in (False, True):
+        use_iterate = enabled if vary == "iterate_wall_velocity" else meta.get("iterate_wall_velocity", False)
+        case.reflected_outlet = enabled if vary == "reflected_outlet" else meta.get("reflected_outlet", False)
+        state = initial_state(case)
+        previous, restored = load_checkpoint(path, state)
+        if restored != meta or previous["t"][-1] != state.time:
+            raise ValueError("inconsistent checkpoint metadata or physical time")
+        start = state.time
+        result["initial_step"] = len(previous["t"])
+        initial_particles = len(state.fluid_pos)
         _, output = run_fsi2_strong(case, steps, state=state, interface_solver=meta["solver"],
                                     max_iter=meta["max_iter"], tol=meta["tol"], stop_on_abort=True,
                                     wall_velocity_from_iterate=use_iterate)
@@ -42,10 +43,10 @@ def probe(path, steps):
             raise ValueError("accepted times differ")
         common = times
         # The restored state supplies the left endpoint of the first work increment.
-        endpoints = {"t": start, "n_fluid": len(initial.fluid_pos)}
+        endpoints = {"t": start, "n_fluid": initial_particles}
         series = {k: [endpoints.get(k, 0.)] + list(v) for k, v in hist.items()}
         work = interface_work_window(series, 0)
-        result["runs"].append(dict(iterate_wall_velocity=use_iterate, work=work,
+        result["runs"].append(dict(**{vary: enabled}, work=work,
             coupling=coupling_window(hist, 0, case.beam_length),
             particle_balance=particle_balance_window(series, 0),
             peak_speed_m_s=float(np.max(hist["max_speed"])), tip_wall_exit=first_tip_wall_exit(hist, case),
@@ -57,5 +58,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--steps", type=int, default=64)
+    parser.add_argument("--vary", choices=["iterate_wall_velocity", "reflected_outlet"], default="iterate_wall_velocity")
     args = parser.parse_args()
-    print(json.dumps(probe(args.checkpoint, args.steps), indent=2, allow_nan=False))
+    print(json.dumps(probe(args.checkpoint, args.steps, args.vary), indent=2, allow_nan=False))

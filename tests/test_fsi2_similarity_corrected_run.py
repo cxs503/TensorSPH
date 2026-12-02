@@ -152,6 +152,8 @@ def test_resumed_driver_matches_continuous_history_at_absolute_end(tmp_path, mon
                 np.testing.assert_array_equal(split[key][13:], direct[key][13:])
             else:
                 np.testing.assert_array_equal(split[key], direct[key])
+    with pytest.raises(SystemExit, match="reflected_outlet"):
+        run("split", 25, "--ckpt", str(checkpoint), "--resume", "--reflected-outlet")
     with pytest.raises(SystemExit, match="iterate_wall_velocity"):
         run("split", 25, "--ckpt", str(checkpoint), "--resume", "--iterate-wall-velocity")
     with pytest.raises(SystemExit, match="ramp_time"):

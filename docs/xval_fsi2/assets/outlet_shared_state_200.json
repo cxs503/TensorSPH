@@ -1,0 +1,116 @@
+{
+  "initial_settings": {
+    "dx": 0.02,
+    "c0": 5.0,
+    "ratio": 10.0,
+    "ae": 1400.0,
+    "ramp_time": 10.0,
+    "solver": "aitken",
+    "u_mean": 0.2,
+    "max_iter": 6,
+    "tol": 0.001
+  },
+  "runs": [
+    {
+      "reflected_outlet": false,
+      "work": {
+        "n_steps": 200,
+        "start_s": 13.103999999997685,
+        "end_s": 13.311999999997626,
+        "face_virtual_work_J_m": -0.0009248500317957598,
+        "wall_traction_work_J_m": -0.0009352614626714884,
+        "raw_nodal_work_J_m": -0.0009248500317957598,
+        "applied_nodal_work_J_m": -0.0009248500317957598,
+        "max_transfer_error_J_m": 4.658681209898652e-20,
+        "wall_motion_difference_J_m": 1.0411430875728684e-05,
+        "load_relaxation_difference_J_m": 0.0,
+        "absolute_step_work_difference_J_m": 3.487653284899025e-05
+      },
+      "coupling": {
+        "n_samples": 200,
+        "start_s": 13.105039999997684,
+        "end_s": 13.311999999997626,
+        "iteration_counts": {
+          "2": 200
+        },
+        "unconverged_steps": 0,
+        "max_relative_residual": 0.0005389999158676969,
+        "max_interface_residual_norm_m": 1.5591215278607982e-07,
+        "aitken_omega_range": [
+          0.9998435376625635,
+          1.0
+        ]
+      },
+      "particle_balance": {
+        "n_steps": 200,
+        "start_s": 13.103999999997685,
+        "end_s": 13.311999999997626,
+        "initial_particles": 2312,
+        "final_particles": 2293,
+        "minimum_particles": 2292,
+        "maximum_particles": 2312,
+        "count_change": -19,
+        "injected": 43,
+        "removed": 62,
+        "maximum_step_count_defect": 0
+      },
+      "peak_speed_m_s": 0.5508446401869616,
+      "tip_wall_exit": null,
+      "terminal_tip_m": [
+        -0.00516785706067735,
+        0.04090483373183254
+      ]
+    },
+    {
+      "reflected_outlet": true,
+      "work": {
+        "n_steps": 200,
+        "start_s": 13.103999999997685,
+        "end_s": 13.311999999997626,
+        "face_virtual_work_J_m": -0.0009248500317957598,
+        "wall_traction_work_J_m": -0.0009352614626714884,
+        "raw_nodal_work_J_m": -0.0009248500317957598,
+        "applied_nodal_work_J_m": -0.0009248500317957598,
+        "max_transfer_error_J_m": 4.658681209898652e-20,
+        "wall_motion_difference_J_m": 1.0411430875728684e-05,
+        "load_relaxation_difference_J_m": 0.0,
+        "absolute_step_work_difference_J_m": 3.487653284899025e-05
+      },
+      "coupling": {
+        "n_samples": 200,
+        "start_s": 13.105039999997684,
+        "end_s": 13.311999999997626,
+        "iteration_counts": {
+          "2": 200
+        },
+        "unconverged_steps": 0,
+        "max_relative_residual": 0.0005389999158676969,
+        "max_interface_residual_norm_m": 1.5591215278607982e-07,
+        "aitken_omega_range": [
+          0.9998435376625635,
+          1.0
+        ]
+      },
+      "particle_balance": {
+        "n_steps": 200,
+        "start_s": 13.103999999997685,
+        "end_s": 13.311999999997626,
+        "initial_particles": 2312,
+        "final_particles": 2325,
+        "minimum_particles": 2311,
+        "maximum_particles": 2326,
+        "count_change": 13,
+        "injected": 43,
+        "removed": 30,
+        "maximum_step_count_defect": 0
+      },
+      "peak_speed_m_s": 2.3869918402177204,
+      "tip_wall_exit": null,
+      "terminal_tip_m": [
+        -0.00516785706067735,
+        0.04090483373183254
+      ]
+    }
+  ],
+  "initial_step": 12600
+}

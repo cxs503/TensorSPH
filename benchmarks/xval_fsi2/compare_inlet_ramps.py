@@ -23,6 +23,7 @@ def compare(left, right, through, *, vary="ramp_time"):
         meta = dict(blob["meta"])
         # The driver used a fixed one-second ramp before storing ramp_time.
         meta.setdefault("iterate_wall_velocity", False)
+        meta.setdefault("reflected_outlet", False)
         ramp = meta.setdefault("ramp_time", 1.0)
         varied_value = meta.pop(vary)
         if shared_meta is None:
