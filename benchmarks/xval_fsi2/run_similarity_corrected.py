@@ -186,6 +186,17 @@ def beam_mode_window(history, first):
                         "rms_fluctuation_m": float(np.sqrt(np.mean(centred**2))),
                         "tip_variance_fraction": float(np.mean(centred * fluctuation) / variance)
                         if variance > 0 else None}
+    work_keys = ("transverse_mode_1_work_J_m", "transverse_mode_2_work_J_m",
+                 "transverse_load_work_J_m", "axial_load_work_J_m", "applied_nodal_work_J_m")
+    if all(len(history.get(key, [])) == len(t) for key in work_keys):
+        # Only complete increments between the first and last observed position.
+        work = np.asarray([history[key][first+1:] for key in work_keys])
+        if np.isfinite(work).all():
+            w1, w2, transverse, axial, applied = work
+            result["external_work"] = dict(n_steps=len(w1), mode_1_J_m=float(w1.sum()),
+                mode_2_J_m=float(w2.sum()), other_transverse_J_m=float((transverse - w1 - w2).sum()),
+                transverse_J_m=float(transverse.sum()), axial_J_m=float(axial.sum()),
+                applied_J_m=float(applied.sum()), max_step_closure_J_m=float(np.max(abs(transverse + axial - applied))))
     return result
 
 

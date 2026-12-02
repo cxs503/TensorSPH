@@ -56,6 +56,7 @@ from .fsi2_turek_hron import (
     _apply_open_boundaries,
     beam_advance,
     beam_boundary_geometry,
+    beam_nodal_mass,
     body_force_from_fluid,
     boundary_force_from_pressure,
     boundary_pressure_from_fluid,
@@ -589,7 +590,13 @@ def run_fsi2_strong(case: FSI2Case, n_steps: int,
             raise ValueError("tip mode weights must span the free beam nodes")
         tip_mode_weights = tip_mode_weights.to(state.beam_nodes)
         channels = [f"tip_y_mode_{k+1}_m" for k in range(tip_mode_weights.shape[0])]
-        hist.update({key: [] for key in channels})
+        work_channels = [f"transverse_mode_{k+1}_work_J_m" for k in range(len(channels))]
+        mass = beam_nodal_mass(case)[1:].to(state.beam_nodes)
+        inverse_mass_rows = tip_mode_weights / mass
+        # Dual force coordinates for q = W y, with the rod mass metric.
+        force_rows = torch.linalg.solve(inverse_mass_rows @ tip_mode_weights.T, inverse_mass_rows)
+        hist.update({key: [] for key in (*channels, *work_channels, "transverse_load_work_J_m",
+                                         "axial_load_work_J_m")})
     aborted = False
     accel, _ = _make_accelerator(interface_solver)
     if isinstance(accel, AitkenRelaxation):
@@ -597,6 +604,7 @@ def run_fsi2_strong(case: FSI2Case, n_steps: int,
         if state.aitken_omega is not None:
             accel.omega = state.aitken_omega
     for k in range(n_steps):
+        previous_nodes = state.beam_nodes
         row, stats = step_fsi2_strong(
             state, case, dt, interface_solver=interface_solver,
             max_iter=max_iter, tol=tol, abs_tol=abs_tol,
@@ -608,6 +616,12 @@ def run_fsi2_strong(case: FSI2Case, n_steps: int,
         if tip_mode_weights is not None:
             displacement = state.beam_nodes[1:, 1] - case.cylinder_y
             row.update(zip(channels, (tip_mode_weights @ displacement).tolist()))
+            increment = state.beam_nodes[1:] - previous_nodes[1:]
+            load = state.load[1:]
+            modal_work = (force_rows @ load[:, 1]) * (tip_mode_weights @ increment[:, 1])
+            row.update(zip(work_channels, modal_work.tolist()))
+            axial, transverse = (load * increment).sum(0).tolist()
+            row.update(axial_load_work_J_m=axial, transverse_load_work_J_m=transverse)
         for key in hist:
             hist[key].append(float(row[key]))
         if stats.aborted:

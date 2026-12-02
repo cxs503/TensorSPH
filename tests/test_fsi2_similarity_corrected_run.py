@@ -149,7 +149,7 @@ def test_resumed_driver_matches_continuous_history_at_absolute_end(tmp_path, mon
         assert len(split["t"]) == 24
         assert split["t"][-1] == pytest.approx(24 * dt)
         for key in direct.files:
-            if key.startswith("tip_y_mode_"):
+            if key.startswith(("tip_y_mode_", "transverse_")) or key == "axial_load_work_J_m":
                 assert np.isnan(split[key][:13]).all()
                 np.testing.assert_array_equal(split[key][13:], direct[key][13:])
             else:
@@ -228,3 +228,18 @@ def test_modal_tip_variance_accounts_for_signed_cancellation():
     h["tip_y_mode_2_m"][0] = np.nan
     assert drv.beam_mode_window(h, 0)["n_samples"] == 0
     assert drv.beam_mode_window(h, 1)["n_samples"] == 3
+
+
+def test_complete_bending_basis_accounts_for_all_transverse_load_work():
+    from tensorsph.fsi2_modal import transverse_tip_projection
+
+    case = drv.build_case(.05, .2, 5., 1.)
+    _, weights = transverse_tip_projection(case, case.n_beam_nodes - 1)
+    _, result = run_fsi2_strong(case, 12, interface_solver="aitken", max_iter=3,
+                                tip_mode_weights=weights)
+    h = result["history"]
+    work = [h[f"transverse_mode_{i+1}_work_J_m"] for i in range(len(weights))]
+    assert np.max(np.abs(h["transverse_load_work_J_m"])) > 0.
+    np.testing.assert_allclose(np.sum(work, axis=0), h["transverse_load_work_J_m"], rtol=1e-12, atol=1e-22)
+    np.testing.assert_allclose(np.add(h["axial_load_work_J_m"], h["transverse_load_work_J_m"]),
+                               h["applied_nodal_work_J_m"], rtol=1e-12, atol=1e-22)
