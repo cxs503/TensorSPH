@@ -173,3 +173,14 @@ def test_same_direction_crossings_measure_one_full_cycle(monkeypatch):
     assert measured["period_zero_crossing"] == pytest.approx(0.8)
     assert measured["period_fft"] == pytest.approx(0.8)
     assert measured["duration"] == pytest.approx(times[-1] - times[0])
+
+
+def test_reference_period_rescales_with_convective_time():
+    original = gate.reference_period()
+    slow = gate.reference_period(u_mean=0.2)
+    for key in ("duration", "sample_interval_s", "period_fft", "period_zero_crossing",
+                "period_used", "period_strouhal_expectation"):
+        assert slow[key] == pytest.approx(5 * original[key])
+    assert slow["f_peak"] == pytest.approx(original["f_peak"] / 5)
+    assert slow["y_amplitude"] == original["y_amplitude"]
+    assert gate.audit()["coverage_probe_40_steps"]["period"] == pytest.approx(slow["period_used"])

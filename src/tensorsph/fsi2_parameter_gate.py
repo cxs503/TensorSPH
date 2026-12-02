@@ -420,11 +420,11 @@ def candidate_points(
 # --------------------------------------------------------------------------- #
 # time-coverage gate
 # --------------------------------------------------------------------------- #
-def reference_period(run: str = "0") -> Dict[str, float]:
+def reference_period(run: str = "0", *, u_mean: float = 1.0) -> Dict[str, float]:
     """Measure the response period of the archived benchmark record.
 
     The record's sampling interval is fixed by the archived case
-    (``fsi2.cpp:192``: output interval 1.0 scaled = 0.1 s physical).  The period
+    (``fsi2.cpp:192``: output interval 1.0 in upstream units).  The period
     is taken from the dominant peak of the detrended tip-``y`` spectrum and
     cross-checked by zero crossings of the detrended signal, so the number is
     measured from data, not quoted from the paper.
@@ -432,7 +432,11 @@ def reference_period(run: str = "0") -> Dict[str, float]:
     from .fsi2_reference import load_tip_series
 
     n, pos = load_tip_series(run)
-    dt_out = 0.1  # s physical, from the archived fsi2.cpp output interval
+    if not np.isfinite(u_mean) or u_mean <= 0:
+        raise ValueError("u_mean must be finite and positive")
+    # Each upstream output interval spans one D/U at D = U = 1.
+    # The SI comparison cylinder is 0.1 m in diameter.
+    dt_out = 0.1 / u_mean
     y = pos[:, 1] / 10.0  # archived record is in scaled length units (scale 10)
     y = y - y.mean()
     spec = np.abs(np.fft.rfft(y * np.hanning(y.size)))
@@ -448,11 +452,13 @@ def reference_period(run: str = "0") -> Dict[str, float]:
     return {
         "n_samples": int(n),
         "duration": float((n - 1) * dt_out),
+        "u_mean_m_s": float(u_mean),
+        "sample_interval_s": dt_out,
         "f_peak": f_peak,
         "period_fft": float(period_fft),
         "period_zero_crossing": float(period_zc),
         "period_used": period_used,
-        "period_strouhal_expectation": 0.5,  # St = 0.2, D = 0.1 m, U = 1 m/s
+        "period_strouhal_expectation": 0.1 / (0.2 * u_mean),
         "y_amplitude": float(0.5 * (y.max() - y.min())),
     }
 
@@ -480,13 +486,13 @@ def audit(period: Optional[float] = None) -> Dict[str, Any]:
     """Full audit bundle (JSON-serializable) -- the artifact of this module."""
     matrix = provenance_matrix()
     cands = candidate_points()
-    per = reference_period()
-    p = float(per["period_used"] if period is None else period)
 
     # A coupled probe of the size the earlier report used, for the record.
     from .fsi2_similarity import similarity_corrected_case
 
     probe_case = similarity_corrected_case(U_mean=0.2, dx=0.02)
+    per = reference_period(u_mean=probe_case.inlet_u_mean())
+    p = float(per["period_used"] if period is None else period)
     probe = coverage(probe_case.dt(), 40, p)
 
     # The coverage verdict must not hinge on which period estimate is used.

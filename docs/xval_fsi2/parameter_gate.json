@@ -1,28 +1,30 @@
 {
  "period": {
   "n_samples": 107,
-  "duration": 10.600000000000001,
-  "f_peak": 3.2710280373831773,
-  "period_fft": 0.3057142857142857,
-  "period_zero_crossing": 0.2990039224347092,
-  "period_used": 0.3057142857142857,
-  "period_strouhal_expectation": 0.5,
+  "duration": 53.0,
+  "u_mean_m_s": 0.2,
+  "sample_interval_s": 0.5,
+  "f_peak": 0.6542056074766355,
+  "period_fft": 1.5285714285714287,
+  "period_zero_crossing": 1.4950196121735462,
+  "period_used": 1.5285714285714287,
+  "period_strouhal_expectation": 2.4999999999999996,
   "y_amplitude": 0.0796685
  },
  "coverage_probe_40_steps": {
   "dt": 0.00017333333333333336,
   "n_steps": 40,
   "duration": 0.006933333333333335,
-  "period": 0.3057142857142857,
-  "cycles": 0.0226791277258567,
+  "period": 1.5285714285714287,
+  "cycles": 0.00453582554517134,
   "min_cycles": 3.0,
   "status": "fail"
  },
  "coverage_sensitivity": {
-  "period_fft": 0.0226791277258567,
-  "period_zero_crossing": 0.023188101603741684,
-  "period_used": 0.0226791277258567,
-  "period_strouhal_expectation": 0.01386666666666667
+  "period_fft": 0.00453582554517134,
+  "period_zero_crossing": 0.004637620320748336,
+  "period_used": 0.00453582554517134,
+  "period_strouhal_expectation": 0.0027733333333333342
  },
  "matrix": {
   "survey": {

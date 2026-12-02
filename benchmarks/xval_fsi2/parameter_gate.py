@@ -267,7 +267,7 @@ Independent of the target table, a periodic response needs time.  The period is
 
 | quantity | value |
 |---|---|
-| archived samples | {per['n_samples']} at 0.1 s (archived `fsi2.cpp:192`) |
+| archived samples | {per['n_samples']} at {per['sample_interval_s']:.3f} s for U_mean = {per['u_mean_m_s']:.3f} m/s |
 | record duration | {per['duration']:.2f} s |
 | dominant spectral peak | {per['f_peak']:.3f} Hz -> period {per['period_fft']:.3f} s |
 | zero-crossing period | {per['period_zero_crossing']:.3f} s |
@@ -277,7 +277,11 @@ Independent of the target table, a periodic response needs time.  The period is
 Consecutive upward crossings of the mean-centred displacement delimit full
 cycles. Their linearly interpolated times give a period within
 {100 * abs(per['period_zero_crossing'] / per['period_fft'] - 1):.2f}% of the
-spectral estimate. Coverage uses the longer measured period.
+spectral estimate. The upstream sampling interval spans one D/U. At fixed
+D = 0.1 m, changing the SI mean speed from 1 to 0.2 m/s multiplies the
+sampling interval and periods by five. Coverage uses the longer measured period
+at the probe velocity as a planning scale. The structural parameters of the two
+cases still differ.
 
 {_table(["period used", "cycles covered in a 40-step probe"],
         [[k, f"{v:.4f}"] for k, v in sens.items()])}
