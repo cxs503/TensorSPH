@@ -66,6 +66,8 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(HERE))
 
+from verdict_body_force_transient import periods_in_window
+from tensorsph.fsi2_parameter_gate import MIN_CYCLES_AMPLITUDE
 from tensorsph.fsi2_reference import (  # noqa: E402
     load_tip_series, summarise_tip,
 )
@@ -113,9 +115,9 @@ def reference_statistics() -> dict:
         # tip offset relative to the straight cantilever tip (x = 0.6 m, y = 0.2 m)
         runs[run] = {
             "tip_x_mean": s["x_mean"] - 0.60,
-            "tip_x_amplitude": s["x_amplitude"],
+            "tip_x_amplitude": s["tip_x_amplitude"],
             "tip_y_mean": s["y_mean"] - 0.20,
-            "tip_y_amplitude": s["y_amplitude"],
+            "tip_y_amplitude": s["tip_y_amplitude"],
             "n_samples": s["n_samples"],
         }
     mean = {k: float(np.mean([r[k] for r in runs.values()]))
@@ -165,6 +167,7 @@ def summarise_run(hist: dict, warmup: float) -> dict:
             arr = np.asarray(hist[key], dtype=float)[keep]
             out[key + "_mean"] = float(arr.mean())
     out["steady_state"] = steady_state_check(t[keep], y)
+    out["cycles"] = periods_in_window(t[keep], y, 0)
     return out
 
 
@@ -222,26 +225,41 @@ def main() -> int:
     for k in range(n_steps):
         row = step_fsi2(state, case, dt)
         for key in hist:
-            hist[key].append(float(row.get(key, 0.0)))
-        if not (math.isfinite(row["max_speed"]) and math.isfinite(row["tip_y"])):
+            hist[key].append(float(row[key]))
+        if not all(math.isfinite(hist[key][-1]) for key in ("max_speed", "tip_x", "tip_y")):
             finite = False
             break
     wall = time.time() - t0
 
     measured = summarise_run(hist, args.warmup)
     ref = reference_statistics()
-    verdict = compare(measured, ref) if finite and measured.get("n_samples") else {
-        "rows": [], "worst_rel_error": float("inf"), "passed_15": False,
-        "passed_3": False}
-
     steady = measured.get("steady_state", {}).get("steady", False)
+    cycles = measured.get("cycles", {})
+    reasons = []
+    if not finite:
+        reasons.append("non-finite integration")
+    if hist["max_speed"] and max(hist["max_speed"]) > case.sound_speed:
+        reasons.append("fluid speed exceeded artificial sound speed")
+    if args.ratio != OSS_PARAMS["rho_s_over_rho_f"] or args.ae != OSS_PARAMS["Ae"]:
+        reasons.append("density ratio or normalized stiffness differs from the archive")
+    if not steady or not cycles.get("amplitude_stationary"):
+        reasons.append("tip window is not stationary")
+    if (cycles.get("periods_in_window") or 0) < MIN_CYCLES_AMPLITUDE:
+        reasons.append("tip window contains fewer than three measured cycles")
+    if reasons:
+        verdict = {"rows": [], "worst_rel_error": None, "passed_15": False,
+                   "passed_3": False, "reasons": reasons}
+    else:
+        verdict = compare(measured, ref)
     payload = {
         "case": "SPHinXsys test_2d_fsi2 archived parameter point (code-to-code)",
-        "parameters": {**OSS_PARAMS, "dx": args.dx, "dt": dt,
+        "parameters": {**OSS_PARAMS, "Ae": args.ae, "rho_s_over_rho_f": args.ratio,
+                       "dx": args.dx, "dt": dt,
                        "sound_speed": args.sound_speed, "ratio": args.ratio,
                        "ae": args.ae, "n_steps": n_steps,
                        "n_beam_nodes": case.n_beam_nodes,
-                       "t_end": n_steps * dt, "warmup": args.warmup,
+                       "t_end": state.time, "requested_t_end": args.t_end,
+                       "completed_steps": len(hist["t"]), "warmup": args.warmup,
                        "beam_viscous_load": bool(case.beam_viscous_load)},
         "thresholds": {"pass": TOL_PASS, "target": TOL_TARGET},
         "reference": ref,
@@ -249,9 +267,8 @@ def main() -> int:
         "verdict": verdict,
         "finite": bool(finite),
         "steady_state": steady,
-        "final_status": ("PASS" if (verdict["passed_15"] and steady)
-                         else ("FAIL" if finite and steady and measured
-                               else "WITHHELD")),
+        "final_status": ("WITHHELD" if reasons else
+                         ("PASS" if verdict["passed_15"] else "FAIL")),
         "wall_clock_s": round(wall, 1),
         "s_per_step": round(wall / max(len(hist["t"]), 1), 5),
         "history": hist,
