@@ -20,15 +20,19 @@ permissions:
 
 jobs:
   impact:
-    runs-on: ci-loong64
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       OMP_NUM_THREADS: "1"
       TORCH_DEVICE_BACKEND_AUTOLOAD: "0"
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Install both solver revisions
         run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install "scipy>=1.11" -e ".[test]"
           python -m pip install --no-deps "git+https://github.com/cxs503/TensorFEM.git@d281d065d08d88573965226cce3c978243541054"
       - name: Exercise the two-way interface
