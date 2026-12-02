@@ -216,3 +216,15 @@ def test_coupling_window_recovers_physical_norm_and_excludes_missing_restart_sam
     assert budget["max_interface_residual_norm_m"] == pytest.approx(.007)
     assert budget["aitken_omega_range"] == [.2, .4]
     assert "max_interface_residual_norm_m" not in drv.coupling_window(history, 0, .35)
+
+
+def test_modal_tip_variance_accounts_for_signed_cancellation():
+    signal = np.array([-1., 1., -1., 1.])
+    h = dict(t=[1., 2., 3., 4.], tip_y=signal, tip_y_mode_1_m=2*signal + 1.,
+             tip_y_mode_2_m=-1.25*signal)
+    measured = drv.beam_mode_window(h, 0)
+    assert [measured[k]["tip_variance_fraction"] for k in ("mode_1", "mode_2", "remaining")] == [2., -1.25, .25]
+    assert measured["mode_1"]["rms_fluctuation_m"] == 2.
+    h["tip_y_mode_2_m"][0] = np.nan
+    assert drv.beam_mode_window(h, 0)["n_samples"] == 0
+    assert drv.beam_mode_window(h, 1)["n_samples"] == 3

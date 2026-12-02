@@ -167,6 +167,28 @@ def whole_body_force_window(hist, mask, case):
     return summarise_body_forces(px + vx, py + vy, case.rho0, case.inlet_u_mean(), case.cylinder_d)
 
 
+def beam_mode_window(history, first):
+    """Partition measured transverse tip variance among two bending modes and the remainder."""
+    t = np.asarray(history["t"], dtype=float)
+    keys = ("tip_y", "tip_y_mode_1_m", "tip_y_mode_2_m")
+    if len(t) - first < 2 or any(len(history.get(k, [])) != len(t) for k in keys):
+        return {"n_samples": 0, "reason": "missing transverse mode window"}
+    total, mode1, mode2 = (np.asarray(history[k][first:], dtype=float) for k in keys)
+    if not np.all(np.isfinite([total, mode1, mode2])):
+        return {"n_samples": 0, "reason": "incomplete transverse mode window"}
+    fluctuation = total - total.mean()
+    variance = float(np.mean(fluctuation**2))
+    result = {"n_samples": len(total), "start_s": float(t[first]), "end_s": float(t[-1]),
+              "tip_variance_m2": variance}
+    for name, y in (("mode_1", mode1), ("mode_2", mode2), ("remaining", total - mode1 - mode2)):
+        centred = y - y.mean()
+        result[name] = {"mean_m": float(y.mean()), "half_range_m": float(np.ptp(y)/2),
+                        "rms_fluctuation_m": float(np.sqrt(np.mean(centred**2))),
+                        "tip_variance_fraction": float(np.mean(centred * fluctuation) / variance)
+                        if variance > 0 else None}
+    return result
+
+
 def coupling_window(history, first, beam_length):
     """Summarize accepted coupling decisions and scale the interface residual to metres."""
     times = np.asarray(history["t"], dtype=float)
@@ -437,6 +459,7 @@ def main() -> int:
 
     if weights is not None:
         payload["dry_bending_frequencies_hz"] = frequencies.tolist()
+        payload["beam_mode_window"] = beam_mode_window(hist, int(np.searchsorted(t, t_start)))
     os.makedirs(args.out_dir, exist_ok=True)
     base = Path(args.out_dir) / f"similarity_corrected_{tag}"
     with open(base.parent / (base.name + ".json"), "w") as fh:
