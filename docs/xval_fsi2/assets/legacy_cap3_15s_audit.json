@@ -1,0 +1,153 @@
+{
+  "case": {
+    "dx_m": 0.02,
+    "density_ratio": 1.0,
+    "Ae": 5600.0,
+    "inlet_ramp_s": 1.0,
+    "velocity_m_s": 0.2,
+    "iteration_cap": 3
+  },
+  "matched_channels": [
+    "applied_nodal_work_J_m",
+    "beam_drag_friction",
+    "body_drag_fit",
+    "body_lift_fit",
+    "coupling_converged",
+    "coupling_iterations",
+    "coupling_residual",
+    "drag",
+    "drag_struct",
+    "drag_viscous",
+    "face_virtual_work_J_m",
+    "lift",
+    "lift_struct",
+    "lift_viscous",
+    "max_speed",
+    "n_fluid",
+    "raw_nodal_work_J_m",
+    "t",
+    "tip_x",
+    "tip_y",
+    "wall_traction_work_J_m"
+  ],
+  "matched_samples": 14423,
+  "reference_tip_m": {
+    "tip_x_amplitude": 0.01244,
+    "tip_y_amplitude": 0.0806
+  },
+  "canonical_group_checks": {
+    "groups": [
+      {
+        "name": "Re",
+        "value": 100.0,
+        "target": 100.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "Ae",
+        "value": 5600.0,
+        "target": 1400.0,
+        "rel_error": 3.0,
+        "passed": false
+      },
+      {
+        "name": "rho_s_over_rho_f",
+        "value": 1.0,
+        "target": 10.0,
+        "rel_error": -0.9,
+        "passed": false
+      },
+      {
+        "name": "poisson_s",
+        "value": 0.4,
+        "target": 0.4,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "slenderness",
+        "value": 17.5,
+        "target": 17.5,
+        "rel_error": 0.0,
+        "passed": true
+      }
+    ],
+    "passed": false,
+    "failed": [
+      "Ae",
+      "rho_s_over_rho_f",
+      "inlet_ramp_time"
+    ],
+    "tol": 0.02,
+    "mach": 0.04,
+    "informational": [],
+    "inlet_ramp": {
+      "duration_s": 1.0,
+      "reference_s": 10.0
+    }
+  },
+  "measurement": {
+    "n_samples": 9231,
+    "t_start": 5.4,
+    "t_end": 14.999919999997152,
+    "tip_x_amplitude": 0.5937708911053051,
+    "tip_y_amplitude": 0.5724975120081915,
+    "tip_x_mean": -0.22418390982118655,
+    "tip_y_mean": 0.010722154519284545,
+    "tip_x_min": -0.9476854314302894,
+    "tip_x_max": 0.23985635078032086,
+    "tip_y_min": -0.571000616165271,
+    "tip_y_max": 0.5739944078511121
+  },
+  "canonical_gate": {
+    "status": "withheld",
+    "reasons": [
+      "dimensionless groups differ from the tip reference",
+      "tip window lacks a stationary oscillation in the VIV band",
+      "max_speed outside finite physical range",
+      "tip_x outside finite physical range",
+      "tip_y outside finite physical range"
+    ],
+    "periodicity": {
+      "period_s": 0.20799999999994156,
+      "window_s": 9.599199999997303,
+      "periods_in_window": 46.15,
+      "amplitude_ratio_second_over_first_half": 1.724622301100669,
+      "amplitude_stationary": false,
+      "period_band_s": [
+        1.6666666666666665,
+        3.8461538461538454
+      ],
+      "period_in_band": false
+    },
+    "rows": [],
+    "passed_15": false,
+    "passed_3": false,
+    "worst_rel_error": null
+  },
+  "beam_modes": {
+    "n_samples": 9231,
+    "start_s": 5.400719999999849,
+    "end_s": 14.999919999997152,
+    "tip_variance_m2": 0.01637497951951825,
+    "mode_1": {
+      "mean_m": 0.014958077811426256,
+      "half_range_m": 0.3751104085965915,
+      "rms_fluctuation_m": 0.14160728366250372,
+      "tip_variance_fraction": 0.9646845990288481
+    },
+    "mode_2": {
+      "mean_m": -0.004432383451186453,
+      "half_range_m": 0.2802494656455715,
+      "rms_fluctuation_m": 0.07402938500737426,
+      "tip_variance_fraction": -0.003129982058305356
+    },
+    "remaining": {
+      "mean_m": 0.00019646015904474382,
+      "half_range_m": 0.3345414225424357,
+      "rms_fluctuation_m": 0.05190252924363761,
+      "tip_variance_fraction": 0.03844538302945701
+    }
+  }
+}
