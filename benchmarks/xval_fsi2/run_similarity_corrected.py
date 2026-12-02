@@ -53,6 +53,8 @@ import os
 import sys
 import time
 from pathlib import Path
+from tempfile import NamedTemporaryFile
+import warnings
 
 import numpy as np
 import torch
@@ -141,18 +143,25 @@ def dominant_frequency(t: np.ndarray, y: np.ndarray) -> float:
 
 
 STATE_FIELDS = ("beam_nodes", "beam_vel", "fluid_pos", "fluid_vel",
-                "fluid_mass", "load")
+                "fluid_mass", "load", "inflow_deficit_rows")
 
 
 def save_checkpoint(path: Path, state, hist: dict, meta: dict) -> None:
     """Persist everything a restart needs (geometry is rebuilt from the case)."""
     blob = {k: getattr(state, k) for k in STATE_FIELDS if getattr(state, k) is not None}
-    torch.save({
-        "tensors": {k: v.detach().cpu() for k, v in blob.items()},
-        "time": float(state.time),
-        "history": {k: list(v) for k, v in hist.items()},
-        "meta": meta,
-    }, path)
+    with NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+        temporary = Path(handle.name)
+    try:
+        torch.save({
+            "tensors": {k: v.detach().cpu() for k, v in blob.items()},
+            "time": float(state.time),
+            "inflow_deficit": float(state.inflow_deficit),
+            "history": {k: list(v) for k, v in hist.items()},
+            "meta": meta,
+        }, temporary)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def load_checkpoint(path: Path, state):
@@ -161,10 +170,14 @@ def load_checkpoint(path: Path, state):
     for k, v in blob["tensors"].items():
         cur = getattr(state, k)
         if cur is None:
-            setattr(state, k, torch.as_tensor(v))
+            setattr(state, k, torch.as_tensor(v, device=state.fluid_pos.device))
         else:
             setattr(state, k, torch.as_tensor(v, dtype=cur.dtype, device=cur.device))
     state.time = float(blob["time"])
+    state.inflow_deficit = float(blob.get("inflow_deficit", 0.0))
+    if "inflow_deficit" not in blob and state.time > 0:
+        warnings.warn("Legacy checkpoint omitted inlet particle accumulators. "
+                      "Resumed inlet flux can differ from a continuous run.", RuntimeWarning)
     return blob["history"], blob.get("meta", {})
 
 
@@ -190,6 +203,8 @@ def main() -> int:
     ap.add_argument("--ckpt-every", type=int, default=200)
     args = ap.parse_args()
 
+    if args.ckpt_every < 1:
+        ap.error("--ckpt-every must be positive")
     case = build_case(args.dx, args.u_mean, args.c0, args.ratio)
     sim = similarity_report(case)
     AE_VALUE = next(g["value"] for g in sim["groups"] if g["name"] == "Ae")
@@ -226,7 +241,10 @@ def main() -> int:
         print(f"[resume] t={state.time:.4f} s, {len(hist['t'])} samples", flush=True)
 
     t0 = time.time()
-    done = 0
+    restored_steps = len(hist["t"])
+    done = restored_steps
+    if done > n_steps:
+        ap.error("checkpoint already extends past the requested end time")
     aborted = False
     while done < n_steps:
         n = min(args.ckpt_every, n_steps - done)
@@ -297,7 +315,8 @@ def main() -> int:
             "t_end_actual": float(t[-1]) if t.size else 0.0,
             "aborted": bool(result["aborted"]), "finite": finite,
             "wall_clock_s": round(wall, 2),
-            "s_per_step": round(wall / max(1, t.size), 4),
+            "restored_steps": restored_steps,
+            "s_per_step": round(wall / (done - restored_steps), 4) if done > restored_steps else None,
             "mean_coupling_iterations": float(iters.mean()) if iters.size else float("nan"),
             "max_coupling_iterations": float(iters.max()) if iters.size else float("nan"),
         },

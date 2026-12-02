@@ -152,3 +152,6 @@ cut at the timeout.
    chained run cannot silently mix discretisations.
 6. **Nothing in TensorPlatform or the ship platform was touched** (2026-11-02
    control order); all changes are inside `TensorSPH`.
+## Restart verification
+
+The driver interprets `--t-end` as the physical end time of the entire run. At dx = 0.05 m a four-step Aitken run and a two-step run restarted through step four produced identical time, tip, force, speed and iteration histories in the NPZ output. Checkpoints now include each inlet row's accumulated particle displacement. Older checkpoints omit these accumulators, so the next injection time after restarting can differ. Reproduce with `PYTHONPATH=src python -m pytest -q tests/test_fsi2_similarity_corrected_run.py`. This short comparison verifies restart continuity. The long-time tip and force comparison still requires a stationary window.

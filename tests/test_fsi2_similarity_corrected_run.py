@@ -84,6 +84,8 @@ def test_checkpoint_round_trip_is_exact(tmp_path):
     state.beam_nodes = state.beam_nodes + 1.0e-4
     state.beam_vel = state.beam_vel + 2.0e-4
     state.fluid_vel = state.fluid_vel + 1.0e-5
+    state.inflow_deficit_rows = torch.tensor([0.001, 0.002])
+    state.inflow_deficit = 0.0015
     state.time = 0.123
     hist = {"t": [0.1, 0.123], "tip_x": [0.0, 1e-5], "tip_y": [0.0, -2e-5]}
     path = tmp_path / "ck.pt"
@@ -99,6 +101,8 @@ def test_checkpoint_round_trip_is_exact(tmp_path):
     assert torch.equal(fresh.beam_nodes, state.beam_nodes)
     assert torch.equal(fresh.beam_vel, state.beam_vel)
     assert torch.equal(fresh.fluid_vel, state.fluid_vel)
+    assert torch.equal(fresh.inflow_deficit_rows, state.inflow_deficit_rows)
+    assert fresh.inflow_deficit == state.inflow_deficit
     assert prev["solver"] == "iqn-ils"
 
 
@@ -120,3 +124,24 @@ def test_short_coupled_run_is_finite_and_advances_time():
     assert np.all(np.isfinite(tip))
     # the beam cannot move more than its own length in 12 steps
     assert np.abs(tip).max() < case.beam_length
+
+def test_resumed_driver_matches_continuous_history_at_absolute_end(tmp_path, monkeypatch):
+    dt = drv.build_case(0.05, 0.2, 5.0, 1.0).dt()
+    checkpoint = tmp_path / "split.pt"
+    def run(tag, steps, *extra):
+        monkeypatch.setattr(sys, "argv", [
+            "fsi2", "--dx", "0.05", "--t-end", str(steps * dt),
+            "--ckpt-every", "2", "--solver", "aitken", "--max-iter", "3",
+            "--tag", tag, "--out-dir", str(tmp_path), *extra])
+        assert drv.main() == 0
+
+    run("direct", 4)
+    run("split", 2, "--ckpt", str(checkpoint))
+    run("split", 4, "--ckpt", str(checkpoint), "--resume")
+    with np.load(tmp_path / "similarity_corrected_direct.npz") as direct, np.load(
+        tmp_path / "similarity_corrected_split.npz"
+    ) as split:
+        assert len(split["t"]) == 4
+        assert split["t"][-1] == pytest.approx(4 * dt)
+        for key in direct.files:
+            np.testing.assert_array_equal(split[key], direct[key])
