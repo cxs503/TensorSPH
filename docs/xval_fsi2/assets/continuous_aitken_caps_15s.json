@@ -1,0 +1,163 @@
+{
+  "rho_s_over_rho_f": 1.0,
+  "Ae": 5600.0,
+  "ramp_time_s": 1.0,
+  "dx_m": 0.02,
+  "tolerance": 0.001,
+  "runs": {
+    "3": {
+      "coupling": {
+        "n_samples": 9616,
+        "start_s": 5.000319999999961,
+        "end_s": 14.999919999997152,
+        "iteration_counts": {
+          "2": 5245,
+          "3": 4371
+        },
+        "unconverged_steps": 1028,
+        "max_relative_residual": 9.523106507850564
+      },
+      "window": {
+        "n_samples": 9616,
+        "t_start": 5.0,
+        "t_end": 14.999919999997152,
+        "tip_x_amplitude": 0.5937708911053051,
+        "tip_y_amplitude": 0.5724975120081915,
+        "tip_x_mean": -0.21521981320375252,
+        "tip_y_mean": 0.01000155546158536,
+        "tip_x_min": -0.9476854314302894,
+        "tip_x_max": 0.23985635078032086,
+        "tip_y_min": -0.571000616165271,
+        "tip_y_max": 0.5739944078511121
+      },
+      "gate": {
+        "status": "withheld",
+        "reasons": [
+          "dimensionless groups differ from the tip reference",
+          "tip window lacks a stationary oscillation in the VIV band",
+          "max_speed outside finite physical range",
+          "tip_x outside finite physical range",
+          "tip_y outside finite physical range"
+        ],
+        "periodicity": {
+          "period_s": 0.20799999999994156,
+          "window_s": 9.99959999999719,
+          "periods_in_window": 48.075,
+          "amplitude_ratio_second_over_first_half": 1.724622301100669,
+          "amplitude_stationary": false,
+          "period_band_s": [
+            1.6666666666666665,
+            3.8461538461538454
+          ],
+          "period_in_band": false
+        },
+        "rows": [],
+        "passed_15": false,
+        "passed_3": false,
+        "worst_rel_error": null
+      },
+      "frequency": {
+        "tip_x": {
+          "reference_hz": 0.76,
+          "complete_cycles": 174,
+          "measured_hz": 30.343488702558467,
+          "relative_error": null,
+          "status": "withheld",
+          "crossing_level_m": -0.35391454032498426,
+          "first_upcrossing_s": 9.187771002421796,
+          "last_upcrossing_s": 14.922114923967273,
+          "autocorrelation_frequency_hz": 4.831851565521265
+        },
+        "tip_y": {
+          "reference_hz": 0.4,
+          "complete_cycles": 227,
+          "measured_hz": 25.85331238373905,
+          "relative_error": null,
+          "status": "withheld",
+          "crossing_level_m": 0.0014968958429205648,
+          "first_upcrossing_s": 6.216530379435967,
+          "last_upcrossing_s": 14.9968366175943,
+          "autocorrelation_frequency_hz": 4.807692307693658
+        }
+      },
+      "peak_particle_speed_m_s": 27.698986514686375
+    },
+    "6": {
+      "coupling": {
+        "n_samples": 9616,
+        "start_s": 5.000319999999961,
+        "end_s": 14.999919999997152,
+        "iteration_counts": {
+          "2": 9551,
+          "3": 49,
+          "4": 8,
+          "5": 5,
+          "6": 3
+        },
+        "unconverged_steps": 3,
+        "max_relative_residual": 0.09112153357403621
+      },
+      "window": {
+        "n_samples": 9616,
+        "t_start": 5.0,
+        "t_end": 14.999919999997152,
+        "tip_x_amplitude": 0.002021527711118132,
+        "tip_y_amplitude": 0.020838902185492725,
+        "tip_x_mean": -0.00027564859093551116,
+        "tip_y_mean": -0.0011052567206928771,
+        "tip_x_min": -0.0023634994063026493,
+        "tip_x_max": 0.0016795560159336143,
+        "tip_y_min": -0.023130549466565897,
+        "tip_y_max": 0.018547254904419552
+      },
+      "gate": {
+        "status": "withheld",
+        "reasons": [
+          "dimensionless groups differ from the tip reference",
+          "tip window lacks a stationary oscillation in the VIV band"
+        ],
+        "periodicity": {
+          "period_s": 0.2766399999999223,
+          "window_s": 9.99959999999719,
+          "periods_in_window": 36.14661654135338,
+          "amplitude_ratio_second_over_first_half": 0.8568740508058573,
+          "amplitude_stationary": true,
+          "period_band_s": [
+            1.6666666666666665,
+            3.8461538461538454
+          ],
+          "period_in_band": false
+        },
+        "rows": [],
+        "passed_15": false,
+        "passed_3": false,
+        "worst_rel_error": null
+      },
+      "frequency": {
+        "tip_x": {
+          "reference_hz": 0.76,
+          "complete_cycles": 475,
+          "measured_hz": 47.571976140404225,
+          "relative_error": null,
+          "status": "withheld",
+          "crossing_level_m": -0.00034197169518451753,
+          "first_upcrossing_s": 5.0101001114983506,
+          "last_upcrossing_s": 14.994970166046476,
+          "autocorrelation_frequency_hz": 4.905808477238427
+        },
+        "tip_y": {
+          "reference_hz": 0.4,
+          "complete_cycles": 13,
+          "measured_hz": 1.5989561868046398,
+          "relative_error": null,
+          "status": "withheld",
+          "crossing_level_m": -0.0022916472810731725,
+          "first_upcrossing_s": 6.2730933455939315,
+          "last_upcrossing_s": 14.403397419765751,
+          "autocorrelation_frequency_hz": 3.6148062463862094
+        }
+      },
+      "peak_particle_speed_m_s": 0.9069107878212535
+    }
+  }
+}
