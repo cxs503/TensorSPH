@@ -187,3 +187,15 @@ The Aitken run at fluid/solid density ratio 1 completed 14,423 steps. Of the 9,6
 Within the measurement window, autocorrelation gave a period of 0.21008 s against the case's expected band of 1.667–3.846 s. The second-half transverse amplitude was 4.726 times the first-half amplitude. These excursions and the lack of stationarity preclude a reference amplitude score. Across the 9,615 complete step intervals inside the window, the face and raw nodal works agree to within 7.68 × 10⁻¹³ J/m per step. Applied nodal work totals 473615.89 J/m and prescribed-wall work totals 81402.40 J/m. These are transfer diagnostics from an unstable trajectory.
 
 Reproduce with `PYTHONPATH=src python benchmarks/xval_fsi2/run_similarity_corrected.py --dx .02 --solver aitken --max-iter 3 --t-end 15 --t-measure-start 5`. The archived run resumed at step 1800. Its history includes all tip samples and the complete measurement window for interface work. [Run controls and verdict](assets/similarity_corrected_dx002-aitken-body.json) · [Accepted-step histories](assets/similarity_corrected_dx002-aitken-body.npz)
+
+### Admitted 9–24 s window at the SPHinXsys parameter point
+
+At density ratio 10 and normalized stiffness 1400, the 24 s calculation reproduced all eight recorded channels of the earlier 9 s calculation through its last step. The longer run completed 23,077 steps. Its 14,424 measurement samples contain 13.44 measured cycles, with second/first transverse amplitude ratio 0.911. Peak particle speed during measurement is 0.723 m/s at a configured sound speed of 5 m/s. The published gate admits this window.
+
+| Tip quantity | TensorSPH (mm) | Mean of three upstream records (mm) | Relative error |
+|---|---:|---:|---:|
+| Mean axial displacement | −17.821 | −17.658 | +0.92% |
+| Axial half-range | 95.855 | 15.582 | +515.17% |
+| Transverse half-range | 69.768 | 79.741 | −12.51% |
+
+The comparison fails the pre-existing 15% requirement on axial half-range. Across the three consecutive five-second blocks the axial half-ranges are 54.99, 29.40 and 95.86 mm. At 20.0533 s the axial tip reaches −181.61 mm. In the last block its first percentile is −178.98 mm. The discrepancy extends over multiple samples. Run `PYTHONPATH=src python benchmarks/xval_fsi2/run_oss_matched.py --dx .02 --t-end 24 --warmup 9`. [Per-step histories, references and verdict](assets/oss_matched_dx002_24s.json.gz)
