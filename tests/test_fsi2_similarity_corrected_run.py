@@ -145,3 +145,25 @@ def test_resumed_driver_matches_continuous_history_at_absolute_end(tmp_path, mon
         assert split["t"][-1] == pytest.approx(4 * dt)
         for key in direct.files:
             np.testing.assert_array_equal(split[key], direct[key])
+
+
+
+def test_tip_scoring_requires_similar_physics_and_stationary_cycles():
+    case = drv.build_case(0.05, 0.2, 5., 1.)
+    sim = similarity_report(case)
+    t = np.arange(0., 25., 0.05)
+    y = np.sin(2 * np.pi * t / 2.5)
+    hist = {"t": t, "tip_y": 0.0082 * y, "tip_x": 0.0028 * y,
+            "max_speed": np.ones_like(t)}
+    stats = drv.window_stats(hist, 0.)
+    result = drv.tip_comparison(hist, stats, case, sim, False)
+    assert result["passed_3"] and result["status"] == "scored"
+    assert result["periodicity"]["period_s"] == pytest.approx(2.5, abs=0.05)
+    for verdict in (
+        drv.tip_comparison(hist, drv.window_stats(hist, 22.), case, sim, False),
+        drv.tip_comparison(hist, stats, case, {"passed": False}, False),
+        drv.tip_comparison(hist, stats, case, sim, True),
+        drv.tip_comparison({**hist, "max_speed": 6 * hist["max_speed"]}, stats, case, sim, False),
+    ):
+        assert verdict["status"] == "withheld"
+        assert verdict["rows"] == []

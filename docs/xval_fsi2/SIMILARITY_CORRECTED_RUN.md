@@ -155,3 +155,9 @@ cut at the timeout.
 ## Restart verification
 
 The driver interprets `--t-end` as the physical end time of the entire run. At dx = 0.05 m a four-step Aitken run and a two-step run restarted through step four produced identical time, tip, force, speed and iteration histories in the NPZ output. Checkpoints now include each inlet row's accumulated particle displacement. Older checkpoints omit these accumulators, so the next injection time after restarting can differ. Reproduce with `PYTHONPATH=src python -m pytest -q tests/test_fsi2_similarity_corrected_run.py`. This short comparison verifies restart continuity. The long-time tip and force comparison still requires a stationary window.
+
+## Tip measurement window
+
+The similarity driver checks the transverse tip's autocorrelation period against the configured Strouhal band and requires three measured cycles with a stationary amplitude envelope. It also checks the parameter groups, particle speeds, tip excursions and completion status before computing reference-relative errors.
+
+In the archived 350-step coarse run, the last 70% of samples cover 0.2756–0.9100 s. The measured oscillation period is 0.4004 s, compared with a shedding band of 1.667–3.846 s at this velocity. The window contains 1.584 measured cycles and its amplitude grows by a factor of 2.075 between halves. The driver withholds tip accuracy for this window. [Archived history](viv_dx005_local_partial.json)

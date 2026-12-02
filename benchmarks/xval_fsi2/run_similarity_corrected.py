@@ -64,6 +64,8 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(HERE))
 
+from verdict_body_force_transient import periods_in_window, viv_period_band, BLOWUP_MACH_LIMIT, TIP_EXCURSION_LIMIT
+from tensorsph.fsi2_parameter_gate import MIN_CYCLES_AMPLITUDE
 from tensorsph.fsi2_reference import BENCHMARK_TIP, compare_to_benchmark  # noqa: E402
 from tensorsph.fsi2_similarity import (  # noqa: E402
     BENCHMARK_FSI2, similarity_corrected_case, similarity_report,
@@ -75,9 +77,8 @@ from tensorsph.fsi2_turek_hron import initial_state  # noqa: E402
 def build_case(dx: float, u_mean: float, c0: float, ratio: float):
     """Similarity-corrected case at the requested discretisation.
 
-    ``ratio`` is left at the benchmark value (1.0) by default; the OSS
-    regression point (10.0) is available only for reproduction runs and is
-    flagged in the payload as a different physics problem.
+    ``ratio`` is left at the benchmark value (1.0) by default; other values vary the density ratio at fixed normalized stiffness.
+    The full SPHinXsys case is configured by run_oss_matched.py.
     """
     case = similarity_corrected_case(U_mean=u_mean)
     case.dx = float(dx)
@@ -124,6 +125,33 @@ def window_stats(series: dict, t_start: float) -> dict:
         "tip_x_min": float(x.min()), "tip_x_max": float(x.max()),
         "tip_y_min": float(y.min()), "tip_y_max": float(y.max()),
     }
+
+
+def tip_comparison(hist, stats, case, similarity, aborted):
+    """Qualify the actual tip window before computing its reference errors."""
+    t = np.asarray(hist["t"], dtype=float)
+    first = int(np.searchsorted(t, stats["t_start"]))
+    band = viv_period_band(case.inlet_u_max * 2 / 3, case.cylinder_d)
+    cycles = periods_in_window(t, hist["tip_y"], first, band)
+    reasons = []
+    if not similarity["passed"]:
+        reasons.append("dimensionless groups differ from the tip reference")
+    if aborted:
+        reasons.append("coupled integration aborted")
+    if not cycles["amplitude_stationary"] or not cycles["period_in_band"]:
+        reasons.append("tip window lacks a stationary oscillation in the VIV band")
+    if (cycles["periods_in_window"] or 0) < MIN_CYCLES_AMPLITUDE:
+        reasons.append("fewer than three measured cycles in the window")
+    for field, limit in (("max_speed", case.sound_speed * BLOWUP_MACH_LIMIT),
+                         ("tip_x", case.beam_length * TIP_EXCURSION_LIMIT),
+                         ("tip_y", case.beam_length * TIP_EXCURSION_LIMIT)):
+        values = np.asarray(hist[field], dtype=float)[first:]
+        if not np.all(np.isfinite(values) & (np.abs(values) <= limit)):
+            reasons.append(f"{field} outside finite physical range")
+    if reasons:
+        return {"status": "withheld", "reasons": reasons, "periodicity": cycles,
+                "rows": [], "passed_15": False, "passed_3": False, "worst_rel_error": None}
+    return {**compare_to_benchmark(stats), "status": "scored", "periodicity": cycles}
 
 
 def dominant_frequency(t: np.ndarray, y: np.ndarray) -> float:
@@ -190,7 +218,7 @@ def main() -> int:
     ap.add_argument("--u-mean", type=float, default=0.2)
     ap.add_argument("--c0", type=float, default=5.0)
     ap.add_argument("--ratio", type=float, default=1.0,
-                    help="rho_s/rho_f; 1.0 = benchmark, 10.0 = OSS regression point")
+                    help="rho_s/rho_f; 1.0 = benchmark, 10.0 varies density alone; use run_oss_matched.py for the OSS case")
     ap.add_argument("--solver", default="iqn-ils")
     ap.add_argument("--max-iter", type=int, default=20)
     ap.add_argument("--tol", type=float, default=1e-3)
@@ -272,9 +300,7 @@ def main() -> int:
     finite = bool(np.all(np.isfinite(np.asarray(hist["tip_x"], dtype=float))) and
                   np.all(np.isfinite(np.asarray(hist["tip_y"], dtype=float))))
     stats = window_stats(hist, t_start)
-    gate = compare_to_benchmark(stats) if stats["n_samples"] > 1 and finite else {
-        "rows": [], "passed_15": False, "passed_3": False,
-        "worst_rel_error": float("inf")}
+    gate = tip_comparison(hist, stats, case, sim, aborted)
 
     # body force coefficients over the same window
     mask = t >= t_start
