@@ -1,0 +1,124 @@
+{
+ "schema_version": "1.0.0",
+ "run_id": "fsi2-1796211359-b229c30f",
+ "benchmark": {
+  "benchmark_id": "SPH-FSI2-GATE-LOAD",
+  "version": "1.0.0"
+ },
+ "implementation": {
+  "project": "TensorSPH",
+  "revision": "b229c30fb494d69606527c1a297407daa08bb74a"
+ },
+ "workload": {
+  "workload_id": "fsi2-gate-load",
+  "version": "1.0.0",
+  "host": "ec6ae0b42a0c",
+  "device": "cpu",
+  "argv": [
+   "benchmarks/fsi2_gate_load/run_fsi2_benchmark.py",
+   "--out",
+   "artifacts/fsi2_gate_load/bench.json"
+  ]
+ },
+ "execution": {
+  "status": "ok",
+  "wall_seconds": 14.27839970588684
+ },
+ "metrics": {
+  "hydrostatic_wall_force_dx12p5": {
+   "got": 419.22316343342345,
+   "ref": 418.21991999999995,
+   "unit": "N/m",
+   "dx_m": 0.0125
+  },
+  "hydrostatic_wall_force_dx10": {
+   "got": 418.5923874138774,
+   "ref": 418.21991999999995,
+   "unit": "N/m",
+   "dx_m": 0.01
+  },
+  "gate_tip_large_deflection_elastica": {
+   "got": 0.2992548778356596,
+   "ref": 0.291819248956848,
+   "unit": "m",
+   "P_L2_over_EI": 10.0
+  }
+ },
+ "validation": {
+  "refs": {
+   "hydrostatic": "F = 0.5 rho g h_s^2 (hydrostatics; Landau & Lifshitz, Fluid Mechanics \u00a71-\u00a72)",
+   "beam": "Euler-Bernoulli cantilever Green's function a^2 (3H-a) / (6 EI) integrated over the line load",
+   "elastica": "Kirchhoff elastica, arc-length shooting on EI dtheta/ds = P (x_tip - x(s)) (Bisshopp & Drucker 1945 problem), solved in fg.elastica_tip()"
+  },
+  "hydrostatic_resolution_convergence": {
+   "rel_error_dx12p5": 0.0023988418184946966,
+   "rel_error_dx10": 0.000890601800788143,
+   "difference": 0.0015082400177065536
+  },
+  "large_deflection_frame_note": "rod transverse tip deflection vs elastica transverse tip deflection in the same frame; the earlier +86.8 % was a frame mismatch (transverse vs axial coordinate), see a2['frame_mismatch_rel_error'] = 0.8680",
+  "rod_refinement": {
+   "n_gate_nodes": 25,
+   "substeps_physical_gate": 1
+  },
+  "not_judged": {
+   "coupled_gate_tip_history": "reference WITHHELD: Antoci et al. (2007) is closed access (Unpaywall is_oa=false, OpenAlex any_repository_has_fulltext=false) and no openly reachable digitised curve was found by m16214/m16352/m17519; the rig parameters themselves carry PARAMETER_PROVENANCE = not-read-from-the-article"
+  }
+ },
+ "details": {
+  "hydrostatic_coarse": {
+   "load_sph": 419.22316343342345,
+   "load_exact": 418.21991999999995,
+   "rel_error": 0.0023988418184946966,
+   "wall_seconds": 0.05681967735290527,
+   "dx": 0.0125,
+   "n_fluid": 276,
+   "n_gate_nodes": 25,
+   "rod_substeps": 1
+  },
+  "hydrostatic_fine": {
+   "load_sph": 418.5923874138774,
+   "load_exact": 418.21991999999995,
+   "rel_error": 0.000890601800788143,
+   "wall_seconds": 0.05608415603637695,
+   "dx": 0.01,
+   "n_fluid": 435,
+   "n_gate_nodes": 25,
+   "rod_substeps": 1
+  },
+  "end_to_end": null,
+  "cantilever": {
+   "EI": 0.005333333333333333,
+   "EA": 4000.0,
+   "rho_A": 10.0,
+   "A0_point_load": {
+    "P": 8.23045267489712e-05,
+    "tip_rod": 0.00025520832655887005,
+    "tip_exact": 0.00023999999999999998,
+    "rel_error": 0.06336802732862529
+   },
+   "A1_distributed": {
+    "load_scale": 1e-06,
+    "tip_rod": 0.00018911640060245705,
+    "tip_exact": 0.0001680435261779291,
+    "rel_error": 0.12540128682026946
+   },
+   "A2_elastica": {
+    "P": 0.411522633744856,
+    "P_L2_over_EI": 10.0,
+    "frame": "rod stands along +y and is loaded along +x; elastica_tip runs along its own +x with a transverse load along +y, so the rod's transverse tip deflection maps to tip_y_elastica and its axial shortening (-dy) to H - tip_x_elastica",
+    "tip_transverse_rod": 0.2992548778356596,
+    "tip_transverse_elastica": 0.291819248956848,
+    "tip_axial_shortening_rod": 0.20714020144389836,
+    "tip_axial_shortening_elastica": 0.19979841519141203,
+    "tip_slope_rod": 1.4387742114945286,
+    "tip_slope_elastica": 1.4302855387982834,
+    "rel_error": 0.025480255005080662,
+    "axial_rel_error": 0.03674596840747063,
+    "slope_rel_error": 0.005934949676815814,
+    "frame_mismatch_rel_error": 0.8679894970653088
+   },
+   "wall_seconds": 14.150622844696045
+  }
+ },
+ "diagnostics": {}
+}
