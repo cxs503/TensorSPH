@@ -167,6 +167,29 @@ def whole_body_force_window(hist, mask, case):
     return summarise_body_forces(px + vx, py + vy, case.rho0, case.inlet_u_mean(), case.cylinder_d)
 
 
+def interface_work_window(history, first):
+    """Sum complete accepted steps between the first and last tip samples."""
+    times = history["t"]
+    if len(times) - first < 2:
+        return {"n_steps": 0}
+    fields = ("face_virtual_work_J_m", "wall_traction_work_J_m",
+              "raw_nodal_work_J_m", "applied_nodal_work_J_m")
+    if any(len(history.get(key, [])) != len(times) for key in fields):
+        return {"n_steps": 0, "reason": "missing interface work history"}
+    work = np.array([history[key][first+1:] for key in fields])
+    if not np.isfinite(work).all():
+        return {"n_steps": 0, "reason": "incomplete interface work window"}
+    face, wall, raw, applied = work
+    return {
+        "n_steps": len(face), "start_s": times[first], "end_s": times[-1],
+        **dict(zip(fields, work.sum(axis=1).tolist())),
+        "max_transfer_error_J_m": float(np.max(np.abs(raw-face))),
+        "wall_motion_difference_J_m": float((face-wall).sum()),
+        "load_relaxation_difference_J_m": float((applied-raw).sum()),
+        "absolute_step_work_difference_J_m": float(np.abs(applied-wall).sum()),
+    }
+
+
 def dominant_frequency(t: np.ndarray, y: np.ndarray) -> float:
     """Largest non-DC FFT peak of a detrended series (Hz); NaN if degenerate."""
     if t.size < 8:
@@ -365,6 +388,7 @@ def main() -> int:
         "gate": gate,
         "forces": forces,
         "whole_body_forces": whole_body_force_window(hist, mask, case),
+        "interface_work": interface_work_window(hist, int(np.searchsorted(t, t_start))),
         "tip_y_dominant_frequency_hz": f_tip,
         "tip_y_dominant_strouhal": (f_tip * case.cylinder_d / (args.u_mean * 1.0)
                                     if math.isfinite(f_tip) else float("nan")),

@@ -118,6 +118,11 @@ def test_short_coupled_run_is_finite_and_advances_time():
                                  stop_on_abort=True)
     assert res["aborted"] is False
     assert res["n_steps"] == 12
+    h = res["history"]
+    assert np.max(np.abs(h["raw_nodal_work_J_m"])) > 0.
+    np.testing.assert_allclose(h["face_virtual_work_J_m"], h["raw_nodal_work_J_m"],
+                               rtol=1e-12, atol=1e-18)
+    assert h["applied_nodal_work_J_m"] == h["raw_nodal_work_J_m"]
     assert state.time == pytest.approx(t_before + 12 * dt, rel=1e-12)
     tip = np.asarray(res["history"]["tip_y"], dtype=float)
     assert tip.size == 12
@@ -181,3 +186,15 @@ def test_body_coefficients_sum_synchronous_tractions_before_taking_ranges():
     assert measured["cl_amplitude"] == pytest.approx(0.5)
     h["body_drag_fit"][1] = np.nan
     assert drv.whole_body_force_window(h, mask, case)["n_samples"] == 0
+
+
+def test_interface_work_window_uses_complete_steps_and_separates_motion_and_load():
+    h = {"t": [0.5, 1., 1.5, 2.], "face_virtual_work_J_m": [99, 99, 2, -1],
+         "wall_traction_work_J_m": [99, 99, 1, -2], "raw_nodal_work_J_m": [99, 99, 2, -1],
+         "applied_nodal_work_J_m": [99, 99, 1.5, 0.]}
+    budget = drv.interface_work_window(h, 1)
+    assert budget["n_steps"] == 2 and budget["start_s"] == 1.
+    assert budget["max_transfer_error_J_m"] == 0.
+    assert budget["wall_motion_difference_J_m"] == 2.
+    assert budget["load_relaxation_difference_J_m"] == 0.5
+    assert budget["absolute_step_work_difference_J_m"] == 2.5

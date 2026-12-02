@@ -346,6 +346,7 @@ def _fluid_load(state: FSI2State, case: FSI2Case, dt: float,
                      else f_beam)
     raw_load = (beam_interp.T @ f_beam_struct) * case.load_scale
     return {"raw_load": raw_load, "f_beam": f_beam,
+            "beam_interp": beam_interp, "wall_velocity": beam_boundary_vel,
             "f_beam_struct": f_beam_struct, "f_visc_beam": f_visc_beam,
             "acc": acc,
             "coverage": coverage,
@@ -520,8 +521,23 @@ def step_fsi2_strong(state: FSI2State, case: FSI2Case, dt: float,
     beam_friction = float(f_vb[:, 0].sum()) if (f_vb is not None
                                                 and f_vb.numel()) else 0.0
     f_cyl_n = 0 if last is None or last.get("f_cyl") is None else int(last["f_cyl"].shape[0])
+    # Per-unit-depth traction work for the accepted step. Virtual work
+    # through the transpose transfer uses the same accepted displacement
+    # on the two meshes. The fluid wall may have used a different velocity.
+    displacement = nodes_new - nodes0
+    if last is not None:
+        face_increment = last["beam_interp"] @ displacement
+        face_work = float((f_struct * face_increment).sum()) * case.load_scale
+        wall_work = float((f_struct * last["wall_velocity"]).sum()) * dt * case.load_scale
+        raw_work = float((last["raw_load"] * displacement).sum())
+    else:
+        face_work = wall_work = raw_work = float("nan")
     row = {
         "t": state.time, "tip_x": tip_x, "tip_y": tip_y,
+        "face_virtual_work_J_m": face_work,
+        "wall_traction_work_J_m": wall_work,
+        "raw_nodal_work_J_m": raw_work,
+        "applied_nodal_work_J_m": float((nodal_load * displacement).sum()),
         "drag": drag_beam,
         "lift": lift_beam,
         "drag_struct": drag_struct, "lift_struct": lift_struct,
@@ -561,6 +577,8 @@ def run_fsi2_strong(case: FSI2Case, n_steps: int,
     hist: Dict[str, List[float]] = {
         "t": [], "tip_x": [], "tip_y": [], "drag": [], "lift": [],
         "drag_struct": [], "lift_struct": [], "beam_drag_friction": [],
+        "face_virtual_work_J_m": [], "wall_traction_work_J_m": [],
+        "raw_nodal_work_J_m": [], "applied_nodal_work_J_m": [],
         "body_drag_fit": [], "body_lift_fit": [],
         "drag_viscous": [], "lift_viscous": [],
         "max_speed": [], "n_fluid": [], "coupling_iterations": [],

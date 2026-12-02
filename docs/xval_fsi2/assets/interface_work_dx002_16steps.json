@@ -1,0 +1,141 @@
+{
+  "start_step": 1800,
+  "parameters": {
+    "dx": 0.02,
+    "c0": 5.0,
+    "ratio": 1.0,
+    "solver": "aitken",
+    "u_mean": 0.2
+  },
+  "tol": 0.001,
+  "max_iter": 3,
+  "load_scale": 1.0,
+  "load_relaxation": 1.0,
+  "summary": {
+    "n_steps": 16,
+    "start_s": 1.8719999999999588,
+    "end_s": 1.8886399999999577,
+    "face_virtual_work_J_m": -0.012443501319901396,
+    "wall_traction_work_J_m": -0.015377577626262781,
+    "raw_nodal_work_J_m": -0.012443501319901393,
+    "applied_nodal_work_J_m": -0.012443501319901393,
+    "max_transfer_error_J_m": 4.336808689942018e-19,
+    "wall_motion_difference_J_m": 0.0029340763063613845,
+    "load_relaxation_difference_J_m": 0.0,
+    "absolute_step_work_difference_J_m": 0.003014135840850763
+  },
+  "accepted_steps": [
+    {
+      "t": 1.8730399999999587,
+      "face_virtual_work_J_m": -0.0006114439302294025,
+      "wall_traction_work_J_m": -0.0006590629025817899,
+      "raw_nodal_work_J_m": -0.0006114439302294027,
+      "applied_nodal_work_J_m": -0.0006114439302294027
+    },
+    {
+      "t": 1.8740799999999587,
+      "face_virtual_work_J_m": -0.0005578273771130078,
+      "wall_traction_work_J_m": -0.0006548473856809816,
+      "raw_nodal_work_J_m": -0.000557827377113008,
+      "applied_nodal_work_J_m": -0.000557827377113008
+    },
+    {
+      "t": 1.8751199999999586,
+      "face_virtual_work_J_m": -0.0007698520886376276,
+      "wall_traction_work_J_m": -0.0008923696916378167,
+      "raw_nodal_work_J_m": -0.0007698520886376273,
+      "applied_nodal_work_J_m": -0.0007698520886376273
+    },
+    {
+      "t": 1.8761599999999585,
+      "face_virtual_work_J_m": -0.0011537074210448241,
+      "wall_traction_work_J_m": -0.0012957103328726826,
+      "raw_nodal_work_J_m": -0.0011537074210448241,
+      "applied_nodal_work_J_m": -0.0011537074210448241
+    },
+    {
+      "t": 1.8771999999999585,
+      "face_virtual_work_J_m": -0.0014916821622010606,
+      "wall_traction_work_J_m": -0.0016619302058278381,
+      "raw_nodal_work_J_m": -0.0014916821622010606,
+      "applied_nodal_work_J_m": -0.0014916821622010606
+    },
+    {
+      "t": 1.8782399999999584,
+      "face_virtual_work_J_m": -0.0017115334047943793,
+      "wall_traction_work_J_m": -0.001920102182349791,
+      "raw_nodal_work_J_m": -0.0017115334047943793,
+      "applied_nodal_work_J_m": -0.0017115334047943793
+    },
+    {
+      "t": 1.8792799999999583,
+      "face_virtual_work_J_m": -0.0016861516509938399,
+      "wall_traction_work_J_m": -0.0019462234497302233,
+      "raw_nodal_work_J_m": -0.0016861516509938399,
+      "applied_nodal_work_J_m": -0.0016861516509938399
+    },
+    {
+      "t": 1.8803199999999582,
+      "face_virtual_work_J_m": -0.0014467941502517758,
+      "wall_traction_work_J_m": -0.0017546597676414797,
+      "raw_nodal_work_J_m": -0.0014467941502517754,
+      "applied_nodal_work_J_m": -0.0014467941502517754
+    },
+    {
+      "t": 1.8813599999999582,
+      "face_virtual_work_J_m": -0.001046915218727686,
+      "wall_traction_work_J_m": -0.0013940194603041002,
+      "raw_nodal_work_J_m": -0.001046915218727686,
+      "applied_nodal_work_J_m": -0.001046915218727686
+    },
+    {
+      "t": 1.882399999999958,
+      "face_virtual_work_J_m": -0.0004547418239780627,
+      "wall_traction_work_J_m": -0.0008157477287935937,
+      "raw_nodal_work_J_m": -0.00045474182397806264,
+      "applied_nodal_work_J_m": -0.00045474182397806264
+    },
+    {
+      "t": 1.883439999999958,
+      "face_virtual_work_J_m": 9.95974561113261e-05,
+      "wall_traction_work_J_m": -0.0002530696031870919,
+      "raw_nodal_work_J_m": 9.9597456111326e-05,
+      "applied_nodal_work_J_m": 9.9597456111326e-05
+    },
+    {
+      "t": 1.884479999999958,
+      "face_virtual_work_J_m": 0.0004899891042739906,
+      "wall_traction_work_J_m": 0.00017256220522691513,
+      "raw_nodal_work_J_m": 0.0004899891042739903,
+      "applied_nodal_work_J_m": 0.0004899891042739903
+    },
+    {
+      "t": 1.885519999999958,
+      "face_virtual_work_J_m": 0.0004669109364675349,
+      "wall_traction_work_J_m": 0.00028305031225338734,
+      "raw_nodal_work_J_m": 0.0004669109364675349,
+      "applied_nodal_work_J_m": 0.0004669109364675349
+    },
+    {
+      "t": 1.8865599999999578,
+      "face_virtual_work_J_m": -2.159610038820033e-05,
+      "wall_traction_work_J_m": -7.772371198600283e-05,
+      "raw_nodal_work_J_m": -2.159610038820044e-05,
+      "applied_nodal_work_J_m": -2.159610038820044e-05
+    },
+    {
+      "t": 1.8875999999999578,
+      "face_virtual_work_J_m": -0.0008204645494177507,
+      "wall_traction_work_J_m": -0.0008023332958954386,
+      "raw_nodal_work_J_m": -0.0008204645494177504,
+      "applied_nodal_work_J_m": -0.0008204645494177504
+    },
+    {
+      "t": 1.8886399999999577,
+      "face_virtual_work_J_m": -0.0017272889389766297,
+      "wall_traction_work_J_m": -0.0017053904252542524,
+      "raw_nodal_work_J_m": -0.0017272889389766295,
+      "applied_nodal_work_J_m": -0.0017272889389766295
+    }
+  ]
+}
