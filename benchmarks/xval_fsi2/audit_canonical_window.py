@@ -20,13 +20,27 @@ def audit(info, history):
     sim = similarity_report(case)
     if not sim["passed"] or not math.isclose(conf["ramp_time"], 2 / conf["u_mean"]):
         raise ValueError("expected benchmark material groups and rescaled inlet ramp")
+    physical = dict(beam_E=case.beam_E, beam_rho=case.beam_rho,
+                    beam_length=case.beam_length, beam_thickness=case.beam_thickness,
+                    viscosity=case.viscosity, Re=case.reynolds(), u_max_inlet=case.inlet_u_max)
+    for name, expected in physical.items():
+        if not math.isclose(conf[name], expected, rel_tol=1e-9):
+            raise ValueError(f"inconsistent physical metadata for {name}")
     t = np.asarray(history["t"])
     if (run["aborted"] or not len(t) or len(t) != run["requested_steps"] or
             not np.allclose(t, conf["dt"]*np.arange(1, len(t)+1), rtol=0, atol=1e-9)):
         raise ValueError("expected a complete contiguous startup-to-end trajectory")
     start = info["window"]["t_start"]
-    if not t[0] <= start < t[-1]:
-        raise ValueError("measurement interval not covered")
+    advective_time = case.cylinder_d / conf["u_mean"]
+    end = 50 * advective_time
+    if (not math.isclose(start, 30 * advective_time) or
+            not math.isclose(run["t_end_requested"], end) or
+            len(t) != round(end / conf["dt"]) or not t[0] <= start < t[-1]):
+        raise ValueError("expected the canonical measurement window at 30 to 50 D/U")
+    for name in ("tip_x", "tip_y", "max_speed", "n_fluid"):
+        values = np.asarray(history[name])
+        if values.shape != t.shape or not np.isfinite(values).all():
+            raise ValueError(f"incomplete or nonfinite history for {name}")
     first = int(np.searchsorted(t, start))
     measured = window_stats(history, start)
     gate = tip_comparison(history, measured, case, sim, False)

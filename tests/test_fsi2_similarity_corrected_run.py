@@ -322,13 +322,15 @@ def test_particle_count_balance_excludes_left_endpoint_and_preserves_older_histo
 def test_canonical_history_audit_preserves_earlier_exit_and_requires_complete_trajectory():
     from audit_canonical_window import audit
 
-    c = dict(dx=.02, u_mean=.2, c0=5., rho_s_over_rho_f=10., Ae=1400., ramp_time=10., dt=.05)
+    c = dict(dx=.02, u_mean=.2, c0=5., rho_s_over_rho_f=10., Ae=1400., ramp_time=10., dt=.05,
+             beam_E=56000., beam_rho=10000., beam_length=.35, beam_thickness=.02,
+             viscosity=.2, Re=100., u_max_inlet=.3)
     t = np.arange(1, 501)*c["dt"]
     y = .0806*np.sin(2*np.pi*t/2.5)
     y[10] = .22
     hist = dict(t=t, tip_y=y, tip_x=.01244*np.sin(2*np.pi*t/1.25),
                 max_speed=np.full_like(t, .2), n_fluid=np.full_like(t, 100))
-    info = dict(case=c, run=dict(aborted=False, requested_steps=len(t)), window=dict(t_start=15.))
+    info = dict(case=c, run=dict(aborted=False, requested_steps=len(t), t_end_requested=25.), window=dict(t_start=15.))
     summary = audit(info, hist)
     assert summary["gate"]["first_tip_wall_exit"]["time_s"] == t[10]
     assert summary["frequency"]["tip_y"]["status"] == "withheld"
@@ -336,3 +338,12 @@ def test_canonical_history_audit_preserves_earlier_exit_and_requires_complete_tr
     assert summary["particle_balance"]["count_change"] == 0
     with pytest.raises(ValueError, match="complete contiguous"):
         audit(info, {**hist, "t": t[:-1]})
+    with pytest.raises(ValueError, match="physical metadata for beam_E"):
+        audit({**info, "case": {**c, "beam_E": 5600.}}, hist)
+    with pytest.raises(ValueError, match="canonical measurement window"):
+        audit({**info, "window": {"t_start": 20.}}, hist)
+    with pytest.raises(ValueError, match="canonical measurement window"):
+        audit({**info, "run": dict(aborted=False, requested_steps=400, t_end_requested=20.)},
+              {key: values[:400] for key, values in hist.items()})
+    with pytest.raises(ValueError, match="nonfinite history for tip_y"):
+        audit(info, {**hist, "tip_y": np.full_like(t, np.nan)})
