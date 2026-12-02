@@ -199,3 +199,9 @@ At density ratio 10 and normalized stiffness 1400, the 24 s calculation reproduc
 | Transverse half-range | 69.768 | 79.741 | −12.51% |
 
 The comparison fails the pre-existing 15% requirement on axial half-range. Across the three consecutive five-second blocks the axial half-ranges are 54.99, 29.40 and 95.86 mm. At 20.0533 s the axial tip reaches −181.61 mm. In the last block its first percentile is −178.98 mm. The discrepancy extends over multiple samples. Run `PYTHONPATH=src python benchmarks/xval_fsi2/run_oss_matched.py --dx .02 --t-end 24 --warmup 9`. [Per-step histories, references and verdict](assets/oss_matched_dx002_24s.json.gz)
+
+### Origin of the axial half-range in the matched 24 s trajectory
+
+For an initially straight horizontal rod the tip displacement equals root translation plus change in total arc length plus the sum of segment horizontal projections minus segment lengths. Recording these quantities reproduced all eight original time series exactly. The largest discrepancy between the reconstructed and measured tip x displacement in the 9–24 s window was 9.37 × 10⁻¹⁷ m.
+
+At the maximum retraction (20.05328 s) the fixed root contributed zero. The rod had lengthened by 13.597 mm, while segment rotations reduced its horizontal projection by 195.205 mm, giving a tip displacement of −181.608 mm. Four of the seventeen segments pointed upstream and the largest absolute segment strain was 7.97%. Large rotations therefore drive the axial half-range failure identified above. The upstream tip records alone do not resolve the corresponding upstream segment angles. [Five additional geometric histories and both extrema](assets/oss_axial_geometry_24s.json.gz)

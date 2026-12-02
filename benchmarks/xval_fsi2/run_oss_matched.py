@@ -147,6 +147,17 @@ def steady_state_check(t: np.ndarray, y: np.ndarray, n_blocks: int = 3) -> dict:
     }
 
 
+def axial_tip_components(nodes, rest_length, root_x):
+    """Decompose the axial tip displacement of an initially straight uniform rod."""
+    segments = np.diff(nodes, axis=0)
+    lengths = np.linalg.norm(segments, axis=1)
+    return dict(root_translation_m=float(nodes[0, 0] - root_x),
+                arc_extension_m=float(lengths.sum() - rest_length),
+                orientation_shortening_m=float((segments[:, 0] - lengths).sum()),
+                max_absolute_axial_strain=float(np.max(np.abs(lengths / (rest_length/len(lengths)) - 1))),
+                reversed_segments=int(np.count_nonzero(segments[:, 0] < 0)))
+
+
 def summarise_run(hist: dict, warmup: float) -> dict:
     t = np.asarray(hist["t"], dtype=float)
     keep = t >= warmup
@@ -166,6 +177,15 @@ def summarise_run(hist: dict, warmup: float) -> dict:
         if key in hist and hist[key]:
             arr = np.asarray(hist[key], dtype=float)[keep]
             out[key + "_mean"] = float(arr.mean())
+    if "arc_extension_m" in hist:
+        fields = ("root_translation_m", "arc_extension_m", "orientation_shortening_m",
+                  "max_absolute_axial_strain", "reversed_segments")
+        values = {key: np.asarray(hist[key])[keep] for key in fields}
+        tip = sum(values[key] for key in fields[:3])
+        out["axial_kinematics"] = {"max_closure_error_m": float(np.max(abs(tip - x)))}
+        for label, index in (("minimum_tip_x", np.argmin(x)), ("maximum_tip_x", np.argmax(x))):
+            out["axial_kinematics"][label] = dict(time_s=float(t[keep][index]), tip_x_m=float(x[index]),
+                                                   **{key: value[index].item() for key, value in values.items()})
     out["steady_state"] = steady_state_check(t[keep], y)
     out["cycles"] = periods_in_window(t[keep], y, 0)
     return out
@@ -220,10 +240,14 @@ def main() -> int:
 
     hist = {k: [] for k in ("t", "tip_x", "tip_y", "drag_struct", "lift_struct",
                             "beam_drag_friction", "max_speed", "n_fluid")}
+    root_x = case.cylinder_x + case.cylinder_d / 2
+    for key in axial_tip_components(state.beam_nodes.detach().cpu().numpy(), case.beam_length, root_x):
+        hist[key] = []
     t0 = time.time()
     finite = True
     for k in range(n_steps):
         row = step_fsi2(state, case, dt)
+        row.update(axial_tip_components(state.beam_nodes.detach().cpu().numpy(), case.beam_length, root_x))
         for key in hist:
             hist[key].append(float(row[key]))
         if not all(math.isfinite(hist[key][-1]) for key in ("max_speed", "tip_x", "tip_y")):
