@@ -152,6 +152,8 @@ def test_resumed_driver_matches_continuous_history_at_absolute_end(tmp_path, mon
                 np.testing.assert_array_equal(split[key][13:], direct[key][13:])
             else:
                 np.testing.assert_array_equal(split[key], direct[key])
+    with pytest.raises(SystemExit, match="lattice_cylinder_support"):
+        run("split", 25, "--ckpt", str(checkpoint), "--resume", "--lattice-cylinder-support")
     with pytest.raises(SystemExit, match="reflected_outlet"):
         run("split", 25, "--ckpt", str(checkpoint), "--resume", "--reflected-outlet")
     with pytest.raises(SystemExit, match="iterate_wall_velocity"):
@@ -385,5 +387,23 @@ def test_resting_fluid_recovers_zero_acceleration_on_complete_lattice(dx, sensit
     controls = result["frozen_wall_quadrature"]
     assert sum(region["particles"] for region in result["regions"].values()) == result["particles"]
     assert result["regions"]["interior"]["peak_m_s2"] < 1e-8
+    for key in ("peak_m_s2", "rms_m_s2"):
+        assert result["lattice_cylinder_solver"][key] == pytest.approx(controls["lattice_cylinder"][key], abs=1e-9)
     assert controls["lattice_both"]["peak_m_s2"] < 1e-8
     assert controls["lattice_" + sensitive_body]["peak_m_s2"] < 1e-8
+
+
+@pytest.mark.parametrize("reflected", [False, True])
+def test_fixed_cylinder_volume_support_in_weak_step(reflected):
+    from tensorsph.fsi2_turek_hron import step_fsi2
+
+    case = drv.build_case(.01, .2, 5., 10.)
+    case.lattice_cylinder_support = True
+    case.reflected_outlet = reflected
+    state = initial_state(case)
+    stations = state.cylinder_particles.clone()
+    count = len(state.fluid_pos)
+    step = step_fsi2(state, case, case.dt())
+    assert step["max_speed"] < 1e-9
+    assert len(state.fluid_pos) == count
+    torch.testing.assert_close(stations, state.cylinder_particles)

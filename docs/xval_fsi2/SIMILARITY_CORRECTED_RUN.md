@@ -333,3 +333,18 @@ crossing in this interval is at 15.05296 s. The surface is 0.107 mm outside
 and the tip centreline is at 0.400259 m. The tip centreline crosses the
 0.410 m wall at 15.35560 s, 0.30264 s later. Face history before 13.104 s
 was unavailable. [2256 accepted steps with both wall clearances](assets/beam_surface_onset_dx002.npz)
+
+The weak and strong steppers now accept `lattice_cylinder_support=True`
+(`--lattice-cylinder-support` in the similarity driver). The fluid RHS uses
+the fixed lattice sites excluded by the rigid-cylinder mask. The body-load
+estimator samples the physical circular surface with its original normals
+and arc-length weights. Moving beam quadrature is unchanged.
+
+At dx = 0.01 m, with both runs starting from rest and identical inlet and
+coupling parameters, the maximum particle speed during the first 100 steps
+(0.052 s) falls from 0.677122 to 0.000019373 m/s. All steps converge,
+with zero injections and removals. At dx = 0.02 m the startup acceleration
+is dominated by the beam, and changing the cylinder support leaves the
+132.436 m/s² peak in place. The cylinder treatment is optional pending
+the full-window velocity, body-load and structural comparison.
+[Matched startup runs](assets/lattice_cylinder_100steps.json)

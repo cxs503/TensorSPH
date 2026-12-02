@@ -1,0 +1,37 @@
+{
+  "common_settings": {
+    "dx": 0.01,
+    "c0": 5.0,
+    "ratio": 10.0,
+    "ae": 1400.0,
+    "ramp_time": 10.0,
+    "reflected_outlet": false,
+    "iterate_wall_velocity": false,
+    "solver": "aitken",
+    "u_mean": 0.2,
+    "max_iter": 6,
+    "tol": 0.001
+  },
+  "steps": 100,
+  "end_s": 0.05199999999999997,
+  "runs": [
+    {
+      "lattice_cylinder_support": false,
+      "peak_speed_m_s": 0.6771219813019516,
+      "final_speed_max_m_s": 0.3111487670465652,
+      "peak_abs_tip_y_m": 2.7755575615628914e-17,
+      "injected": 0,
+      "removed": 0,
+      "unconverged_steps": 0
+    },
+    {
+      "lattice_cylinder_support": true,
+      "peak_speed_m_s": 1.937272355785822e-05,
+      "final_speed_max_m_s": 1.937272355785822e-05,
+      "peak_abs_tip_y_m": 0.0,
+      "injected": 0,
+      "removed": 0,
+      "unconverged_steps": 0
+    }
+  ]
+}

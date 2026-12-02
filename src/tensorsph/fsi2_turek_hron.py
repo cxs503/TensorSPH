@@ -181,6 +181,7 @@ class FSI2Case:
     device: str = "cpu"
 
     reflected_outlet: bool = False  # zero-gradient fluid extension at the open exit
+    lattice_cylinder_support: bool = False  # fixed volume quadrature for the fluid RHS
 
     # -- derived --------------------------------------------------------- #
 
@@ -454,19 +455,24 @@ def build_inlet_particles(case: FSI2Case, device) -> torch.Tensor:
     return torch.cat(parts, dim=0)
 
 
-def build_fluid_particles(case: FSI2Case, device) -> Tuple[torch.Tensor, torch.Tensor]:
-    """Fluid particles in the channel, excluding cylinder and beam regions."""
+def _channel_lattice(case, device):
     dx = case.dx
     xs = torch.arange(0, case.channel_length, dx, dtype=torch.float64, device=device) + 0.5 * dx
     ys = torch.arange(0, case.channel_height, dx, dtype=torch.float64, device=device) + 0.5 * dx
     gx, gy = torch.meshgrid(xs, ys, indexing="xy")
-    pos = torch.stack((gx.reshape(-1), gy.reshape(-1)), dim=-1)
+    return torch.stack((gx.reshape(-1), gy.reshape(-1)), dim=-1)
 
-    # Remove particles inside the cylinder
-    cx, cy = case.cylinder_x, case.cylinder_y
-    r = case.cylinder_d / 2.0 + 0.5 * dx  # small buffer
-    dist_sq = (pos[:, 0] - cx) ** 2 + (pos[:, 1] - cy) ** 2
-    outside_cylinder = dist_sq > r ** 2
+
+def _inside_cylinder_buffer(pos, case):
+    dist_sq = (pos[:, 0]-case.cylinder_x)**2 + (pos[:, 1]-case.cylinder_y)**2
+    return dist_sq <= (case.cylinder_d/2 + .5*case.dx)**2
+
+
+def build_fluid_particles(case: FSI2Case, device) -> Tuple[torch.Tensor, torch.Tensor]:
+    """Fluid particles in the channel, excluding cylinder and beam regions."""
+    dx = case.dx
+    pos = _channel_lattice(case, device)
+    outside_cylinder = ~_inside_cylinder_buffer(pos, case)
 
     # Remove particles in the beam region.  The clearance is the half thickness
     # plus half a particle spacing: the beam's boundary particles sit exactly on
@@ -1171,6 +1177,7 @@ class FSI2State:
     inflow_deficit_rows: Optional[torch.Tensor] = None
     # Aitken carries its last accepted relaxation factor between physical steps.
     aitken_omega: Optional[float] = None
+    cylinder_volume_sites: Optional[torch.Tensor] = None
 
 
 def initial_state(case: FSI2Case) -> FSI2State:
@@ -1209,10 +1216,14 @@ def initial_state(case: FSI2Case) -> FSI2State:
         "body_drag_fit": [], "body_lift_fit": [],
     }
 
+    cylinder_sites = None
+    if case.lattice_cylinder_support:
+        lattice = _channel_lattice(case, device)
+        cylinder_sites = lattice[_inside_cylinder_buffer(lattice, case)]
     return FSI2State(
         pos, vel, mass, wall_static, m_wall, cyl, m_cyl,
         beam_interp, nodes, torch.zeros_like(nodes), time=0.0, history=history,
-        cylinder_normals=cyl_normals,
+        cylinder_volume_sites=cylinder_sites, cylinder_normals=cyl_normals,
         cylinder_tributary=torch.full((cyl.shape[0],), cyl_trib,
                                       dtype=cyl.dtype, device=device))
 
@@ -1315,8 +1326,18 @@ def _apply_open_boundaries(state: "FSI2State", case: FSI2Case,
     return {"injected": injected, "removed": removed}
 
 
-def _fluid_rhs(case, pos, vel, mass, cfg, pairs, wall, dt, wall_vel):
+def _fluid_rhs(case, pos, vel, mass, cfg, pairs, wall, dt, wall_vel, state=None):
     """Evaluate the physical particles, optionally completing outlet support with fluid images."""
+    if case.lattice_cylinder_support:
+        if state is None or state.cylinder_volume_sites is None:
+            raise ValueError("cylinder support requires a state initialized with lattice sites")
+        start = len(state.wall_static)
+        end = start + len(state.cylinder_particles)
+        sites = state.cylinder_volume_sites
+        wall = torch.cat((wall[:start], sites, wall[end:]))
+        if wall_vel is not None:
+            wall_vel = torch.cat((wall_vel[:start], torch.zeros_like(sites), wall_vel[end:]))
+        pairs = None  # The physical surface pairs still serve the body load observations.
     if not case.reflected_outlet:
         return di.rhs(pos, vel, mass, cfg, pairs=pairs, wall=wall, dt=dt, wall_vel=wall_vel)
     length = case.channel_length
@@ -1364,7 +1385,7 @@ def step_fsi2(state: FSI2State, case: FSI2Case, dt: float) -> Dict[str, float]:
     all_pos = torch.cat((state.fluid_pos, wall), dim=0)
     pairs = cell_linked_pairs(all_pos, 2.0 * case.h())
     rho, pressure, acc = _fluid_rhs(case, state.fluid_pos, state.fluid_vel, state.fluid_mass,
-                                      cfg, pairs, wall, dt, wall_vel)
+                                      cfg, pairs, wall, dt, wall_vel, state)
 
     # Force on the beam from the fluid: each face carries its own normal
     p_wall, w_sum = boundary_pressure_from_fluid(

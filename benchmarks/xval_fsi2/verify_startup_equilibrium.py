@@ -60,11 +60,17 @@ def measure(dx):
         norm = torch.linalg.vector_norm(acceleration, dim=1)
         controls[name] = dict(cylinder_sites=len(cylinder), beam_sites=len(beam),
                               peak_m_s2=float(norm.max()), rms_m_s2=float(norm.square().mean().sqrt()))
+    case.lattice_cylinder_support = True
+    live = initial_state(case)
+    supported = _fluid_load(live, case, case.dt(), live.beam_nodes, live.beam_vel, live.fluid_pos,
+                            live.fluid_vel, live.fluid_mass, case.fluid_config())
+    actual = torch.linalg.vector_norm(supported["acc"], dim=1)
+    production = dict(peak_m_s2=float(actual.max()), rms_m_s2=float(actual.square().mean().sqrt()))
     peak = int(magnitude.argmax())
     return dict(dx_m=dx, dt_s=case.dt(), expected_acceleration_m_s2=0.,
                 particles=len(pos), peak_position_m=pos[peak].tolist(),
                 peak_m_s2=float(magnitude[peak]), rms_m_s2=float(magnitude.square().mean().sqrt()),
-                regions=regions, frozen_wall_quadrature=controls)
+                regions=regions, frozen_wall_quadrature=controls, lattice_cylinder_solver=production)
 
 
 if __name__ == "__main__":

@@ -25,6 +25,7 @@ def probe(path, steps, vary="iterate_wall_velocity"):
     for enabled in (False, True):
         use_iterate = enabled if vary == "iterate_wall_velocity" else meta.get("iterate_wall_velocity", False)
         case.reflected_outlet = enabled if vary == "reflected_outlet" else meta.get("reflected_outlet", False)
+        case.lattice_cylinder_support = enabled if vary == "lattice_cylinder_support" else meta.get("lattice_cylinder_support", False)
         state = initial_state(case)
         previous, restored = load_checkpoint(path, state)
         if restored != meta or previous["t"][-1] != state.time:
@@ -58,6 +59,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--steps", type=int, default=64)
-    parser.add_argument("--vary", choices=["iterate_wall_velocity", "reflected_outlet"], default="iterate_wall_velocity")
+    parser.add_argument("--vary", choices=["iterate_wall_velocity", "reflected_outlet", "lattice_cylinder_support"], default="iterate_wall_velocity")
     args = parser.parse_args()
     print(json.dumps(probe(args.checkpoint, args.steps, args.vary), indent=2, allow_nan=False))
