@@ -70,7 +70,8 @@ def main() -> dict:
         cov_cycles.append((label, dt))
 
     # json artifact
-    (ART / "parameter_gate.json").write_text(json.dumps(audit, indent=1) + "\n")
+    for directory in (ART, DOCS):
+        (directory / "parameter_gate.json").write_text(json.dumps(audit, indent=1) + "\n")
 
     # ---------------------------------------------------------------- figure
     import matplotlib
@@ -273,10 +274,10 @@ Independent of the target table, a periodic response needs time.  The period is
 | period used by the gate (conservative) | **{per['period_used']:.3f} s** |
 | Strouhal expectation (`St = 0.2`) | {per['period_strouhal_expectation']:.3f} s |
 
-The two measured estimates differ by 2x: the record is sampled at only ~5 points
-per cycle at the Strouhal frequency and is not a single clean sinusoid.  The gate
-therefore uses the longest candidate, and the verdict is insensitive to the
-choice:
+Consecutive upward crossings of the mean-centred displacement delimit full
+cycles. Their linearly interpolated times give a period within
+{100 * abs(per['period_zero_crossing'] / per['period_fft'] - 1):.2f}% of the
+spectral estimate. Coverage uses the longer measured period.
 
 {_table(["period used", "cycles covered in a 40-step probe"],
         [[k, f"{v:.4f}"] for k, v in sens.items()])}

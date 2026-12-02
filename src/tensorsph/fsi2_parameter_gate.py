@@ -438,22 +438,16 @@ def reference_period(run: str = "0") -> Dict[str, float]:
     spec = np.abs(np.fft.rfft(y * np.hanning(y.size)))
     freqs = np.fft.rfftfreq(y.size, d=dt_out)
     f_peak = float(freqs[1 + int(np.argmax(spec[1:]))])
-    signs = np.signbit(y)
-    crossings = np.flatnonzero(signs[1:] != signs[:-1])
-    if crossings.size >= 3:
-        period_zc = float(2.0 * np.mean(np.diff(crossings[::2])) * dt_out)
-    else:  # pragma: no cover - the archived record always crosses many times
-        period_zc = float("nan")
+    # Consecutive upward crossings delimit one full cycle. Interpolate
+    # within each sample interval before averaging the elapsed times.
+    lo = np.flatnonzero((y[:-1] < 0.0) & (y[1:] >= 0.0))
+    crossing_times = (lo - y[lo] / (y[lo + 1] - y[lo])) * dt_out
+    period_zc = float(np.mean(np.diff(crossing_times))) if lo.size >= 2 else float("nan")
     period_fft = 1.0 / f_peak if f_peak > 0 else float("inf")
-    # The archived record is sampled at 0.1 s (Nyquist 5 Hz), i.e. only ~5
-    # samples per cycle at the Strouhal frequency, and it is not a single clean
-    # sinusoid (the zero-crossing and spectral estimates differ by ~2x).  The
-    # coverage gate therefore uses the *longest* candidate period, which is the
-    # conservative choice for "how many cycles did a run cover".
     period_used = float(max(period_fft, period_zc))
     return {
         "n_samples": int(n),
-        "duration": float(n * dt_out),
+        "duration": float((n - 1) * dt_out),
         "f_peak": f_peak,
         "period_fft": float(period_fft),
         "period_zero_crossing": float(period_zc),

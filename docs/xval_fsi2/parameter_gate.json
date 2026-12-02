@@ -1,11 +1,11 @@
 {
  "period": {
   "n_samples": 107,
-  "duration": 10.700000000000001,
+  "duration": 10.600000000000001,
   "f_peak": 3.2710280373831773,
   "period_fft": 0.3057142857142857,
-  "period_zero_crossing": 0.6000000000000001,
-  "period_used": 0.6000000000000001,
+  "period_zero_crossing": 0.2990039224347092,
+  "period_used": 0.3057142857142857,
   "period_strouhal_expectation": 0.5,
   "y_amplitude": 0.0796685
  },
@@ -13,15 +13,15 @@
   "dt": 0.00017333333333333336,
   "n_steps": 40,
   "duration": 0.006933333333333335,
-  "period": 0.6000000000000001,
-  "cycles": 0.011555555555555557,
+  "period": 0.3057142857142857,
+  "cycles": 0.0226791277258567,
   "min_cycles": 3.0,
   "status": "fail"
  },
  "coverage_sensitivity": {
   "period_fft": 0.0226791277258567,
-  "period_zero_crossing": 0.011555555555555557,
-  "period_used": 0.011555555555555557,
+  "period_zero_crossing": 0.023188101603741684,
+  "period_used": 0.0226791277258567,
   "period_strouhal_expectation": 0.01386666666666667
  },
  "matrix": {

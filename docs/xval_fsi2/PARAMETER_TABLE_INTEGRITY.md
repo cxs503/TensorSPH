@@ -121,26 +121,26 @@ Independent of the target table, a periodic response needs time.  The period is
 | quantity | value |
 |---|---|
 | archived samples | 107 at 0.1 s (archived `fsi2.cpp:192`) |
-| record duration | 10.70 s |
+| record duration | 10.60 s |
 | dominant spectral peak | 3.271 Hz -> period 0.306 s |
-| zero-crossing period | 0.600 s |
-| period used by the gate (conservative) | **0.600 s** |
+| zero-crossing period | 0.299 s |
+| period used by the gate (conservative) | **0.306 s** |
 | Strouhal expectation (`St = 0.2`) | 0.500 s |
 
-The two measured estimates differ by 2x: the record is sampled at only ~5 points
-per cycle at the Strouhal frequency and is not a single clean sinusoid.  The gate
-therefore uses the longest candidate, and the verdict is insensitive to the
-choice:
+Consecutive upward crossings of the mean-centred displacement delimit full
+cycles. Their linearly interpolated times give a period within
+2.19% of the
+spectral estimate. Coverage uses the longer measured period.
 
 | period used | cycles covered in a 40-step probe |
 | --- | --- |
 | period_fft | 0.0227 |
-| period_zero_crossing | 0.0116 |
-| period_used | 0.0116 |
+| period_zero_crossing | 0.0232 |
+| period_used | 0.0227 |
 | period_strouhal_expectation | 0.0139 |
 
 The coupled probe that the earlier report compared against the benchmark covers
-**0.0116 cycles** (0.0069 s) at `dx = 0.02 m`.  A
+**0.0227 cycles** (0.0069 s) at `dx = 0.02 m`.  A
 half-range amplitude requires `3` cycles and a
 mean/variance `10` (predeclared here, not retuned
 afterwards), so that comparison was void by three orders of magnitude,
@@ -150,9 +150,9 @@ Cost of the remaining debt, at the measured period (see figure b):
 
 | resolution | dt [s] | steps for 3 cycles | steps for 10 cycles | fluid particles |
 | --- | --- | --- | --- | --- |
-| dx=0.020 m | 1.733e-04 | 10385 | 34616 | 2500 |
-| dx=0.010 m | 8.667e-05 | 20770 | 69231 | 10250 |
-| dx=0.005 m | 4.333e-05 | 41539 | 138462 | 41000 |
+| dx=0.020 m | 1.733e-04 | 5292 | 17638 | 2500 |
+| dx=0.010 m | 8.667e-05 | 10583 | 35275 | 10250 |
+| dx=0.005 m | 4.333e-05 | 21165 | 70550 | 41000 |
 
 ## 5. What this round changes in the code
 
@@ -175,7 +175,7 @@ Cost of the remaining debt, at the measured period (see figure b):
 | survey table vs its own `Re` identity | definition | +80.00 % (Re 20 vs 100) | NO | NO |
 | survey / defaults vs declared `Ae` | identity | +1685.7 % | NO | NO |
 | archived upstream vs declared `Ae` | identity | −75.0 % | NO | NO |
-| coverage of the 40-step probe | measured period | 0.0116 cycles (needs 3) | NO | NO |
+| coverage of the 40-step probe | measured period | 0.0227 cycles (needs 3) | NO | NO |
 | which row is the paper's FSI2 | paper | WITHHELD (no PDF access) | cannot judge | cannot judge |
 
 No number in this document is a claim of accuracy: the deliverable is that the

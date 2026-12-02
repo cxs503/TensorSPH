@@ -138,7 +138,7 @@ def test_provenance_matrix_covers_every_source_and_labels_it():
 def test_reference_period_is_measured_from_the_archived_record():
     per = gate.reference_period("0")
     assert per["n_samples"] == 107
-    assert per["duration"] == pytest.approx(10.7)
+    assert per["duration"] == pytest.approx(10.6)
     assert 0.2 < per["period_fft"] < 0.4      # ~3.3 Hz dominant peak
     assert per["period_used"] == pytest.approx(
         max(per["period_fft"], per["period_zero_crossing"]))
@@ -161,3 +161,15 @@ def test_coverage_verdict_does_not_depend_on_the_period_estimate():
     dt = FSI2Case(dx=0.02).dt()
     for key in ("period_fft", "period_zero_crossing", "period_strouhal_expectation"):
         assert gate.coverage(dt, 40, per[key])["status"] == "fail"
+def test_same_direction_crossings_measure_one_full_cycle(monkeypatch):
+    import numpy as np
+    from tensorsph import fsi2_reference
+
+    times = np.arange(120) * 0.1
+    y = np.sin(2 * np.pi * times / 0.8 + 0.23)
+    pos = np.column_stack([np.zeros_like(y), y])
+    monkeypatch.setattr(fsi2_reference, "load_tip_series", lambda run: (len(y), pos))
+    measured = gate.reference_period()
+    assert measured["period_zero_crossing"] == pytest.approx(0.8)
+    assert measured["period_fft"] == pytest.approx(0.8)
+    assert measured["duration"] == pytest.approx(times[-1] - times[0])
