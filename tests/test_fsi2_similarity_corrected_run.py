@@ -176,6 +176,15 @@ def test_tip_scoring_requires_similar_physics_and_stationary_cycles():
     result = drv.tip_comparison(hist, stats, case, sim, False)
     assert result["passed_3"] and result["status"] == "scored"
     assert result["periodicity"]["period_s"] == pytest.approx(2.5, abs=0.05)
+    clearance = np.full_like(t, .1)
+    for value, reason in ((-.001, "beam surface left the channel during integration"),
+                          (np.nan, "beam surface clearance has incomplete coverage")):
+        upper = clearance.copy()
+        upper[1] = value
+        face_hist = dict(hist, beam_bottom_clearance_m=clearance, beam_top_clearance_m=upper)
+        rejected = drv.tip_comparison(face_hist, stats, case, sim, False)
+        assert rejected["status"] == "withheld" and reason in rejected["reasons"]
+        assert rejected["first_tip_wall_exit"] is None
     for verdict in (
         drv.tip_comparison(hist, drv.window_stats(hist, 22.), case, sim, False),
         drv.tip_comparison(hist, stats, case, {"passed": False}, False),
@@ -347,3 +356,22 @@ def test_canonical_history_audit_preserves_earlier_exit_and_requires_complete_tr
               {key: values[:400] for key, values in hist.items()})
     with pytest.raises(ValueError, match="nonfinite history for tip_y"):
         audit(info, {**hist, "tip_y": np.full_like(t, np.nan)})
+
+
+def test_beam_surface_crossing_with_tip_inside_and_partial_restart():
+    from tensorsph.fsi2_turek_hron import beam_wall_clearances
+
+    case = drv.build_case(.02, .2, 5., 10.)
+    nodes = initial_state(case).beam_nodes.clone()
+    flat = beam_wall_clearances(nodes, case)
+    assert flat["beam_bottom_clearance_m"] == pytest.approx(case.cylinder_y - case.beam_thickness/2)
+    nodes[:, 1] = case.channel_height - .25 * case.beam_thickness
+    crossed = beam_wall_clearances(nodes, case)
+    assert nodes[-1, 1] < case.channel_height
+    assert crossed["beam_top_clearance_m"] == pytest.approx(-.25 * case.beam_thickness)
+    rec = {"t": [1., 2., 3.]}
+    rec.update({k: [np.nan, flat[k], crossed[k]] for k in flat})
+    diag = drv.beam_wall_history(rec)
+    assert diag["samples"] == 2 and diag["total_samples"] == 3
+    assert diag["first_observed_exit"] == dict(time_s=3., wall="top",
+                                              clearance_m=crossed["beam_top_clearance_m"])

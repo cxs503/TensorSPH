@@ -57,6 +57,7 @@ from .fsi2_turek_hron import (
     _fluid_rhs,
     beam_advance,
     beam_boundary_geometry,
+    beam_wall_clearances,
     beam_nodal_mass,
     body_force_from_fluid,
     boundary_force_from_pressure,
@@ -535,6 +536,7 @@ def step_fsi2_strong(state: FSI2State, case: FSI2Case, dt: float,
         face_work = wall_work = raw_work = float("nan")
     row = {
         "t": state.time, "tip_x": tip_x, "tip_y": tip_y,
+        **beam_wall_clearances(state.beam_nodes, case),
         "face_virtual_work_J_m": face_work,
         "wall_traction_work_J_m": wall_work,
         "raw_nodal_work_J_m": raw_work,
@@ -577,6 +579,7 @@ def run_fsi2_strong(case: FSI2Case, n_steps: int,
     dt = case.dt()
     hist: Dict[str, List[float]] = {
         "t": [], "tip_x": [], "tip_y": [], "drag": [], "lift": [],
+        "beam_bottom_clearance_m": [], "beam_top_clearance_m": [],
         "drag_struct": [], "lift_struct": [], "beam_drag_friction": [],
         "face_virtual_work_J_m": [], "wall_traction_work_J_m": [],
         "raw_nodal_work_J_m": [], "applied_nodal_work_J_m": [],

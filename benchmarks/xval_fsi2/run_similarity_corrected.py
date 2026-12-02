@@ -103,6 +103,25 @@ def first_tip_wall_exit(hist, case):
     return None
 
 
+def beam_wall_history(hist):
+    """Summarise measured beam-face clearance, retaining coverage of legacy restarts."""
+    if "beam_bottom_clearance_m" not in hist and "beam_top_clearance_m" not in hist:
+        return None
+    times = np.asarray(hist["t"])
+    clearances = np.column_stack([hist["beam_bottom_clearance_m"], hist["beam_top_clearance_m"]])
+    if clearances.shape != (len(times), 2):
+        raise ValueError("beam clearances must span the accepted times")
+    available = np.isfinite(clearances).all(axis=1)
+    exits = np.flatnonzero(available & (clearances.min(axis=1) < 0.))
+    event = None
+    if len(exits):
+        i = int(exits[0])
+        side = int(np.argmin(clearances[i]))
+        event = dict(time_s=float(times[i]), wall=("bottom", "top")[side],
+                     clearance_m=float(clearances[i, side]))
+    return dict(samples=int(available.sum()), total_samples=len(times), first_observed_exit=event)
+
+
 def tip_comparison(hist, stats, case, similarity, aborted):
     """Qualify the actual tip window before computing its reference errors."""
     t = np.asarray(hist["t"], dtype=float)
@@ -125,12 +144,19 @@ def tip_comparison(hist, stats, case, similarity, aborted):
         if not np.all(np.isfinite(values) & (np.abs(values) <= limit)):
             reasons.append(f"{field} outside finite physical range")
     exit_event = first_tip_wall_exit(hist, case)
+    wall_history = beam_wall_history(hist)
+    wall_fields = {"beam_wall_history": wall_history} if wall_history is not None else {}
+    if wall_history is not None:
+        if wall_history["first_observed_exit"]:
+            reasons.append("beam surface left the channel during integration")
+        if wall_history["samples"] != len(t):
+            reasons.append("beam surface clearance has incomplete coverage")
     if exit_event:
         reasons.append("beam-tip centreline left the channel during integration")
     if reasons:
-        return {"first_tip_wall_exit": exit_event, "status": "withheld", "reasons": reasons, "periodicity": cycles,
+        return {**wall_fields, "first_tip_wall_exit": exit_event, "status": "withheld", "reasons": reasons, "periodicity": cycles,
                 "rows": [], "passed_15": False, "passed_3": False, "worst_rel_error": None}
-    return {**compare_to_benchmark(stats), "status": "scored", "periodicity": cycles}
+    return {**wall_fields, **compare_to_benchmark(stats), "status": "scored", "periodicity": cycles}
 
 
 def tip_frequency_window(hist, first, case, gate):

@@ -685,6 +685,14 @@ def beam_boundary_geometry(nodes: torch.Tensor, case: FSI2Case):
     return pos, normals, interp, tributary
 
 
+def beam_wall_clearances(nodes, case):
+    """Signed distance from the accepted two-sided beam boundary to each channel wall."""
+    positions = beam_boundary_geometry(nodes, case)[0]
+    bottom, top = torch.aminmax(positions[:, 1])
+    return {"beam_bottom_clearance_m": float(bottom),
+            "beam_top_clearance_m": case.channel_height - float(top)}
+
+
 def boundary_pressure_from_fluid(pos, pressure, wall, wall_start_idx, pairs, h,
                                  wall_stop_idx=None,
                                  normals=None, vel=None, wall_vel=None,
@@ -1192,6 +1200,7 @@ def initial_state(case: FSI2Case) -> FSI2State:
 
     history: Dict[str, List[float]] = {
         "t": [], "tip_x": [], "tip_y": [],
+        "beam_bottom_clearance_m": [], "beam_top_clearance_m": [],
         "drag": [], "lift": [], "max_speed": [],
         "n_fluid": [], "injected": [], "removed": [], "force_coverage": [],
         "cyl_drag": [], "cyl_lift": [], "body_drag": [], "body_lift": [],
@@ -1428,6 +1437,7 @@ def step_fsi2(state: FSI2State, case: FSI2Case, dt: float) -> Dict[str, float]:
             torch.zeros(2, dtype=f_cyl.dtype, device=f_cyl.device))
 
     return {"t": state.time, "tip_x": tip_x, "tip_y": tip_y,
+            **beam_wall_clearances(state.beam_nodes, case),
             "drag": drag, "lift": lift,
             "cyl_drag": cyl_drag, "cyl_lift": cyl_lift,
             "body_drag": cyl_drag + drag, "body_lift": cyl_lift + lift,

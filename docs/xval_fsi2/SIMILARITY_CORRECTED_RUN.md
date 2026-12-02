@@ -285,3 +285,14 @@ particles in each branch. The default outlet removes 308 and the reflected
 outlet removes 169. Peak speeds are 0.664 and 2.387 m/s respectively.
 The 1.04 s comparison ends before the first wall exit. Its per-branch
 diagnostics are in `assets/outlet_shared_state_1000.json`.
+
+New weak- and strong-coupling histories record signed clearance from the
+accepted beam's two boundary-particle rows to each channel wall. The gate
+checks every recorded step, including startup. A negative clearance
+withholds the score even when the tip centreline is inside. A restart
+with missing historical clearance reports its number of observed steps
+and withholds a clearance-based score. Older archives retain the tip
+test. On the published-ramp trajectory at 13.104 s the minimum lower and
+upper wall clearances were 0.187489 and 0.169469 m. At 24.99952 s they
+were 0.131501 and 0.129484 m. These two snapshots cannot establish the
+first intermediate surface crossing.
