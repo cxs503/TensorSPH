@@ -167,3 +167,17 @@ def test_tip_scoring_requires_similar_physics_and_stationary_cycles():
     ):
         assert verdict["status"] == "withheld"
         assert verdict["rows"] == []
+
+
+def test_body_coefficients_sum_synchronous_tractions_before_taking_ranges():
+    case = drv.build_case(0.02, 0.2, 5., 1.)
+    h = {"body_drag_fit": [100, 5, 1], "drag_viscous": [0, -3, 1],
+         "body_lift_fit": [0, 2, -2], "lift_viscous": [0, -1, 1]}
+    mask = np.array([False, True, True])
+    measured = drv.whole_body_force_window(h, mask, case)
+    assert measured["scale_0.5_rho_U2_D"] == pytest.approx(2.)
+    assert measured["cd_mean"] == pytest.approx(1.)
+    assert measured["cd_amplitude"] == 0.
+    assert measured["cl_amplitude"] == pytest.approx(0.5)
+    h["body_drag_fit"][1] = np.nan
+    assert drv.whole_body_force_window(h, mask, case)["n_samples"] == 0

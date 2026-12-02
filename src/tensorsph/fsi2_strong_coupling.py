@@ -561,6 +561,8 @@ def run_fsi2_strong(case: FSI2Case, n_steps: int,
     hist: Dict[str, List[float]] = {
         "t": [], "tip_x": [], "tip_y": [], "drag": [], "lift": [],
         "drag_struct": [], "lift_struct": [], "beam_drag_friction": [],
+        "body_drag_fit": [], "body_lift_fit": [],
+        "drag_viscous": [], "lift_viscous": [],
         "max_speed": [], "n_fluid": [], "coupling_iterations": [],
         "coupling_residual": [], "coupling_converged": [],
     }

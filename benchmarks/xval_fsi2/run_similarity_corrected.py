@@ -66,7 +66,7 @@ sys.path.insert(0, str(HERE))
 
 from verdict_body_force_transient import periods_in_window, viv_period_band, BLOWUP_MACH_LIMIT, TIP_EXCURSION_LIMIT
 from tensorsph.fsi2_parameter_gate import MIN_CYCLES_AMPLITUDE
-from tensorsph.fsi2_reference import BENCHMARK_TIP, compare_to_benchmark  # noqa: E402
+from tensorsph.fsi2_reference import BENCHMARK_TIP, compare_to_benchmark, summarise_body_forces  # noqa: E402
 from tensorsph.fsi2_similarity import (  # noqa: E402
     BENCHMARK_FSI2, similarity_corrected_case, similarity_report,
 )
@@ -152,6 +152,19 @@ def tip_comparison(hist, stats, case, similarity, aborted):
         return {"status": "withheld", "reasons": reasons, "periodicity": cycles,
                 "rows": [], "passed_15": False, "passed_3": False, "worst_rel_error": None}
     return {**compare_to_benchmark(stats), "status": "scored", "periodicity": cycles}
+
+
+def whole_body_force_window(hist, mask, case):
+    """Combine cylinder and beam pressure and viscous loads before taking extrema."""
+    channels = ("body_drag_fit", "body_lift_fit", "drag_viscous", "lift_viscous")
+    if not mask.any():
+        return {"n_samples": 0, "reason": "empty measurement window"}
+    if any(len(hist.get(k, [])) != len(mask) for k in channels):
+        return {"n_samples": 0, "reason": "whole-body force history missing"}
+    px, py, vx, vy = (np.asarray(hist[k], dtype=float)[mask] for k in channels)
+    if not np.isfinite([px, py, vx, vy]).all():
+        return {"n_samples": 0, "reason": "incomplete whole-body force window"}
+    return summarise_body_forces(px + vx, py + vy, case.rho0, case.inlet_u_mean(), case.cylinder_d)
 
 
 def dominant_frequency(t: np.ndarray, y: np.ndarray) -> float:
@@ -280,7 +293,9 @@ def main() -> int:
             case, n, interface_solver=args.solver,
             max_iter=args.max_iter, tol=args.tol, state=state, stop_on_abort=True)
         for k in chunk["history"]:
-            hist.setdefault(k, []).extend(chunk["history"][k])
+            if k not in hist:
+                hist[k] = [float("nan")] * done
+            hist[k].extend(chunk["history"][k])
         done += int(chunk["n_steps"])
         aborted = bool(chunk["aborted"])
         if ckpt is not None:
@@ -302,7 +317,7 @@ def main() -> int:
     stats = window_stats(hist, t_start)
     gate = tip_comparison(hist, stats, case, sim, aborted)
 
-    # body force coefficients over the same window
+    # Legacy beam pressure force statistics (N/m).
     mask = t >= t_start
     drag = np.asarray(hist["drag"], dtype=float)[mask] if mask.any() else np.array([])
     lift = np.asarray(hist["lift"], dtype=float)[mask] if mask.any() else np.array([])
@@ -349,6 +364,7 @@ def main() -> int:
         "window": stats,
         "gate": gate,
         "forces": forces,
+        "whole_body_forces": whole_body_force_window(hist, mask, case),
         "tip_y_dominant_frequency_hz": f_tip,
         "tip_y_dominant_strouhal": (f_tip * case.cylinder_d / (args.u_mean * 1.0)
                                     if math.isfinite(f_tip) else float("nan")),

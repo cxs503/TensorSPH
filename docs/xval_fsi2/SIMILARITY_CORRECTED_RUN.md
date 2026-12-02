@@ -161,3 +161,9 @@ The driver interprets `--t-end` as the physical end time of the entire run. At d
 The similarity driver checks the transverse tip's autocorrelation period against the configured Strouhal band and requires three measured cycles with a stationary amplitude envelope. It also checks the parameter groups, particle speeds, tip excursions and completion status before computing reference-relative errors.
 
 In the archived 350-step coarse run, the last 70% of samples cover 0.2756–0.9100 s. The measured oscillation period is 0.4004 s, compared with a shedding band of 1.667–3.846 s at this velocity. The window contains 1.584 measured cycles and its amplitude grows by a factor of 2.075 between halves. The driver withholds tip accuracy for this window. [Archived history](viv_dx005_local_partial.json)
+
+## Whole-body forces over the tip measurement window
+
+The strong-coupling history records cylinder-plus-beam pressure forces from the fitted surface traction and viscous forces on both bodies. Add the two instantaneous contributions before computing means and half-ranges in the same physical interval as the beam-tip statistics. The `whole_body_forces` output contains forces in N/m and dimensionless Cd and Cl using 0.5 ρ U_mean² D. The historical `forces` output contains the beam pressure contribution in N/m. For a resumed checkpoint whose missing whole-body samples overlap the selected window, the result records incomplete coverage.
+
+For the archived 350-step coarse transient, the 0.2756–0.9100 s window gives mean Cd = 26.2402 and Cl half-range = 201.7724 with a 2 N/m normalization. The period and stationarity checks above withhold accuracy assessment for this interval. [Original per-step loads](viv_dx005_local_partial.json)
