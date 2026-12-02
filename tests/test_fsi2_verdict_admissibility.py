@@ -53,9 +53,9 @@ BENCH_PERIOD = 2.4          # s; inside D/(St U) = [1.67, 3.85] for U=0.2, D=0.1
 BENCH_C0 = 5.0
 
 
-def _artifact(period=BENCH_PERIOD, t_end=12.0, n=3000, amp_y=0.0082,
-              cd_mean=3.2, cd_amp=0.96, cl_amp=0.22, max_speed=0.4,
-              sound_speed=BENCH_C0, beam_length=None, tip_x_scale=0.34):
+def _artifact(period=BENCH_PERIOD, t_end=12.0, n=3000, amp_y=0.0806,
+              cd_mean=4.1766, cd_amp=1.475, cl_amp=4.684, max_speed=0.4,
+              sound_speed=BENCH_C0, beam_length=None, tip_x_scale=12.44/80.6):
     """A clean periodic artefact in the schema the driver writes.
 
     Defaults are a *good* run: on the benchmark amplitudes, one period inside

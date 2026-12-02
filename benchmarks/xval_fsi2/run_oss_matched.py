@@ -95,7 +95,7 @@ TOL_TARGET = 0.03
 def build_case(dx: float, sound_speed: float = 5.0, ratio: float = 10.0,
                ae: float = 1.4e3, u_mean: float = 0.2):
     """Similarity-scaled FSI2 case at the archived SPHinXsys parameter point."""
-    case = similarity_corrected_case(U_mean=u_mean, Ae=ae)
+    case = similarity_corrected_case(U_mean=u_mean, Ae=ae, inlet_ramp_time=1.)
     case.dx = float(dx)
     case.sound_speed = float(sound_speed)
     case.beam_rho = case.rho0 * float(ratio)

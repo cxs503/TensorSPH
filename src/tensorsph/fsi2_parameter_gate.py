@@ -375,17 +375,11 @@ def candidate_points(
     """The coherent rows reachable from the repository's own numbers.
 
     Both candidates respect ``Re`` (``U_mean`` is *derived* from the survey's
-    viscosity, not typed) and the benchmark geometry; they differ exactly on the
-    two quantities that no internal identity can decide:
+    viscosity) and the benchmark geometry.
 
-    * ``paper_target``      ``rho_s/rho_f = 1``, ``Ae = 5.6e3`` (the declared
-      target), which forces ``E = Ae rho_f U_mean^2`` -- the survey's ``4.0e6``
-      is then *another* mis-transcription;
-    * ``upstream_consistent`` ``rho_s/rho_f = 10``, ``Ae = 1.4e3`` (the archived
-      upstream values), which gives ``E = 1.4e6``.
-
-    Paper access would decide between them; until then every comparison has to
-    say which row it used.
+    Both material rows give density ratio 10 and normalized stiffness 1400.
+    Their agreement can be checked independently against the pinned Kratos
+    and CalculiX decks in docs/xval_fsi2/FSI2_REFERENCE_CORRECTION.md.
     """
     survey = parse_survey_table()
     oss = parse_oss_block()

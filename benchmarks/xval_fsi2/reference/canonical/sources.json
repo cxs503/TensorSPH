@@ -1,0 +1,57 @@
+{
+  "sources": {
+    "solid_material": {
+      "url": "https://raw.githubusercontent.com/KratosMultiphysics/Examples/dae86b6543c7fcd4078528af216c724a7d414ffe/fluid_structure_interaction/validation/fsi_turek_FSI2/source/StructuralMaterials.json",
+      "sha256": "f78cfbeaba59b6635588f8d52cdbf8ee2f53ecc015973cc4737e0b440014e6f6"
+    },
+    "fluid_material": {
+      "url": "https://raw.githubusercontent.com/KratosMultiphysics/Examples/dae86b6543c7fcd4078528af216c724a7d414ffe/fluid_structure_interaction/validation/fsi_turek_FSI2/source/FluidMaterials.json",
+      "sha256": "20b525a0563b416fa1620375f64cab394c4f47cad88967d005b9fd18b62a9de2"
+    },
+    "published_table": {
+      "url": "https://raw.githubusercontent.com/t7saeki/turek-hron/2bff8dfed59de0526e207fdfd94a51056461c718/README.md",
+      "sha256": "8a0645e7c00c7d01d2b6e21a3282973500d7da909a50520b3866a7087ca5ccfc"
+    },
+    "digitized_transverse_reference": {
+      "url": "https://raw.githubusercontent.com/nithinadidela/Turek-Hron-FSI/c402c8cea1fbe0c1bf57cc3baf50b20d703dbb80/FSI2_course/referenceY-disp",
+      "sha256": "0e1f09fa9b46bfc6d291a2509d5547fd71eafaeb6b76db2a6097615d49df162d"
+    },
+    "inlet": {
+      "url": "https://raw.githubusercontent.com/KratosMultiphysics/Examples/dae86b6543c7fcd4078528af216c724a7d414ffe/fluid_structure_interaction/validation/fsi_turek_FSI2/source/ProjectParameters.json",
+      "sha256": "65bede2f0d0161771b34b727a56d6f5760f2ee9f8539d2670af4b485bd4475ba"
+    }
+  },
+  "solid_material": {
+    "DENSITY": 10000.0,
+    "YOUNG_MODULUS": 1400000.0,
+    "POISSON_RATIO": 0.4
+  },
+  "fluid_material": {
+    "DENSITY": 1000.0,
+    "DYNAMIC_VISCOSITY": 1.0
+  },
+  "source_tip_half_range_mm": [
+    12.44,
+    80.6
+  ],
+  "source_drag_mean_and_half_range_N_m": [
+    208.83,
+    73.75
+  ],
+  "source_lift_mean_and_half_range_N_m": [
+    0.88,
+    234.2
+  ],
+  "source_transverse_frequency_hz": 2.0,
+  "digitized_transverse_check": {
+    "samples": 253,
+    "interval_s": [
+      34.00101505368752,
+      34.99930270224945
+    ],
+    "min_m": -0.08001791790422305,
+    "max_m": 0.08366805096452169,
+    "half_range_m": 0.08184298443437238
+  },
+  "source_inlet_ramp_s": 2.0
+}

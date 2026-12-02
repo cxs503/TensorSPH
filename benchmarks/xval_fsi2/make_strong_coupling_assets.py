@@ -35,7 +35,7 @@ OUT = "docs/xval_fsi2/assets"
 
 
 def _case(ratio=1.0, dx=0.02, c0=5.0, impedance=False):
-    case = similarity_corrected_case(U_mean=0.2)
+    case = similarity_corrected_case(U_mean=0.2, Ae=5600., inlet_ramp_time=1.)
     case.dx = dx
     case.sound_speed = c0
     case.beam_rho = 1000.0 * ratio

@@ -58,16 +58,16 @@ def test_case_defaults_break_the_declared_stiffness_and_poisson():
     report = gate.check_row(gate.case_row(FSI2Case()))
     ae = _check(report, "normalised_stiffness")
     assert ae["status"] == "fail"
-    assert ae["rel_error"] == pytest.approx(16.857, rel=1e-3)
+    assert ae["rel_error"] == pytest.approx(70.42857, rel=1e-3)
     assert _check(report, "reynolds")["status"] == "pass"
     assert _check(report, "poisson_s")["status"] == "fail"
-    assert set(report["failed"]) == {"normalised_stiffness", "poisson_s"}
+    assert set(report["failed"]) == {"normalised_stiffness", "poisson_s", "density_ratio"}
 
 
-def test_archived_upstream_differs_from_target_on_exactly_two_groups():
+def test_archived_upstream_material_groups_match_target():
     report = gate.check_row(gate.oss_row())
-    assert set(report["failed"]) == {"normalised_stiffness", "density_ratio"}
-    assert _check(report, "normalised_stiffness")["rel_error"] == pytest.approx(-0.75)
+    assert report["failed"] == []
+    assert _check(report, "normalised_stiffness")["rel_error"] == pytest.approx(0.)
     assert _check(report, "density_ratio")["computed"] == pytest.approx(10.0)
 
 
@@ -89,12 +89,12 @@ def test_candidates_are_each_self_consistent():
         assert row["u_max"] == pytest.approx(1.5)
         assert row["slenderness"] == pytest.approx(17.5)
         assert row["Ae"] == pytest.approx(row["beam_E"] / (row["rho_f"] * row["u_mean"] ** 2))
-    # the two branches differ only on the (E, rho_s/rho_f) pair
+    # Both independent sources now give the same material properties.
     a, b = cands["paper_target"], cands["upstream_consistent"]
     assert a["mu_f"] == b["mu_f"] and a["poisson_s"] == b["poisson_s"]
-    assert a["rho_s_over_rho_f"] == pytest.approx(1.0)
+    assert a["rho_s_over_rho_f"] == pytest.approx(10.)
     assert b["rho_s_over_rho_f"] == pytest.approx(10.0)
-    assert a["beam_E"] / b["beam_E"] == pytest.approx(4.0)
+    assert a["beam_E"] / b["beam_E"] == pytest.approx(1.0)
 
 
 def _case_from(row):
@@ -113,7 +113,7 @@ def test_similarity_verdict_is_target_dependent():
 
     against_declared = similarity_report(_case_from(cands["upstream_consistent"]),
                                         target=dict(BENCHMARK_FSI2))
-    assert set(against_declared["failed"]) == {"Ae", "rho_s_over_rho_f"}
+    assert against_declared["passed"]
 
     paper = similarity_report(_case_from(cands["paper_target"]),
                              target=dict(BENCHMARK_FSI2))

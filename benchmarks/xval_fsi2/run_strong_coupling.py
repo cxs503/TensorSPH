@@ -62,7 +62,7 @@ DRAG_ACCEL_SCALE = 0.03  # m/s scale of a load-driven beam response, see module 
 
 
 def _case(dx, ratio, c0=5.0, u_mean=0.2):
-    case = similarity_corrected_case(U_mean=u_mean)
+    case = similarity_corrected_case(U_mean=u_mean, Ae=5600., inlet_ramp_time=1.)
     case.dx = dx
     case.sound_speed = c0
     case.beam_rho = 1000.0 * ratio

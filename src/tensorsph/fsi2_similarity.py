@@ -16,8 +16,8 @@ physics unless the groups below are held fixed:
 group                definition                                          FSI2 target
 ===================  ==================================================  ===========
 ``Re``               rho_f U_mean D / mu                                 100
-``rho_s/rho_f``      beam density / fluid density                        1
-``Ae``               E / (rho_f U_mean^2)  ("normalised Young's modulus") 5.6e3
+``rho_s/rho_f``      beam density / fluid density                        10
+``Ae``               E / (rho_f U_mean^2)  ("normalised Young's modulus") 1.4e3
 ``nu_s``             solid Poisson ratio                                 0.4
 ``L/t``              beam length / beam thickness                        17.5
 ===================  ==================================================  ===========
@@ -31,11 +31,9 @@ not kept at the dimensional SI value.
 
 Provenance of the target values
 -------------------------------
-``Turek & Hron (2006)``, LNCSE 53, 371-385; the FSI2 parameter set is the one
-already quoted in :mod:`tensorsph.fsi2_turek_hron` (``src/tensorsph/fsi2_turek_hron.py``,
-"Parameters (Turek-Hron FSI2)" table).  The values were *not* re-verified against
-the paper PDF in this round (no access); they are treated as secondary evidence
-and are the quantities the repository has been claiming to match.
+The dimensional material inputs in the pinned Kratos FSI2 validation case
+give E = 1.4 MPa, solid density = 10000 kg/m³ and fluid density = 1000 kg/m³.
+See docs/xval_fsi2/FSI2_REFERENCE_CORRECTION.md for sources and units.
 
 The SPHinXsys case constants below were read from the upstream files archived in
 ``benchmarks/xval_fsi2/reference/oss/README.md`` (``fsi2.h`` / ``fsi2.cpp`` line
@@ -57,12 +55,11 @@ __all__ = [
 ]
 
 
-#: Turek-Hron FSI2 targets (secondary provenance: quoted in
-#: ``fsi2_turek_hron.FSI2Case`` docstring; see module docstring).
+#: Groups of the published dimensional FSI2 case.
 BENCHMARK_FSI2: Dict[str, float] = {
     "Re": 100.0,
-    "Ae": 5.6e3,
-    "rho_s_over_rho_f": 1.0,
+    "Ae": 1.4e3,
+    "rho_s_over_rho_f": 10.0,
     "poisson_s": 0.4,
     "slenderness": 17.5,
 }
@@ -169,19 +166,17 @@ def amplitude_scaling_consequence(
 
     * tip deflection ``delta ~ q L^4 / (E I)``  ->  ``delta/delta_ref = Ae_ref/Ae``
     * first bending frequency ``f ~ sqrt(E I / (rho_s A))``  ->
-      ``f/f_ref = sqrt(Ae/Ae_ref)``
+      ``f/f_ref = sqrt((Ae/Ae_ref) (density_ratio_ref/density_ratio))``.
 
-    These are the *expected* factors on a coupled comparison.  They are first
-    order: VIV is not quasi-static and added mass is not in the ratio, so the
-    numbers are a scale, not a prediction (the measured 9x discrepancy of the
-    OSS record -- see ``docs/xval_fsi2/SIMILARITY_AND_REFERENCE_AUDIT.md`` --
-    mixes this effect with a 10x density-ratio change).
+    These dry structural scales assume equal geometry and convective units.
     """
     target = BENCHMARK_FSI2 if target is None else target
     groups = dimensionless_groups(case)
     ae = groups["Ae"]
     delta_ratio = target["Ae"] / ae
-    freq_ratio = (ae / target["Ae"]) ** 0.5
+    density_ratio = groups["rho_s_over_rho_f"]
+    ref_density_ratio = target.get("rho_s_over_rho_f", density_ratio)
+    freq_ratio = (ae / target["Ae"] * ref_density_ratio / density_ratio) ** 0.5
     return {
         "Ae": ae,
         "Ae_target": target["Ae"],
@@ -211,6 +206,10 @@ def similarity_corrected_case(
 
     target = BENCHMARK_FSI2
     ae = target["Ae"] if Ae is None else float(Ae)
+    if U_mean <= 0:
+        raise ValueError("U_mean must be positive")
+    # Two seconds at the published 1 m/s inlet. Preserve U*t/D on rescaling.
+    kwargs.setdefault("inlet_ramp_time", 2.0 / U_mean)
     case = FSI2Case(**kwargs)
     # inlet_u_max = 1.5 U_mean for the benchmark's parabola u = 4 U_max y (H-y)/H^2
     case.inlet_u_max = 1.5 * U_mean

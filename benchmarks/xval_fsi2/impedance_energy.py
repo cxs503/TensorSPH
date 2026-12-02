@@ -33,7 +33,8 @@ ROOT = HERE.parents[1]
 
 
 def main(dx=0.02, every=5, nst=120):
-    case = similarity_corrected_case(U_mean=0.2)
+    case = similarity_corrected_case(U_mean=0.2, Ae=5600., inlet_ramp_time=1.)
+    case.beam_rho = case.rho0
     case.dx = dx
     case.wall_impedance = False          # common trajectory, no impedance feedback
     state = fsi2.initial_state(case)

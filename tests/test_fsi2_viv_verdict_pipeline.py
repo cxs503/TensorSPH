@@ -32,8 +32,8 @@ from tensorsph.fsi2_reference import BENCHMARK_FORCES, BENCHMARK_TIP  # noqa: E4
 from verdict_body_force_transient import build_verdict  # noqa: E402
 
 
-def _synthetic(dx=0.05, t_end=12.0, period=2.4, n=3000, tip_y_amp=0.0082,
-               cd_mean=3.2, cd_amp=0.96, cl_amp=0.22, dt=None):
+def _synthetic(dx=0.05, t_end=12.0, period=2.4, n=3000, tip_y_amp=0.0806,
+               cd_mean=4.1766, cd_amp=1.475, cl_amp=4.684, dt=None):
     """A periodic artefact in the schema the driver writes."""
     dt = dt if dt is not None else t_end / n
     t = dt * np.arange(n)
@@ -44,7 +44,7 @@ def _synthetic(dx=0.05, t_end=12.0, period=2.4, n=3000, tip_y_amp=0.0082,
     body_lift_fit = scale * cl_amp * np.sin(phase + 1.1)
     hist = {
         "t": t.tolist(),
-        "tip_x": (0.34 * tip).tolist(),
+        "tip_x": ((12.44/80.6) * tip).tolist(),
         "tip_y": tip.tolist(),
         "body_drag": body_drag_fit.tolist(),
         "body_lift": body_lift_fit.tolist(),

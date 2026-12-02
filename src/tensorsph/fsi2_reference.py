@@ -72,18 +72,18 @@ REFERENCE_DIR = Path(
 LENGTH_SCALE = 10.0
 
 #: Turek-Hron FSI2 beam-tip displacement amplitudes [m].
-#: Secondary provenance: quoted in ``fsi2_turek_hron.FSI2Case`` from
-#: Turek & Hron (2006), LNCSE 53, 371-385; not re-verified against the paper here.
+#: Published half ranges transcribed in the pinned Elmer comparison, see
+#: docs/xval_fsi2/FSI2_REFERENCE_CORRECTION.md.
 BENCHMARK_TIP: Dict[str, float] = {
-    "tip_x_amplitude": 0.0028,
-    "tip_y_amplitude": 0.0082,
+    "tip_x_amplitude": 12.44e-3,
+    "tip_y_amplitude": 80.6e-3,
 }
 
-#: Turek-Hron FSI2 force coefficients (same provenance as :data:`BENCHMARK_TIP`).
+#: Dimensional force per depth divided by 0.5 rho U_mean² D = 50 N/m.
 BENCHMARK_FORCES: Dict[str, float] = {
-    "drag_mean": 3.2,
-    "drag_amplitude": 0.96,
-    "lift_amplitude": 0.22,
+    "drag_mean": 208.83 / 50.,
+    "drag_amplitude": 73.75 / 50.,
+    "lift_amplitude": 234.2 / 50.,
 }
 
 #: Time-averaged total viscous force from fluid on the insert body, scaled units

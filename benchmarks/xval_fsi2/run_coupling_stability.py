@@ -72,7 +72,7 @@ END = "<!-- END GENERATED: coupling_stability -->"
 
 
 def _case_for(dx, ratio, variant, u_mean, c0):
-    case = similarity_corrected_case(U_mean=u_mean)
+    case = similarity_corrected_case(U_mean=u_mean, Ae=5600., inlet_ramp_time=1.)
     case.dx = dx
     case.sound_speed = c0
     case.beam_rho = 1000.0 * ratio

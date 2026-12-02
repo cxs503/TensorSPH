@@ -43,24 +43,24 @@
       "rows": [
         {
           "quantity": "tip_x_amplitude",
-          "reference": 0.0028,
+          "reference": 0.01244,
           "computed": 0.015576999999999997,
-          "rel_error": 4.563214285714285,
+          "rel_error": 0.25217041800643064,
           "pass_15": false,
           "pass_3": false
         },
         {
           "quantity": "tip_y_amplitude",
-          "reference": 0.0082,
+          "reference": 0.0806,
           "computed": 0.0796685,
-          "rel_error": 8.715670731707316,
-          "pass_15": false,
-          "pass_3": false
+          "rel_error": -0.011557071960297788,
+          "pass_15": true,
+          "pass_3": true
         }
       ],
       "passed_15": false,
       "passed_3": false,
-      "worst_rel_error": 8.715670731707316
+      "worst_rel_error": 0.25217041800643064
     },
     "viscous_force_scaled": [
       0.451157,
@@ -104,16 +104,16 @@
         {
           "name": "Ae",
           "value": 100000.00000000001,
-          "target": 5600.0,
-          "rel_error": 16.85714285714286,
+          "target": 1400.0,
+          "rel_error": 70.42857142857144,
           "passed": false
         },
         {
           "name": "rho_s_over_rho_f",
           "value": 1.0,
-          "target": 1.0,
-          "rel_error": 0.0,
-          "passed": true
+          "target": 10.0,
+          "rel_error": -0.9,
+          "passed": false
         },
         {
           "name": "poisson_s",
@@ -132,7 +132,8 @@
       ],
       "passed": false,
       "failed": [
-        "Ae"
+        "Ae",
+        "rho_s_over_rho_f"
       ],
       "tol": 0.02,
       "mach": 0.006666666666666666,
@@ -142,10 +143,10 @@
     },
     "consequence": {
       "Ae": 100000.00000000001,
-      "Ae_target": 5600.0,
-      "tip_amplitude_ratio": 0.055999999999999994,
-      "bending_frequency_ratio": 4.225771273642583,
-      "tip_amplitude_rel_error": -0.944
+      "Ae_target": 1400.0,
+      "tip_amplitude_ratio": 0.013999999999999999,
+      "bending_frequency_ratio": 26.72612419124244,
+      "tip_amplitude_rel_error": -0.986
     },
     "beam_E": 4000000.0,
     "u_mean": 0.19999999999999998
@@ -153,8 +154,8 @@
   "corrected_case": {
     "groups": {
       "Re": 100.0,
-      "Ae": 5600.0,
-      "rho_s_over_rho_f": 1.0,
+      "Ae": 1400.0,
+      "rho_s_over_rho_f": 10.0,
       "poisson_s": 0.4,
       "slenderness": 17.5,
       "mach": 0.006666666666666667
@@ -170,15 +171,15 @@
         },
         {
           "name": "Ae",
-          "value": 5600.0,
-          "target": 5600.0,
+          "value": 1400.0,
+          "target": 1400.0,
           "rel_error": 0.0,
           "passed": true
         },
         {
           "name": "rho_s_over_rho_f",
-          "value": 1.0,
-          "target": 1.0,
+          "value": 10.0,
+          "target": 10.0,
           "rel_error": 0.0,
           "passed": true
         },
@@ -204,13 +205,13 @@
       "informational": []
     },
     "consequence": {
-      "Ae": 5600.0,
-      "Ae_target": 5600.0,
+      "Ae": 1400.0,
+      "Ae_target": 1400.0,
       "tip_amplitude_ratio": 1.0,
       "bending_frequency_ratio": 1.0,
       "tip_amplitude_rel_error": 0.0
     },
-    "beam_E": 224000.00000000003,
+    "beam_E": 56000.00000000001,
     "viscosity": 0.2,
     "u_mean": 0.2
   },
@@ -227,14 +228,14 @@
   },
   "benchmark": {
     "Re": 100.0,
-    "Ae": 5600.0,
-    "rho_s_over_rho_f": 1.0,
+    "Ae": 1400.0,
+    "rho_s_over_rho_f": 10.0,
     "poisson_s": 0.4,
     "slenderness": 17.5
   },
   "benchmark_tip": {
-    "tip_x_amplitude": 0.0028,
-    "tip_y_amplitude": 0.0082
+    "tip_x_amplitude": 0.01244,
+    "tip_y_amplitude": 0.0806
   },
   "sample_dt_physical": 0.1
 }

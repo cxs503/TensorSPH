@@ -339,12 +339,10 @@ def test_added_mass_limit_of_loose_coupling(ratio, diverges):
     acoustic wall-impedance term, which is off here.
     See docs/xval_fsi2/STRONG_COUPLING_AND_ROD_STABILITY.md.
 
-    Run at the similarity-corrected stiffness (Ae = 5600), which is the point
-    the benchmark comparison has to be made at; the shipped FSI2Case default is
-    18x stiffer.
+    Use the original stability experiment stiffness Ae = 5600.
     """
     from tensorsph.fsi2_similarity import similarity_corrected_case
-    case = similarity_corrected_case(U_mean=0.2)
+    case = similarity_corrected_case(U_mean=0.2, Ae=5600., inlet_ramp_time=1.)
     case.dx = 0.02
     case.sound_speed = 5.0
     case.beam_rho = 1000.0 * ratio

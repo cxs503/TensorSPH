@@ -38,34 +38,17 @@ Parameters (Turek-Hron FSI2)
 | Beam thickness | 0.02 m |
 | Fluid density | 1000 kg/m³ |
 | Fluid viscosity | 1.0 Pa·s |
-| Inlet u_max | 0.3 m/s (parabolic) |
-| Solid density | 1000 kg/m³ |
-| Solid E | 4.0 MPa |
-| Solid ν | 0.3 |
+| Inlet u_max | 1.5 m/s (parabolic) |
+| Solid density | 10000 kg/m³ |
+| Solid E | 1.4 MPa |
+| Solid ν | 0.4 |
 | Re (based on D, U_mean) | 100 |
 
-Reference values (Turek-Hron, per-unit-depth)
-----------------------------------------------
-| Quantity | Value |
-|---|---|
-| Drag coeff amplitude | ~0.96 (oscillation about mean ~3.2) |
-| Lift coeff amplitude | ~0.22 |
-| Tip x displacement amplitude | ~0.0028 m |
-| Tip y displacement amplitude | ~0.0082 m |
-
-Note: these reference values are for the *incompressible* Navier-Stokes solver
-used in the original benchmark.  A WCSPH solver at finite Mach number will
-produce slightly different numbers; the force-from-fluid methodology is what
-this module validates, not the exact match to the incompressible reference.
-
-Similarity warning: the benchmark is posed in SI units, so running it at a lower
-inlet velocity requires the beam stiffness to be re-scaled as well.  With the
-shipped default (``beam_E = 4 MPa`` at ``U_mean = 0.2 m/s``) the stiffness group
-``Ae = E / (rho_f U_mean^2)`` is 1.0e5 against the benchmark's 5.6e3, i.e. the
-beam is ~18x too stiff and the expected tip amplitude is ~94 % low; check with
-:func:`tensorsph.fsi2_similarity.similarity_report` and use
-:func:`tensorsph.fsi2_similarity.similarity_corrected_case` for a comparison
-against the table above (see ``docs/xval_fsi2/SIMILARITY_AND_REFERENCE_AUDIT.md``).
+The canonical tip half ranges are 12.44 and 80.6 mm. The material defaults
+of FSI2Case retain the historical solver setup. Use
+:func:`tensorsph.fsi2_similarity.similarity_corrected_case` to obtain the
+benchmark materials at a chosen inlet speed. Dimensional sources and force
+normalization are recorded in docs/xval_fsi2/FSI2_REFERENCE_CORRECTION.md.
 
 Solver
 ------

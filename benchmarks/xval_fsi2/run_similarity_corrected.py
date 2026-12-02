@@ -1,48 +1,10 @@
-"""Similarity-corrected FSI2 coupled transient: the run that was never done.
+"""Run the Turek–Hron FSI2 similarity-scaled case and score an admitted tip window.
 
-Anchor: ``XVAL-SPH-FSI2-BENCHMARK-AND-FORCE-FROM-FLUID``.
-
-Why this driver exists
-----------------------
-``docs/xval_fsi2/SIMILARITY_AND_REFERENCE_AUDIT.md`` closes with an explicit
-open item: the Turek-Hron amplitudes are only reproduced *by construction* at
-the similarity-corrected parameter point, and that case has **never been run**
-("group only, not yet run").  ``docs/xval_fsi2/COUPLED_BENCHMARK_REPORT.md``
-§5 lists the same hole: a 40-step probe is far too short for a case whose beam
-first bending period is ~2.5 s.  This driver is the missing measurement.
-
-What is predeclared (before any result is inspected)
-----------------------------------------------------
-Decision
-    Is the beam-tip displacement amplitude of the similarity-corrected FSI2
-    case, integrated long enough to contain several beam periods, within the
-    owner accuracy standard of Turek-Hron FSI2?
-Alternatives
-    ``strong-iqn-ils`` (IQN-ILS, Degroote 2009) -- default;
-    ``strong-aitken`` (Irons-Tuck secant relaxation) -- cross-check.
-Metric
-    Half-range amplitudes ``(max - min)/2`` of the beam-tip displacement,
-    measured only over samples with ``t >= --t-measure-start`` so the inlet
-    ramp (``ramp_time``) is excluded.  Physical units [m].
-Thresholds
-    ``|rel_error| <= 15 %`` -> ``pass_15`` (owner acceptance);
-    ``|rel_error| <= 3 %``  -> ``pass_3`` (reporting target).
-    Reference = ``fsi2_reference.BENCHMARK_TIP`` (Turek-Hron FSI2).
-Stopping rule
-    Integrate to ``--t-end`` (default 10 s = ~4 beam periods).  If the strong
-    coupling aborts or a non-finite value appears the run stops there and is
-    reported as an honest FAIL with the abort step -- no threshold, window or
-    resolution is retuned after looking at the result.
-
-Environment
-    torch CPU (float64), ``dx`` in metres, ``c0`` in m/s, single process.
-    Cluster submission: ``run_compute`` with ``stage_dir`` = the work tree.
-
-Outputs (nothing hand-typed into the report)
-    ``artifacts/xval_fsi2/similarity_corrected_<tag>.json``  summary
-    ``artifacts/xval_fsi2/similarity_corrected_<tag>.csv``   tip/drag history
-    ``artifacts/xval_fsi2/similarity_corrected_<tag>.npz``   full history
+The published transverse oscillation has St = f D/U = 0.2. The dry rod
+frequency is reported independently. See docs/xval_fsi2/FSI2_REFERENCE_CORRECTION.md
+for material inputs, amplitude references, and controls for historical runs.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -74,13 +36,15 @@ from tensorsph.fsi2_strong_coupling import run_fsi2_strong  # noqa: E402
 from tensorsph.fsi2_turek_hron import initial_state  # noqa: E402
 
 
-def build_case(dx: float, u_mean: float, c0: float, ratio: float):
+def build_case(dx: float, u_mean: float, c0: float, ratio: float, ae: float | None = None, ramp_time: float | None = None):
     """Similarity-corrected case at the requested discretisation.
 
-    ``ratio`` is left at the benchmark value (1.0) by default; other values vary the density ratio at fixed normalized stiffness.
+    ``ratio`` is left at the benchmark value (10.0) by default; other values vary the density ratio at fixed normalized stiffness.
     The full SPHinXsys case is configured by run_oss_matched.py.
     """
-    case = similarity_corrected_case(U_mean=u_mean)
+    case = similarity_corrected_case(U_mean=u_mean, Ae=ae)
+    if ramp_time is not None:
+        case.inlet_ramp_time = ramp_time
     case.dx = float(dx)
     case.sound_speed = float(c0)
     case.beam_rho = 1000.0 * float(ratio)
@@ -315,13 +279,15 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--beam-modes", action="store_true", help="record first and second dry bending-mode contributions to tip y")
     ap.add_argument("--dx", type=float, default=0.02)
-    ap.add_argument("--t-end", type=float, default=10.0)
+    ap.add_argument("--t-end", type=float, default=25.0)
     ap.add_argument("--t-measure-start", type=float, default=None,
-                    help="default: 2 beam periods + ramp_time")
+                    help="default: two published transverse periods at this speed after inlet ramp")
     ap.add_argument("--u-mean", type=float, default=0.2)
     ap.add_argument("--c0", type=float, default=5.0)
-    ap.add_argument("--ratio", type=float, default=1.0,
-                    help="rho_s/rho_f; 1.0 = benchmark, 10.0 varies density alone; use run_oss_matched.py for the OSS case")
+    ap.add_argument("--ramp-time", type=float, help="cosine inlet ramp in seconds (canonical default 2 / U_mean)")
+    ap.add_argument("--ae", type=float, default=BENCHMARK_FSI2["Ae"], help="E / (rho_f U_mean squared)")
+    ap.add_argument("--ratio", type=float, default=BENCHMARK_FSI2["rho_s_over_rho_f"],
+                    help="rho_s/rho_f; 10 = FSI2 benchmark")
     ap.add_argument("--solver", default="iqn-ils")
     ap.add_argument("--max-iter", type=int, default=20)
     ap.add_argument("--tol", type=float, default=1e-3)
@@ -336,15 +302,20 @@ def main() -> int:
 
     if args.ckpt_every < 1:
         ap.error("--ckpt-every must be positive")
-    case = build_case(args.dx, args.u_mean, args.c0, args.ratio)
+    case = build_case(args.dx, args.u_mean, args.c0, args.ratio, args.ae, args.ramp_time)
     sim = similarity_report(case)
+    canonical_ramp = 2. / case.inlet_u_mean()
+    sim["inlet_ramp"] = {"duration_s": case.inlet_ramp_time, "reference_s": canonical_ramp}
+    if not math.isclose(case.inlet_ramp_time, canonical_ramp, rel_tol=1.e-12):
+        sim["failed"].append("inlet_ramp_time")
+        sim["passed"] = False
     AE_VALUE = next(g["value"] for g in sim["groups"] if g["name"] == "Ae")
     f1 = beam_first_frequency(case)
     period = 1.0 / f1
     ramp = float(case.inlet_ramp_time)
     t_start = args.t_measure_start
     if t_start is None:
-        t_start = ramp + 2.0 * period
+        t_start = ramp + 2.0 * case.cylinder_d / (.2 * case.inlet_u_mean())
     dt = case.dt()
     n_steps = int(round(args.t_end / dt))
     tag = args.tag or f"dx{args.dx:g}_{args.solver}_ratio{args.ratio:g}"
@@ -360,12 +331,15 @@ def main() -> int:
                                   "max_speed", "n_fluid", "coupling_iterations",
                                   "coupling_residual", "coupling_converged")}
     ckpt = Path(args.ckpt) if args.ckpt else None
-    meta = {"dx": args.dx, "c0": args.c0, "ratio": args.ratio,
+    meta = {"dx": args.dx, "c0": args.c0, "ratio": args.ratio, "ae": args.ae, "ramp_time": ramp,
             "solver": args.solver, "u_mean": args.u_mean, "max_iter": args.max_iter, "tol": args.tol}
     if args.resume:
         if ckpt is None or not ckpt.exists():
             raise SystemExit("--resume needs an existing --ckpt")
         hist, prev = load_checkpoint(ckpt, state)
+        # Older driver checkpoints always used the former fixed stiffness.
+        prev.setdefault("ae", 5600.)
+        prev.setdefault("ramp_time", 1.)
         bad = [k for k in meta if prev.get(k, meta[k]) != meta[k]]
         if bad:
             raise SystemExit(f"checkpoint/case mismatch on {bad}")

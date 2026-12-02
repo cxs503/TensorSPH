@@ -1,5 +1,7 @@
 # Similarity-corrected FSI2 run: the measurement that `SIMILARITY_AND_REFERENCE_AUDIT.md` left open
 
+The historical density-ratio-one runs below use the former stiffness and reference values. For canonical FSI2 parameters, amplitudes, and force units see the [reference correction](FSI2_REFERENCE_CORRECTION.md).
+
 **Anchor**: `XVAL-SPH-FSI2-BENCHMARK-AND-FORCE-FROM-FLUID`
 **Mission**: m21375 · **Repo**: TensorSPH · **Branch**: `agent/m21375`
 **Driver**: `benchmarks/xval_fsi2/run_similarity_corrected.py`

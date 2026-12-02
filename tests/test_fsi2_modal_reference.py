@@ -119,40 +119,14 @@ def test_free_decay_reproduces_the_linear_spectrum():
     assert decay["envelope_first_over_last"] == pytest.approx(1.0, abs=0.02)
 
 
-def test_similarity_scaling_is_what_keeps_the_gate_band_valid():
-    """The falsified hypothesis, pinned: scaling E is load bearing.
-
-    ``fsi2_similarity.similarity_corrected_case`` scales ``E ~ U^2``.  With the
-    scaling the structural period lands inside the fluid shedding band (so the
-    verdict gate's band is corroborated by an independent route); *without* it
-    the two bands are disjoint, i.e. the band would reject a genuine
-    structural resonance.  Both halves are asserted: dropping the scaling from
-    the fix must break this test.
-    """
-    u_mean = 0.2
-    scaled = similarity_corrected_case(U_mean=u_mean)
-    plain = FSI2Case()  # benchmark stiffness, repro inflow: NOT similarity scaled
-
-    def bands(case):
-        s = bm.structural_period_from_case(
-            {"beam_E": case.beam_E, "beam_rho": case.beam_rho,
-             "beam_thickness": case.beam_thickness,
-             "beam_length": case.beam_length, "rho0": case.rho0},
-            channel_height=case.channel_height)
-        fluid = bm.period_strouhal_band_s(u_mean, case.cylinder_d)
-        lo = max(fluid[0], s["lockin_band_s"][0])
-        hi = min(fluid[1], s["lockin_band_s"][1])
-        return s, fluid, hi - lo
-
-    s_ok, fluid, overlap_ok = bands(scaled)
-    assert scaled.beam_E < plain.beam_E, "similarity correction must soften E"
-    assert overlap_ok > 0.0, (s_ok, fluid)
-    _, _, overlap_bad = bands(plain)
-    assert overlap_bad < 0.0, "counterfactual must be disjoint for this to mean something"
-
-    s, fluid, _ = bands(scaled)
-    ratio = 0.5 * (fluid[0] + fluid[1]) / s["period_coupled_s"]
-    assert abs(ratio - 1.0) < 0.25, "shedding and structural periods must be close"
+def test_canonical_dry_second_mode_is_near_the_rescaled_transverse_frequency():
+    case = similarity_corrected_case(U_mean=0.2)
+    frequencies = [bm.cantilever_frequency_hz(case.beam_E, case.beam_rho, case.beam_thickness,
+                                               case.beam_length, mode=k) for k in (1, 2)]
+    # Source transverse frequency is 2 Hz at 1 m/s. Geometry is unchanged.
+    target = 2. * case.inlet_u_mean()
+    assert frequencies[0] == pytest.approx(.06241, rel=.001)
+    assert frequencies[1] == pytest.approx(target, rel=.03)
 
 
 def test_archived_runs_stay_inadmissible_under_the_new_yardstick():

@@ -3,7 +3,7 @@
 Anchor ``XVAL-SPH-FSI2-BENCHMARK-AND-FORCE-FROM-FLUID``.
 
 The coupled ``fsi2`` run of this repository reads ``Cd_mean = 0.052`` against the
-Turek-Hron ``drag_mean = 3.2`` (``docs/xval_fsi2/VIV_PERIODIC_VERDICT.md``), a
+historical target ``drag_mean = 3.2`` (``docs/xval_fsi2/VIV_PERIODIC_VERDICT.md``), a
 -98 % deficit that the audits could not attribute: the surface load channel has
 its own bias (``+31..36 %`` on a curved body at the coupled spacing,
 ``CYLINDER_LOAD_AT_BENCHMARK_SCALE.md``), and the fluid solve has never been
@@ -27,7 +27,7 @@ fixed *before* the run and are not tuned afterwards:
 
 ``ORDER_BAND = (1/3, 3)``
     Attribution gate: the far-field drag must be within one decade of the
-    Turek-Hron ``drag_mean = 3.2``.  This is deliberately loose -- a frozen
+    Turek-Hron mean drag coefficient.  This is deliberately loose -- a frozen
     structure is not the FSI2 configuration -- and it is *not* an accuracy
     claim.  Passing it means "the -98 % deficit is not explained by the fluid
     half being unable to carry O(1) drag at this spacing"; failing it means the
@@ -47,6 +47,8 @@ from typing import Any, Dict, Optional, Sequence
 
 import numpy as np
 
+from .fsi2_reference import BENCHMARK_FORCES
+
 __all__ = [
     "NEAR_FAR_TOL",
     "ORDER_BAND",
@@ -65,7 +67,7 @@ NEAR_FAR_TOL = 0.15
 #: Order-of-magnitude attribution band around the reference drag (see module doc).
 ORDER_BAND = (1.0 / 3.0, 3.0)
 #: Turek-Hron FSI2 drag mean (``tensorsph.fsi2_reference.BENCHMARK_FORCES``).
-DRAG_REF = 3.2
+DRAG_REF = BENCHMARK_FORCES["drag_mean"]
 #: Schaefer-Turek 2D-2 Strouhal number, only used when a clean cylinder wake is
 #: measurable; with the beam attached the wake is blunt-body, so the value is
 #: reported as a diagnostic and never gated.

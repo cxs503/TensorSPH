@@ -67,8 +67,8 @@
       "name": "normalised_stiffness",
       "status": "fail",
       "computed": 99999.99999999999,
-      "declared": 5600.0,
-      "rel_error": 16.857142857142854,
+      "declared": 1400.0,
+      "rel_error": 70.42857142857142,
       "note": "Ae = E / (rho_f U_mean^2)"
      },
      {
@@ -81,10 +81,10 @@
      },
      {
       "name": "density_ratio",
-      "status": "pass",
+      "status": "fail",
       "computed": 1.0,
-      "declared": 1.0,
-      "rel_error": 0.0,
+      "declared": 10.0,
+      "rel_error": -0.9,
       "note": "rho_s / rho_f"
      },
      {
@@ -100,6 +100,7 @@
     "failed": [
      "reynolds",
      "normalised_stiffness",
+     "density_ratio",
      "poisson_s"
     ],
     "not_run": []
@@ -143,8 +144,8 @@
       "name": "normalised_stiffness",
       "status": "fail",
       "computed": 100000.00000000001,
-      "declared": 5600.0,
-      "rel_error": 16.85714285714286,
+      "declared": 1400.0,
+      "rel_error": 70.42857142857144,
       "note": "Ae = E / (rho_f U_mean^2)"
      },
      {
@@ -157,10 +158,10 @@
      },
      {
       "name": "density_ratio",
-      "status": "pass",
+      "status": "fail",
       "computed": 1.0,
-      "declared": 1.0,
-      "rel_error": 0.0,
+      "declared": 10.0,
+      "rel_error": -0.9,
       "note": "rho_s / rho_f"
      },
      {
@@ -175,6 +176,7 @@
     "passed": false,
     "failed": [
      "normalised_stiffness",
+     "density_ratio",
      "poisson_s"
     ],
     "not_run": []
@@ -185,8 +187,8 @@
    "source": "tensorsph.fsi2_similarity.BENCHMARK_FSI2",
    "values": {
     "Re": 100.0,
-    "Ae": 5600.0,
-    "rho_s_over_rho_f": 1.0,
+    "Ae": 1400.0,
+    "rho_s_over_rho_f": 10.0,
     "poisson_s": 0.4,
     "slenderness": 17.5
    },
@@ -200,16 +202,16 @@
      {
       "name": "normalised_stiffness",
       "status": "pass",
-      "computed": 5600.0,
-      "declared": 5600.0,
+      "computed": 1400.0,
+      "declared": 1400.0,
       "rel_error": 0.0,
       "note": "Ae compared with the declared target"
      },
      {
       "name": "density_ratio",
       "status": "pass",
-      "computed": 1.0,
-      "declared": 1.0,
+      "computed": 10.0,
+      "declared": 10.0,
       "rel_error": 0.0,
       "note": "group compared with the declared target"
      },
@@ -260,18 +262,18 @@
      },
      {
       "name": "normalised_stiffness",
-      "status": "fail",
+      "status": "pass",
       "computed": 1400.0,
-      "declared": 5600.0,
-      "rel_error": -0.75,
+      "declared": 1400.0,
+      "rel_error": 0.0,
       "note": "Ae compared with the declared target"
      },
      {
       "name": "density_ratio",
-      "status": "fail",
+      "status": "pass",
       "computed": 10.0,
-      "declared": 1.0,
-      "rel_error": 9.0,
+      "declared": 10.0,
+      "rel_error": 0.0,
       "note": "group compared with the declared target"
      },
      {
@@ -284,10 +286,7 @@
      }
     ],
     "passed": false,
-    "failed": [
-     "normalised_stiffness",
-     "density_ratio"
-    ],
+    "failed": [],
     "not_run": [
      "reynolds"
     ]
@@ -301,10 +300,10 @@
    "u_max": 1.5,
    "mu_f": 1.0,
    "rho_f": 1000.0,
-   "rho_s": 1000.0,
-   "beam_E": 5600000.0,
-   "Ae": 5600.0,
-   "rho_s_over_rho_f": 1.0,
+   "rho_s": 10000.0,
+   "beam_E": 1400000.0,
+   "Ae": 1400.0,
+   "rho_s_over_rho_f": 10.0,
    "poisson_s": 0.4,
    "Re": 100.0,
    "slenderness": 17.5,
@@ -330,15 +329,14 @@
   "survey_failed": [
    "reynolds",
    "normalised_stiffness",
+   "density_ratio",
    "poisson_s"
   ],
   "case_defaults_failed": [
    "normalised_stiffness",
+   "density_ratio",
    "poisson_s"
   ],
-  "archived_upstream_failed": [
-   "normalised_stiffness",
-   "density_ratio"
-  ]
+  "archived_upstream_failed": []
  }
 }

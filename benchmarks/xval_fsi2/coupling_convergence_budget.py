@@ -144,7 +144,7 @@ ARMS = {
 
 
 def make_case(dx: float, u_mean: float = 0.2, c0: float = 5.0) -> "FSI2Case":
-    case = similarity_corrected_case(U_mean=u_mean)
+    case = similarity_corrected_case(U_mean=u_mean, Ae=5600., inlet_ramp_time=1.)
     case.dx = dx
     case.sound_speed = c0
     case.beam_rho = RHO

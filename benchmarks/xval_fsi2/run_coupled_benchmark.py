@@ -33,7 +33,7 @@ whether it passes or fails.
 Environment
 -----------
 torch CPU float64, dx = 0.02 m (coarse probe), similarity-corrected case at
-``U_mean = 0.2 m/s`` (Re = 100, Ae = 5600, ``rho_s/rho_f = 1``).
+``U_mean = 0.2 m/s`` (Re = 100, Ae = 1400, ``rho_s/rho_f = 10``).
 The long production run (dx = 0.005 m, t_end = 10 s) is submitted to the
 cluster queue; this script is the probe.
 
@@ -60,12 +60,12 @@ sys.path.insert(0, str(HERE))
 from tensorsph.fsi2_reference import (  # noqa: E402
     LENGTH_SCALE, summarise_tip, compare_to_benchmark, BENCHMARK_TIP,
 )
-from tensorsph.fsi2_similarity import similarity_corrected_case  # noqa: E402
+from tensorsph.fsi2_similarity import BENCHMARK_FSI2, dimensionless_groups, similarity_corrected_case  # noqa: E402
 from tensorsph.fsi2_strong_coupling import run_fsi2_strong  # noqa: E402
 from tensorsph.fsi2_turek_hron import initial_state, step_fsi2  # noqa: E402
 
 
-def _case(dx: float, ratio: float = 1.0, c0: float = 5.0,
+def _case(dx: float, ratio: float = BENCHMARK_FSI2["rho_s_over_rho_f"], c0: float = 5.0,
           u_mean: float = 0.2) -> "FSI2Case":
     """Similarity-corrected FSI2 case at the benchmark density ratio."""
     case = similarity_corrected_case(U_mean=u_mean)
@@ -189,7 +189,7 @@ def main():
         "reference_oss_runs": oss_runs,
         "parameters": {
             "dx": args.dx, "n_steps": args.n_steps,
-            "u_mean": 0.2, "Re": 100, "Ae": 5600, "rho_s_over_rho_f": 1.0,
+            "u_mean": 0.2, **dimensionless_groups(_case(args.dx)),
         },
         "rows": rows,
         "wall_clock_total_s": round(time.time() - t0, 2),

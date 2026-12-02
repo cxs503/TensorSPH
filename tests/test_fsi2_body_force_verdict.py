@@ -48,8 +48,8 @@ SCALE = 0.5 * RHO * U_MEAN ** 2 * D
 PERIOD = 0.25
 
 
-def _payload(cd_mean=3.2, cd_amp=0.96, cl_amp=0.22, n=4000, dt=1e-3,
-             tip=(0.0028, 0.0082), ramp=False):
+def _payload(cd_mean=4.1766, cd_amp=1.475, cl_amp=4.684, n=4000, dt=1e-3,
+             tip=(0.01244, 0.0806), ramp=False):
     t = np.arange(n) * dt
     if ramp:
         cd = cd_mean * (1.0 - np.exp(-t / 0.5))
@@ -80,11 +80,11 @@ def test_known_answer_recovered_exactly():
     """Injected Turek-Hron coefficients must come back to <0.1 %."""
     v = build_verdict(_payload(), enforce_admissibility=False)
     fit = v["coefficients"]["fit_arm"]
-    assert fit["cd_mean"] == pytest.approx(3.2, rel=1e-3)
-    assert fit["cd_amplitude"] == pytest.approx(0.96, rel=1e-3)
-    assert fit["cl_amplitude"] == pytest.approx(0.22, rel=1e-3)
-    assert v["tip"]["tip_x_amplitude"] == pytest.approx(0.0028, rel=1e-3)
-    assert v["tip"]["tip_y_amplitude"] == pytest.approx(0.0082, rel=1e-3)
+    assert fit["cd_mean"] == pytest.approx(4.1766, rel=1e-3)
+    assert fit["cd_amplitude"] == pytest.approx(1.475, rel=1e-3)
+    assert fit["cl_amplitude"] == pytest.approx(4.684, rel=1e-3)
+    assert v["tip"]["tip_x_amplitude"] == pytest.approx(0.01244, rel=1e-3)
+    assert v["tip"]["tip_y_amplitude"] == pytest.approx(0.0806, rel=1e-3)
     assert v["gates"]["fit_arm"]["verdict"] == "PASS"
     assert v["gates"]["tip"]["verdict"] == "PASS"
 
@@ -104,7 +104,7 @@ def test_partial_artefact_without_summary_still_judged():
     assert "summary" not in p
     v = build_verdict(p, enforce_admissibility=False)
     assert v["n_steps"] == 1500
-    assert v["coefficients"]["fit_arm"]["cd_mean"] == pytest.approx(3.2, rel=1e-3)
+    assert v["coefficients"]["fit_arm"]["cd_mean"] == pytest.approx(4.1766, rel=1e-3)
 
 
 def test_startup_ramp_is_withheld_not_failed():
@@ -117,10 +117,10 @@ def test_startup_ramp_is_withheld_not_failed():
 
 def test_gate_boundary_is_inclusive_at_15pct():
     """Exactly +15 % passes the owner gate; +16 % does not."""
-    ok = build_verdict(_payload(cd_mean=3.2 * 1.15), enforce_admissibility=False)
+    ok = build_verdict(_payload(cd_mean=4.1766 * 1.15), enforce_admissibility=False)
     assert ok["gates"]["fit_arm"]["rows"][0]["pass_15"] is True
     assert ok["gates"]["fit_arm"]["rows"][0]["pass_3"] is False
-    bad = build_verdict(_payload(cd_mean=3.2 * 1.16), enforce_admissibility=False)
+    bad = build_verdict(_payload(cd_mean=4.1766 * 1.16), enforce_admissibility=False)
     assert bad["gates"]["fit_arm"]["rows"][0]["pass_15"] is False
     assert bad["gates"]["fit_arm"]["verdict"] == "FAIL"
 

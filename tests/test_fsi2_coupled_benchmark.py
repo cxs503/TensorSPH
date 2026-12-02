@@ -146,12 +146,12 @@ def test_benchmark_gate_fails_for_large_error():
 
 
 def test_oss_record_fails_the_benchmark_gate():
-    """The archived SPHinXsys record is ~9x the benchmark amplitude."""
+    """The archived SPHinXsys record exceeds the axial amplitude tolerance."""
     _, pos = load_tip_series("0")
     s = summarise_tip(pos)
     gate = compare_to_benchmark(s)
     assert not gate["passed_15"]
-    assert gate["worst_rel_error"] > 1.0  # >100 % error
+    assert gate["worst_rel_error"] == pytest.approx(.2522, abs=.0001)
 
 
 # --------------------------------------------------------------------------- #

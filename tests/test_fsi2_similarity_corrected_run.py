@@ -36,16 +36,14 @@ from tensorsph.fsi2_strong_coupling import run_fsi2_strong  # noqa: E402
 
 
 def test_beam_first_frequency_matches_closed_form():
-    case = drv.build_case(dx=0.02, u_mean=0.2, c0=5.0, ratio=1.0)
+    case = drv.build_case(dx=0.02, u_mean=0.2, c0=5.0, ratio=10.0)
     got = drv.beam_first_frequency(case)
     t, L = case.beam_thickness, case.beam_length
     ei = case.beam_E * t ** 3 / 12.0
     rho_a = case.beam_rho * t
     want = 1.8751 ** 2 / (2.0 * math.pi) * math.sqrt(ei / (rho_a * L ** 4))
     assert got == pytest.approx(want, rel=1e-12)
-    # Turek-Hron FSI2 beam period is ~2.5 s at the similarity point: the run
-    # must therefore last several seconds, which is what the driver enforces.
-    assert 1.5 < 1.0 / got < 4.0
+    assert 1.0 / got == pytest.approx(16.02, rel=.001)
 
 
 def test_window_stats_half_range_and_start_cut():
@@ -78,7 +76,7 @@ def test_dominant_frequency_recovers_injected_sine():
 
 
 def test_checkpoint_round_trip_is_exact(tmp_path):
-    case = drv.build_case(dx=0.05, u_mean=0.2, c0=5.0, ratio=1.0)
+    case = drv.build_case(dx=0.05, u_mean=0.2, c0=5.0, ratio=10.0)
     state = initial_state(case)
     # perturb so the checkpoint cannot be confused with a fresh state
     state.beam_nodes = state.beam_nodes + 1.0e-4
@@ -108,7 +106,7 @@ def test_checkpoint_round_trip_is_exact(tmp_path):
 
 def test_short_coupled_run_is_finite_and_advances_time():
     """A 12-step run at the coarsest usable dx: finite, on the similarity point."""
-    case = drv.build_case(dx=0.05, u_mean=0.2, c0=5.0, ratio=1.0)
+    case = drv.build_case(dx=0.05, u_mean=0.2, c0=5.0, ratio=10.0)
     assert similarity_report(case)["passed"] is True
     state = initial_state(case)
     dt = case.dt()
@@ -154,17 +152,21 @@ def test_resumed_driver_matches_continuous_history_at_absolute_end(tmp_path, mon
                 np.testing.assert_array_equal(split[key][13:], direct[key][13:])
             else:
                 np.testing.assert_array_equal(split[key], direct[key])
+    with pytest.raises(SystemExit, match="ramp_time"):
+        run("split", 25, "--ckpt", str(checkpoint), "--resume", "--ramp-time", "1")
+    with pytest.raises(SystemExit, match="ae"):
+        run("split", 25, "--ckpt", str(checkpoint), "--resume", "--ae", "5600")
     with pytest.raises(SystemExit, match="max_iter"):
         run("split", 25, "--ckpt", str(checkpoint), "--resume", "--max-iter", "6")
 
 
 
 def test_tip_scoring_requires_similar_physics_and_stationary_cycles():
-    case = drv.build_case(0.05, 0.2, 5., 1.)
+    case = drv.build_case(0.05, 0.2, 5., 10.)
     sim = similarity_report(case)
     t = np.arange(0., 25., 0.05)
     y = np.sin(2 * np.pi * t / 2.5)
-    hist = {"t": t, "tip_y": 0.0082 * y, "tip_x": 0.0028 * y,
+    hist = {"t": t, "tip_y": 0.0806 * y, "tip_x": 0.01244 * y,
             "max_speed": np.ones_like(t)}
     stats = drv.window_stats(hist, 0.)
     result = drv.tip_comparison(hist, stats, case, sim, False)

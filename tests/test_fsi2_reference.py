@@ -2,10 +2,7 @@
 
 Anchor: ``XVAL-SPH-FSI2-BENCHMARK-AND-FORCE-FROM-FLUID``.
 
-The tests pin (a) the parsed content of the verbatim archive, (b) the unit
-scaling derived from the data, and (c) the *negative* result the audit reports:
-the OSS record is ~9x the benchmark's beam-tip amplitude, so it cannot be used
-as the acceptance reference for Turek-Hron FSI2.
+The tests check the upstream records, independent reference values and dimensional conversions.
 """
 from __future__ import annotations
 
@@ -56,15 +53,15 @@ def test_reference_runs_are_reproducible():
 
 
 def test_oss_record_fails_the_benchmark_gate():
-    """Finding: the OSS record is 4.6x / 8.7x the benchmark amplitudes."""
+    """The upstream transverse amplitude agrees within 3%, while the axial error exceeds 15%."""
     b = ref.bundle()
     gate = b["tip_gate"]
     assert not gate["passed_15"]
     assert not gate["passed_3"]
     rows = {r["quantity"]: r for r in gate["rows"]}
-    assert rows["tip_x_amplitude"]["rel_error"] == pytest.approx(4.5632, rel=1e-3)
-    assert rows["tip_y_amplitude"]["rel_error"] == pytest.approx(8.7157, rel=1e-3)
-    assert gate["worst_rel_error"] == pytest.approx(8.7157, rel=1e-3)
+    assert rows["tip_x_amplitude"]["rel_error"] == pytest.approx((0.015577 / 0.01244 - 1), rel=1e-3)
+    assert rows["tip_y_amplitude"]["rel_error"] == pytest.approx((0.0796685 / 0.0806 - 1), rel=1e-3)
+    assert gate["worst_rel_error"] == pytest.approx((0.015577 / 0.01244 - 1), rel=1e-3)
 
 
 def test_force_unit_conversion_and_friction_cross_check():
@@ -85,10 +82,10 @@ def test_force_unit_conversion_and_friction_cross_check():
 
 
 def test_compare_reports_per_quantity_gates():
-    summary = {"tip_x_amplitude": 0.00285, "tip_y_amplitude": 0.0081}
+    summary = {"tip_x_amplitude": 0.0125, "tip_y_amplitude": 0.08}
     out = ref.compare_to_benchmark(summary)
     assert out["passed_15"] and out["passed_3"]
-    summary = {"tip_x_amplitude": 0.0035, "tip_y_amplitude": 0.0081}
+    summary = {"tip_x_amplitude": 0.01555, "tip_y_amplitude": 0.08}
     out = ref.compare_to_benchmark(summary)  # 25 % on x -> fails the 15 % gate
     assert not out["passed_15"]
     assert out["rows"][0]["rel_error"] == pytest.approx(0.25, rel=1e-12)
@@ -110,3 +107,29 @@ def test_missing_archive_raises_instead_of_silently_passing(tmp_path):
         ref.load_tip_series("0", directory=tmp_path)
     with pytest.raises(FileNotFoundError):
         ref.load_mean_variance(directory=tmp_path)
+def test_reference_units_match_external_material_and_response_tables():
+    import json
+    from tensorsph.fsi2_similarity import similarity_corrected_case
+
+    path = ROOT / "benchmarks/xval_fsi2/reference/canonical/sources.json"
+    source = json.loads(path.read_text())
+    case = similarity_corrected_case(U_mean=1.)
+    solid = source["solid_material"]
+    fluid = source["fluid_material"]
+    assert (case.beam_rho, case.beam_E, case.beam_nu) == (solid["DENSITY"], solid["YOUNG_MODULUS"], solid["POISSON_RATIO"])
+    assert case.rho0 == fluid["DENSITY"] and case.viscosity == fluid["DYNAMIC_VISCOSITY"]
+    scale = .5 * case.rho0 * case.inlet_u_mean()**2 * case.cylinder_d
+    np.testing.assert_allclose(list(ref.BENCHMARK_TIP.values()), np.array(source["source_tip_half_range_mm"]) / 1000.)
+    np.testing.assert_allclose(list(ref.BENCHMARK_FORCES.values()), np.array(
+        [*source["source_drag_mean_and_half_range_N_m"], source["source_lift_mean_and_half_range_N_m"][1]]) / scale)
+    assert source["digitized_transverse_check"]["half_range_m"] == pytest.approx(ref.BENCHMARK_TIP["tip_y_amplitude"], rel=.02)
+
+def test_canonical_cosine_ramp_matches_kratos_at_rescaled_convective_times():
+    from tensorsph.fsi2_similarity import similarity_corrected_case
+    from tensorsph.fsi2_turek_hron import _inlet_ramp
+
+    times = np.array([0., .5, 1., 1.5, 2., 3.])
+    expected = .5 * (1. - np.cos(.5 * np.pi * np.minimum(times, 2.)))
+    for speed in (1., .2):
+        case = similarity_corrected_case(U_mean=speed)
+        np.testing.assert_allclose([_inlet_ramp(case, t/speed) for t in times], expected, atol=1.e-15)
