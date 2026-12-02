@@ -1,0 +1,165 @@
+{
+  "anchor": "XVAL-SPH-FSI2-BENCHMARK-AND-FORCE-FROM-FLUID",
+  "tag": "dx002-iter6-15s",
+  "decision": "Beam-tip amplitude of the similarity-corrected FSI2 case vs Turek-Hron FSI2 within the owner 15 % standard",
+  "reference": {
+    "tip_x_amplitude": 0.0028,
+    "tip_y_amplitude": 0.0082
+  },
+  "benchmark_groups": {
+    "Re": 100.0,
+    "Ae": 5600.0,
+    "rho_s_over_rho_f": 1.0,
+    "poisson_s": 0.4,
+    "slenderness": 17.5
+  },
+  "similarity": {
+    "groups": [
+      {
+        "name": "Re",
+        "value": 100.0,
+        "target": 100.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "Ae",
+        "value": 5600.0,
+        "target": 5600.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "rho_s_over_rho_f",
+        "value": 1.0,
+        "target": 1.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "poisson_s",
+        "value": 0.4,
+        "target": 0.4,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "slenderness",
+        "value": 17.5,
+        "target": 17.5,
+        "rel_error": 0.0,
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "failed": [],
+    "tol": 0.02,
+    "mach": 0.04,
+    "informational": []
+  },
+  "case": {
+    "dx": 0.02,
+    "dt": 0.0010400000000000001,
+    "c0": 5.0,
+    "u_mean": 0.2,
+    "u_max_inlet": 0.30000000000000004,
+    "viscosity": 0.2,
+    "Re": 100.0,
+    "Ae": 5600.0,
+    "beam_E": 224000.00000000003,
+    "beam_rho": 1000.0,
+    "beam_length": 0.35,
+    "beam_thickness": 0.02,
+    "rho_s_over_rho_f": 1.0,
+    "n_beam_nodes": 18,
+    "n_fluid": 1309,
+    "ramp_time": 1.0,
+    "beam_f1_hz": 0.39472650782658075,
+    "beam_period_s": 2.5333996581738063
+  },
+  "run": {
+    "solver": "aitken",
+    "max_iter": 6,
+    "tol": 0.001,
+    "requested_steps": 14423,
+    "completed_steps": 14423,
+    "t_end_requested": 15.0,
+    "t_end_actual": 14.999919999997152,
+    "aborted": false,
+    "finite": true,
+    "wall_clock_s": 877.61,
+    "restored_steps": 5192,
+    "s_per_step": 0.0951,
+    "mean_coupling_iterations": 2.1961450461069125,
+    "max_coupling_iterations": 6.0
+  },
+  "window": {
+    "n_samples": 9616,
+    "t_start": 5.0,
+    "t_end": 14.999919999997152,
+    "tip_x_amplitude": 0.00319992149174797,
+    "tip_y_amplitude": 0.04134284316159646,
+    "tip_x_mean": -0.0014660732936318706,
+    "tip_y_mean": 0.0007686104610303645,
+    "tip_x_min": -0.005880687772540805,
+    "tip_x_max": 0.0005191552109551356,
+    "tip_y_min": -0.04477937730350409,
+    "tip_y_max": 0.03790630901968883
+  },
+  "gate": {
+    "status": "withheld",
+    "reasons": [
+      "tip window lacks a stationary oscillation in the VIV band"
+    ],
+    "periodicity": {
+      "period_s": 0.3858399999998916,
+      "window_s": 9.99959999999719,
+      "periods_in_window": 25.91644204851752,
+      "amplitude_ratio_second_over_first_half": 1.0620379713086596,
+      "amplitude_stationary": true,
+      "period_band_s": [
+        1.6666666666666665,
+        3.8461538461538454
+      ],
+      "period_in_band": false
+    },
+    "rows": [],
+    "passed_15": false,
+    "passed_3": false,
+    "worst_rel_error": null
+  },
+  "forces": {
+    "n_samples": 9616,
+    "drag_mean": 0.0011138564278652177,
+    "drag_amplitude": 1.4852566349729037,
+    "lift_mean": -0.08867738793045822,
+    "lift_amplitude": 32.90574969537877
+  },
+  "whole_body_forces": {
+    "n_samples": 9616,
+    "drag_mean": 4.115996254723129,
+    "drag_amplitude": 383.15669275708876,
+    "lift_mean": -0.403309038588445,
+    "lift_amplitude": 362.6218147887903,
+    "cd_mean": 2.057998127361564,
+    "cd_amplitude": 191.57834637854435,
+    "cl_mean": -0.20165451929422243,
+    "cl_amplitude": 181.3109073943951,
+    "scale_0.5_rho_U2_D": 2.0000000000000004
+  },
+  "interface_work": {
+    "n_steps": 9615,
+    "start_s": 5.000319999999961,
+    "end_s": 14.999919999997152,
+    "face_virtual_work_J_m": 0.008537098918427799,
+    "wall_traction_work_J_m": -0.04412582132895277,
+    "raw_nodal_work_J_m": 0.008537098918427796,
+    "applied_nodal_work_J_m": 0.008537098918427796,
+    "max_transfer_error_J_m": 2.6122496093322622e-18,
+    "wall_motion_difference_J_m": 0.05266292024738059,
+    "load_relaxation_difference_J_m": 0.0,
+    "absolute_step_work_difference_J_m": 0.0807039288393075
+  },
+  "tip_y_dominant_frequency_hz": 0.39997440163840753,
+  "tip_y_dominant_strouhal": 0.19998720081920376
+}

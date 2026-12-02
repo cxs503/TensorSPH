@@ -1172,6 +1172,8 @@ class FSI2State:
     #: carries its local inlet speed ``u(y_j)``, so the injected mass flux equals
     #: the flux the inlet profile delivers on that streamline.
     inflow_deficit_rows: Optional[torch.Tensor] = None
+    # Aitken carries its last accepted relaxation factor between physical steps.
+    aitken_omega: Optional[float] = None
 
 
 def initial_state(case: FSI2Case) -> FSI2State:

@@ -586,12 +586,15 @@ def run_fsi2_strong(case: FSI2Case, n_steps: int,
     }
     aborted = False
     accel, _ = _make_accelerator(interface_solver)
+    if isinstance(accel, AitkenRelaxation) and state.aitken_omega is not None:
+        accel.omega = state.aitken_omega
     for k in range(n_steps):
         row, stats = step_fsi2_strong(
             state, case, dt, interface_solver=interface_solver,
             max_iter=max_iter, tol=tol, abs_tol=abs_tol,
             wall_impedance=wall_impedance, accelerator=accel,
             wall_velocity_from_iterate=wall_velocity_from_iterate)
+        state.aitken_omega = accel.omega if isinstance(accel, AitkenRelaxation) else None
         for key in hist:
             hist[key].append(float(row[key]))
         if stats.aborted:

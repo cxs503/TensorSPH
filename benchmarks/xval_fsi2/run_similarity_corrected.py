@@ -218,6 +218,7 @@ def save_checkpoint(path: Path, state, hist: dict, meta: dict) -> None:
     try:
         torch.save({
             "tensors": {k: v.detach().cpu() for k, v in blob.items()},
+            "aitken_omega": state.aitken_omega,
             "time": float(state.time),
             "inflow_deficit": float(state.inflow_deficit),
             "history": {k: list(v) for k, v in hist.items()},
@@ -231,6 +232,9 @@ def save_checkpoint(path: Path, state, hist: dict, meta: dict) -> None:
 def load_checkpoint(path: Path, state):
     """Restore a checkpoint into ``state``; returns (history, meta)."""
     blob = torch.load(path, weights_only=False)
+    state.aitken_omega = blob.get("aitken_omega")
+    if "aitken_omega" not in blob and blob.get("meta", {}).get("solver") == "aitken":
+        warnings.warn("Legacy checkpoint lacks Aitken relaxation factor; resuming with its initial value.", RuntimeWarning)
     for k, v in blob["tensors"].items():
         cur = getattr(state, k)
         if cur is None:
@@ -294,7 +298,7 @@ def main() -> int:
                                   "coupling_residual", "coupling_converged")}
     ckpt = Path(args.ckpt) if args.ckpt else None
     meta = {"dx": args.dx, "c0": args.c0, "ratio": args.ratio,
-            "solver": args.solver, "u_mean": args.u_mean}
+            "solver": args.solver, "u_mean": args.u_mean, "max_iter": args.max_iter, "tol": args.tol}
     if args.resume:
         if ckpt is None or not ckpt.exists():
             raise SystemExit("--resume needs an existing --ckpt")

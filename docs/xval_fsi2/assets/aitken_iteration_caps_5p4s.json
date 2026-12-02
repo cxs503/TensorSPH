@@ -1,0 +1,134 @@
+{
+  "case": {
+    "dx": 0.02,
+    "dt": 0.0010400000000000001,
+    "c0": 5.0,
+    "u_mean": 0.2,
+    "u_max_inlet": 0.30000000000000004,
+    "viscosity": 0.2,
+    "Re": 100.0,
+    "Ae": 5600.0,
+    "beam_E": 224000.00000000003,
+    "beam_rho": 1000.0,
+    "beam_length": 0.35,
+    "beam_thickness": 0.02,
+    "rho_s_over_rho_f": 1.0,
+    "n_beam_nodes": 18,
+    "ramp_time": 1.0,
+    "beam_f1_hz": 0.39472650782658075,
+    "beam_period_s": 2.5333996581738063
+  },
+  "tolerance": 0.001,
+  "reference_limits": {
+    "speed_m_s": 5.0,
+    "displacement_m": 0.35
+  },
+  "observed_end_s": 5.399679999999849,
+  "steps": 5192,
+  "window_first_sample_s": 5.000319999999961,
+  "window_samples": 385,
+  "legacy_checkpoint_interval_steps": 200,
+  "prior_cap3_checkpoint_interval_steps": 100,
+  "prior_cap3_first_differing_step": {
+    "tip_x": 101,
+    "tip_y": 101,
+    "max_speed": 101,
+    "coupling_iterations": 2169,
+    "coupling_converged": 2825,
+    "coupling_residual": 101,
+    "n_fluid": 1589
+  },
+  "runs": {
+    "3": {
+      "max_speed": {
+        "first_exceedance_s": null,
+        "window_maximum_abs": 4.416812179823616
+      },
+      "tip_x": {
+        "first_exceedance_s": null,
+        "window_maximum_abs": 0.20884470773645653
+      },
+      "tip_y": {
+        "first_exceedance_s": null,
+        "window_maximum_abs": 0.13303548690801037
+      },
+      "unconverged_steps": 2,
+      "max_iterations_used": 3,
+      "max_relative_residual": 0.0072613914887851485,
+      "interface_work": {
+        "n_steps": 384,
+        "start_s": 5.000319999999961,
+        "end_s": 5.399679999999849,
+        "face_virtual_work_J_m": 20.691373549921977,
+        "wall_traction_work_J_m": 17.7881432882359,
+        "raw_nodal_work_J_m": 20.69137354992197,
+        "applied_nodal_work_J_m": 20.69137354992197,
+        "max_transfer_error_J_m": 4.440892098500626e-16,
+        "wall_motion_difference_J_m": 2.903230261686076,
+        "load_relaxation_difference_J_m": 0.0,
+        "absolute_step_work_difference_J_m": 4.347868437873836
+      }
+    },
+    "6": {
+      "max_speed": {
+        "first_exceedance_s": null,
+        "window_maximum_abs": 0.619829117672634
+      },
+      "tip_x": {
+        "first_exceedance_s": null,
+        "window_maximum_abs": 0.003975715884391273
+      },
+      "tip_y": {
+        "first_exceedance_s": null,
+        "window_maximum_abs": 0.02791743228202137
+      },
+      "unconverged_steps": 0,
+      "max_iterations_used": 4,
+      "max_relative_residual": 0.0008898032397102191,
+      "interface_work": {
+        "n_steps": 384,
+        "start_s": 5.000319999999961,
+        "end_s": 5.399679999999849,
+        "face_virtual_work_J_m": -0.004341788423813294,
+        "wall_traction_work_J_m": -0.0046330428278401024,
+        "raw_nodal_work_J_m": -0.004341788423813296,
+        "applied_nodal_work_J_m": -0.004341788423813296,
+        "max_transfer_error_J_m": 1.830438199016543e-18,
+        "wall_motion_difference_J_m": 0.00029125440402680785,
+        "load_relaxation_difference_J_m": 0.0,
+        "absolute_step_work_difference_J_m": 0.001007575443324212
+      }
+    }
+  },
+  "corrected_cadence_check": {
+    "checkpoint_intervals_steps": [
+      100,
+      200
+    ],
+    "samples": 220,
+    "last_sample_s": 0.22880000000000122,
+    "exactly_equal_channels": [
+      "t",
+      "tip_x",
+      "tip_y",
+      "drag",
+      "lift",
+      "max_speed",
+      "n_fluid",
+      "coupling_iterations",
+      "coupling_residual",
+      "coupling_converged",
+      "drag_struct",
+      "lift_struct",
+      "beam_drag_friction",
+      "face_virtual_work_J_m",
+      "wall_traction_work_J_m",
+      "raw_nodal_work_J_m",
+      "applied_nodal_work_J_m",
+      "body_drag_fit",
+      "body_lift_fit",
+      "drag_viscous",
+      "lift_viscous"
+    ]
+  }
+}

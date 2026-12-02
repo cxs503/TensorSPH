@@ -140,16 +140,18 @@ def test_resumed_driver_matches_continuous_history_at_absolute_end(tmp_path, mon
             "--tag", tag, "--out-dir", str(tmp_path), *extra])
         assert drv.main() == 0
 
-    run("direct", 4)
-    run("split", 2, "--ckpt", str(checkpoint))
-    run("split", 4, "--ckpt", str(checkpoint), "--resume")
+    run("direct", 24, "--ckpt-every", "24")
+    run("split", 13, "--ckpt", str(checkpoint))
+    run("split", 24, "--ckpt", str(checkpoint), "--resume")
     with np.load(tmp_path / "similarity_corrected_direct.npz") as direct, np.load(
         tmp_path / "similarity_corrected_split.npz"
     ) as split:
-        assert len(split["t"]) == 4
-        assert split["t"][-1] == pytest.approx(4 * dt)
+        assert len(split["t"]) == 24
+        assert split["t"][-1] == pytest.approx(24 * dt)
         for key in direct.files:
             np.testing.assert_array_equal(split[key], direct[key])
+    with pytest.raises(SystemExit, match="max_iter"):
+        run("split", 25, "--ckpt", str(checkpoint), "--resume", "--max-iter", "6")
 
 
 
