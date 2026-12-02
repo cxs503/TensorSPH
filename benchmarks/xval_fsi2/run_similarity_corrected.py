@@ -333,6 +333,8 @@ def main() -> int:
     ap.add_argument("--ratio", type=float, default=BENCHMARK_FSI2["rho_s_over_rho_f"],
                     help="rho_s/rho_f; 10 = FSI2 benchmark")
     ap.add_argument("--solver", default="iqn-ils")
+    ap.add_argument("--iterate-wall-velocity", action="store_true",
+                    help="use the interface iterate displacement divided by dt for the moving fluid wall")
     ap.add_argument("--max-iter", type=int, default=20)
     ap.add_argument("--tol", type=float, default=1e-3)
     ap.add_argument("--tag", default="")
@@ -376,6 +378,7 @@ def main() -> int:
                                   "coupling_residual", "coupling_converged")}
     ckpt = Path(args.ckpt) if args.ckpt else None
     meta = {"dx": args.dx, "c0": args.c0, "ratio": args.ratio, "ae": args.ae, "ramp_time": ramp,
+            "iterate_wall_velocity": args.iterate_wall_velocity,
             "solver": args.solver, "u_mean": args.u_mean, "max_iter": args.max_iter, "tol": args.tol}
     if args.resume:
         if ckpt is None or not ckpt.exists():
@@ -384,6 +387,7 @@ def main() -> int:
         # Older driver checkpoints always used the former fixed stiffness.
         prev.setdefault("ae", 5600.)
         prev.setdefault("ramp_time", 1.)
+        prev.setdefault("iterate_wall_velocity", False)
         bad = [k for k in meta if prev.get(k, meta[k]) != meta[k]]
         if bad:
             raise SystemExit(f"checkpoint/case mismatch on {bad}")
@@ -403,7 +407,8 @@ def main() -> int:
         n = min(args.ckpt_every, n_steps - done)
         state, chunk = run_fsi2_strong(
             case, n, interface_solver=args.solver,
-            max_iter=args.max_iter, tol=args.tol, state=state, stop_on_abort=True, tip_mode_weights=weights)
+            max_iter=args.max_iter, tol=args.tol, state=state, stop_on_abort=True, tip_mode_weights=weights,
+            wall_velocity_from_iterate=args.iterate_wall_velocity)
         for k in hist.keys() - chunk["history"].keys():
             hist[k].extend([float("nan")] * int(chunk["n_steps"]))
         for k in chunk["history"]:
@@ -465,6 +470,7 @@ def main() -> int:
         },
         "run": {
             "solver": args.solver, "max_iter": args.max_iter, "tol": args.tol,
+            "iterate_wall_velocity": args.iterate_wall_velocity,
             "requested_steps": n_steps, "completed_steps": int(t.size),
             "t_end_requested": args.t_end,
             "t_end_actual": float(t[-1]) if t.size else 0.0,

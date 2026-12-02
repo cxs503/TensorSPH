@@ -1,0 +1,73 @@
+{
+  "matched_solver_settings": {
+    "dx": 0.02,
+    "c0": 5.0,
+    "ratio": 10.0,
+    "ae": 1400.0,
+    "ramp_time": 10.0,
+    "solver": "aitken",
+    "u_mean": 0.2,
+    "max_iter": 6,
+    "tol": 0.001
+  },
+  "requested_end_s": 0.2,
+  "start_s": 0.0010400000000000001,
+  "end_s": 0.19968000000000086,
+  "samples": 192,
+  "runs": [
+    {
+      "iterate_wall_velocity": false,
+      "tip_x": {
+        "min_m": -4.388315730519121e-05,
+        "max_m": 0.0
+      },
+      "tip_y": {
+        "min_m": -0.0007947812352407935,
+        "max_m": 0.00011190134592675705
+      },
+      "peak_particle_speed_m_s": 0.5921248647508701,
+      "unconverged_steps": 0,
+      "first_tip_wall_exit": null,
+      "work": {
+        "n_steps": 191,
+        "start_s": 0.0010400000000000001,
+        "end_s": 0.19968000000000086,
+        "face_virtual_work_J_m": 0.015805796139046938,
+        "wall_traction_work_J_m": 0.014977225420098453,
+        "raw_nodal_work_J_m": 0.015805796139046938,
+        "applied_nodal_work_J_m": 0.015805796139046938,
+        "max_transfer_error_J_m": 2.168404344971009e-19,
+        "wall_motion_difference_J_m": 0.0008285707189484822,
+        "load_relaxation_difference_J_m": 0.0,
+        "absolute_step_work_difference_J_m": 0.0008301804241217783
+      }
+    },
+    {
+      "iterate_wall_velocity": true,
+      "tip_x": {
+        "min_m": -4.388214945294511e-05,
+        "max_m": 0.0
+      },
+      "tip_y": {
+        "min_m": -0.0007947362756360321,
+        "max_m": 0.00011188750515417345
+      },
+      "peak_particle_speed_m_s": 0.5921248649282052,
+      "unconverged_steps": 0,
+      "first_tip_wall_exit": null,
+      "work": {
+        "n_steps": 191,
+        "start_s": 0.0010400000000000001,
+        "end_s": 0.19968000000000086,
+        "face_virtual_work_J_m": 0.015805245931058,
+        "wall_traction_work_J_m": 0.01580551703441363,
+        "raw_nodal_work_J_m": 0.015805245931058,
+        "applied_nodal_work_J_m": 0.015805245931058,
+        "max_transfer_error_J_m": 1.0842021724855044e-19,
+        "wall_motion_difference_J_m": -2.7110335562888293e-07,
+        "load_relaxation_difference_J_m": 0.0,
+        "absolute_step_work_difference_J_m": 3.4481205545459202e-06
+      }
+    }
+  ]
+}

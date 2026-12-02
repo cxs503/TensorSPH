@@ -1,0 +1,90 @@
+{
+  "initial_settings": {
+    "dx": 0.02,
+    "c0": 5.0,
+    "ratio": 10.0,
+    "ae": 1400.0,
+    "ramp_time": 10.0,
+    "solver": "aitken",
+    "u_mean": 0.2,
+    "max_iter": 6,
+    "tol": 0.001
+  },
+  "runs": [
+    {
+      "iterate_wall_velocity": false,
+      "work": {
+        "n_steps": 64,
+        "start_s": 13.103999999997685,
+        "end_s": 13.170559999997666,
+        "face_virtual_work_J_m": -0.0007855990800679936,
+        "wall_traction_work_J_m": -0.0007918471008084992,
+        "raw_nodal_work_J_m": -0.0007855990800679936,
+        "applied_nodal_work_J_m": -0.0007855990800679936,
+        "max_transfer_error_J_m": 1.3552527156068805e-20,
+        "wall_motion_difference_J_m": 6.248020740505677e-06,
+        "load_relaxation_difference_J_m": 0.0,
+        "absolute_step_work_difference_J_m": 1.1106651950969188e-05
+      },
+      "coupling": {
+        "n_samples": 64,
+        "start_s": 13.105039999997684,
+        "end_s": 13.170559999997666,
+        "iteration_counts": {
+          "2": 64
+        },
+        "unconverged_steps": 0,
+        "max_relative_residual": 0.0005389999158676969,
+        "max_interface_residual_norm_m": 1.5591215278607982e-07,
+        "aitken_omega_range": [
+          0.9998435376625635,
+          1.0
+        ]
+      },
+      "peak_speed_m_s": 0.5508446401869616,
+      "tip_wall_exit": null,
+      "terminal_tip_m": [
+        -0.00789531049461556,
+        0.037945124801107843
+      ]
+    },
+    {
+      "iterate_wall_velocity": true,
+      "work": {
+        "n_steps": 64,
+        "start_s": 13.103999999997685,
+        "end_s": 13.170559999997666,
+        "face_virtual_work_J_m": -0.0007871153322693908,
+        "wall_traction_work_J_m": -0.0007876456804223992,
+        "raw_nodal_work_J_m": -0.0007871153322693908,
+        "applied_nodal_work_J_m": -0.0007871153322693908,
+        "max_transfer_error_J_m": 1.3552527156068805e-20,
+        "wall_motion_difference_J_m": 5.303481530083516e-07,
+        "load_relaxation_difference_J_m": 0.0,
+        "absolute_step_work_difference_J_m": 5.375231480382512e-07
+      },
+      "coupling": {
+        "n_samples": 64,
+        "start_s": 13.105039999997684,
+        "end_s": 13.170559999997666,
+        "iteration_counts": {
+          "2": 64
+        },
+        "unconverged_steps": 0,
+        "max_relative_residual": 0.0007330491087503196,
+        "max_interface_residual_norm_m": 2.1205989288539405e-07,
+        "aitken_omega_range": [
+          0.9997561815687896,
+          1.0
+        ]
+      },
+      "peak_speed_m_s": 0.5508446401869616,
+      "tip_wall_exit": null,
+      "terminal_tip_m": [
+        -0.007895279967039204,
+        0.03794498106794991
+      ]
+    }
+  ],
+  "initial_step": 12600
+}

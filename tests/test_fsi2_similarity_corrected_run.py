@@ -152,6 +152,8 @@ def test_resumed_driver_matches_continuous_history_at_absolute_end(tmp_path, mon
                 np.testing.assert_array_equal(split[key][13:], direct[key][13:])
             else:
                 np.testing.assert_array_equal(split[key], direct[key])
+    with pytest.raises(SystemExit, match="iterate_wall_velocity"):
+        run("split", 25, "--ckpt", str(checkpoint), "--resume", "--iterate-wall-velocity")
     with pytest.raises(SystemExit, match="ramp_time"):
         run("split", 25, "--ckpt", str(checkpoint), "--resume", "--ramp-time", "1")
     with pytest.raises(SystemExit, match="ae"):
@@ -281,3 +283,22 @@ def test_tip_frequency_uses_complete_cycles_and_scales_axes_independently():
     assert rejected["tip_x"]["relative_error"] is None
     short = drv.tip_frequency_window(hist, np.searchsorted(t, 22.), case, {"status": "scored"})
     assert short["tip_y"]["status"] == "withheld"
+
+
+def test_iterate_wall_work_discrepancy_is_bounded_by_interface_residual():
+    from tensorsph.fsi2_strong_coupling import step_fsi2_strong
+
+    case = drv.build_case(.05, .2, 5., 10.)
+    state = initial_state(case)
+    # A moving beam exercises the viscous traction and kinematic work transfer.
+    state.beam_vel[:, 1] = torch.linspace(0., .01, len(state.beam_nodes))
+    assert case.coupling_relaxation == 1.
+    peak_work = 0.
+    for _ in range(16):
+        row, stats = step_fsi2_strong(state, case, case.dt(), interface_solver="aitken",
+                                     max_iter=6, wall_velocity_from_iterate=True)
+        discrepancy = abs(row["face_virtual_work_J_m"] - row["wall_traction_work_J_m"])
+        bound = float(torch.linalg.vector_norm(state.load)) * stats.residual_abs_rel * case.beam_length
+        assert discrepancy <= bound + 1.e-15
+        peak_work = max(peak_work, abs(row["wall_traction_work_J_m"]))
+    assert peak_work > 1.e-12
