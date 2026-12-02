@@ -191,3 +191,35 @@ def test_strong_substep_advances_the_row_clock_by_its_actual_duration():
     assert row["injected"] == 0
     torch.testing.assert_close(state.inflow_deficit_rows, _row_u(case, _rows(case)) * dt,
                                atol=1e-15, rtol=1e-12)
+
+
+def test_reconstructed_inlet_budget_matches_counted_entries_and_exits():
+    from pathlib import Path
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks" / "xval_fsi2"))
+    from audit_particle_flux import audit
+    from run_similarity_corrected import build_case
+
+    case = build_case(.05, .2, 5., 10., 1400., .1)
+    state = initial_state(case)
+    dt = case.dt()
+    history = {"t": [], "n_fluid": []}
+    injected, removed = [], []
+    for step in range(240):
+        if step % 23 == 0:
+            state.fluid_pos[-1, 0] = case.channel_length
+        result = _apply_open_boundaries(state, case, dt)
+        state.time += dt
+        history["t"].append(state.time)
+        history["n_fluid"].append(len(state.fluid_pos))
+        injected.append(result["injected"])
+        removed.append(result["removed"])
+    blob = dict(meta=dict(dx=.05, u_mean=.2, c0=5., ratio=10., ae=1400., ramp_time=.1),
+                history=history, tensors=dict(inflow_deficit_rows=state.inflow_deficit_rows))
+    for n in (180, 240):
+        budget = audit(blob, history["t"][n-1])
+        assert budget["reconstructed_injections"] == sum(injected[:n]) > 0
+        assert budget["inferred_removals"] == sum(removed[:n]) > 0
+        exact = case.channel_height * .2 * (history["t"][n-1] - .05)
+        assert math.isclose(budget["reference_inlet_area_m2"], exact, rel_tol=1e-13)
