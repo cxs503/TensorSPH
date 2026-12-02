@@ -1,0 +1,50 @@
+"""Measure the acceleration defect at rest before the cosine inlet ramp begins."""
+import argparse
+import json
+
+import torch
+
+from run_similarity_corrected import build_case
+from tensorsph.fsi2_strong_coupling import _fluid_load
+from tensorsph.fsi2_turek_hron import beam_boundary_geometry, initial_state
+
+
+def measure(dx):
+    case = build_case(dx, .2, 5., 10., 1400., 10.)
+    state = initial_state(case)
+    pos = state.fluid_pos
+    if case.gravity or state.fluid_vel.count_nonzero() or state.beam_vel.count_nonzero():
+        raise ValueError("the equilibrium reference requires zero gravity and velocities")
+    load = _fluid_load(state, case, case.dt(), state.beam_nodes, state.beam_vel,
+                       pos, state.fluid_vel, state.fluid_mass, case.fluid_config())
+    magnitude = torch.linalg.vector_norm(load["acc"], dim=1)
+    face = beam_boundary_geometry(state.beam_nodes, case)[0]
+    cylinder_centre = pos.new_tensor([case.cylinder_x, case.cylinder_y])
+    distances = torch.stack((
+        torch.cdist(pos, face).amin(dim=1),
+        (torch.linalg.vector_norm(pos-cylinder_centre, dim=1) - case.cylinder_d/2).abs(),
+        torch.minimum(pos[:, 1], (case.channel_height-pos[:, 1]).abs()),
+        pos[:, 0].abs(), (case.channel_length-pos[:, 0]).abs(),
+    ))
+    distance, region = distances.min(dim=0)
+    # Pressure uses the neighbours' summation densities, reaching two kernel supports.
+    region[distance > 4 * case.h()] = 5
+    regions = {}
+    for i, name in enumerate(("beam", "cylinder", "channel_wall", "inlet", "outlet", "interior")):
+        mask = region == i
+        if mask.any():
+            values = magnitude[mask]
+            regions[name] = dict(particles=len(values), peak_m_s2=float(values.max()),
+                                 rms_m_s2=float(values.square().mean().sqrt()))
+    peak = int(magnitude.argmax())
+    return dict(dx_m=dx, dt_s=case.dt(), expected_acceleration_m_s2=0.,
+                particles=len(pos), peak_position_m=pos[peak].tolist(),
+                peak_m_s2=float(magnitude[peak]), rms_m_s2=float(magnitude.square().mean().sqrt()),
+                regions=regions)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dx", type=float, nargs="+", default=[.02, .01])
+    args = parser.parse_args()
+    print(json.dumps([measure(dx) for dx in args.dx], indent=2, allow_nan=False))

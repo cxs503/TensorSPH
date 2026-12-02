@@ -296,3 +296,23 @@ test. On the published-ramp trajectory at 13.104 s the minimum lower and
 upper wall clearances were 0.187489 and 0.169469 m. At 24.99952 s they
 were 0.131501 and 0.129484 m. These two snapshots cannot establish the
 first intermediate surface crossing.
+
+### Equilibrium at the start of the published ramp
+
+At time zero the prescribed velocity, gravity and solid motion all vanish.
+The continuum quiescent solution has zero acceleration. Evaluating the
+actual strong-coupling fluid load before any time integration gives:
+
+| Particle spacing (m) | Global acceleration RMS (m/s²) | Peak (m/s²) | Nearest boundary at the peak |
+|---:|---:|---:|---|
+| 0.02 | 7.144 | 132.436 | Beam, at (0.630, 0.190) m |
+| 0.01 | 11.629 | 281.088 | Cylinder, at (0.195, 0.265) m |
+
+The interior peak stays below 3e−11 m/s² at both spacings. The beam-region
+RMS falls from 27.557 to 0.104 m/s² while the cylinder-region RMS rises
+from below 2e−13 to 81.489 m/s². This localizes an initial body-boundary
+defect before the inlet or beam has moved. Its contribution to the later
+wall crossing requires a separate time-dependent control.
+
+Run `PYTHONPATH=src python benchmarks/xval_fsi2/verify_startup_equilibrium.py`.
+[Regional RMS and peak acceleration, counts and physical coordinates](assets/startup_equilibrium.json)
