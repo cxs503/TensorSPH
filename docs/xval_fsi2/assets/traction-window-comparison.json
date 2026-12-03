@@ -1,0 +1,318 @@
+{
+  "published_reference": {
+    "url": "https://raw.githubusercontent.com/t7saeki/turek-hron/2bff8dfed59de0526e207fdfd94a51056461c718/README.md",
+    "sha256": "8a0645e7c00c7d01d2b6e21a3282973500d7da909a50520b3866a7087ca5ccfc"
+  },
+  "controls": {
+    "case": {
+      "dx": 0.02,
+      "dt": 0.0010400000000000001,
+      "c0": 5.0,
+      "u_mean": 0.2,
+      "u_max_inlet": 0.30000000000000004,
+      "viscosity": 0.2,
+      "Re": 100.0,
+      "Ae": 1400.0,
+      "beam_E": 56000.00000000001,
+      "beam_rho": 10000.0,
+      "beam_length": 0.35,
+      "beam_thickness": 0.02,
+      "rho_s_over_rho_f": 10.0,
+      "n_beam_nodes": 18,
+      "ramp_time": 10.0,
+      "beam_f1_hz": 0.062411740878813765,
+      "beam_period_s": 16.022626286642474
+    },
+    "groups": {
+      "Re": 100.0,
+      "Ae": 1400.0,
+      "rho_s_over_rho_f": 10.0,
+      "poisson_s": 0.4,
+      "slenderness": 17.5
+    },
+    "reference_amplitudes_m": {
+      "tip_x_amplitude": 0.01244,
+      "tip_y_amplitude": 0.0806
+    },
+    "solver": "aitken",
+    "max_iter": 6,
+    "tol": 0.001,
+    "reflected_outlet": true,
+    "rotating_beam_faces": false,
+    "use_beam_pair_load": false,
+    "reconstruct_channel_shear": false,
+    "fluid_wall_friction": 0.0,
+    "lattice_beam_support": false,
+    "lattice_cylinder_support": false,
+    "iterate_wall_velocity": false
+  },
+  "restart_time_s": 35.000160000001785,
+  "arms": {
+    "uniform": {
+      "tip": {
+        "amplitudes_m": [
+          0.02010583066992344,
+          0.06423589084321762
+        ],
+        "mean_m": [
+          -0.008767920692277059,
+          -0.0038341956151152785
+        ],
+        "samples": 9616,
+        "accepted_steps": 43269,
+        "period_s": 3.054480000009576,
+        "cycles": 3.2737487231869253,
+        "half_window_amplitude_ratio": 0.8255479717702122,
+        "vertical_frequency": {
+          "reference_hz": 0.4,
+          "complete_cycles": 3,
+          "measured_hz": 0.47336610463581646,
+          "relative_error": 0.18341526158954102,
+          "status": "scored",
+          "crossing_level_m": 0.003159924134375991,
+          "first_upcrossing_s": 37.11827925198116,
+          "last_upcrossing_s": 43.4558686370683,
+          "autocorrelation_frequency_hz": 0.32738796783637963
+        },
+        "gate": "scored",
+        "reasons": [],
+        "particle_balance": {
+          "n_steps": 9615,
+          "start_s": 35.000160000001785,
+          "end_s": 44.999760000033135,
+          "initial_particles": 2650,
+          "final_particles": 2650,
+          "minimum_particles": 2630,
+          "maximum_particles": 2669,
+          "count_change": 0,
+          "injected": 2050,
+          "removed": 2050,
+          "maximum_step_count_defect": 0
+        },
+        "coupling": {
+          "n_samples": 9616,
+          "start_s": 35.000160000001785,
+          "end_s": 44.999760000033135,
+          "iteration_counts": {
+            "2": 2413,
+            "3": 7203
+          },
+          "unconverged_steps": 0,
+          "max_relative_residual": 0.0009999842333375099,
+          "max_interface_residual_norm_m": 5.810196638059057e-07,
+          "aitken_omega_range": [
+            0.9955705064686705,
+            1.0
+          ]
+        },
+        "start_s": 35.000160000001785,
+        "end_s": 44.999760000033135,
+        "rod_substeps": 2
+      },
+      "whole_body": {
+        "n_samples": 9615,
+        "drag_mean": 8.766780368258654,
+        "drag_amplitude": 163.74912248841952,
+        "lift_mean": 0.8870415512209681,
+        "lift_amplitude": 275.50125590366724,
+        "cd_mean": 4.383390184129326,
+        "cd_amplitude": 81.87456124420976,
+        "cl_mean": 0.44352077561048386,
+        "cl_amplitude": 137.75062795183356,
+        "scale_0.5_rho_U2_D": 2.0000000000000004
+      },
+      "interface_work": {
+        "n_steps": 9615,
+        "start_s": 35.000160000001785,
+        "end_s": 44.999760000033135,
+        "face_virtual_work_J_m": 0.8214742768615989,
+        "wall_traction_work_J_m": -1.3646541028430232,
+        "raw_nodal_work_J_m": 0.8214742768615988,
+        "applied_nodal_work_J_m": 0.8214742768615988,
+        "max_transfer_error_J_m": 4.7704895589362195e-18,
+        "wall_motion_difference_J_m": 2.186128379704622,
+        "load_relaxation_difference_J_m": 0.0,
+        "absolute_step_work_difference_J_m": 2.1940350434018367
+      },
+      "force_comparison": {
+        "rows": [
+          {
+            "quantity": "drag_mean",
+            "reference": 4.1766000000000005,
+            "computed": 4.383390184129326,
+            "rel_error": 0.049511608516335244,
+            "pass_15": true,
+            "pass_3": false
+          },
+          {
+            "quantity": "drag_amplitude",
+            "reference": 1.475,
+            "computed": 81.87456124420976,
+            "rel_error": 54.50817711471848,
+            "pass_15": false,
+            "pass_3": false
+          },
+          {
+            "quantity": "lift_amplitude",
+            "reference": 4.684,
+            "computed": 137.75062795183356,
+            "rel_error": 28.408759169904688,
+            "pass_15": false,
+            "pass_3": false
+          }
+        ],
+        "passed_15": false,
+        "passed_3": false,
+        "worst_rel_error": 54.50817711471848
+      },
+      "force_start_s": 35.00120000000179
+    },
+    "trapezoidal": {
+      "tip": {
+        "amplitudes_m": [
+          0.00988282757542569,
+          0.04459342948715399
+        ],
+        "mean_m": [
+          -0.0037905839131186572,
+          -0.010197500217053805
+        ],
+        "samples": 9616,
+        "accepted_steps": 43269,
+        "period_s": 2.4616800000077177,
+        "cycles": 4.062103929024081,
+        "half_window_amplitude_ratio": 1.0815159862062564,
+        "vertical_frequency": {
+          "reference_hz": 0.4,
+          "complete_cycles": 8,
+          "measured_hz": 1.0201932256029704,
+          "relative_error": 1.5504830640074259,
+          "status": "scored",
+          "crossing_level_m": -0.009944546705439275,
+          "first_upcrossing_s": 36.322283236402185,
+          "last_upcrossing_s": 44.16393499337373,
+          "autocorrelation_frequency_hz": 0.40622664196681324
+        },
+        "gate": "scored",
+        "reasons": [],
+        "particle_balance": {
+          "n_steps": 9615,
+          "start_s": 35.000160000001785,
+          "end_s": 44.999760000033135,
+          "initial_particles": 2643,
+          "final_particles": 2650,
+          "minimum_particles": 2628,
+          "maximum_particles": 2664,
+          "count_change": 7,
+          "injected": 2050,
+          "removed": 2043,
+          "maximum_step_count_defect": 0
+        },
+        "coupling": {
+          "n_samples": 9616,
+          "start_s": 35.000160000001785,
+          "end_s": 44.999760000033135,
+          "iteration_counts": {
+            "2": 7488,
+            "3": 2128
+          },
+          "unconverged_steps": 0,
+          "max_relative_residual": 0.0009999843400710809,
+          "max_interface_residual_norm_m": 5.766998913881065e-07,
+          "aitken_omega_range": [
+            0.9961334862459327,
+            1.0
+          ]
+        },
+        "start_s": 35.000160000001785,
+        "end_s": 44.999760000033135,
+        "rod_substeps": 2
+      },
+      "whole_body": {
+        "n_samples": 9615,
+        "drag_mean": 6.790256247162522,
+        "drag_amplitude": 157.86978032119777,
+        "lift_mean": 1.6689671701186448,
+        "lift_amplitude": 244.71179542090476,
+        "cd_mean": 3.39512812358126,
+        "cd_amplitude": 78.93489016059888,
+        "cl_mean": 0.8344835850593223,
+        "cl_amplitude": 122.35589771045235,
+        "scale_0.5_rho_U2_D": 2.0000000000000004
+      },
+      "interface_work": {
+        "n_steps": 9615,
+        "start_s": 35.000160000001785,
+        "end_s": 44.999760000033135,
+        "face_virtual_work_J_m": 0.6951159752610427,
+        "wall_traction_work_J_m": -1.3649396009572539,
+        "raw_nodal_work_J_m": 0.6951159752610429,
+        "applied_nodal_work_J_m": 0.6951159752610429,
+        "max_transfer_error_J_m": 6.071532165918825e-18,
+        "wall_motion_difference_J_m": 2.0600555762182964,
+        "load_relaxation_difference_J_m": 0.0,
+        "absolute_step_work_difference_J_m": 2.0688316559003574
+      },
+      "force_comparison": {
+        "rows": [
+          {
+            "quantity": "drag_mean",
+            "reference": 4.1766000000000005,
+            "computed": 3.39512812358126,
+            "rel_error": -0.18710718680714944,
+            "pass_15": false,
+            "pass_3": false
+          },
+          {
+            "quantity": "drag_amplitude",
+            "reference": 1.475,
+            "computed": 78.93489016059888,
+            "rel_error": 52.51517976989755,
+            "pass_15": false,
+            "pass_3": false
+          },
+          {
+            "quantity": "lift_amplitude",
+            "reference": 4.684,
+            "computed": 122.35589771045235,
+            "rel_error": 25.12209600991724,
+            "pass_15": false,
+            "pass_3": false
+          }
+        ],
+        "passed_15": false,
+        "passed_3": false,
+        "worst_rel_error": 52.51517976989755
+      },
+      "force_start_s": 35.00120000000179
+    }
+  },
+  "uniform_cylinder_fit_effect": {
+    "samples": 9615,
+    "start_s": 35.00120000000179,
+    "end_s": 44.999760000033135,
+    "force_scale_n_m": 2.0000000000000004,
+    "drag": {
+      "max_coefficient_change": 0.00011617629677118657,
+      "peak_time_s": 37.124880000008446,
+      "new_peak": 83.9774397546889,
+      "old_at_new_peak": 83.97744446892787,
+      "cylinder_pressure_at_peak": 84.31550812785297,
+      "beam_pressure_at_peak": -0.8125415297274092,
+      "viscous_at_peak": 0.47447315656335554
+    },
+    "lift": {
+      "max_coefficient_change": 1.943299436391044e-05,
+      "peak_time_s": 35.086480000002055,
+      "new_peak": 151.69274113151135,
+      "old_at_new_peak": 151.6927421086584,
+      "cylinder_pressure_at_peak": 26.676136081696413,
+      "beam_pressure_at_peak": 124.90353909753888,
+      "viscous_at_peak": 0.11306595227606779
+    }
+  },
+  "sampled_tip_difference_rms_m": [
+    0.009964975669894034,
+    0.04621063642592273
+  ]
+}
