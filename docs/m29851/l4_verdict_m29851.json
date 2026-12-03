@@ -1,0 +1,23 @@
+{
+ "best": {
+  "cluster_job_id": 7182,
+  "got": 122.77471781358602,
+  "metric": "total_mass_conservation",
+  "ref": 122.77471781358602,
+  "rel_error": 0.0,
+  "run_id": "m29851-cj7182",
+  "tolerance_rel": 1e-09
+ },
+ "claimed_level": null,
+ "failed_checks": [],
+ "l4_benchmark_pass": true,
+ "reason": "at least one platform-recomputed benchmark row meets tolerance",
+ "rows": 4,
+ "status": "VERIFIED",
+ "verified_metrics": [
+  "centre_of_mass_conservation",
+  "density_preserved",
+  "surface_height_preserved",
+  "total_mass_conservation"
+ ]
+}

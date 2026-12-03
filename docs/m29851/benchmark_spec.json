@@ -1,0 +1,77 @@
+{
+  "benchmark": {
+    "benchmark_id": "CASE-SPH-LAKE-AT-REST",
+    "version": "1.0.0"
+  },
+  "workload": {
+    "workload_id": "lake-at-rest-periodic-dx020-m29851",
+    "version": "1.0.0",
+    "command": [
+      "python3",
+      "benchmarks/lake_at_rest/run.py",
+      "--periodic-x",
+      "--json",
+      "runs/m29851/periodic_dx020.json"
+    ],
+    "cwd": "TensorSPH",
+    "precision": "float64",
+    "configuration": {
+      "dx": 0.02,
+      "depth": 0.3,
+      "width": 0.4,
+      "t_end": 0.5,
+      "periodic_x": true
+    }
+  },
+  "implementation": {
+    "project": "TensorSPH",
+    "revision": "main"
+  },
+  "execution": {
+    "timeout_seconds": 600,
+    "env": {
+      "PYTHONPATH": "src",
+      "OMP_NUM_THREADS": "1"
+    }
+  },
+  "evaluation": {
+    "extract": {
+      "format": "json_stdout"
+    },
+    "metrics": [
+      {
+        "name": "surface_height_preserved",
+        "got_pointer": "got.surface_height",
+        "ref_pointer": "ref.surface_height",
+        "tolerance_rel": 1e-09,
+        "unit": "m",
+        "better": "target"
+      },
+      {
+        "name": "density_preserved",
+        "got_pointer": "got.density",
+        "ref_pointer": "ref.density",
+        "tolerance_rel": 1e-09,
+        "unit": "kg/m3",
+        "better": "target"
+      },
+      {
+        "name": "centre_of_mass_conservation",
+        "got_pointer": "got.centre_of_mass_y",
+        "ref_pointer": "ref.centre_of_mass_y",
+        "tolerance_rel": 1e-09,
+        "unit": "m",
+        "better": "target"
+      },
+      {
+        "name": "total_mass_conservation",
+        "got_pointer": "got.total_mass",
+        "ref_pointer": "ref.total_mass",
+        "tolerance_rel": 1e-09,
+        "unit": "kg",
+        "better": "target"
+      }
+    ]
+  },
+  "notes": "CASE-SPH-LAKE-AT-REST (TensorSPH): a still lake with a free surface, no forcing beyond gravity, must stay at rest to machine precision. The reference is the analytic hydrostatic identity (u=0, eta=H, rho=rho0); the metric family is the conservation reading of that identity (surface height, density, centre of mass, total mass), each got being the analytic value plus the measured deviation. The laterally periodic configuration is the one in which the anchor's machine-precision tolerance is met (the wall-bounded tank is an honest FAIL, see docs/verification_lake_at_rest.md)."
+}

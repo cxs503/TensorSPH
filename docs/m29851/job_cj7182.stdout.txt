@@ -1,0 +1,17 @@
+wrote /tmp/rest_bench_m29851.json
+
+case CASE-SPH-LAKE-AT-REST  dx=0.02 H=0.3 periodic_x=True N=300 pairs=3000
+reconstruction: 14 Newton iterations, converged=True
+gate  quantity                                             measured  threshold  ok
+G1    vertical equilibrium max|a_y|/g                     6.506e-13    1.0e-09  True
+G2    horizontal equilibrium max|a_x|/g                   1.381e-12    1.0e-09  True
+G3    rest preservation max|v|/c0                         2.557e-14    1.0e-09  True
+G4    surface invariance max|dy|/H                        9.085e-14    1.0e-09  True
+G5    density invariance max|drho|/rho0                   3.837e-13    1.0e-09  True
+G6    negative control uniform lattice mass max|a|/g      1.000e+00    5.0e-01  True
+G7    negative control analytic profile max|a_y|/g        2.499e-01    5.0e-02  True
+G8    linear response r(1e-4)/r(1e-3)                     9.982e-02    5.0e-02  True
+G8    linear response r(1e-4)/r(1e-3)                     9.982e-02    1.5e-01  True
+
+ALL GATES PASSED: True
+{"case": "CASE-SPH-LAKE-AT-REST", "metric_family": "conservation_of_analytic_identity", "tolerance_rel": 1e-09, "got": {"surface_height": 0.30000000000002724, "density": 1000.0000000003837, "centre_of_mass_y": 0.15253863434480003, "total_mass": 122.77471781358602, "max_v_over_c0": 2.5570652262274502e-14, "max_dy_over_H": 9.085325084849198e-14, "max_drho_over_rho0": 3.836930773104541e-13, "a_max_over_g": 6.506065365917533e-13}, "ref": {"surface_height": 0.3, "density": 1000.0, "centre_of_mass_y": 0.15253863434480017, "total_mass": 122.77471781358602, "max_v_over_c0": 0.0, "max_dy_over_H": 0.0, "max_drho_over_rho0": 0.0, "a_max_over_g": 0.0}, "grid": {"dx": 0.02, "depth": 0.3, "width": 0.4, "particles": 300, "pairs": 3000, "periodic_x": true, "steps": 1282, "wall_seconds": null}, "provenance": {"reference": "analytic hydrostatic identity (u = 0, eta = H, rho = rho0, centre of mass and total mass conserved)", "artifact": "/tmp/rest_bench_m29851.json", "runner": "benchmarks/lake_at_rest/run.py", "solver": "tensorsph.lake_at_rest.run_case"}}
