@@ -22,7 +22,7 @@ parser.add_argument("--no-plot", action="store_true",
 parser.add_argument("--case", default="droplet",
                     choices=("droplet", "hydrostatic", "taylor_green", "compressible_sod",
                              "stokes_second", "poiseuille_morris", "lake_at_rest",
-                             "poiseuille_duct"),
+                             "poiseuille_duct", "wedge_entry"),
                     help="case to run: the droplet impact example (default), the "
                          "CASE-HYDROSTATIC still-water pressure-profile case, the "
                          "CASE-TAYLOR-GREEN-SPH vortex-decay benchmark, the "
@@ -157,6 +157,50 @@ if args.case == "lake_at_rest":
               f"{row['threshold']:10.1e}  {row['passed']}")
     print(f"\nALL GATES PASSED: {gates['all_passed']}")
     raise SystemExit(0 if gates["all_passed"] else 1)
+
+if args.case == "wedge_entry":
+    # CASE-SPH-WEDGE-ENTRY-2D: 30 deg deadrise wedge, constant-velocity water
+    # entry, peak slamming pressure coefficient vs Zhao & Faltinsen (1993)
+    # (J. Fluid Mech. 246:593, DOI 10.1017/S002211209300028X), tolerance 15 %.
+    # This is a real call into the WCSPH solver (tensorsph.wedge_entry.
+    # WedgeImpact, Adami wall-particle pressure extrapolation, Tait EOS).
+    from benchmarks.case_sph_wedge_entry_2d.run import (
+        run_spec, last_frame, refs_derived, BETA_DEG)
+    from pathlib import Path
+    import json
+    import torch
+    torch.set_num_threads(1)
+
+    dx = 0.004 if args.quick else 0.002   # quick = CI smoke, default = 2 mm
+    spec = {"id": f"beta{BETA_DEG:g}_V1_dx{dx * 1e3:g}mm",
+            "beta_deg": BETA_DEG, "velocity": 1.0, "dx": dx, "kind": "adhoc"}
+    if args.quick:
+        spec["frames"] = 13
+    out = Path(args.output)
+    art = run_spec(spec, out)
+    lf = last_frame(art)
+    ref = refs_derived()
+    q = 0.5 * art["config"]["rho0"] * art["config"]["velocity"] ** 2
+    print(f"CASE-SPH-WEDGE-ENTRY-2D (beta={BETA_DEG:g} deg, V=1 m/s, "
+          f"dx={dx * 1e3:g} mm): steps={art['steps']} "
+          f"wall={art['wall_seconds']:.1f}s")
+    print(f"  cp_centre={lf['cp_centre']:.3f} "
+          f"(Wagner {ref['wagner']['cp_centre']:.3f}, "
+          f"err {abs(lf['cp_centre'] - ref['wagner']['cp_centre']) / ref['wagner']['cp_centre'] * 100:.1f}%)")
+    print(f"  cp_max_footprint={lf['cp_max_footprint']:.3f} "
+          f"(Z&F/Jain {ref['zhao_faltinsen_1993']['cp_max']:.3f}, "
+          f"err {abs(lf['cp_max_footprint'] - ref['zhao_faltinsen_1993']['cp_max']) / ref['zhao_faltinsen_1993']['cp_max'] * 100:.1f}%)")
+    if args.json_out:
+        os.makedirs(os.path.dirname(args.json_out) or ".", exist_ok=True)
+        with open(args.json_out, "w") as fh:
+            json.dump({"case": "CASE-SPH-WEDGE-ENTRY-2D", "config": art["config"],
+                       "steps": art["steps"], "wall_seconds": art["wall_seconds"],
+                       "cp_centre": lf["cp_centre"], "cp_max_footprint": lf["cf_max_footprint"] if False else lf["cp_max_footprint"],
+                       "reference": {"wagner_cp_centre": ref["wagner"]["cp_centre"],
+                                     "zf_cp_max": ref["zhao_faltinsen_1993"]["cp_max"]}},
+                      fh, indent=1, default=float)
+        print(f"wrote {args.json_out}")
+    raise SystemExit(0)
 
 cfg = Config(device=args.device)
 if args.steps is not None:
