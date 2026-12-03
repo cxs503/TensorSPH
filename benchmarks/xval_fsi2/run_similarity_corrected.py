@@ -401,6 +401,8 @@ def main() -> int:
                     help="Centre fluid rows and extend tangential velocity into horizontal channel ghosts")
     ap.add_argument("--fluid-wall-friction", type=float, default=0.,
                     help="fluid-wall viscosity blend (0 to 1) in the WCSPH equations")
+    ap.add_argument("--use-beam-pair-load", action="store_true",
+                    help="Drive the rod with actual WCSPH wall pair reactions")
     ap.add_argument("--measure-beam-pair-work", action="store_true",
                     help="record actual fluid pair reaction work at beam wall sites")
     ap.add_argument("--lattice-beam-support", action="store_true",
@@ -427,6 +429,7 @@ def main() -> int:
     case.reflected_outlet = args.reflected_outlet
     case.lattice_cylinder_support = args.lattice_cylinder_support
     case.lattice_beam_support = args.lattice_beam_support
+    case.use_beam_pair_load = args.use_beam_pair_load
     case.measure_beam_pair_work = args.measure_beam_pair_work
     case.reconstruct_channel_shear = args.reconstruct_channel_shear
     case.fluid_wall_friction = args.fluid_wall_friction
@@ -459,6 +462,7 @@ def main() -> int:
                                   "coupling_residual", "coupling_converged")}
     ckpt = Path(args.ckpt) if args.ckpt else None
     meta = {"dx": args.dx, "c0": args.c0, "ratio": args.ratio, "ae": args.ae, "ramp_time": ramp,
+            "use_beam_pair_load": args.use_beam_pair_load,
             "reconstruct_channel_shear": args.reconstruct_channel_shear,
             "fluid_wall_friction": args.fluid_wall_friction, "lattice_beam_support": args.lattice_beam_support, "lattice_cylinder_support": args.lattice_cylinder_support, "reflected_outlet": args.reflected_outlet, "iterate_wall_velocity": args.iterate_wall_velocity,
             "solver": args.solver, "u_mean": args.u_mean, "max_iter": args.max_iter, "tol": args.tol}
@@ -479,6 +483,7 @@ def main() -> int:
             prev.setdefault("channel_row_layout", "uncentred")
         prev.setdefault("reconstruct_channel_shear", False)
         prev.setdefault("fluid_wall_friction", 0.)
+        prev.setdefault("use_beam_pair_load", False)
         bad = [k for k in meta if prev.get(k, meta[k]) != meta[k]]
         if bad:
             raise SystemExit(f"checkpoint/case mismatch on {bad}")
@@ -561,6 +566,7 @@ def main() -> int:
         },
         "run": {
             "solver": args.solver, "max_iter": args.max_iter, "tol": args.tol,
+            "use_beam_pair_load": args.use_beam_pair_load,
             "reconstruct_channel_shear": args.reconstruct_channel_shear,
             "fluid_wall_friction": args.fluid_wall_friction, "lattice_beam_support": args.lattice_beam_support, "lattice_cylinder_support": args.lattice_cylinder_support, "reflected_outlet": args.reflected_outlet, "iterate_wall_velocity": args.iterate_wall_velocity,
             "requested_steps": n_steps, "completed_steps": int(t.size),

@@ -14,13 +14,17 @@ from tensorsph.fsi2_strong_coupling import run_fsi2_strong
 from tensorsph.fsi2_turek_hron import initial_state
 
 
-def probe(path, steps, vary="iterate_wall_velocity"):
+def probe(path, steps, vary="iterate_wall_velocity", *, use_beam_pair_load=False):
     if steps < 1:
         raise ValueError("at least one accepted step required")
     meta = torch.load(path, weights_only=True, map_location="cpu")["meta"]
     if meta.get("reconstruct_channel_shear") and meta.get("channel_row_layout") != "centred":
         raise ValueError("checkpoint uses the earlier uncentred channel geometry")
     result = {"initial_settings": meta, "runs": []}
+    if use_beam_pair_load:
+        if vary == "use_beam_pair_load":
+            raise ValueError("cannot both fix and vary the beam load")
+        result["fixed_settings"] = {"use_beam_pair_load": True}
     common = None
     case = build_case(meta["dx"], meta["u_mean"], meta["c0"], meta["ratio"],
                       meta.get("ae", 5600.), meta.get("ramp_time", 1.))
@@ -34,6 +38,8 @@ def probe(path, steps, vary="iterate_wall_velocity"):
         case.reconstruct_channel_shear = enabled if vary == "reconstruct_channel_shear" else meta.get("reconstruct_channel_shear", False)
         if vary == "reconstruct_channel_shear":
             case.fluid_wall_friction = 1.
+        pair_load = use_beam_pair_load or meta.get("use_beam_pair_load", False)
+        case.use_beam_pair_load = enabled if vary == "use_beam_pair_load" else pair_load
         state = initial_state(case)
         previous, restored = load_checkpoint(path, state)
         if restored != meta or previous["t"][-1] != state.time:
@@ -67,6 +73,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--steps", type=int, default=64)
-    parser.add_argument("--vary", choices=["iterate_wall_velocity", "reflected_outlet", "lattice_cylinder_support", "lattice_beam_support", "fluid_wall_friction", "reconstruct_channel_shear"], default="iterate_wall_velocity")
+    choices = ["iterate_wall_velocity", "reflected_outlet", "lattice_cylinder_support",
+               "lattice_beam_support", "fluid_wall_friction", "reconstruct_channel_shear",
+               "use_beam_pair_load"]
+    parser.add_argument("--vary", choices=choices, default="iterate_wall_velocity")
+    parser.add_argument("--use-beam-pair-load", action="store_true",
+                        help="fix pair-driven loading in both branches")
     args = parser.parse_args()
-    print(json.dumps(probe(args.checkpoint, args.steps, args.vary), indent=2, allow_nan=False))
+    result = probe(args.checkpoint, args.steps, args.vary,
+                   use_beam_pair_load=args.use_beam_pair_load)
+    print(json.dumps(result, indent=2, allow_nan=False))

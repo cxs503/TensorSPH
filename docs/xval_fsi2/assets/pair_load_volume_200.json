@@ -1,0 +1,130 @@
+{
+  "initial_settings": {
+    "dx": 0.02,
+    "c0": 5.0,
+    "ratio": 10.0,
+    "ae": 1400.0,
+    "ramp_time": 10.0,
+    "lattice_beam_support": true,
+    "lattice_cylinder_support": true,
+    "reflected_outlet": false,
+    "iterate_wall_velocity": false,
+    "solver": "aitken",
+    "u_mean": 0.2,
+    "max_iter": 6,
+    "tol": 0.001
+  },
+  "runs": [
+    {
+      "use_beam_pair_load": false,
+      "work": {
+        "n_steps": 200,
+        "start_s": 8.423999999999,
+        "end_s": 8.631999999998941,
+        "face_virtual_work_J_m": -0.0012488902942602844,
+        "wall_traction_work_J_m": -0.004593815551110274,
+        "raw_nodal_work_J_m": -0.0012488902942602844,
+        "applied_nodal_work_J_m": -0.0012488902942602844,
+        "max_transfer_error_J_m": 4.336808689942018e-19,
+        "wall_motion_difference_J_m": 0.0033449252568499887,
+        "load_relaxation_difference_J_m": 0.0,
+        "absolute_step_work_difference_J_m": 0.0036291775892912897,
+        "beam_pair_work_J_m": -0.006798824504860744,
+        "applied_minus_pair_work_J_m": 0.00554993421060046,
+        "absolute_applied_minus_pair_work_J_m": 0.030513738454801057,
+        "absolute_site_work_J_m": 0.1799462486021918,
+        "peak_sum_pair_force_norms_N_m": 61.00276366779141
+      },
+      "coupling": {
+        "n_samples": 200,
+        "start_s": 8.425039999998999,
+        "end_s": 8.631999999998941,
+        "iteration_counts": {
+          "2": 200
+        },
+        "unconverged_steps": 0,
+        "max_relative_residual": 0.0007922240510396489,
+        "max_interface_residual_norm_m": 1.384919531374626e-07,
+        "aitken_omega_range": [
+          0.9995851833784479,
+          1.0
+        ]
+      },
+      "particle_balance": {
+        "n_steps": 200,
+        "start_s": 8.423999999999,
+        "end_s": 8.631999999998941,
+        "initial_particles": 2562,
+        "final_particles": 2561,
+        "minimum_particles": 2552,
+        "maximum_particles": 2564,
+        "count_change": -1,
+        "injected": 42,
+        "removed": 43,
+        "maximum_step_count_defect": 0
+      },
+      "peak_speed_m_s": 0.6958203049548525,
+      "tip_wall_exit": null,
+      "terminal_tip_m": [
+        -0.0013319667878239905,
+        -0.006604835951832755
+      ]
+    },
+    {
+      "use_beam_pair_load": true,
+      "work": {
+        "n_steps": 200,
+        "start_s": 8.423999999999,
+        "end_s": 8.631999999998941,
+        "face_virtual_work_J_m": -0.0032979964694067757,
+        "wall_traction_work_J_m": -0.004480481047509907,
+        "raw_nodal_work_J_m": -0.0032979964694067757,
+        "applied_nodal_work_J_m": -0.0032979964694067757,
+        "max_transfer_error_J_m": 3.2526065174565133e-19,
+        "wall_motion_difference_J_m": 0.0011824845781031317,
+        "load_relaxation_difference_J_m": 0.0,
+        "absolute_step_work_difference_J_m": 0.0021811254587892482,
+        "beam_pair_work_J_m": -0.004480481047509908,
+        "applied_minus_pair_work_J_m": 0.0011824845781031326,
+        "absolute_applied_minus_pair_work_J_m": 0.0021811254587892482,
+        "absolute_site_work_J_m": 0.1779738937917153,
+        "peak_sum_pair_force_norms_N_m": 68.4794726593402
+      },
+      "coupling": {
+        "n_samples": 200,
+        "start_s": 8.425039999998999,
+        "end_s": 8.631999999998941,
+        "iteration_counts": {
+          "2": 200
+        },
+        "unconverged_steps": 0,
+        "max_relative_residual": 0.0006289703099229222,
+        "max_interface_residual_norm_m": 1.0084386921312515e-07,
+        "aitken_omega_range": [
+          0.9996025657239914,
+          0.9999648955550787
+        ]
+      },
+      "particle_balance": {
+        "n_steps": 200,
+        "start_s": 8.423999999999,
+        "end_s": 8.631999999998941,
+        "initial_particles": 2562,
+        "final_particles": 2561,
+        "minimum_particles": 2552,
+        "maximum_particles": 2564,
+        "count_change": -1,
+        "injected": 42,
+        "removed": 43,
+        "maximum_step_count_defect": 0
+      },
+      "peak_speed_m_s": 0.6958295196076303,
+      "tip_wall_exit": null,
+      "terminal_tip_m": [
+        -0.0018294577074321472,
+        -0.005466281181231575
+      ]
+    }
+  ],
+  "initial_step": 8100
+}

@@ -52,6 +52,7 @@ import torch
 from . import droplet_impact as di
 from .fsi2_turek_hron import (
     FSI2Case,
+    _beam_structural_load, beam_volume_kinematics,
     FSI2State,
     _apply_open_boundaries,
     _fluid_rhs,
@@ -310,10 +311,12 @@ def _fluid_load(state: FSI2State, case: FSI2Case, dt: float,
 
     all_pos = torch.cat((fluid_pos, wall), dim=0)
     pairs = cell_linked_pairs(all_pos, 2.0 * case.h())
+    pair_load = {} if case.use_beam_pair_load else None
     pair_work = {}
     rho, pressure, acc = _fluid_rhs(case, fluid_pos, fluid_vel, fluid_mass, cfg, pairs, wall, dt,
                                     wall_vel, state, nodes, v_nodes,
-                                    pair_work=pair_work if case.measure_beam_pair_work else None)
+                                    pair_work=pair_work if case.measure_beam_pair_work else None,
+                                    pair_load=pair_load)
 
     p_wall, w_sum = boundary_pressure_from_fluid(
         fluid_pos, pressure, wall, wall_start, pairs, case.h(),
@@ -349,9 +352,12 @@ def _fluid_load(state: FSI2State, case: FSI2Case, dt: float,
     f_beam_struct = (f_beam + f_visc_beam
                      if (case.beam_viscous_load and f_visc_beam.numel())
                      else f_beam)
-    raw_load = (beam_interp.T @ f_beam_struct) * case.load_scale
+    if pair_load is not None:
+        f_beam_struct = pair_load["forces"]
+        beam_boundary_vel = pair_load["velocity"]
+    raw_load = _beam_structural_load(case, state, nodes, beam_interp, f_beam_struct)
     return {**pair_work, "raw_load": raw_load, "f_beam": f_beam,
-            "beam_interp": beam_interp, "wall_velocity": beam_boundary_vel,
+            "beam_interp": beam_interp, "load_nodes": nodes, "wall_velocity": beam_boundary_vel,
             "f_beam_struct": f_beam_struct, "f_visc_beam": f_visc_beam,
             "acc": acc,
             "coverage": coverage,
@@ -531,7 +537,11 @@ def step_fsi2_strong(state: FSI2State, case: FSI2Case, dt: float,
     # on the two meshes. The fluid wall may have used a different velocity.
     displacement = nodes_new - nodes0
     if last is not None:
-        face_increment = last["beam_interp"] @ displacement
+        if case.use_beam_pair_load and case.lattice_beam_support:
+            _, face_increment = beam_volume_kinematics(
+                state.beam_volume_sites, last["load_nodes"], displacement, case)
+        else:
+            face_increment = last["beam_interp"] @ displacement
         face_work = float((f_struct * face_increment).sum()) * case.load_scale
         wall_work = float((f_struct * last["wall_velocity"]).sum()) * dt * case.load_scale
         raw_work = float((last["raw_load"] * displacement).sum())
