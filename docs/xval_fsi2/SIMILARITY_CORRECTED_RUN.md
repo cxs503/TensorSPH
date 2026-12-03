@@ -929,3 +929,23 @@ python benchmarks/xval_fsi2/compare_rotating_outlets.py docs/xval_fsi2/assets --
 ```
 
 [Ten cumulative windows per run](assets/reflected-rotating-wall-work.json) · [Full iterate-velocity trajectory](assets/reflected-rotating-iterate-dx002-25s.npz) · [Run report](assets/reflected-rotating-iterate-dx002-25s.json)
+
+### Viscous wall kinematics on the common rotating-face state
+
+Restore the identical accepted state at 24.99952 s for four trials. Keep the reflected outlet, rotating faces, direct pair load and Aitken controls. Select either the saved zero fluid-wall viscosity blend or the full pair-viscosity blend, and independently select the velocity used at the moving wall. In each trial advance 200 steps (0.208 s). The viscosity is switched at restart, so the full-viscosity observations are transient.
+
+| Fluid-wall blend | Wall velocity | Sum of absolute work discrepancies (mJ/m) | Terminal tip y displacement (mm) |
+|---:|---|---:|---:|
+| 0 | Step start | 31.00972 | −7.874343 |
+| 0 | Iterate | 0.04252 | −7.874343 |
+| 1 | Step start | 30.16733 | −7.577338 |
+| 1 | Iterate | 0.03014 | −7.578292 |
+
+With the full viscosity blend, the terminal transverse displacement changes by 0.954 micrometres when switching wall velocity. All four trials end with 2643 particles, and every interface step meets the coupling tolerance. The independently accumulated applied nodal and fluid-pair works test local work consistency over the common interval. A benchmark oscillation period requires a longer record.
+
+```sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python benchmarks/xval_fsi2/probe_wall_kinematics.py reflected-rotating.pt --steps 200 --use-beam-pair-load --wall-friction 1
+```
+
+[Full-viscosity matched trials](assets/reflected-rotating-viscous-iterate-probe.json) · [Zero-viscosity matched control](assets/reflected-rotating-iterate-probe.json)
