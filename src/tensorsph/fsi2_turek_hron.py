@@ -194,6 +194,7 @@ class FSI2Case:
     half_cell_clamp: bool = False  # first segment midpoint lies half a segment from the support
 
     fluid_side_beam_pressure: bool = False
+    affine_beam_pressure: bool = False
 
     # -- derived --------------------------------------------------------- #
 
@@ -788,7 +789,7 @@ def boundary_pressure_from_fluid(pos, pressure, wall, wall_start_idx, pairs, h,
                                  wall_stop_idx=None,
                                  normals=None, vel=None, wall_vel=None,
                                  rho0=None, sound_speed=None,
-                                 impedance_sign=1.0, fluid_side_only=False):
+                                 impedance_sign=1.0, fluid_side_only=False, affine_fit=False):
     """Kernel-weighted fluid pressure extrapolated onto moving wall particles.
 
     ``wall`` holds the boundary particles from index ``wall_start_idx`` on.
@@ -799,6 +800,9 @@ def boundary_pressure_from_fluid(pos, pressure, wall, wall_start_idx, pairs, h,
     Wendland C2 kernel used by the earlier one-sided port, which the audit in
     ``docs/xval_fsi2/PRESSURE_MOMENT_NORMALISATION.md`` showed carries a
     +24..28 % kernel-mismatch overload.
+
+    With affine_fit, extrapolate the selected (optionally impedance-corrected)
+    pressures to the wall with a local affine fit.
 
     With fluid_side_only, use only fluid neighbours strictly in front of
     each station's supplied outward normal. This keeps the pressures on
@@ -868,6 +872,9 @@ def boundary_pressure_from_fluid(pos, pressure, wall, wall_start_idx, pairs, h,
         dv = wall_vel[wall_start_idx + wall_idx] - vel[fluid_idx]
         u_n = (dv * n_w).sum(dim=1)
         p_src = p_src + impedance_sign * rho0 * sound_speed * u_n
+
+    if affine_fit:
+        return _affine_wall_pressure(delta[active], h, wall_idx, w, p_src, p_out)
 
     w_sum = torch.zeros_like(p_out).index_add(0, wall_idx, w)
     wp = torch.zeros_like(p_out).index_add(0, wall_idx, w * p_src)
@@ -942,13 +949,18 @@ def boundary_pressure_from_fluid_linear_exact(pos, pressure, wall,
     w = di.cubic_spline_kernel(r, h)
     p_src = pressure[fluid_idx]
 
+    return _affine_wall_pressure(delta, h, wall_idx, w, p_src, p_out)
+
+
+def _affine_wall_pressure(delta, h, wall_idx, w, p_src, p_out):
+    """Fit the surface intercept after selecting and weighting fluid neighbours."""
     # Centre the two coordinates in units of the smoothing length. Normalising
     # each station's weights preserves the affine intercept under length-unit changes.
-    w_out = w_out.index_add(0, wall_idx, w)
+    w_out = torch.zeros_like(p_out).index_add(0, wall_idx, w)
     support = w_out[wall_idx]
     weights = w / torch.where(support > 0., support, 1.)
     offset = delta / h
-    centre = torch.zeros_like(wall[wall_start_idx:wall_start_idx+n_wall]).index_add(
+    centre = delta.new_zeros((p_out.numel(), delta.shape[1])).index_add(
         0, wall_idx, weights[:, None] * offset)
     mean_p = p_out.index_add(0, wall_idx, weights * p_src)
     x, y = (offset - centre[wall_idx]).unbind(dim=1)
@@ -962,7 +974,7 @@ def boundary_pressure_from_fluid_linear_exact(pos, pressure, wall,
     det = xx*yy - xy*xy
     # Collinear neighbours do not identify the wall intercept. Use their
     # weighted mean when the two-coordinate fit loses half its precision.
-    full_rank = det > math.sqrt(torch.finfo(pos.dtype).eps) * (xx+yy).square()
+    full_rank = det > math.sqrt(torch.finfo(delta.dtype).eps) * (xx+yy).square()
     denom = torch.where(full_rank, det, 1.)
     gradient_x = (yy*xp - xy*yp) / denom
     gradient_y = (xx*yp - xy*xp) / denom
@@ -1573,7 +1585,7 @@ def step_fsi2(state: FSI2State, case: FSI2Case, dt: float) -> Dict[str, float]:
     p_wall, w_sum = boundary_pressure_from_fluid(
         state.fluid_pos, pressure, wall, wall_start, pairs, case.h(),
         normals=beam_normals if case.wall_impedance or case.fluid_side_beam_pressure else None,
-        fluid_side_only=case.fluid_side_beam_pressure,
+        fluid_side_only=case.fluid_side_beam_pressure, affine_fit=case.affine_beam_pressure,
         vel=state.fluid_vel if case.wall_impedance else None,
         wall_vel=wall_vel if case.wall_impedance else None,
         rho0=case.rho0, sound_speed=case.sound_speed,

@@ -51,3 +51,25 @@ def test_sided_affine_rank_deficient_support_uses_only_front_pressure():
     p, support = boundary_pressure_from_fluid_linear_exact(
         pos, pressures, wall, 1, 2, pairs[1:], .02, outward_normals=normals)
     assert p.item() == 0. and support.item() == 0.
+
+
+@pytest.mark.parametrize("impedance", [False, True])
+def test_affine_beam_pressure_at_moving_wall_with_rank_two_support(impedance):
+    pos = torch.tensor([[0., .01], [.01, .02], [-.01, .02], [0., -.01]], dtype=torch.float64)
+    wall = torch.zeros((2, 2), dtype=pos.dtype)
+    pairs = torch.tensor([[0, 5], [1, 5], [2, 5], [3, 5]])
+    normals = torch.tensor([[0., 1.]], dtype=pos.dtype)
+    pressures = 3. + 4.*pos[:,0] + 6.*pos[:,1]
+    pressures[-1] = -200.
+    options = {}
+    if impedance:
+        velocities = torch.zeros_like(pos)
+        velocities[:,1] = 1. + 2.*pos[:,1]
+        wall_velocities = torch.zeros_like(wall)
+        wall_velocities[1,1] = 1.5
+        options = dict(vel=velocities, wall_vel=wall_velocities, rho0=2., sound_speed=3.)
+    p, support = boundary_pressure_from_fluid(
+        pos, pressures, wall, 1, pairs, .025, normals=normals,
+        fluid_side_only=True, affine_fit=True, **options)
+    assert support.item() > 0.
+    assert p.item() == pytest.approx(6. if impedance else 3., abs=1.e-12, rel=0.)
