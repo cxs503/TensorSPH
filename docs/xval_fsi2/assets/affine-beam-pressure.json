@@ -1,0 +1,686 @@
+[
+  {
+    "mode": "sided_mean",
+    "dx_m": 0.04,
+    "angle_deg": 0.0,
+    "station_spacing_m": 0.049999999999999996,
+    "peak_wall_pressure_error_pa": 0.150994435851469,
+    "force_n_m": [
+      0.0,
+      -1.4741790217324606
+    ],
+    "exact_force_n_m": [
+      0.0,
+      -1.4174999999999998
+    ],
+    "force_relative_error": 0.03998520051672725,
+    "clamp_moment_nm_per_m": -0.279731388959519,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.270375
+  },
+  {
+    "mode": "all_affine",
+    "dx_m": 0.04,
+    "angle_deg": 0.0,
+    "station_spacing_m": 0.049999999999999996,
+    "peak_wall_pressure_error_pa": 1.7210149642794446,
+    "force_n_m": [
+      0.0,
+      -0.48258443044019433
+    ],
+    "exact_force_n_m": [
+      0.0,
+      -1.4174999999999998
+    ],
+    "force_relative_error": 0.6595524300245542,
+    "clamp_moment_nm_per_m": -0.09167354554180161,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.270375
+  },
+  {
+    "mode": "sided_affine",
+    "dx_m": 0.04,
+    "angle_deg": 0.0,
+    "station_spacing_m": 0.049999999999999996,
+    "peak_wall_pressure_error_pa": 8.881784197001252e-16,
+    "force_n_m": [
+      0.0,
+      -1.4174999999999982
+    ],
+    "exact_force_n_m": [
+      0.0,
+      -1.4174999999999998
+    ],
+    "force_relative_error": 1.096516567531019e-15,
+    "clamp_moment_nm_per_m": -0.2703749999999978,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.270375
+  },
+  {
+    "mode": "sided_mean",
+    "dx_m": 0.04,
+    "angle_deg": 37.0,
+    "station_spacing_m": 0.049999999999999996,
+    "peak_wall_pressure_error_pa": 0.150994435851469,
+    "force_n_m": [
+      0.887183082094184,
+      -1.1773317149223232
+    ],
+    "exact_force_n_m": [
+      0.8530727953180283,
+      -1.1320658354920374
+    ],
+    "force_relative_error": 0.03998520051672714,
+    "clamp_moment_nm_per_m": -0.279731388959519,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.270375
+  },
+  {
+    "mode": "all_affine",
+    "dx_m": 0.04,
+    "angle_deg": 37.0,
+    "station_spacing_m": 0.049999999999999996,
+    "peak_wall_pressure_error_pa": 1.7210149642794466,
+    "force_n_m": [
+      0.2904265601781829,
+      -0.3854090627454864
+    ],
+    "exact_force_n_m": [
+      0.8530727953180283,
+      -1.1320658354920374
+    ],
+    "force_relative_error": 0.6595524300245547,
+    "clamp_moment_nm_per_m": -0.09167354554180149,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.270375
+  },
+  {
+    "mode": "sided_affine",
+    "dx_m": 0.04,
+    "angle_deg": 37.0,
+    "station_spacing_m": 0.049999999999999996,
+    "peak_wall_pressure_error_pa": 4.440892098500626e-16,
+    "force_n_m": [
+      0.8530727953180268,
+      -1.1320658354920365
+    ],
+    "exact_force_n_m": [
+      0.8530727953180283,
+      -1.1320658354920374
+    ],
+    "force_relative_error": 1.195542784698418e-15,
+    "clamp_moment_nm_per_m": -0.2703749999999978,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.270375
+  },
+  {
+    "mode": "sided_mean",
+    "dx_m": 0.04,
+    "angle_deg": 90.0,
+    "station_spacing_m": 0.049999999999999996,
+    "peak_wall_pressure_error_pa": 0.150994435851469,
+    "force_n_m": [
+      1.4741790217324604,
+      0.0
+    ],
+    "exact_force_n_m": [
+      1.4174999999999998,
+      -8.679684188956865e-17
+    ],
+    "force_relative_error": 0.03998520051672709,
+    "clamp_moment_nm_per_m": -0.279731388959519,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.270375
+  },
+  {
+    "mode": "all_affine",
+    "dx_m": 0.04,
+    "angle_deg": 90.0,
+    "station_spacing_m": 0.049999999999999996,
+    "peak_wall_pressure_error_pa": 1.7210149642794446,
+    "force_n_m": [
+      0.48258443044019417,
+      0.0
+    ],
+    "exact_force_n_m": [
+      1.4174999999999998,
+      -8.679684188956865e-17
+    ],
+    "force_relative_error": 0.6595524300245543,
+    "clamp_moment_nm_per_m": -0.09167354554180158,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.270375
+  },
+  {
+    "mode": "sided_affine",
+    "dx_m": 0.04,
+    "angle_deg": 90.0,
+    "station_spacing_m": 0.049999999999999996,
+    "peak_wall_pressure_error_pa": 8.881784197001252e-16,
+    "force_n_m": [
+      1.4174999999999982,
+      0.0
+    ],
+    "exact_force_n_m": [
+      1.4174999999999998,
+      -8.679684188956865e-17
+    ],
+    "force_relative_error": 1.0982249233771116e-15,
+    "clamp_moment_nm_per_m": -0.27037499999999776,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.270375
+  },
+  {
+    "mode": "sided_mean",
+    "dx_m": 0.02,
+    "angle_deg": 0.0,
+    "station_spacing_m": 0.021875,
+    "peak_wall_pressure_error_pa": 0.07862402281249903,
+    "force_n_m": [
+      0.0,
+      -1.4457973586681216
+    ],
+    "exact_force_n_m": [
+      0.0,
+      -1.4174999999999998
+    ],
+    "force_relative_error": 0.019962863257934314,
+    "clamp_moment_nm_per_m": -0.274472049390896,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26966748046874994
+  },
+  {
+    "mode": "all_affine",
+    "dx_m": 0.02,
+    "angle_deg": 0.0,
+    "station_spacing_m": 0.021875,
+    "peak_wall_pressure_error_pa": 1.2309483513633621,
+    "force_n_m": [
+      0.0,
+      -0.7469351359857781
+    ],
+    "exact_force_n_m": [
+      0.0,
+      -1.4174999999999998
+    ],
+    "force_relative_error": 0.4730616324615321,
+    "clamp_moment_nm_per_m": -0.14187038640333038,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26966748046874994
+  },
+  {
+    "mode": "sided_affine",
+    "dx_m": 0.02,
+    "angle_deg": 0.0,
+    "station_spacing_m": 0.021875,
+    "peak_wall_pressure_error_pa": 8.881784197001252e-16,
+    "force_n_m": [
+      0.0,
+      -1.4174999999999989
+    ],
+    "exact_force_n_m": [
+      0.0,
+      -1.4174999999999998
+    ],
+    "force_relative_error": 6.265808957320108e-16,
+    "clamp_moment_nm_per_m": -0.269667480468749,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26966748046874994
+  },
+  {
+    "mode": "sided_mean",
+    "dx_m": 0.02,
+    "angle_deg": 37.0,
+    "station_spacing_m": 0.021875,
+    "peak_wall_pressure_error_pa": 0.07862402281249947,
+    "force_n_m": [
+      0.8701025708800258,
+      -1.1546651109649442
+    ],
+    "exact_force_n_m": [
+      0.8530727953180283,
+      -1.1320658354920374
+    ],
+    "force_relative_error": 0.019962863257934334,
+    "clamp_moment_nm_per_m": -0.274472049390896,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26966748046874994
+  },
+  {
+    "mode": "all_affine",
+    "dx_m": 0.02,
+    "angle_deg": 37.0,
+    "station_spacing_m": 0.021875,
+    "peak_wall_pressure_error_pa": 1.230948351363363,
+    "force_n_m": [
+      0.44951678615635854,
+      -0.5965289233002451
+    ],
+    "exact_force_n_m": [
+      0.8530727953180283,
+      -1.1320658354920374
+    ],
+    "force_relative_error": 0.4730616324615329,
+    "clamp_moment_nm_per_m": -0.1418703864033302,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26966748046874994
+  },
+  {
+    "mode": "sided_affine",
+    "dx_m": 0.02,
+    "angle_deg": 37.0,
+    "station_spacing_m": 0.021875,
+    "peak_wall_pressure_error_pa": 8.881784197001252e-16,
+    "force_n_m": [
+      0.8530727953180277,
+      -1.132065835492037
+    ],
+    "exact_force_n_m": [
+      0.8530727953180283,
+      -1.1320658354920374
+    ],
+    "force_relative_error": 5.015094150217529e-16,
+    "clamp_moment_nm_per_m": -0.269667480468749,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26966748046874994
+  },
+  {
+    "mode": "sided_mean",
+    "dx_m": 0.02,
+    "angle_deg": 90.0,
+    "station_spacing_m": 0.021875,
+    "peak_wall_pressure_error_pa": 0.07862402281249903,
+    "force_n_m": [
+      1.4457973586681214,
+      0.0
+    ],
+    "exact_force_n_m": [
+      1.4174999999999998,
+      -8.679684188956865e-17
+    ],
+    "force_relative_error": 0.019962863257934158,
+    "clamp_moment_nm_per_m": -0.27447204939089587,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26966748046874994
+  },
+  {
+    "mode": "all_affine",
+    "dx_m": 0.02,
+    "angle_deg": 90.0,
+    "station_spacing_m": 0.021875,
+    "peak_wall_pressure_error_pa": 1.230948351363362,
+    "force_n_m": [
+      0.7469351359857781,
+      0.0
+    ],
+    "exact_force_n_m": [
+      1.4174999999999998,
+      -8.679684188956865e-17
+    ],
+    "force_relative_error": 0.4730616324615321,
+    "clamp_moment_nm_per_m": -0.14187038640333044,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26966748046874994
+  },
+  {
+    "mode": "sided_affine",
+    "dx_m": 0.02,
+    "angle_deg": 90.0,
+    "station_spacing_m": 0.021875,
+    "peak_wall_pressure_error_pa": 8.881784197001252e-16,
+    "force_n_m": [
+      1.4174999999999986,
+      0.0
+    ],
+    "exact_force_n_m": [
+      1.4174999999999998,
+      -8.679684188956865e-17
+    ],
+    "force_relative_error": 7.856160347028113e-16,
+    "clamp_moment_nm_per_m": -0.269667480468749,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26966748046874994
+  },
+  {
+    "mode": "sided_mean",
+    "dx_m": 0.01,
+    "angle_deg": 0.0,
+    "station_spacing_m": 0.010294117647058823,
+    "peak_wall_pressure_error_pa": 0.039998036934489,
+    "force_n_m": [
+      0.0,
+      -1.4316437937269568
+    ],
+    "exact_force_n_m": [
+      0.0,
+      -1.4174999999999998
+    ],
+    "force_relative_error": 0.009977984992562305,
+    "clamp_moment_nm_per_m": -0.2719737079151592,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26953708910034596
+  },
+  {
+    "mode": "all_affine",
+    "dx_m": 0.01,
+    "angle_deg": 0.0,
+    "station_spacing_m": 0.010294117647058823,
+    "peak_wall_pressure_error_pa": 0.19164502590770516,
+    "force_n_m": [
+      0.0,
+      -1.3308866339365204
+    ],
+    "exact_force_n_m": [
+      0.0,
+      -1.4174999999999998
+    ],
+    "force_relative_error": 0.06110290374848633,
+    "clamp_moment_nm_per_m": -0.25301965075709487,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26953708910034596
+  },
+  {
+    "mode": "sided_affine",
+    "dx_m": 0.01,
+    "angle_deg": 0.0,
+    "station_spacing_m": 0.010294117647058823,
+    "peak_wall_pressure_error_pa": 8.881784197001252e-16,
+    "force_n_m": [
+      0.0,
+      -1.4174999999999995
+    ],
+    "exact_force_n_m": [
+      0.0,
+      -1.4174999999999998
+    ],
+    "force_relative_error": 1.566452239330027e-16,
+    "clamp_moment_nm_per_m": -0.2695370891003456,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26953708910034596
+  },
+  {
+    "mode": "sided_mean",
+    "dx_m": 0.01,
+    "angle_deg": 37.0,
+    "station_spacing_m": 0.010294117647058823,
+    "peak_wall_pressure_error_pa": 0.03999803693448989,
+    "force_n_m": [
+      0.8615847428672747,
+      -1.1433615714091696
+    ],
+    "exact_force_n_m": [
+      0.8530727953180283,
+      -1.1320658354920374
+    ],
+    "force_relative_error": 0.009977984992562366,
+    "clamp_moment_nm_per_m": -0.2719737079151592,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26953708910034596
+  },
+  {
+    "mode": "all_affine",
+    "dx_m": 0.01,
+    "angle_deg": 37.0,
+    "station_spacing_m": 0.010294117647058823,
+    "peak_wall_pressure_error_pa": 0.19164502590770693,
+    "force_n_m": [
+      0.8009475704152565,
+      -1.0628933257090152
+    ],
+    "exact_force_n_m": [
+      0.8530727953180283,
+      -1.1320658354920374
+    ],
+    "force_relative_error": 0.06110290374848863,
+    "clamp_moment_nm_per_m": -0.2530196507570943,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26953708910034596
+  },
+  {
+    "mode": "sided_affine",
+    "dx_m": 0.01,
+    "angle_deg": 37.0,
+    "station_spacing_m": 0.010294117647058823,
+    "peak_wall_pressure_error_pa": 1.3322676295501878e-15,
+    "force_n_m": [
+      0.8530727953180282,
+      -1.1320658354920377
+    ],
+    "exact_force_n_m": [
+      0.8530727953180283,
+      -1.1320658354920374
+    ],
+    "force_relative_error": 1.7513468453243553e-16,
+    "clamp_moment_nm_per_m": -0.2695370891003456,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26953708910034596
+  },
+  {
+    "mode": "sided_mean",
+    "dx_m": 0.01,
+    "angle_deg": 90.0,
+    "station_spacing_m": 0.010294117647058823,
+    "peak_wall_pressure_error_pa": 0.03999803693448989,
+    "force_n_m": [
+      1.431643793726957,
+      0.0
+    ],
+    "exact_force_n_m": [
+      1.4174999999999998,
+      -8.679684188956865e-17
+    ],
+    "force_relative_error": 0.009977984992562462,
+    "clamp_moment_nm_per_m": -0.2719737079151592,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26953708910034596
+  },
+  {
+    "mode": "all_affine",
+    "dx_m": 0.01,
+    "angle_deg": 90.0,
+    "station_spacing_m": 0.010294117647058823,
+    "peak_wall_pressure_error_pa": 0.19164502590770494,
+    "force_n_m": [
+      1.3308866339365206,
+      0.0
+    ],
+    "exact_force_n_m": [
+      1.4174999999999998,
+      -8.679684188956865e-17
+    ],
+    "force_relative_error": 0.061102903748486176,
+    "clamp_moment_nm_per_m": -0.2530196507570949,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26953708910034596
+  },
+  {
+    "mode": "sided_affine",
+    "dx_m": 0.01,
+    "angle_deg": 90.0,
+    "station_spacing_m": 0.010294117647058823,
+    "peak_wall_pressure_error_pa": 8.881784197001252e-16,
+    "force_n_m": [
+      1.4174999999999998,
+      0.0
+    ],
+    "exact_force_n_m": [
+      1.4174999999999998,
+      -8.679684188956865e-17
+    ],
+    "force_relative_error": 6.123233995736766e-17,
+    "clamp_moment_nm_per_m": -0.2695370891003456,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26953708910034596
+  },
+  {
+    "mode": "sided_mean",
+    "dx_m": 0.005,
+    "angle_deg": 0.0,
+    "station_spacing_m": 0.005072463768115942,
+    "peak_wall_pressure_error_pa": 0.02008073524173648,
+    "force_n_m": [
+      0.0,
+      -1.4245714795897033
+    ],
+    "exact_force_n_m": [
+      0.0,
+      -1.4174999999999998
+    ],
+    "force_relative_error": 0.004988698123247659,
+    "clamp_moment_nm_per_m": -0.2707367431575194,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26950900546103757
+  },
+  {
+    "mode": "all_affine",
+    "dx_m": 0.005,
+    "angle_deg": 0.0,
+    "station_spacing_m": 0.005072463768115942,
+    "peak_wall_pressure_error_pa": 8.881784197001252e-16,
+    "force_n_m": [
+      0.0,
+      -1.4174999999999993
+    ],
+    "exact_force_n_m": [
+      0.0,
+      -1.4174999999999998
+    ],
+    "force_relative_error": 3.132904478660054e-16,
+    "clamp_moment_nm_per_m": -0.2695090054610373,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26950900546103757
+  },
+  {
+    "mode": "sided_affine",
+    "dx_m": 0.005,
+    "angle_deg": 0.0,
+    "station_spacing_m": 0.005072463768115942,
+    "peak_wall_pressure_error_pa": 8.881784197001252e-16,
+    "force_n_m": [
+      0.0,
+      -1.4174999999999993
+    ],
+    "exact_force_n_m": [
+      0.0,
+      -1.4174999999999998
+    ],
+    "force_relative_error": 3.132904478660054e-16,
+    "clamp_moment_nm_per_m": -0.2695090054610373,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26950900546103757
+  },
+  {
+    "mode": "sided_mean",
+    "dx_m": 0.005,
+    "angle_deg": 37.0,
+    "station_spacing_m": 0.005072463768115942,
+    "peak_wall_pressure_error_pa": 0.02008073524173737,
+    "force_n_m": [
+      0.8573285179710252,
+      -1.1377133702009496
+    ],
+    "exact_force_n_m": [
+      0.8530727953180283,
+      -1.1320658354920374
+    ],
+    "force_relative_error": 0.004988698123247917,
+    "clamp_moment_nm_per_m": -0.27073674315751944,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26950900546103757
+  },
+  {
+    "mode": "all_affine",
+    "dx_m": 0.005,
+    "angle_deg": 37.0,
+    "station_spacing_m": 0.005072463768115942,
+    "peak_wall_pressure_error_pa": 1.3322676295501878e-15,
+    "force_n_m": [
+      0.8530727953180282,
+      -1.1320658354920374
+    ],
+    "exact_force_n_m": [
+      0.8530727953180283,
+      -1.1320658354920374
+    ],
+    "force_relative_error": 7.832261196650135e-17,
+    "clamp_moment_nm_per_m": -0.26950900546103734,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26950900546103757
+  },
+  {
+    "mode": "sided_affine",
+    "dx_m": 0.005,
+    "angle_deg": 37.0,
+    "station_spacing_m": 0.005072463768115942,
+    "peak_wall_pressure_error_pa": 1.3322676295501878e-15,
+    "force_n_m": [
+      0.8530727953180282,
+      -1.1320658354920374
+    ],
+    "exact_force_n_m": [
+      0.8530727953180283,
+      -1.1320658354920374
+    ],
+    "force_relative_error": 7.832261196650135e-17,
+    "clamp_moment_nm_per_m": -0.26950900546103734,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26950900546103757
+  },
+  {
+    "mode": "sided_mean",
+    "dx_m": 0.005,
+    "angle_deg": 90.0,
+    "station_spacing_m": 0.005072463768115942,
+    "peak_wall_pressure_error_pa": 0.02008073524173648,
+    "force_n_m": [
+      1.4245714795897035,
+      0.0
+    ],
+    "exact_force_n_m": [
+      1.4174999999999998,
+      -8.679684188956865e-17
+    ],
+    "force_relative_error": 0.004988698123247815,
+    "clamp_moment_nm_per_m": -0.2707367431575194,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26950900546103757
+  },
+  {
+    "mode": "all_affine",
+    "dx_m": 0.005,
+    "angle_deg": 90.0,
+    "station_spacing_m": 0.005072463768115942,
+    "peak_wall_pressure_error_pa": 1.3322676295501878e-15,
+    "force_n_m": [
+      1.4174999999999995,
+      0.0
+    ],
+    "exact_force_n_m": [
+      1.4174999999999998,
+      -8.679684188956865e-17
+    ],
+    "force_relative_error": 1.6818776898952912e-16,
+    "clamp_moment_nm_per_m": -0.26950900546103734,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26950900546103757
+  },
+  {
+    "mode": "sided_affine",
+    "dx_m": 0.005,
+    "angle_deg": 90.0,
+    "station_spacing_m": 0.005072463768115942,
+    "peak_wall_pressure_error_pa": 1.3322676295501878e-15,
+    "force_n_m": [
+      1.4174999999999995,
+      0.0
+    ],
+    "exact_force_n_m": [
+      1.4174999999999998,
+      -8.679684188956865e-17
+    ],
+    "force_relative_error": 1.6818776898952912e-16,
+    "clamp_moment_nm_per_m": -0.26950900546103734,
+    "exact_moment_nm_per_m": -0.26949999999999996,
+    "trapezoidal_moment_nm_per_m": -0.26950900546103757
+  }
+]

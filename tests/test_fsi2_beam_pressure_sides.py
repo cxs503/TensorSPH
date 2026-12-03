@@ -3,9 +3,10 @@ import sys
 
 import pytest
 import torch
-from tensorsph.fsi2_turek_hron import boundary_pressure_from_fluid
+from tensorsph.fsi2_turek_hron import boundary_pressure_from_fluid, boundary_pressure_from_fluid_linear_exact
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks/xval_fsi2"))
+from verify_affine_beam_pressure import measure
 from verify_beam_pressure_sides import strip
 
 
@@ -25,3 +26,28 @@ def test_station_with_only_backside_neighbours_reports_no_support():
     assert pressure.item() == support.item() == 0.
     with pytest.raises(ValueError, match="outward normal"):
         boundary_pressure_from_fluid(*args, fluid_side_only=True)
+
+@pytest.mark.parametrize("angle", [0., 37., 90.])
+def test_sided_affine_strip_recovers_force_and_discrete_moment(angle):
+    sided_mean, pooled_fit, sided_fit = measure(.02, angle)
+    assert sided_mean["force_relative_error"] > .01
+    assert pooled_fit["force_relative_error"] > .1
+    assert sided_fit["peak_wall_pressure_error_pa"] < 1.e-12
+    assert sided_fit["force_relative_error"] < 1.e-12
+    assert sided_fit["clamp_moment_nm_per_m"] == pytest.approx(
+        sided_fit["trapezoidal_moment_nm_per_m"], abs=1.e-12, rel=0.)
+    assert abs(sided_fit["clamp_moment_nm_per_m"] - sided_fit["exact_moment_nm_per_m"]) > 1.e-5
+
+
+def test_sided_affine_rank_deficient_support_uses_only_front_pressure():
+    pos = torch.tensor([[0., .01], [0., -.01]], dtype=torch.float64)
+    wall = torch.zeros((2, 2), dtype=pos.dtype)
+    pressures = torch.tensor([3., 9.], dtype=pos.dtype)
+    pairs = torch.tensor([[0, 3], [1, 3]])
+    normals = torch.tensor([[0., 1.]], dtype=pos.dtype)
+    p, support = boundary_pressure_from_fluid_linear_exact(
+        pos, pressures, wall, 1, 2, pairs, .02, outward_normals=normals)
+    assert p.item() == 3. and support.item() > 0.
+    p, support = boundary_pressure_from_fluid_linear_exact(
+        pos, pressures, wall, 1, 2, pairs[1:], .02, outward_normals=normals)
+    assert p.item() == 0. and support.item() == 0.
