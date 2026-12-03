@@ -502,3 +502,29 @@ height exactly and outperforms 0.02 m for the curved profile. These are
 instantaneous reactions on prescribed fields. Reproduce with
 `verify_channel_wall_rest.py --shear --dx .02 .0205 .01 .005`.
 [Signed reactions and tributary widths](assets/centred_channel_wall_traction.json)
+
+### Transient plane shear with stationary walls
+
+A sinusoidal tangential velocity between stationary planes decays as
+`u(y,t) = 0.2 sin(πy/H) exp(−νπ²t/H²)`. The periodic strip uses the
+FSI2 channel height, viscosity, particle masses and WCSPH pair operator.
+The tangential velocity evolves on fixed sites through explicit midpoint
+steps. There is no streamwise variation or advection in this equation.
+The endpoint is 8.51605 s, when the exact velocity has fallen to
+exp(−0.1) of its initial value.
+
+| dx (m) | Steps | Original velocity L2 error (%) | Fitted velocity L2 error (%) | Fitted bottom traction error (%) |
+|---:|---:|---:|---:|---:|
+| 0.0200 | 22 | 8.01488 | 0.03441 | −0.2821 |
+| 0.0205 | 21 | 9.10507 | 0.03548 | −0.2125 |
+| 0.0100 | 86 | 6.45011 | 0.00919 | −0.0531 |
+| 0.0050 | 341 | 3.94631 | 0.00308 | −0.0163 |
+
+Both layouts apply full wall viscosity. The fitted top-wall errors match
+the bottom-wall errors at the shown precision. At dx = 0.01 m, changing
+the diffusion step fraction from 0.2 to 0.1 gives 171 steps and leaves the
+fitted velocity error at 0.00919%. This tests viscous evolution in an
+undisturbed channel. The coupled rod and moving particle benchmarks
+measure additional effects. Reproduce with `verify_channel_shear_decay.py`
+and `verify_channel_shear_decay.py --dx .01 --step-fraction .1`.
+[Endpoint velocities, analytic traction and both wall reactions](assets/channel_shear_decay.json)

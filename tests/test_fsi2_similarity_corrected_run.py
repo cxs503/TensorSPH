@@ -536,3 +536,12 @@ def test_both_fitted_wall_reactions_in_noncommensurate_fsi2_channel():
                 assert row["traction_Pa"] == pytest.approx(expected, rel=1e-4)
             else:
                 assert row["traction_Pa"] == pytest.approx(4 * expected, rel=.05)
+
+
+def test_fitted_channel_advances_decaying_shear_mode():
+    from verify_channel_shear_decay import measure
+
+    row = measure(.02)
+    assert row["relative_velocity_l2"] < .0004
+    for side in ("bottom_traction_Pa", "top_traction_Pa"):
+        assert row[side] == pytest.approx(row["reference_traction_Pa"], rel=.003)
