@@ -593,3 +593,39 @@ def test_pair_driven_rod_applies_fluid_reaction_on_supported_sites(volume, stron
     assert abs(row["drag_struct"]) > 1e-7
     resultant = state.load.new_tensor([row["drag_struct"], row["lift_struct"]])
     torch.testing.assert_close(state.load.sum(dim=0), resultant)
+
+
+@pytest.mark.parametrize("inference", [False, True])
+def test_rotating_faces_transfer_the_offset_couple_under_rigid_rotation(inference):
+    from verify_beam_face_couple import measure
+
+    with torch.inference_mode(inference):
+        data = measure(.02, .7)
+    original, fitted = data["measurements"]
+    assert abs(original["moment_N"]) < 1e-12
+    assert max(abs(x) for x in fitted["resultant_N_m"]) < 1e-12
+    assert fitted["moment_N"] == pytest.approx(data["reference_moment_N"], abs=1e-12)
+    assert fitted["nodal_power_W_m"] == pytest.approx(data["reference_power_W_m"], abs=1e-12)
+    assert fitted["face_power_W_m"] == pytest.approx(fitted["nodal_power_W_m"], abs=1e-12)
+
+
+def test_rotating_faces_follow_the_deformed_surface_and_preserve_virtual_work():
+    from tensorsph.fsi2_turek_hron import (
+        _beam_structural_load, beam_boundary_geometry, beam_face_velocity,
+    )
+
+    case = drv.build_case(.02, .2, 5., 10.)
+    case.rotating_beam_faces = True
+    state = initial_state(case)
+    nodes = state.beam_nodes.clone()
+    nodes[:, 1] += .03 * torch.sin(11 * nodes[:, 0])
+    trial = torch.stack((nodes[:, 0]**2, torch.cos(3*nodes[:, 0])), dim=1)
+    pos, _, interp, _ = beam_boundary_geometry(nodes, case)
+    face = beam_face_velocity(case, nodes, trial, interp)
+    delta = 1e-6
+    plus = beam_boundary_geometry(nodes+delta*trial, case)[0]
+    minus = beam_boundary_geometry(nodes-delta*trial, case)[0]
+    torch.testing.assert_close(face, (plus-minus)/(2*delta), rtol=1e-8, atol=1e-10)
+    force = torch.stack((pos[:, 0]**2, torch.sin(7*pos[:, 1])), dim=1)
+    nodal = _beam_structural_load(case, state, nodes, interp, force)
+    torch.testing.assert_close((nodal*trial).sum(), (force*face).sum())

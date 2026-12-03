@@ -184,6 +184,7 @@ class FSI2Case:
     lattice_cylinder_support: bool = False  # fixed volume quadrature for the fluid RHS
 
     lattice_beam_support: bool = False  # moving material sites for fluid quadrature
+    rotating_beam_faces: bool = False
     use_beam_pair_load: bool = False
     measure_beam_pair_work: bool = False  # observe work on the actual fluid wall sites
     reconstruct_channel_shear: bool = False
@@ -724,6 +725,18 @@ def beam_boundary_geometry(nodes: torch.Tensor, case: FSI2Case):
     interp = torch.cat((interp1, interp1), dim=0)
     tributary = case.beam_length / (n_b - 1)
     return pos, normals, interp, tributary
+
+
+def beam_face_velocity(case, nodes, velocities, interp):
+    """Differentiate the actual offset faces when rotation is enabled."""
+    if not case.rotating_beam_faces:
+        return interp @ velocities
+    # Inference mode suppresses both forward and reverse derivatives.
+    with torch.inference_mode(False):
+        q = nodes.clone() if nodes.is_inference() else nodes
+        v = velocities.clone() if velocities.is_inference() else velocities
+        _, velocity = torch.func.jvp(lambda x: beam_boundary_geometry(x, case)[0], (q,), (v,))
+    return velocity
 
 
 def beam_wall_clearances(nodes, case):
@@ -1410,6 +1423,13 @@ def _beam_structural_load(case, state, nodes, interp, forces):
     if case.use_beam_pair_load and case.lattice_beam_support:
         nodal = beam_volume_nodal_load(state.beam_volume_sites, nodes, forces, case)
         return case.load_scale * nodal
+    if case.rotating_beam_faces:
+        with torch.inference_mode(False):
+            q = nodes.clone() if nodes.is_inference() else nodes
+            f = forces.clone() if forces.is_inference() else forces
+            _, transpose = torch.func.vjp(lambda x: beam_boundary_geometry(x, case)[0], q)
+            nodal, = transpose(f)
+        return case.load_scale * nodal
     return (interp.T @ forces) * case.load_scale
 
 
@@ -1490,7 +1510,7 @@ def step_fsi2(state: FSI2State, case: FSI2Case, dt: float) -> Dict[str, float]:
                    dtype=beam_boundary.dtype, device=beam_boundary.device)
     ))
 
-    beam_boundary_vel = beam_interp @ state.beam_vel
+    beam_boundary_vel = beam_face_velocity(case, state.beam_nodes, state.beam_vel, beam_interp)
     wall_vel = torch.cat((
         torch.zeros_like(state.wall_static),
         torch.zeros_like(state.cylinder_particles),
