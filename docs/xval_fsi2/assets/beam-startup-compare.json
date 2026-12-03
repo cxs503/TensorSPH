@@ -1,0 +1,16 @@
+{
+  "samples": 240,
+  "last_time_s": 0.2496000000000015,
+  "arms": {
+    "uniform": {
+      "peak_abs_beam_pressure_lift_n_m": 41.729786131501925,
+      "final_tip_y_m": -0.0019878647727067655,
+      "max_virtual_work_mismatch_j_m": 2.168404344971009e-19
+    },
+    "trapezoidal": {
+      "peak_abs_beam_pressure_lift_n_m": 41.710207285624826,
+      "final_tip_y_m": -0.0016727439161926816,
+      "max_virtual_work_mismatch_j_m": 1.0842021724855044e-19
+    }
+  }
+}

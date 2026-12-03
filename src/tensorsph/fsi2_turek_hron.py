@@ -190,6 +190,7 @@ class FSI2Case:
     reconstruct_channel_shear: bool = False
     fluid_wall_friction: float = 0.0  # fluid-wall viscosity blend in the WCSPH RHS
 
+    trapezoidal_beam_traction: bool = False  # integrate loads over the reference span
     half_cell_clamp: bool = False  # first segment midpoint lies half a segment from the support
 
     # -- derived --------------------------------------------------------- #
@@ -721,7 +722,8 @@ def beam_boundary_geometry(nodes: torch.Tensor, case: FSI2Case):
     * ``pos``      ``(2 M, 2)``: upper row first, then the lower row,
     * ``normals``  ``(2 M, 2)``: unit outward normals,
     * ``interp``   ``(2 M, n_nodes)``: node -> boundary-station interpolation,
-    * ``tributary`` scalar: arc length per boundary particle.
+    * ``tributary``: reference station spacing, or per-station trapezoidal
+      integration weights when ``trapezoidal_beam_traction`` is enabled.
     """
     n = nodes.shape[0]
     n_b = max(int(math.floor(case.beam_length / case.dx)), 2)
@@ -735,6 +737,11 @@ def beam_boundary_geometry(nodes: torch.Tensor, case: FSI2Case):
     normals = torch.cat((st_normals, -st_normals), dim=0)
     interp = torch.cat((interp1, interp1), dim=0)
     tributary = case.beam_length / (n_b - 1)
+    if case.trapezoidal_beam_traction:
+        weights = nodes.new_full((n_b,), tributary)
+        weights[0] *= 0.5
+        weights[-1] *= 0.5
+        tributary = weights.repeat(2)
     return pos, normals, interp, tributary
 
 

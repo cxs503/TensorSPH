@@ -351,3 +351,19 @@ def test_added_mass_limit_of_loose_coupling(ratio, diverges):
     # both density ratios are bounded; the pre-m20761 run left this branch
     # asserting a divergence at ratio 1
     assert math.isfinite(v) and v < 0.3, (ratio, v)
+
+
+@pytest.mark.parametrize("dx", [.175, .04, .02, .01])
+def test_endpoint_quadrature_integrates_the_full_span_once(dx):
+    case = _case(dx=dx)
+    case.trapezoidal_beam_traction = True
+    nodes = fsi2.beam_initial_nodes(case, torch.device("cpu"))
+    pos, normals, _, weights = fsi2.beam_boundary_geometry(nodes, case)
+    upper, lower = pos.chunk(2)
+    a, b = weights.chunk(2)
+    torch.testing.assert_close(a, b)
+    assert float(a.sum()) == pytest.approx(case.beam_length, abs=1e-14)
+    p = torch.cat((2. + 3.*(upper[:, 0]-upper[0, 0]), torch.zeros_like(lower[:, 0])))
+    force = fsi2.boundary_force_from_pressure(p, normals, weights).sum(0)
+    expected = -(2.*case.beam_length + 1.5*case.beam_length**2)
+    assert float(force[1]) == pytest.approx(expected, abs=1e-13)

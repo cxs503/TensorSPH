@@ -1,0 +1,514 @@
+[
+  {
+    "dx_m": 0.175,
+    "angle_deg": 0.0,
+    "stations_per_face": 2,
+    "trapezoidal": false,
+    "slope_pa_m": 0.0,
+    "force_n_m": [
+      0.0,
+      -1.4
+    ],
+    "reference_n_m": [
+      0.0,
+      -0.7
+    ],
+    "relative_force_error": 1.0
+  },
+  {
+    "dx_m": 0.175,
+    "angle_deg": 0.0,
+    "stations_per_face": 2,
+    "trapezoidal": false,
+    "slope_pa_m": 3.0,
+    "force_n_m": [
+      0.0,
+      -1.7674999999999872
+    ],
+    "reference_n_m": [
+      0.0,
+      -0.8837499999999999
+    ],
+    "relative_force_error": 0.9999999999999857
+  },
+  {
+    "dx_m": 0.175,
+    "angle_deg": 0.0,
+    "stations_per_face": 2,
+    "trapezoidal": true,
+    "slope_pa_m": 0.0,
+    "force_n_m": [
+      0.0,
+      -0.7
+    ],
+    "reference_n_m": [
+      0.0,
+      -0.7
+    ],
+    "relative_force_error": 0.0
+  },
+  {
+    "dx_m": 0.175,
+    "angle_deg": 0.0,
+    "stations_per_face": 2,
+    "trapezoidal": true,
+    "slope_pa_m": 3.0,
+    "force_n_m": [
+      0.0,
+      -0.8837499999999936
+    ],
+    "reference_n_m": [
+      0.0,
+      -0.8837499999999999
+    ],
+    "relative_force_error": 7.160702959392807e-15
+  },
+  {
+    "dx_m": 0.175,
+    "angle_deg": 37.0,
+    "stations_per_face": 2,
+    "trapezoidal": false,
+    "slope_pa_m": 0.0,
+    "force_n_m": [
+      0.8425410324128643,
+      -1.1180897140662123
+    ],
+    "reference_n_m": [
+      0.42127051620643374,
+      -0.5590448570331049
+    ],
+    "relative_force_error": 1.0
+  },
+  {
+    "dx_m": 0.175,
+    "angle_deg": 37.0,
+    "stations_per_face": 2,
+    "trapezoidal": false,
+    "slope_pa_m": 3.0,
+    "force_n_m": [
+      1.063708053421233,
+      -1.4115882640085835
+    ],
+    "reference_n_m": [
+      0.5318540267106227,
+      -0.705794132004295
+    ],
+    "relative_force_error": 0.9999999999999858
+  },
+  {
+    "dx_m": 0.175,
+    "angle_deg": 37.0,
+    "stations_per_face": 2,
+    "trapezoidal": true,
+    "slope_pa_m": 0.0,
+    "force_n_m": [
+      0.42127051620643213,
+      -0.5590448570331061
+    ],
+    "reference_n_m": [
+      0.42127051620643374,
+      -0.5590448570331049
+    ],
+    "relative_force_error": 2.886623436028761e-15
+  },
+  {
+    "dx_m": 0.175,
+    "angle_deg": 37.0,
+    "stations_per_face": 2,
+    "trapezoidal": true,
+    "slope_pa_m": 3.0,
+    "force_n_m": [
+      0.5318540267106165,
+      -0.7057941320042918
+    ],
+    "reference_n_m": [
+      0.5318540267106227,
+      -0.705794132004295
+    ],
+    "relative_force_error": 7.811091547494497e-15
+  },
+  {
+    "dx_m": 0.04,
+    "angle_deg": 0.0,
+    "stations_per_face": 8,
+    "trapezoidal": false,
+    "slope_pa_m": 0.0,
+    "force_n_m": [
+      0.0,
+      -0.7999999999999999
+    ],
+    "reference_n_m": [
+      0.0,
+      -0.7
+    ],
+    "relative_force_error": 0.14285714285714282
+  },
+  {
+    "dx_m": 0.04,
+    "angle_deg": 0.0,
+    "stations_per_face": 8,
+    "trapezoidal": false,
+    "slope_pa_m": 3.0,
+    "force_n_m": [
+      0.0,
+      -1.0099999999999982
+    ],
+    "reference_n_m": [
+      0.0,
+      -0.8837499999999999
+    ],
+    "relative_force_error": 0.14285714285714096
+  },
+  {
+    "dx_m": 0.04,
+    "angle_deg": 0.0,
+    "stations_per_face": 8,
+    "trapezoidal": true,
+    "slope_pa_m": 0.0,
+    "force_n_m": [
+      0.0,
+      -0.7
+    ],
+    "reference_n_m": [
+      0.0,
+      -0.7
+    ],
+    "relative_force_error": 0.0
+  },
+  {
+    "dx_m": 0.04,
+    "angle_deg": 0.0,
+    "stations_per_face": 8,
+    "trapezoidal": true,
+    "slope_pa_m": 3.0,
+    "force_n_m": [
+      0.0,
+      -0.883749999999999
+    ],
+    "reference_n_m": [
+      0.0,
+      -0.8837499999999999
+    ],
+    "relative_force_error": 1.0050109416691657e-15
+  },
+  {
+    "dx_m": 0.04,
+    "angle_deg": 37.0,
+    "stations_per_face": 8,
+    "trapezoidal": false,
+    "slope_pa_m": 0.0,
+    "force_n_m": [
+      0.4814520185216381,
+      -0.6389084080378347
+    ],
+    "reference_n_m": [
+      0.42127051620643374,
+      -0.5590448570331049
+    ],
+    "relative_force_error": 0.142857142857143
+  },
+  {
+    "dx_m": 0.04,
+    "angle_deg": 37.0,
+    "stations_per_face": 8,
+    "trapezoidal": false,
+    "slope_pa_m": 3.0,
+    "force_n_m": [
+      0.6078331733835669,
+      -0.8066218651477648
+    ],
+    "reference_n_m": [
+      0.5318540267106227,
+      -0.705794132004295
+    ],
+    "relative_force_error": 0.1428571428571408
+  },
+  {
+    "dx_m": 0.04,
+    "angle_deg": 37.0,
+    "stations_per_face": 8,
+    "trapezoidal": true,
+    "slope_pa_m": 0.0,
+    "force_n_m": [
+      0.4212705162064335,
+      -0.5590448570331051
+    ],
+    "reference_n_m": [
+      0.42127051620643374,
+      -0.5590448570331049
+    ],
+    "relative_force_error": 4.485978453382215e-16
+  },
+  {
+    "dx_m": 0.04,
+    "angle_deg": 37.0,
+    "stations_per_face": 8,
+    "trapezoidal": true,
+    "slope_pa_m": 3.0,
+    "force_n_m": [
+      0.5318540267106218,
+      -0.7057941320042946
+    ],
+    "reference_n_m": [
+      0.5318540267106227,
+      -0.705794132004295
+    ],
+    "relative_force_error": 1.0733521562133063e-15
+  },
+  {
+    "dx_m": 0.02,
+    "angle_deg": 0.0,
+    "stations_per_face": 17,
+    "trapezoidal": false,
+    "slope_pa_m": 0.0,
+    "force_n_m": [
+      0.0,
+      -0.7437499999999999
+    ],
+    "reference_n_m": [
+      0.0,
+      -0.7
+    ],
+    "relative_force_error": 0.06249999999999994
+  },
+  {
+    "dx_m": 0.02,
+    "angle_deg": 0.0,
+    "stations_per_face": 17,
+    "trapezoidal": false,
+    "slope_pa_m": 3.0,
+    "force_n_m": [
+      0.0,
+      -0.9389843749999991
+    ],
+    "reference_n_m": [
+      0.0,
+      -0.8837499999999999
+    ],
+    "relative_force_error": 0.06249999999999906
+  },
+  {
+    "dx_m": 0.02,
+    "angle_deg": 0.0,
+    "stations_per_face": 17,
+    "trapezoidal": true,
+    "slope_pa_m": 0.0,
+    "force_n_m": [
+      0.0,
+      -0.7
+    ],
+    "reference_n_m": [
+      0.0,
+      -0.7
+    ],
+    "relative_force_error": 0.0
+  },
+  {
+    "dx_m": 0.02,
+    "angle_deg": 0.0,
+    "stations_per_face": 17,
+    "trapezoidal": true,
+    "slope_pa_m": 3.0,
+    "force_n_m": [
+      0.0,
+      -0.8837499999999996
+    ],
+    "reference_n_m": [
+      0.0,
+      -0.8837499999999999
+    ],
+    "relative_force_error": 3.768791031259372e-16
+  },
+  {
+    "dx_m": 0.02,
+    "angle_deg": 37.0,
+    "stations_per_face": 17,
+    "trapezoidal": false,
+    "slope_pa_m": 0.0,
+    "force_n_m": [
+      0.44759992346933575,
+      -0.5939851605976741
+    ],
+    "reference_n_m": [
+      0.42127051620643374,
+      -0.5590448570331049
+    ],
+    "relative_force_error": 0.0625000000000001
+  },
+  {
+    "dx_m": 0.02,
+    "angle_deg": 37.0,
+    "stations_per_face": 17,
+    "trapezoidal": false,
+    "slope_pa_m": 3.0,
+    "force_n_m": [
+      0.5650949033800359,
+      -0.7499062652545629
+    ],
+    "reference_n_m": [
+      0.5318540267106227,
+      -0.705794132004295
+    ],
+    "relative_force_error": 0.06249999999999911
+  },
+  {
+    "dx_m": 0.02,
+    "angle_deg": 37.0,
+    "stations_per_face": 17,
+    "trapezoidal": true,
+    "slope_pa_m": 0.0,
+    "force_n_m": [
+      0.4212705162064337,
+      -0.559044857033105
+    ],
+    "reference_n_m": [
+      0.42127051620643374,
+      -0.5590448570331049
+    ],
+    "relative_force_error": 1.7732386808909094e-16
+  },
+  {
+    "dx_m": 0.02,
+    "angle_deg": 37.0,
+    "stations_per_face": 17,
+    "trapezoidal": true,
+    "slope_pa_m": 3.0,
+    "force_n_m": [
+      0.5318540267106223,
+      -0.7057941320042947
+    ],
+    "reference_n_m": [
+      0.5318540267106227,
+      -0.705794132004295
+    ],
+    "relative_force_error": 4.529523103238157e-16
+  },
+  {
+    "dx_m": 0.01,
+    "angle_deg": 0.0,
+    "stations_per_face": 35,
+    "trapezoidal": false,
+    "slope_pa_m": 0.0,
+    "force_n_m": [
+      0.0,
+      -0.7205882352941176
+    ],
+    "reference_n_m": [
+      0.0,
+      -0.7
+    ],
+    "relative_force_error": 0.029411764705882408
+  },
+  {
+    "dx_m": 0.01,
+    "angle_deg": 0.0,
+    "stations_per_face": 35,
+    "trapezoidal": false,
+    "slope_pa_m": 3.0,
+    "force_n_m": [
+      0.0,
+      -0.9097426470588232
+    ],
+    "reference_n_m": [
+      0.0,
+      -0.8837499999999999
+    ],
+    "relative_force_error": 0.029411764705882113
+  },
+  {
+    "dx_m": 0.01,
+    "angle_deg": 0.0,
+    "stations_per_face": 35,
+    "trapezoidal": true,
+    "slope_pa_m": 0.0,
+    "force_n_m": [
+      0.0,
+      -0.7000000000000001
+    ],
+    "reference_n_m": [
+      0.0,
+      -0.7
+    ],
+    "relative_force_error": 1.5860328923216522e-16
+  },
+  {
+    "dx_m": 0.01,
+    "angle_deg": 0.0,
+    "stations_per_face": 35,
+    "trapezoidal": true,
+    "slope_pa_m": 3.0,
+    "force_n_m": [
+      0.0,
+      -0.8837499999999998
+    ],
+    "reference_n_m": [
+      0.0,
+      -0.8837499999999999
+    ],
+    "relative_force_error": 1.2562636770864572e-16
+  },
+  {
+    "dx_m": 0.01,
+    "angle_deg": 37.0,
+    "stations_per_face": 35,
+    "trapezoidal": false,
+    "slope_pa_m": 0.0,
+    "force_n_m": [
+      0.433660825506623,
+      -0.5754873528281964
+    ],
+    "reference_n_m": [
+      0.42127051620643374,
+      -0.5590448570331049
+    ],
+    "relative_force_error": 0.029411764705882568
+  },
+  {
+    "dx_m": 0.01,
+    "angle_deg": 37.0,
+    "stations_per_face": 35,
+    "trapezoidal": false,
+    "slope_pa_m": 3.0,
+    "force_n_m": [
+      0.5474967922021112,
+      -0.7265527829455977
+    ],
+    "reference_n_m": [
+      0.5318540267106227,
+      -0.705794132004295
+    ],
+    "relative_force_error": 0.029411764705882037
+  },
+  {
+    "dx_m": 0.01,
+    "angle_deg": 37.0,
+    "stations_per_face": 35,
+    "trapezoidal": true,
+    "slope_pa_m": 0.0,
+    "force_n_m": [
+      0.42127051620643374,
+      -0.5590448570331051
+    ],
+    "reference_n_m": [
+      0.42127051620643374,
+      -0.5590448570331049
+    ],
+    "relative_force_error": 3.1720657846433045e-16
+  },
+  {
+    "dx_m": 0.01,
+    "angle_deg": 37.0,
+    "stations_per_face": 35,
+    "trapezoidal": true,
+    "slope_pa_m": 3.0,
+    "force_n_m": [
+      0.5318540267106224,
+      -0.7057941320042949
+    ],
+    "reference_n_m": [
+      0.5318540267106227,
+      -0.705794132004295
+    ],
+    "relative_force_error": 2.809090979629164e-16
+  }
+]
