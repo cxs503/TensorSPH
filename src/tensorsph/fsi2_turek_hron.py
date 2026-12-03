@@ -224,16 +224,17 @@ class FSI2Case:
 
     def beam_axial_frequency(self) -> float:
         """Lowest axial frequency of the discrete rod [rad/s]."""
-        l0 = self.beam_length / (self.n_beam_nodes - 1)
-        return math.sqrt(self.beam_stiffness_axial()
-                         / (self.beam_area_density() * l0))
+        segments = self.n_beam_nodes - 1
+        l0 = self.beam_length / segments
+        wave_speed = math.sqrt(self.beam_stiffness_axial() / self.beam_area_density())
+        return 2.*wave_speed/l0 * math.sin(math.pi/(4*segments))
 
     def rod_substeps_effective(self) -> int:
         """Rod sub-steps per fluid step, set by the rod's *highest* mode.
 
         The explicit symplectic-Euler rod is only conditionally stable, and the
-        binding mode is the shortest bending wavelength, not the (much slower)
-        axial mode.  Sizing the sub-cycling on the axial frequency alone leaves
+        binding mode may be axial or bending, depending on the slenderness
+        and segment length.  Sizing the sub-cycling on the axial frequency alone leaves
         the highest bending mode under-resolved: measured on the FSI2 point at
         ``dx = 20 mm`` (``rho_s/rho_f = 1``), a freely vibrating beam integrated
         with the axial-only count gains **1e249** in energy over 200 steps with
@@ -294,22 +295,15 @@ def _beam_max_frequency_cached(E: float, rho: float, t: float, length: float,
                                n_nodes: int) -> float:
     """Highest eigenfrequency [rad/s] of the discrete clamped beam.
 
-    ``omega_max = sqrt(lambda_max(H) / m_node)`` where ``H`` is the Hessian of
-    the discrete energy (:func:`beam_energy`) at the straight configuration,
-    restricted to the free (non-clamped) degrees of freedom.  Both the stretch
-    and the bending terms of the rod enter the Hessian, so this is the binding
-    stability mode by construction -- no empirical constant is fitted.
+    Use the energy Hessian on the free degrees of freedom and the same
+    lumped mass as beam_advance, including the half mass at the free tip.
     """
+    from .fsi2_modal import _mass_normalized_stiffness
+
     probe = FSI2Case(beam_E=E, beam_rho=rho, beam_thickness=t,
                      beam_length=length, n_beam_nodes=n_nodes)
-    nodes = beam_initial_nodes(probe, torch.device("cpu")).reshape(-1)
-    hess = torch.autograd.functional.hessian(
-        lambda z: beam_energy(z.reshape(-1, 2), probe), nodes)
-    hess = hess.detach().to(torch.float64).numpy()
-    free = np.arange(2, hess.shape[0])  # node 0 is clamped (2 dofs)
-    lam_max = float(np.linalg.eigvalsh(hess[np.ix_(free, free)]).max())
-    m_node = float(beam_nodal_mass(probe).reshape(-1)[1])
-    return math.sqrt(max(lam_max, 0.0) / m_node)
+    stiffness, _ = _mass_normalized_stiffness(probe)
+    return math.sqrt(max(float(np.linalg.eigvalsh(stiffness)[-1]), 0.))
 
 
 def beam_max_frequency(case: "FSI2Case") -> float:

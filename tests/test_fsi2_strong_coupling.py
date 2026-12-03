@@ -176,3 +176,19 @@ def test_loose_run_at_benchmark_density_ratio_stays_bounded():
         # measured 5.4e-3 m/s at step 60 (drag-driven scale is ~3e-2 m/s);
         # the gate is the "not the 1e50 blow-up" regression
         assert v < 0.3, (k, v)
+
+def test_highest_mass_weighted_rod_frequency_and_integer_substep_threshold():
+    case = _case(1., dx=.02, c0=4.715)
+    case.n_beam_nodes = 18
+    case.rod_stability_target = .2
+    # In this slenderness/resolution range the highest global mode is axial.
+    # Fixed root and half tip mass give a standing sine with a free-end antinode.
+    segments = case.n_beam_nodes-1
+    h = case.beam_length/segments
+    speed = math.sqrt(case.beam_E/case.beam_rho)
+    axial_high = 2*speed/h*math.cos(math.pi/(4*segments))
+    axial_low = 2*speed/h*math.sin(math.pi/(4*segments))
+    assert beam_max_frequency(case) == pytest.approx(axial_high, rel=1.e-11)
+    assert case.beam_axial_frequency() == pytest.approx(axial_low, rel=1.e-12)
+    assert case.dt()*axial_high/4 > case.rod_stability_target
+    assert case.rod_substeps_effective() == 5
