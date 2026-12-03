@@ -716,3 +716,31 @@ per-step pair and nodal work needed to reconstruct the last-window sums.
 [Rotating-face trajectory](assets/rotating-pair-surface-dx002-25s.npz) ·
 [Trial wall velocity](assets/paired-iterate-surface-dx002-25s.json) ·
 [Trial-velocity trajectory](assets/paired-iterate-surface-dx002-25s.npz)
+
+### Reflected outlet at 25–35 s
+
+Continue the reflected-outlet run at 0.02 m spacing from its 25 s checkpoint.
+All 24038 previously accepted samples reproduce exactly in each saved array.
+Over the full 33654 samples the beam stays in the channel. During 25–35 s,
+all 9616 coupling samples converge. Particle count drops from 2646 to 2636,
+with 2048 injections and 2058 removals between the two observations.
+
+| Observation | 15–25 s | 25–35 s |
+|---|---:|---:|
+| Transverse half-range ratio (second half / first half) | 0.65593 | 0.89799 |
+| Transverse autocorrelation period (s) | 3.08672 | 3.49336 |
+| Window duration divided by autocorrelation period | 3.23922 | 2.86246 |
+| Complete transverse upcrossing cycles | 2 | 3 |
+
+The later interval satisfies the 0.8–1.25 amplitude ratio and the period
+band. Its duration spans fewer than three autocorrelation periods, and
+reference scoring remains withheld. The three complete midrange-level crossing
+intervals give 0.38362 Hz, while the autocorrelation frequency is 0.28626 Hz.
+Both estimators are archived. A 25–45 s observation window has been selected
+for the next run with the original thresholds.
+
+Use the 25 s command above and its saved checkpoint, keep the same physical
+options, add `--resume` and set `--t-end 35 --t-measure-start 25`.
+Use a new tag to retain the shorter output.
+[Gate, frequencies and particle budget](assets/reflected-outlet-dx002-35s.json) ·
+[All samples through 35 s](assets/reflected-outlet-dx002-35s.npz)
