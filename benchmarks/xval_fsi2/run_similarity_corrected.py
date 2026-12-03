@@ -385,6 +385,8 @@ def load_checkpoint(path: Path, state):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--fluid-side-beam-pressure", action="store_true",
+                    help="sample beam pressure only on the fluid side of each moving face")
     ap.add_argument("--trapezoidal-beam-traction", action="store_true",
                     help="use half tributary lengths at both ends of each beam face")
     ap.add_argument("--half-cell-clamp", action="store_true", help="integrate the wall-to-first-tangent rotation over half a segment")
@@ -431,6 +433,7 @@ def main() -> int:
     if args.ckpt_every < 1:
         ap.error("--ckpt-every must be positive")
     case = build_case(args.dx, args.u_mean, args.c0, args.ratio, args.ae, args.ramp_time)
+    case.fluid_side_beam_pressure = args.fluid_side_beam_pressure
     case.trapezoidal_beam_traction = args.trapezoidal_beam_traction
     case.half_cell_clamp = args.half_cell_clamp
     case.reflected_outlet = args.reflected_outlet
@@ -471,6 +474,7 @@ def main() -> int:
     ckpt = Path(args.ckpt) if args.ckpt else None
     meta = {"dx": args.dx, "c0": args.c0, "ratio": args.ratio, "ae": args.ae, "ramp_time": ramp,
             "half_cell_clamp": case.half_cell_clamp,
+            **({"fluid_side_beam_pressure": True} if case.fluid_side_beam_pressure else {}),
             "trapezoidal_beam_traction": case.trapezoidal_beam_traction,
             "rotating_beam_faces": args.rotating_beam_faces,
             "use_beam_pair_load": args.use_beam_pair_load,
@@ -497,6 +501,8 @@ def main() -> int:
         prev.setdefault("use_beam_pair_load", False)
         prev.setdefault("rotating_beam_faces", False)
         prev.setdefault("half_cell_clamp", False)
+        if prev.get("fluid_side_beam_pressure", False) != case.fluid_side_beam_pressure:
+            raise SystemExit("checkpoint/case mismatch on fluid_side_beam_pressure")
         prev.setdefault("trapezoidal_beam_traction", False)
         bad = [k for k in meta if prev.get(k, meta[k]) != meta[k]]
         if bad:
@@ -576,6 +582,7 @@ def main() -> int:
             "beam_length": case.beam_length, "beam_thickness": case.beam_thickness,
             "rho_s_over_rho_f": args.ratio,
             "half_cell_clamp": case.half_cell_clamp,
+            **({"fluid_side_beam_pressure": True} if case.fluid_side_beam_pressure else {}),
             "trapezoidal_beam_traction": case.trapezoidal_beam_traction,
             "rod_omega_max_rad_s": beam_max_frequency(case),
             "rod_substeps_per_fluid_step": case.rod_substeps_effective(),
