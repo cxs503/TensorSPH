@@ -1,0 +1,56 @@
+{
+  "control": "Exact rigid rotation and autodiff of the two material faces of a sinusoidal centreline",
+  "measurements": [
+    {
+      "nodes": 2,
+      "face_sites": 34,
+      "repetitions": 15,
+      "max_velocity_difference_m_s": 0.0,
+      "max_nodal_load_difference_N_m": 1.1102230246251565e-16,
+      "rigid_rotation_velocity_error_m_s": 0.0,
+      "virtual_power_difference_W_m": 4.440892098500626e-16,
+      "median_process_seconds": {
+        "direct": 0.000469425999999995,
+        "autodiff": 0.002645210999999925
+      }
+    },
+    {
+      "nodes": 18,
+      "face_sites": 34,
+      "repetitions": 15,
+      "max_velocity_difference_m_s": 2.220446049250313e-16,
+      "max_nodal_load_difference_N_m": 4.440892098500626e-16,
+      "rigid_rotation_velocity_error_m_s": 2.7755575615628914e-17,
+      "virtual_power_difference_W_m": 4.440892098500626e-16,
+      "median_process_seconds": {
+        "direct": 0.0003620369999999262,
+        "autodiff": 0.002330534000000384
+      }
+    },
+    {
+      "nodes": 36,
+      "face_sites": 34,
+      "repetitions": 15,
+      "max_velocity_difference_m_s": 2.220446049250313e-16,
+      "max_nodal_load_difference_N_m": 4.440892098500626e-16,
+      "rigid_rotation_velocity_error_m_s": 0.0,
+      "virtual_power_difference_W_m": 0.0,
+      "median_process_seconds": {
+        "direct": 0.0003689470000001194,
+        "autodiff": 0.0025834289999999704
+      }
+    }
+  ],
+  "checkpoint_comparison": [
+    {
+      "iterate_wall_velocity": false,
+      "tip_difference_m": 5.551115123125783e-17,
+      "absolute_work_mismatch_change_J_m": 3.0184188481996443e-16
+    },
+    {
+      "iterate_wall_velocity": true,
+      "tip_difference_m": 5.551115123125783e-17,
+      "absolute_work_mismatch_change_J_m": 5.567397129251084e-14
+    }
+  ]
+}

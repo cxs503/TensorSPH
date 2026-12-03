@@ -680,6 +680,33 @@ def interpolation_matrix_beam(n_nodes: int, n_boundary: int,
     return mat
 
 
+def _node_tangent_sums(segments):
+    return torch.cat((segments[:1], segments[:-1] + segments[1:], segments[-1:]))
+
+
+def _rotate_normal(vector):
+    return torch.stack((-vector[:, 1], vector[:, 0]), dim=1)
+
+
+def _normalized(vector):
+    length = torch.linalg.vector_norm(vector, dim=1, keepdim=True)
+    return vector / length.clamp_min(1e-12), length
+
+
+def _unit_derivative(unit, length, direction):
+    # The normalized-vector Jacobian is symmetric. Below the geometry's
+    # length floor only the numerator varies.
+    along = unit * (unit * direction).sum(dim=1, keepdim=True)
+    return (direction - torch.where(length >= 1e-12, along, 0.)) / length.clamp_min(1e-12)
+
+
+def _beam_face_directions(nodes, stations):
+    segments, segment_lengths = _normalized(nodes[1:] - nodes[:-1])
+    tangents, tangent_lengths = _normalized(_node_tangent_sums(segments))
+    normals, normal_lengths = _normalized(stations @ _rotate_normal(tangents))
+    return (segments, segment_lengths), (tangents, tangent_lengths), (normals, normal_lengths)
+
+
 def beam_boundary_geometry(nodes: torch.Tensor, case: FSI2Case):
     """Two-sided boundary layer wrapping the elastic beam.
 
@@ -703,21 +730,8 @@ def beam_boundary_geometry(nodes: torch.Tensor, case: FSI2Case):
     n_b = max(int(math.floor(case.beam_length / case.dx)), 2)
     interp1 = interpolation_matrix_beam(n, n_b, nodes.device, dtype=nodes.dtype)
 
-    seg = nodes[1:] - nodes[:-1]
-    seg = seg / torch.linalg.vector_norm(seg, dim=1, keepdim=True).clamp_min(1.0e-12)
-    tan = torch.empty_like(nodes)
-    tan[0] = seg[0]
-    tan[-1] = seg[-1]
-    if n > 2:
-        tan[1:-1] = seg[:-1] + seg[1:]
-    tan = tan / torch.linalg.vector_norm(tan, dim=1, keepdim=True).clamp_min(1.0e-12)
-    nrm = torch.stack((-tan[:, 1], tan[:, 0]), dim=1)
-
+    _, _, (st_normals, _) = _beam_face_directions(nodes, interp1)
     stations = interp1 @ nodes
-    st_normals = interp1 @ nrm
-    st_normals = st_normals / torch.linalg.vector_norm(
-        st_normals, dim=1, keepdim=True).clamp_min(1.0e-12)
-
     half = 0.5 * case.beam_thickness
     pos = torch.cat((stations + half * st_normals,
                      stations - half * st_normals), dim=0)
@@ -731,12 +745,29 @@ def beam_face_velocity(case, nodes, velocities, interp):
     """Differentiate the actual offset faces when rotation is enabled."""
     if not case.rotating_beam_faces:
         return interp @ velocities
-    # Inference mode suppresses both forward and reverse derivatives.
-    with torch.inference_mode(False):
-        q = nodes.clone() if nodes.is_inference() else nodes
-        v = velocities.clone() if velocities.is_inference() else velocities
-        _, velocity = torch.func.jvp(lambda x: beam_boundary_geometry(x, case)[0], (q,), (v,))
-    return velocity
+    stations = interp[:len(interp)//2]
+    segments, tangents, normals = _beam_face_directions(nodes, stations)
+    segment_rates = _unit_derivative(*segments, velocities[1:] - velocities[:-1])
+    tangent_rates = _unit_derivative(*tangents, _node_tangent_sums(segment_rates))
+    normal_rates = _unit_derivative(*normals, stations @ _rotate_normal(tangent_rates))
+    centre_velocity = stations @ velocities
+    offset_velocity = .5 * case.beam_thickness * normal_rates
+    return torch.cat((centre_velocity + offset_velocity, centre_velocity - offset_velocity))
+
+
+def _rotating_face_load(case, nodes, interp, forces):
+    """Transpose of the centreline and rotating-offset face velocity map."""
+    stations = interp[:len(interp)//2]
+    segments, tangents, normals = _beam_face_directions(nodes, stations)
+    upper, lower = forces.chunk(2)
+    centre_load = stations.T @ (upper + lower)
+    offset_load = .5 * case.beam_thickness * (upper - lower)
+    normal_load = stations.T @ _unit_derivative(*normals, offset_load)
+    tangent_load = _unit_derivative(*tangents, -_rotate_normal(normal_load))
+    segment_load = _unit_derivative(*segments, tangent_load[:-1] + tangent_load[1:])
+    # Transpose of q[i+1] - q[i], including the two end nodes.
+    return centre_load + torch.cat((-segment_load[:1], segment_load[:-1] - segment_load[1:],
+                                    segment_load[-1:]))
 
 
 def beam_wall_clearances(nodes, case):
@@ -1424,12 +1455,7 @@ def _beam_structural_load(case, state, nodes, interp, forces):
         nodal = beam_volume_nodal_load(state.beam_volume_sites, nodes, forces, case)
         return case.load_scale * nodal
     if case.rotating_beam_faces:
-        with torch.inference_mode(False):
-            q = nodes.clone() if nodes.is_inference() else nodes
-            f = forces.clone() if forces.is_inference() else forces
-            _, transpose = torch.func.vjp(lambda x: beam_boundary_geometry(x, case)[0], q)
-            nodal, = transpose(f)
-        return case.load_scale * nodal
+        return case.load_scale * _rotating_face_load(case, nodes, interp, forces)
     return (interp.T @ forces) * case.load_scale
 
 
