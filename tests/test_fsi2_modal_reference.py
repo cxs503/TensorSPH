@@ -166,3 +166,20 @@ def test_transverse_mode_contributions_recover_arbitrary_tip_displacement():
     assert float((weights @ unconstrained).sum()) == pytest.approx(float(unconstrained[-1]), abs=1.e-14)
     modes = fsi2_modal.discrete_modes(case, n_modes=2)
     np.testing.assert_allclose(frequencies[:2], modes["frequencies_hz"], rtol=1.e-7)
+
+
+@pytest.mark.parametrize("half", [False, True])
+def test_root_rotation_quadrature_matches_tip_load_virtual_work(half):
+    from tensorsph.fsi2_turek_hron import beam_max_frequency
+
+    n = 32
+    case = FSI2Case(n_beam_nodes=n+1, half_cell_clamp=half)
+    stiffness, mass = fsi2_modal._mass_normalized_stiffness(case)
+    bending = stiffness[1::2, 1::2] * np.sqrt(np.outer(mass[1::2], mass[1::2]))
+    load = np.zeros(n)
+    load[-1] = 1.
+    tip = np.linalg.solve(bending, load)[-1]
+    expected = case.beam_length**3 / (3*case.beam_stiffness_bending())
+    ratio = 1 + 1/(2*n*n) + (0 if half else 1.5/n)
+    assert tip / expected == pytest.approx(ratio, rel=3.e-10)
+    assert beam_max_frequency(case) == pytest.approx(np.sqrt(np.linalg.eigvalsh(stiffness)[-1]), rel=1.e-12)
