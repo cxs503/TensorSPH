@@ -24,7 +24,12 @@
         "max_transfer_error_J_m": 4.658681209898652e-20,
         "wall_motion_difference_J_m": 1.0411430875728684e-05,
         "load_relaxation_difference_J_m": 0.0,
-        "absolute_step_work_difference_J_m": 3.487653284899025e-05
+        "absolute_step_work_difference_J_m": 3.487653284899025e-05,
+        "beam_pair_work_J_m": 0.0005543809086161459,
+        "applied_minus_pair_work_J_m": -0.0014792309404119057,
+        "absolute_applied_minus_pair_work_J_m": 0.0020847922616691627,
+        "absolute_site_work_J_m": 0.0005543809086161459,
+        "peak_sum_pair_force_norms_N_m": 29.100213287317892
       },
       "coupling": {
         "n_samples": 200,
@@ -74,7 +79,12 @@
         "max_transfer_error_J_m": 5.421010862427522e-20,
         "wall_motion_difference_J_m": 7.489477628687546e-06,
         "load_relaxation_difference_J_m": 0.0,
-        "absolute_step_work_difference_J_m": 3.7984106718200324e-05
+        "absolute_step_work_difference_J_m": 3.7984106718200324e-05,
+        "beam_pair_work_J_m": 0.0,
+        "applied_minus_pair_work_J_m": -0.0009723842869644377,
+        "absolute_applied_minus_pair_work_J_m": 0.0015954358328212574,
+        "absolute_site_work_J_m": 0.0,
+        "peak_sum_pair_force_norms_N_m": 0.0
       },
       "coupling": {
         "n_samples": 200,

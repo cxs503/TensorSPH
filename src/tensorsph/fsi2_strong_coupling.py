@@ -310,7 +310,10 @@ def _fluid_load(state: FSI2State, case: FSI2Case, dt: float,
 
     all_pos = torch.cat((fluid_pos, wall), dim=0)
     pairs = cell_linked_pairs(all_pos, 2.0 * case.h())
-    rho, pressure, acc = _fluid_rhs(case, fluid_pos, fluid_vel, fluid_mass, cfg, pairs, wall, dt, wall_vel, state, nodes, v_nodes)
+    pair_work = {}
+    rho, pressure, acc = _fluid_rhs(case, fluid_pos, fluid_vel, fluid_mass, cfg, pairs, wall, dt,
+                                    wall_vel, state, nodes, v_nodes,
+                                    pair_work=pair_work if case.measure_beam_pair_work else None)
 
     p_wall, w_sum = boundary_pressure_from_fluid(
         fluid_pos, pressure, wall, wall_start, pairs, case.h(),
@@ -347,7 +350,7 @@ def _fluid_load(state: FSI2State, case: FSI2Case, dt: float,
                      if (case.beam_viscous_load and f_visc_beam.numel())
                      else f_beam)
     raw_load = (beam_interp.T @ f_beam_struct) * case.load_scale
-    return {"raw_load": raw_load, "f_beam": f_beam,
+    return {**pair_work, "raw_load": raw_load, "f_beam": f_beam,
             "beam_interp": beam_interp, "wall_velocity": beam_boundary_vel,
             "f_beam_struct": f_beam_struct, "f_visc_beam": f_visc_beam,
             "acc": acc,
@@ -563,6 +566,9 @@ def step_fsi2_strong(state: FSI2State, case: FSI2Case, dt: float,
         "coupling_residual_abs": float(stats.residual_abs_rel),
         "coupling_converged": float(1.0 if stats.converged else 0.0),
     }
+    if case.measure_beam_pair_work:
+        for key in ("beam_pair_work_J_m", "beam_pair_abs_site_work_J_m", "beam_pair_sum_force_norms_N_m"):
+            row[key] = last[key] if last is not None else float("nan")
     return row, stats
 
 
@@ -588,6 +594,9 @@ def run_fsi2_strong(case: FSI2Case, n_steps: int,
         "max_speed": [], "n_fluid": [], "injected": [], "removed": [], "coupling_iterations": [],
         "coupling_residual": [], "coupling_residual_abs": [], "coupling_converged": [],
     }
+    if case.measure_beam_pair_work:
+        hist.update({key: [] for key in (
+            "beam_pair_work_J_m", "beam_pair_abs_site_work_J_m", "beam_pair_sum_force_norms_N_m")})
     if tip_mode_weights is not None:
         if tip_mode_weights.ndim != 2 or tip_mode_weights.shape[1] != case.n_beam_nodes - 1:
             raise ValueError("tip mode weights must span the free beam nodes")

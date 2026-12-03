@@ -22,6 +22,7 @@ def probe(path, steps, vary="iterate_wall_velocity"):
     common = None
     case = build_case(meta["dx"], meta["u_mean"], meta["c0"], meta["ratio"],
                       meta.get("ae", 5600.), meta.get("ramp_time", 1.))
+    case.measure_beam_pair_work = True
     for enabled in (False, True):
         use_iterate = enabled if vary == "iterate_wall_velocity" else meta.get("iterate_wall_velocity", False)
         case.reflected_outlet = enabled if vary == "reflected_outlet" else meta.get("reflected_outlet", False)

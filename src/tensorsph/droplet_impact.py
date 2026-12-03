@@ -916,7 +916,11 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
 
     if pairs.numel() == 0:
         rho = rho_all[:n].clamp_min(0.1 * cfg.rho0)
-        return rho, tait_pressure(rho, cfg), gravity
+        result = (rho, tait_pressure(rho, cfg), gravity)
+        if split:
+            return (*result, {"reaction": pos.new_zeros((nw, pos.shape[1])),
+                              "face_pressure": pos.new_zeros(nw)})
+        return result
 
     i, j = pairs.unbind(dim=1)
     delta = all_pos[i] - all_pos[j]

@@ -383,9 +383,7 @@ A separate 200-step replay switches beam quadrature at 13.104 s from the
 same deformed state. Both branches converge on every step and lose 19
 particles. At 13.312 s the transverse tip displacements differ by 0.274 µm
 and both peak particle speeds are 0.550845 m/s. Applied nodal work changes
-from −0.92485 to −0.97238 mJ/m. This short replay measures sensitivity of
-the structural work; it does not measure the reaction work of the fluid
-volume sites. [Common-state motion, work and particle balance](assets/beam_volume_shared_state_200.json)
+from −0.92485 to −0.97238 mJ/m. The structural work is compared with the fluid-pair reaction below. [Common-state motion, work and particle balance](assets/beam_volume_shared_state_200.json)
 
 ### Full 25 s control with velocity from the coupling iterate
 
@@ -406,3 +404,21 @@ PYTHONPATH=src python benchmarks/xval_fsi2/audit_canonical_window.py "$p.json" "
 
 [Full-interval verdict, loads and particle balance](assets/iterate_wall_dx002_25s.json) ·
 [Complete accepted-step histories](assets/iterate_wall_dx002_25s.npz)
+
+### Work of the fluid pair reactions
+
+The strong driver accepts `--measure-beam-pair-work`. For each accepted
+step it contracts the actual wall-site velocities with the fluid-on-wall
+reactions from the final coupling evaluation, and multiplies by the step
+duration. An isolated moving-wall test recovers the opposite fluid
+momentum change dotted with the wall velocity for both quadratures.
+
+From 13.104 to 13.312 s, surface quadrature produces **+0.55438 mJ/m** of
+fluid-pair work on the beam; the applied structural work is **−0.92485
+mJ/m**. With moving volume sites the sum of the reaction-force magnitudes
+is zero at every sampled step, yet the structural estimator applies
+**−0.97238 mJ/m**. The latter uses physical surface traction including
+the configured impedance and friction terms. The default fluid wall
+friction coefficient in this comparison is zero. The startup improvement
+therefore leaves an unresolved interface load discrepancy in moving flow.
+[Signed and absolute work and peak reaction magnitude](assets/beam_volume_shared_state_200.json)

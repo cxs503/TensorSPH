@@ -300,7 +300,7 @@ def interface_work_window(history, first):
     if not np.isfinite(work).all():
         return {"n_steps": 0, "reason": "incomplete interface work window"}
     face, wall, raw, applied = work
-    return {
+    result = {
         "n_steps": len(face), "start_s": times[first], "end_s": times[-1],
         **dict(zip(fields, work.sum(axis=1).tolist())),
         "max_transfer_error_J_m": float(np.max(np.abs(raw-face))),
@@ -308,6 +308,20 @@ def interface_work_window(history, first):
         "load_relaxation_difference_J_m": float((applied-raw).sum()),
         "absolute_step_work_difference_J_m": float(np.abs(applied-wall).sum()),
     }
+    if "beam_pair_work_J_m" in history:
+        values = np.asarray(history["beam_pair_work_J_m"])[first+1:]
+        if len(values) == len(applied) and np.isfinite(values).all():
+            result["beam_pair_work_J_m"] = float(values.sum())
+            result["applied_minus_pair_work_J_m"] = float((applied-values).sum())
+            result["absolute_applied_minus_pair_work_J_m"] = float(np.abs(applied-values).sum())
+    for channel, output, reduce in (
+        ("beam_pair_abs_site_work_J_m", "absolute_site_work_J_m", np.sum),
+        ("beam_pair_sum_force_norms_N_m", "peak_sum_pair_force_norms_N_m", np.max),
+    ):
+        values = np.asarray(history.get(channel, []))[first+1:]
+        if len(values) == len(applied) and np.isfinite(values).all():
+            result[output] = float(reduce(values))
+    return result
 
 
 def dominant_frequency(t: np.ndarray, y: np.ndarray) -> float:
@@ -383,6 +397,8 @@ def main() -> int:
     ap.add_argument("--ratio", type=float, default=BENCHMARK_FSI2["rho_s_over_rho_f"],
                     help="rho_s/rho_f; 10 = FSI2 benchmark")
     ap.add_argument("--solver", default="iqn-ils")
+    ap.add_argument("--measure-beam-pair-work", action="store_true",
+                    help="record actual fluid pair reaction work at beam wall sites")
     ap.add_argument("--lattice-beam-support", action="store_true",
                     help="advect beam volume quadrature with the rod segments")
     ap.add_argument("--lattice-cylinder-support", action="store_true",
@@ -407,6 +423,7 @@ def main() -> int:
     case.reflected_outlet = args.reflected_outlet
     case.lattice_cylinder_support = args.lattice_cylinder_support
     case.lattice_beam_support = args.lattice_beam_support
+    case.measure_beam_pair_work = args.measure_beam_pair_work
     sim = similarity_report(case)
     canonical_ramp = 2. / case.inlet_u_mean()
     sim["inlet_ramp"] = {"duration_s": case.inlet_ramp_time, "reference_s": canonical_ramp}

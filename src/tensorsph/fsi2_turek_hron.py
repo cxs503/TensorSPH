@@ -184,6 +184,7 @@ class FSI2Case:
     lattice_cylinder_support: bool = False  # fixed volume quadrature for the fluid RHS
 
     lattice_beam_support: bool = False  # moving material sites for fluid quadrature
+    measure_beam_pair_work: bool = False  # observe work on the actual fluid wall sites
 
     # -- derived --------------------------------------------------------- #
 
@@ -1359,7 +1360,7 @@ def beam_volume_kinematics(rest_sites, nodes, velocities, case):
 
 
 def _fluid_rhs(case, pos, vel, mass, cfg, pairs, wall, dt, wall_vel, state=None,
-               beam_nodes=None, beam_velocities=None):
+               beam_nodes=None, beam_velocities=None, pair_work=None):
     """Evaluate fluid acceleration with the selected body and outlet quadrature."""
     if case.lattice_cylinder_support or case.lattice_beam_support:
         if state is None:
@@ -1383,18 +1384,29 @@ def _fluid_rhs(case, pos, vel, mass, cfg, pairs, wall, dt, wall_vel, state=None,
         wall = torch.cat((wall[:start], cylinder, beam))
         wall_vel = torch.cat((wall_vel[:start], cylinder_vel, beam_vel))
         pairs = None  # Physical surface pairs still serve the body load observations.
+    physical_count = len(pos)
+    if case.reflected_outlet:
+        length = case.channel_length
+        # Extend the images far enough for their own density sums.
+        near = (pos[:, 0] < length) & (pos[:, 0] >= length - 4 * case.h())
+        image = pos[near].clone()
+        image[:, 0] = 2 * length - image[:, 0]
+        pos, vel, mass = torch.cat((pos, image)), torch.cat((vel, vel[near])), torch.cat((mass, mass[near]))
+        pairs = None
+    result = di.rhs(pos, vel, mass, cfg, pairs=pairs, wall=wall, dt=dt, wall_vel=wall_vel,
+                    split=pair_work is not None)
+    if pair_work is not None:
+        cylinder_count = len(state.cylinder_volume_sites if case.lattice_cylinder_support
+                             else state.cylinder_particles)
+        beam_start = len(state.wall_static) + cylinder_count
+        reaction = result[3]["reaction"][beam_start:]
+        site_work = (reaction * wall_vel[beam_start:]).sum(dim=1) * dt
+        pair_work["beam_pair_work_J_m"] = float(site_work.sum())
+        pair_work["beam_pair_abs_site_work_J_m"] = float(site_work.abs().sum())
+        pair_work["beam_pair_sum_force_norms_N_m"] = float(torch.linalg.vector_norm(reaction, dim=1).sum())
     if not case.reflected_outlet:
-        return di.rhs(pos, vel, mass, cfg, pairs=pairs, wall=wall, dt=dt, wall_vel=wall_vel)
-    length = case.channel_length
-    # Images within one support radius influence physical particles. Their own
-    # summation density requires source particles up to two support radii away.
-    near = (pos[:, 0] < length) & (pos[:, 0] >= length - 4 * case.h())
-    image = pos[near].clone()
-    image[:, 0] = 2 * length - image[:, 0]
-    rho, pressure, acceleration = di.rhs(
-        torch.cat((pos, image)), torch.cat((vel, vel[near])), torch.cat((mass, mass[near])),
-        cfg, wall=wall, dt=dt, wall_vel=wall_vel)
-    return rho[:len(pos)], pressure[:len(pos)], acceleration[:len(pos)]
+        return result[:3]
+    return tuple(values[:physical_count] for values in result[:3])
 
 
 def step_fsi2(state: FSI2State, case: FSI2Case, dt: float) -> Dict[str, float]:

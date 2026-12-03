@@ -445,3 +445,35 @@ def test_two_body_volume_support_preserves_quiescent_weak_and_strong_steps(dx):
     assert step_fsi2(state, case, case.dt())["max_speed"] < 1e-9
     _, output = run_fsi2_strong(case, 1, interface_solver="aitken", max_iter=6)
     assert output["history"]["max_speed"][0] < 1e-9
+
+
+@pytest.mark.parametrize("volume", [False, True])
+def test_wall_pair_work_balances_one_particle_momentum_at_translating_beam(volume):
+    from tensorsph.fsi2_strong_coupling import _fluid_load
+
+    case = drv.build_case(.02, .2, 5., 10.)
+    case.lattice_beam_support = case.lattice_cylinder_support = volume
+    case.measure_beam_pair_work = True
+    state = initial_state(case)
+    # The isolated particle has no external neighbours except beam wall sites.
+    pos = state.beam_nodes[-2:-1] + state.beam_nodes.new_tensor([0., .015])
+    vwall = state.beam_nodes.new_tensor([0., .25])
+    mass = state.fluid_mass[:1] * 4
+    load = _fluid_load(state, case, case.dt(), state.beam_nodes,
+                       vwall.expand_as(state.beam_nodes), pos, torch.zeros_like(pos),
+                       mass, case.fluid_config())
+    expected = -case.dt()*float(((mass[:, None]*load["acc"])*vwall).sum())
+    assert abs(expected) > 1e-7
+    assert load["beam_pair_work_J_m"] == pytest.approx(expected, rel=1e-10)
+
+
+def test_split_rhs_returns_zero_wall_loads_without_particle_pairs():
+    from tensorsph import droplet_impact as di
+
+    case = drv.build_case(.02, .2, 5., 10.)
+    pos = torch.tensor([[0., 0.]], dtype=torch.float64)
+    far = pos + 5.
+    _, _, _, loads = di.rhs(pos, torch.zeros_like(pos), pos.new_ones(1), case.fluid_config(),
+                            wall=far, split=True)
+    torch.testing.assert_close(loads["reaction"], torch.zeros_like(far))
+    torch.testing.assert_close(loads["face_pressure"], pos.new_zeros(1))
