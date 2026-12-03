@@ -1,0 +1,115 @@
+{
+  "dx_m": 0.01,
+  "timestep_s": 0.0005200000000000001,
+  "samples": 24000,
+  "end_s": 12.480000000000002,
+  "channel_height_m": 0.41,
+  "similarity": {
+    "groups": [
+      {
+        "name": "Re",
+        "value": 100.0,
+        "target": 100.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "Ae",
+        "value": 1400.0,
+        "target": 1400.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "rho_s_over_rho_f",
+        "value": 10.0,
+        "target": 10.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "poisson_s",
+        "value": 0.4,
+        "target": 0.4,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "slenderness",
+        "value": 17.5,
+        "target": 17.5,
+        "rel_error": 0.0,
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "failed": [],
+    "tol": 0.02,
+    "mach": 0.04,
+    "informational": []
+  },
+  "controls": {
+    "dx": 0.01,
+    "c0": 5.0,
+    "ratio": 10.0,
+    "ae": 1400.0,
+    "ramp_time": 10.0,
+    "rotating_beam_faces": false,
+    "use_beam_pair_load": false,
+    "reconstruct_channel_shear": false,
+    "fluid_wall_friction": 0.0,
+    "lattice_beam_support": false,
+    "lattice_cylinder_support": false,
+    "reflected_outlet": true,
+    "iterate_wall_velocity": false,
+    "solver": "aitken",
+    "u_mean": 0.2,
+    "max_iter": 6,
+    "tol": 0.001
+  },
+  "clamps": {
+    "full": {
+      "walls": {
+        "bottom": {
+          "minimum_m": 0.06879112375505887,
+          "first_exit_interval": null,
+          "negative_samples": 0
+        },
+        "top": {
+          "minimum_m": -0.004543042914162687,
+          "first_exit_interval": {
+            "inside_s": 11.206519999997536,
+            "outside_s": 11.207039999997535,
+            "inside_m": 8.369913950945218e-05,
+            "outside_m": -0.00033068179526857255
+          },
+          "negative_samples": 88
+        }
+      },
+      "first_tip_exit": null,
+      "tip_displacement_range_m": [
+        -0.12894223021468604,
+        0.20929264015946636
+      ]
+    },
+    "half": {
+      "walls": {
+        "bottom": {
+          "minimum_m": 0.006016371427295788,
+          "first_exit_interval": null,
+          "negative_samples": 0
+        },
+        "top": {
+          "minimum_m": 0.015133145517618574,
+          "first_exit_interval": null,
+          "negative_samples": 0
+        }
+      },
+      "first_tip_exit": null,
+      "tip_displacement_range_m": [
+        -0.18844350724470665,
+        0.18907995074242295
+      ]
+    }
+  }
+}
