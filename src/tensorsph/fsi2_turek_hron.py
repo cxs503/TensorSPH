@@ -1726,6 +1726,57 @@ def verify_beam_stiffness(case: FSI2Case) -> Dict[str, float]:
     }
 
 
+def beam_transverse_tip_equilibrium(case: FSI2Case, load_N: float) -> torch.Tensor:
+    """Static dry rod under a signed vertical dead load at its free tip.
+
+    Return nodes of the non-overturning equilibrium in world coordinates.
+    Segment extension is eliminated by axial equilibrium, retaining both
+    stretching and turning energies from beam_energy and the selected clamp.
+    """
+    import numpy as np
+    from scipy.optimize import root
+
+    n = case.n_beam_nodes - 1
+    length = case.beam_length
+    ei, ea = case.beam_stiffness_bending(), case.beam_stiffness_axial()
+    if n < 1 or not all(math.isfinite(x) and x > 0. for x in (length, ei, ea)):
+        raise ValueError("a rod requires a segment and positive finite length and stiffnesses")
+    if not math.isfinite(load_N):
+        raise ValueError("tip load must be finite")
+    initial = beam_initial_nodes(case, case.device)
+    if load_N == 0.:
+        return initial
+    load = abs(load_N)
+    h = length/n
+    scale = load*h*h/ei
+    axial = load/ea
+    # The difference matrix maps segment angles to root and interior turns.
+    difference = np.eye(n) - np.diag(np.ones(n-1), -1)
+    stiffness = difference.T @ difference
+    if case.half_cell_clamp:
+        stiffness[0, 0] += 1.
+
+    def residual(theta):
+        return stiffness @ theta - scale*(1.+axial*np.sin(theta))*np.cos(theta)
+
+    def jacobian(theta):
+        diagonal = scale*(np.sin(theta)-axial*np.cos(2.*theta))
+        return stiffness + np.diag(diagonal)
+
+    station = (np.arange(n)+.5)/n
+    guess = np.arctan(load*length**2/ei * station*(1.-.5*station))
+    solution = root(residual, guess, jac=jacobian, options={"xtol": 1e-11})
+    angle = solution.x
+    if (not np.isfinite(angle).all() or np.max(np.abs(residual(angle))) > 1e-10*scale
+            or np.any(angle < 0.) or np.any(angle > np.pi/2)):
+        raise RuntimeError("transverse rod equilibrium did not converge on the primary branch")
+    stretch = h*(1.+axial*np.sin(angle))
+    delta = stretch[:, None]*np.column_stack((np.cos(angle), np.sign(load_N)*np.sin(angle)))
+    nodes = initial.clone()
+    nodes[1:] = initial[0] + torch.as_tensor(delta.cumsum(axis=0), dtype=nodes.dtype, device=nodes.device)
+    return nodes
+
+
 def verify_beam_point_load(case: FSI2Case) -> Dict[str, float]:
     """V4: Beam tip deflection under transverse point load vs Euler-Bernoulli.
 
