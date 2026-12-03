@@ -1,0 +1,140 @@
+{
+ "case": "CASE-SPH-WEDGE-ENTRY-2D",
+ "ensemble_dir": "docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_all",
+ "frame_count": "61",
+ "grids": [
+  {
+   "artifact": "docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_all/ensemble_dx4mm_c0v20.json",
+   "carries_information": false,
+   "dx": 0.004,
+   "err_pct": 45.10814850054301,
+   "err_rel": 0.4510814850054301,
+   "jackknife_rel": 0.001159017447267652,
+   "judgeable": false,
+   "mean_wet_nodes": 13.672131147540984,
+   "obs_peak": 10.041483876237576,
+   "obs_peak_max": 10.360196295346567,
+   "obs_peak_min": 7.99713482950544,
+   "pooled_samples": 834,
+   "present": true,
+   "ref_q": 6.92,
+   "spread_rel": 0.23532990691078393,
+   "steps": 329,
+   "tag": "dx4mm",
+   "threads": 8,
+   "uncertainty": 0.23532990691078393,
+   "wagner_cp_max": 8.402203300817021,
+   "wall_seconds": 12.6,
+   "within_tolerance": false
+  },
+  {
+   "artifact": "docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_all/ensemble_dx2mm_c0v20.json",
+   "carries_information": false,
+   "dx": 0.002,
+   "err_pct": -9.08385503884378,
+   "err_rel": -0.0908385503884378,
+   "jackknife_rel": 0.4295484978580885,
+   "judgeable": false,
+   "mean_wet_nodes": 29.770491803278688,
+   "obs_peak": 6.29139723131201,
+   "obs_peak_max": 6.4400002458325645,
+   "obs_peak_min": 5.722006881622286,
+   "pooled_samples": 1816,
+   "present": true,
+   "ref_q": 6.92,
+   "spread_rel": 0.11412303782645562,
+   "steps": 587,
+   "tag": "dx2mm",
+   "threads": 8,
+   "uncertainty": 0.4295484978580885,
+   "wagner_cp_max": 8.402203300817021,
+   "wall_seconds": 48.9,
+   "within_tolerance": true
+  },
+  {
+   "artifact": "docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_all/ensemble_dx1mm_c0v20.json",
+   "carries_information": true,
+   "dx": 0.001,
+   "err_pct": 0.8934717232860456,
+   "err_rel": 0.008934717232860457,
+   "jackknife_rel": 0.06484754104443549,
+   "judgeable": true,
+   "mean_wet_nodes": 58.22950819672131,
+   "obs_peak": 6.981828243251394,
+   "obs_peak_max": 7.162681288650488,
+   "obs_peak_min": 6.741854343391011,
+   "pooled_samples": 3552,
+   "present": true,
+   "ref_q": 6.92,
+   "spread_rel": 0.060274605819220256,
+   "steps": 1076,
+   "tag": "dx1mm",
+   "threads": 8,
+   "uncertainty": 0.06484754104443549,
+   "wagner_cp_max": 8.402203300817021,
+   "wall_seconds": 263.0,
+   "within_tolerance": true
+  },
+  {
+   "artifact": "docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_all/ensemble_dx0.5mm_c0v20.json",
+   "carries_information": false,
+   "dx": 0.0005,
+   "err_pct": 29.829485655221198,
+   "err_rel": 0.298294856552212,
+   "jackknife_rel": 0.2089547589993377,
+   "judgeable": false,
+   "mean_wet_nodes": 115.47540983606558,
+   "obs_peak": 8.984200407341307,
+   "obs_peak_max": 8.984200407341307,
+   "obs_peak_min": 8.984200407341307,
+   "pooled_samples": 7044,
+   "present": true,
+   "ref_q": 6.92,
+   "spread_rel": 0.0,
+   "steps": 2090,
+   "tag": "dx0.5mm",
+   "threads": 8,
+   "uncertainty": 0.2089547589993377,
+   "wagner_cp_max": 8.402203300817021,
+   "wall_seconds": 2362.2,
+   "within_tolerance": false
+  }
+ ],
+ "metric": "peak slamming pressure coefficient Cp = p / (0.5 rho V^2)",
+ "reference_cell": {
+  "cross_check": {
+   "exact_similarity_q": 6.9,
+   "exact_similarity_rho_v2": 3.45,
+   "rel_diff": 0.0028901734104045626
+  },
+  "normalisation_rel_err": 0.0,
+  "primary": {
+   "citation": "Zhao, R. & Faltinsen, O. (1993) Water entry of two-dimensional bodies. Journal of Fluid Mechanics 246, 593-612. DOI 10.1017/S002211209300028X",
+   "id": "zhao_faltinsen_1993",
+   "status": "WITHHELD",
+   "table_or_figure_value_beta_30": null,
+   "withheld_reason": "The beta = 30 deg number lives in the paper's tables/figures; the article is closed access (OpenAlex oa_status=closed, no repository full text) and the ecosystem has no document-delivery channel and no registered copy (checked 2026-11-12: knowledge_base LIKE '%zhao|faltinsen|wedge|deadrise%' -> 0 numeric rows; oss_solutions -> 0 rows). Reporting a remembered or secondary-source number as the original table value would be fabrication, so the cell stays empty and the comparison is WITHHELD (not PASS, not FAIL)."
+  },
+  "ref_q": 6.92,
+  "secondary": {
+   "column": "COM",
+   "doi": "10.1017/jfm.2021.1129",
+   "provenance": "peer-reviewed open-access table reproducing the Zhao & Faltinsen (1993) composite solution",
+   "source_ref": "jain_novakovic_bogaert_vandermeer_2022_table1",
+   "value_q_units": 6.92,
+   "value_rho_v2": 3.46
+  }
+ },
+ "script": "benchmarks/case_sph_wedge_entry_2d/zf_cell_metric.py",
+ "tolerance_rel": 0.15,
+ "verdict": {
+  "grids_within_tolerance": [
+   "dx1mm"
+  ],
+  "judgeable_grids": [
+   "dx1mm"
+  ],
+  "reason": "peak Cp on the judgeable grid(s) is inside the 15 % tolerance of the tracked Zhao & Faltinsen (1993) composite value",
+  "verdict": "PASS"
+ }
+}

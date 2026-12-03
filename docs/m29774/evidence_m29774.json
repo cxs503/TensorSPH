@@ -1,0 +1,41 @@
+{
+ "evidence": {
+  "benchmark": "tensor_benchmark_cases id=247 anchor_slug=CASE-SPH-WEDGE-ENTRY-2D metric='peak slamming pressure coefficient Cp = p/(0.5 rho V^2) on the wetted wedge surface' tolerance='<15%' ref=6.9200 (Zhao & Faltinsen 1993 composite value, tracked via Jain et al. 2022 JFM 934 A26 Table 1 column COM; the 1993 primary cell itself stays WITHHELD in refs.json) got(dx=1mm)=6.981828243251394 err=+0.89% PASS (estimator spread 6.5% <= 15%, judgeable; this is the number the platform re-computed from the cluster job cj7135 stdout, row tbr-e02a97a6d0014a92b2bd8ea0eac64854, source=cluster_job, rel_error=0.008934717232860457) got(dx=2mm)=6.29139723131201 err=-9.08% but estimator spread 43.0% -> not judgeable, reported but not counted (platform row from job cj7136) got(dx=4mm)=10.041483876237576 err=+45.11% not judgeable got(dx=0.5mm)=8.984200407341307 err=+29.83% not judgeable (older artefact: a fresh run of this grid aborts with rc=134, heap corruption, see docs/m29774/defect_dx05_crash.md) the canonical committed ensembles predate the current estimator code (dx=1mm 6.804966366578175, dx=2mm 6.070821030113392); this round's artefacts under docs/artifacts/case_sph_wedge_entry_2d_m29774/ are the current-code reading",
+  "entry": "benchmarks/case_sph_wedge_entry_2d/run.py",
+  "external_anchor": "benchmarks/case_sph_wedge_entry_2d/refs.json",
+  "impl_files": [
+   "src/tensorsph/wedge_entry.py",
+   "benchmarks/case_sph_wedge_entry_2d/run.py",
+   "benchmarks/case_sph_wedge_entry_2d/ensemble_peak.py",
+   "benchmarks/case_sph_wedge_entry_2d/ladder_closure.py",
+   "benchmarks/case_sph_wedge_entry_2d/zf_cell_metric.py",
+   "benchmarks/case_sph_wedge_entry_2d/emit_metric.py"
+  ],
+  "integration_callers": [
+   "from tensorsph.wedge_entry import",
+   "src/tensorsph/__main__.py --case wedge_entry (python3 -m tensorsph --case wedge_entry)",
+   "benchmarks/case_sph_wedge_entry_2d/ensemble_peak.py",
+   "benchmarks/case_sph_wedge_entry_2d/estimator_bias.py"
+  ],
+  "repro_cmd": "PYTHONPATH=src python3 -m tensorsph --case wedge_entry --quick  # L3 CLI integration, exit 0, cp_centre=5.021 vs Wagner 5.441 (-7.7%) | PYTHONPATH=src python3 benchmarks/case_sph_wedge_entry_2d/run.py --stage run --dx 0.002 --out-dir <dir>  # single case, artefact JSON | PYTHONPATH=src python3 benchmarks/case_sph_wedge_entry_2d/zf_cell_metric.py --ens-dir docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_all --out docs/artifacts/case_sph_wedge_entry_2d_zf_cell # ref vs got cell, prints the table | PYTHONPATH=src python3 -m pytest tests/test_case_sph_wedge_entry_2d_zf_metric.py tests/test_case_sph_wedge_entry_2d_acceptance.py -q",
+  "run_artifacts": [
+   "docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_all/ensemble_dx1mm_c0v20.json",
+   "docs/artifacts/case_sph_wedge_entry_2d_m29774/ladder_closure.json",
+   "docs/artifacts/case_sph_wedge_entry_2d_m29774/job_cj7135.stdout.txt",
+   "docs/artifacts/case_sph_wedge_entry_2d_m29774/job_cj7136.stdout.txt",
+   "docs/artifacts/case_sph_wedge_entry_2d_m29774/run_manifest.json",
+   "docs/artifacts/case_sph_wedge_entry_2d_ensemble/ensemble_dx1mm_c0v20.json",
+   "docs/artifacts/case_sph_wedge_entry_2d_ladder/ladder_closure.json",
+   "docs/artifacts/case_sph_wedge_entry_2d_zf_cell/zf_cell_metric.json"
+  ],
+  "tests": [
+   "tests/test_case_sph_wedge_entry_2d_acceptance.py",
+   "tests/test_case_sph_wedge_entry_2d_zf_metric.py",
+   "tests/test_case_sph_wedge_entry_2d.py",
+   "tests/test_wedge_entry.py"
+  ]
+ },
+ "mission_id": 29774,
+ "repo": "TensorSPH",
+ "scope": "m29774 CASE-SPH-WEDGE-ENTRY-2D"
+}

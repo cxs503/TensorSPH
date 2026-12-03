@@ -1,0 +1,8 @@
+[ensemble] dx2mm_c0v20: steps=587 wall=58.6s -> docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t6/ensemble_dx2mm_c0v20.json
+  frames= 7  peak median=6.915  spread=20.1%  err_vs_wagner=-17.7%  judgeable=False
+  frames=13  peak median=5.947  spread=18.2%  err_vs_wagner=-29.2%  judgeable=False
+  frames=25  peak median=5.552  spread=14.2%  err_vs_wagner=-33.9%  judgeable=True
+  frames=41  peak median=5.890  spread=14.6%  err_vs_wagner=-29.9%  judgeable=True
+  frames=61  peak median=5.850  spread=14.0%  err_vs_wagner=-30.4%  judgeable=True
+  hottest frame: t=0.00000s (0% of window) cp_peak_single_frame=nan n_wet=0
+{"case": "CASE-SPH-WEDGE-ENTRY-2D", "metric": "cp_peak", "unit": "q", "got": {"cp_peak": 6.29139723131201}, "ref": {"cp_peak": 6.92}, "grid": {"dx": 0.002, "threads": 6, "frames": 61, "steps": 587, "wall_seconds": 58.6}, "estimator": {"spread_rel": 0.11412303782645562, "jackknife_rel": 0.4295484978580885, "uncertainty": 0.4295484978580885, "judgeable": false, "tolerance_rel": 0.15}, "provenance": {"reference_source": "jain_novakovic_bogaert_vandermeer_2022_table1", "reference_note": "tracked secondary value reproducing the Zhao & Faltinsen (1993) composite solution; the 1993 primary cell stays WITHHELD in refs.json", "artifact": "docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t6/ensemble_dx2mm_c0v20.json", "artifact_script": "benchmarks/case_sph_wedge_entry_2d/ensemble_peak.py"}}
