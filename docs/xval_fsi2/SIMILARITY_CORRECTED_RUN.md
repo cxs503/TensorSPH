@@ -819,3 +819,22 @@ control. [Matched windows and cumulative increments](assets/rotating-face-outlet
 [Reflected-outlet run report](assets/reflected-rotating-pair-dx002-25s.json) ·
 [Complete trajectory](assets/reflected-rotating-pair-dx002-25s.npz) ·
 [Open-outlet control](assets/rotating-pair-surface-dx002-25s.npz)
+
+#### Trial wall velocity on the same reflected-outlet checkpoint
+
+Save the reflected rotating-face run above with `--ckpt reflected-rotating.pt
+--ckpt-every 200`. Restore its last accepted state at 24.99952 s twice
+and advance each copy by 200 increments to 25.20752 s. Using the nodal
+displacement iterate divided by the step size to set wall velocity reduces
+the sum of absolute pair-versus-applied work differences from 31.0097 to
+0.04252 mJ/m. Both copies inject 43 particles, remove 48 and end with 2643.
+All 200 coupling steps converge. The final tip displacements of the two
+runs are identical to the precision of the saved values. The test covers
+0.208 s and gives no independent full-period amplitude measurement.
+
+```sh
+PYTHONPATH=src python benchmarks/xval_fsi2/probe_wall_kinematics.py reflected-rotating.pt \
+  --steps 200 --vary iterate_wall_velocity --use-beam-pair-load
+```
+
+[Matched checkpoint, work and convergence results](assets/reflected-rotating-iterate-probe.json)
