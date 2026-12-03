@@ -878,7 +878,7 @@ def boundary_pressure_from_fluid(pos, pressure, wall, wall_start_idx, pairs, h,
 
 def boundary_pressure_from_fluid_linear_exact(pos, pressure, wall,
                                               wall_start_idx, wall_stop_idx,
-                                              pairs, h):
+                                              pairs, h, *, outward_normals=None):
     """Wall pressure from a *local plane fit*, exact on a linear pressure field.
 
     Why this arm exists
@@ -902,6 +902,9 @@ def boundary_pressure_from_fluid_linear_exact(pos, pressure, wall,
     first moment of the actual neighbour set enters the normal equations
     directly; no analytic half-space correction is assumed.
 
+    Supply outward_normals to fit each station using only the fluid in front
+    of that face. Thin beams can have different affine fields on each side.
+
     Returns ``(p_wall, w_sum)`` like the kernel-average arm; stations with fewer
     than three usable neighbours or an ill-conditioned covariance fall back
     to the kernel average. The weight sum measures support in either case.
@@ -910,6 +913,8 @@ def boundary_pressure_from_fluid_linear_exact(pos, pressure, wall,
     n_wall = max(min(wall.shape[0] - wall_start_idx, wall_stop_idx - wall_start_idx), 0)
     p_out = torch.zeros((n_wall,), dtype=pos.dtype, device=pos.device)
     w_out = torch.zeros((n_wall,), dtype=pos.dtype, device=pos.device)
+    if outward_normals is not None and outward_normals.shape != (n_wall, pos.shape[1]):
+        raise ValueError("expected one outward normal per selected wall station")
     if n_wall == 0 or pairs.numel() == 0:
         return p_out, w_out
 
@@ -928,6 +933,8 @@ def boundary_pressure_from_fluid_linear_exact(pos, pressure, wall,
     delta = pos[fluid_idx] - wall[wall_start_idx + wall_idx]
     r = torch.linalg.vector_norm(delta, dim=1)
     active = (r > 0.) & (r < 2.0 * h)
+    if outward_normals is not None:
+        active &= (delta * outward_normals[wall_idx]).sum(dim=1) > 0.
     if not bool(active.any()):
         return p_out, w_out
     fluid_idx, wall_idx = fluid_idx[active], wall_idx[active]
