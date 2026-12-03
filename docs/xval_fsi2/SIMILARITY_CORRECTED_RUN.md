@@ -744,3 +744,39 @@ options, add `--resume` and set `--t-end 35 --t-measure-start 25`.
 Use a new tag to retain the shorter output.
 [Gate, frequencies and particle budget](assets/reflected-outlet-dx002-35s.json) ·
 [All samples through 35 s](assets/reflected-outlet-dx002-35s.npz)
+
+### Reflected-outlet amplitudes in the preselected 25–45 s window
+
+Extend the same dx = 0.02 m run to 45 s, measuring from 25 s. The 33654
+samples through 35 s are identical in every saved field to the previous
+archive. Both beam faces remain in the channel at all 43269 accepted
+steps. The 19231 measurements in the scoring window all satisfy the
+coupling tolerance. There are 4098 injections and 4078 removals between
+the first and last measurement, increasing particle count from 2646 to 2666.
+
+The second-half to first-half transverse amplitude ratio is 1.01986 and
+the autocorrelation period is 3.23960 s. The window spans 6.17335 such
+periods. This window qualifies for comparison to the Turek–Hron FSI2
+reference. Each amplitude is half the peak-to-peak tip displacement.
+
+| Observable | Independent reference | Computed | Relative error |
+|---|---:|---:|---:|
+| Horizontal tip amplitude | 12.440 mm | 17.3974 mm | +39.850% |
+| Transverse tip amplitude | 80.600 mm | 60.5274 mm | −24.904% |
+| Horizontal upcrossing frequency | 0.760 Hz | 1.90226 Hz | +150.298% |
+| Transverse upcrossing frequency | 0.400 Hz | 0.45712 Hz | +14.279% |
+
+Both amplitudes miss the 15% target. The transverse frequency uses eight
+complete upcrossing cycles and the horizontal frequency uses 36. They use
+linear interpolation at each component's midrange level. Autocorrelation
+gives different frequencies (2.35095 and 0.30868 Hz respectively). The
+frequency comparison and the amplitude pass/fail decision are reported
+separately. A matched 0.01 m run is in progress for spatial refinement.
+
+Reproduce the 35 s continuation above, then use the same checkpoint with
+`--resume --t-end 45 --t-measure-start 25` and a distinct output tag.
+The NPZ arrays `tip_x` and `tip_y` restricted to `t >= 25` reproduce
+both scored amplitudes and upcrossing frequencies.
+
+[Complete window and reference errors](assets/reflected-outlet-dx002-45s.json) ·
+[Full 45 s trajectory](assets/reflected-outlet-dx002-45s.npz)
