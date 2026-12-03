@@ -321,14 +321,22 @@ def beam_max_frequency(case: "FSI2Case") -> float:
 # Geometry builders
 # --------------------------------------------------------------------------- #
 
+def _fitted_channel_rows(case, device, dtype=torch.float64):
+    """Centre an integer number of dx-spaced rows between both physical planes."""
+    count = max(1, math.ceil(case.channel_height / case.dx - 0.5))
+    clearance = (case.channel_height - (count - 1) * case.dx) / 2
+    return torch.arange(count, dtype=dtype, device=device) * case.dx + clearance
+
+
 def build_channel_walls(case: FSI2Case, device) -> torch.Tensor:
     """Static wall particles for the channel top/bottom and outlet."""
     dx = case.dx
     wall_layers = 3
     xs = torch.arange(0, case.channel_length, dx, dtype=torch.float64, device=device) + 0.5 * dx
     parts: List[torch.Tensor] = []
+    clearance = _fitted_channel_rows(case, device)[0] if case.reconstruct_channel_shear else 0.
     for k in range(1, wall_layers + 1):
-        off = (k - 0.5 if case.reconstruct_channel_shear else k) * dx
+        off = k * dx - clearance
         # bottom wall
         parts.append(torch.stack((xs, torch.full_like(xs, -off)), dim=-1))
         # top wall
@@ -336,7 +344,8 @@ def build_channel_walls(case: FSI2Case, device) -> torch.Tensor:
     if case.reflected_outlet:
         return torch.cat(parts, dim=0)
     # outlet wall (right side)
-    ys = torch.arange(0, case.channel_height, dx, dtype=torch.float64, device=device) + 0.5 * dx
+    ys = (_fitted_channel_rows(case, device) if case.reconstruct_channel_shear else
+          torch.arange(0, case.channel_height, dx, dtype=torch.float64, device=device) + 0.5 * dx)
     for k in range(1, wall_layers + 1):
         off = k * dx
         parts.append(torch.stack((torch.full_like(ys, case.channel_length + off), ys), dim=-1))
@@ -466,7 +475,8 @@ def build_inlet_particles(case: FSI2Case, device) -> torch.Tensor:
     """Inlet boundary particles (left side of channel)."""
     dx = case.dx
     wall_layers = 3
-    ys = torch.arange(0, case.channel_height, dx, dtype=torch.float64, device=device) + 0.5 * dx
+    ys = (_fitted_channel_rows(case, device) if case.reconstruct_channel_shear else
+          torch.arange(0, case.channel_height, dx, dtype=torch.float64, device=device) + 0.5 * dx)
     parts: List[torch.Tensor] = []
     for k in range(1, wall_layers + 1):
         off = -k * dx
@@ -477,7 +487,8 @@ def build_inlet_particles(case: FSI2Case, device) -> torch.Tensor:
 def _channel_lattice(case, device):
     dx = case.dx
     xs = torch.arange(0, case.channel_length, dx, dtype=torch.float64, device=device) + 0.5 * dx
-    ys = torch.arange(0, case.channel_height, dx, dtype=torch.float64, device=device) + 0.5 * dx
+    ys = (_fitted_channel_rows(case, device) if case.reconstruct_channel_shear else
+          torch.arange(0, case.channel_height, dx, dtype=torch.float64, device=device) + 0.5 * dx)
     gx, gy = torch.meshgrid(xs, ys, indexing="xy")
     return torch.stack((gx.reshape(-1), gy.reshape(-1)), dim=-1)
 
@@ -1314,7 +1325,8 @@ def _apply_open_boundaries(state: "FSI2State", case: FSI2Case,
 
     dt = case.dt() if dt is None else float(dt)
     dtype, device = state.fluid_pos.dtype, state.fluid_pos.device
-    ys = torch.arange(0.5 * dx, case.channel_height, dx, dtype=dtype, device=device)
+    ys = (_fitted_channel_rows(case, device, dtype) if case.reconstruct_channel_shear else
+          torch.arange(0.5 * dx, case.channel_height, dx, dtype=dtype, device=device))
     n_rows = int(ys.numel())
     if state.inflow_deficit_rows is None or state.inflow_deficit_rows.numel() != n_rows:
         state.inflow_deficit_rows = torch.zeros(n_rows, dtype=dtype, device=device)

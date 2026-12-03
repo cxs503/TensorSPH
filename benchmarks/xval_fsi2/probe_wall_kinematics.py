@@ -18,6 +18,8 @@ def probe(path, steps, vary="iterate_wall_velocity"):
     if steps < 1:
         raise ValueError("at least one accepted step required")
     meta = torch.load(path, weights_only=True, map_location="cpu")["meta"]
+    if meta.get("reconstruct_channel_shear") and meta.get("channel_row_layout") != "centred":
+        raise ValueError("checkpoint uses the earlier uncentred channel geometry")
     result = {"initial_settings": meta, "runs": []}
     common = None
     case = build_case(meta["dx"], meta["u_mean"], meta["c0"], meta["ratio"],

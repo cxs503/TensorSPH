@@ -1,0 +1,116 @@
+[
+  {
+    "dx_m": 0.02,
+    "channel_height_m": 0.41,
+    "rows": [
+      {
+        "fitted": false,
+        "side": "bottom",
+        "clearance_m": 0.01,
+        "density_kg_m3": 835.1422916055265,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": -2.4943022217540238e-14
+      },
+      {
+        "fitted": false,
+        "side": "top",
+        "clearance_m": -5.551115123125783e-17,
+        "density_kg_m3": 999.9999948321031,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": 3.0112846913905326e-14
+      },
+      {
+        "fitted": true,
+        "side": "bottom",
+        "clearance_m": 0.014999999999999986,
+        "density_kg_m3": 999.9999948321026,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": -2.676697503458273e-14
+      },
+      {
+        "fitted": true,
+        "side": "top",
+        "clearance_m": 0.014999999999999958,
+        "density_kg_m3": 999.9999948321031,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": 1.490540657957162e-14
+      }
+    ]
+  },
+  {
+    "dx_m": 0.0205,
+    "channel_height_m": 0.41,
+    "rows": [
+      {
+        "fitted": false,
+        "side": "bottom",
+        "clearance_m": 0.01025,
+        "density_kg_m3": 835.142294641331,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": -4.5156234102315856e-14
+      },
+      {
+        "fitted": false,
+        "side": "top",
+        "clearance_m": 0.010249999999999981,
+        "density_kg_m3": 835.1422946413306,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": 4.961063135777074e-14
+      },
+      {
+        "fitted": true,
+        "side": "bottom",
+        "clearance_m": 0.010249999999999981,
+        "density_kg_m3": 1000.0000048309881,
+        "pressure_Pa": 0.00012077470349211189,
+        "acceleration_y_m_s2": 2.469335649190453e-06
+      },
+      {
+        "fitted": true,
+        "side": "top",
+        "clearance_m": 0.010249999999999981,
+        "density_kg_m3": 1000.0000048309873,
+        "pressure_Pa": 0.00012077468406320896,
+        "acceleration_y_m_s2": -2.469335154748364e-06
+      }
+    ]
+  },
+  {
+    "dx_m": 0.01,
+    "channel_height_m": 0.41,
+    "rows": [
+      {
+        "fitted": false,
+        "side": "bottom",
+        "clearance_m": 0.005,
+        "density_kg_m3": 835.1422916055268,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": -1.0957817248418457e-13
+      },
+      {
+        "fitted": false,
+        "side": "top",
+        "clearance_m": 0.004999999999999949,
+        "density_kg_m3": 835.1422916055274,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": 9.131514373681996e-14
+      },
+      {
+        "fitted": true,
+        "side": "bottom",
+        "clearance_m": 0.004999999999999977,
+        "density_kg_m3": 999.9999948321032,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": -1.0653433435962392e-13
+      },
+      {
+        "fitted": true,
+        "side": "top",
+        "clearance_m": 0.004999999999999949,
+        "density_kg_m3": 999.9999948321047,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": 9.131514373681996e-14
+      }
+    ]
+  }
+]

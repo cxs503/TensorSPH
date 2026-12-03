@@ -510,3 +510,15 @@ def test_fitted_channel_shear_converges_for_poiseuille_in_translating_frame():
     fine = reaction(.01, .3)
     assert coarse == pytest.approx(reaction(.02, 0.), abs=1e-10)
     assert 0.45 < (.8 - fine) / (.8 - coarse) < .55
+
+
+@pytest.mark.parametrize("dx", [.02, .0205, .01])
+def test_fitted_channel_starts_at_rest_on_both_walls(dx):
+    from verify_channel_wall_rest import measure
+
+    bottom, top = [row for row in measure(dx)["rows"] if row["fitted"]]
+    assert bottom["clearance_m"] == pytest.approx(top["clearance_m"], abs=1e-14)
+    assert bottom["clearance_m"] > .24 * dx
+    for side in (bottom, top):
+        assert side["pressure_Pa"] < .001
+        assert abs(side["acceleration_y_m_s2"]) < 3e-6

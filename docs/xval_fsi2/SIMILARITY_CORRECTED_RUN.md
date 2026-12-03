@@ -450,7 +450,7 @@ with `verify_fluid_wall_shear.py` and `probe_wall_kinematics.py CHECKPOINT
 ### Channel shear reconstructed from fluid samples
 
 With `--reconstruct-channel-shear --fluid-wall-friction 1`, the horizontal
-channel rows lie half a spacing outside each physical wall. Each ghost fits
+channel ghosts extend the initial fluid lattice beyond each physical wall. Each ghost fits
 a wall-normal tangential velocity slope to neighbouring wet-side samples
 using SPH kernel weights and the prescribed velocity at the wall. Sites
 with no wet support use the wall velocity. The fit regularizes normal
@@ -468,7 +468,7 @@ These tests evaluate the fluid operator on exact profiles. Reproduce with
 
 [Couette reactions](assets/fluid_wall_couette.json) · [Poiseuille reactions](assets/fluid_wall_poiseuille.json)
 
-A 200-step switch from the common 13.104 s checkpoint raises the maximum
+With the initial half-cell implementation (commit `96ad88c`), a 200-step switch from the common 13.104 s checkpoint raises the maximum
 fluid speed from 0.551 to 2.550 m/s and the stepwise absolute beam work
 difference from 0.001814 to 1.2031 J/m. Both runs use full wall friction.
 The stationary channel test isolates a geometry defect. At dx = 0.02 m
@@ -478,3 +478,14 @@ acceleration at rest. At the commensurate spacings 0.0205 and 0.01 m,
 the absolute vertical acceleration stays below 0.000003 m/s². The warm
 switch changes the quadrature of an existing deformed state.
 [Warm switch](assets/fitted_shear_shared_state_200.json) · [Stationary rows](assets/fitted_shear_channel_rest.json)
+
+The corrected layout centres the nearest integer number of fluid rows
+across the channel height, with ties rounded down. It preserves dx between
+adjacent particles, including the ghosts. The inlet emits particles on
+the same rows. On the 0.41 m channel with dx = 0.02 m, both outermost
+fluid rows are 0.015 m from their physical planes. The top pressure at rest
+falls to zero and the vertical acceleration magnitude is below 3e−14 m/s²
+at both walls. This is a stationary-fluid check away from the body. The
+fixed particle mass still assigns 20 rows a nominal transverse width of
+0.40 m on this grid. Reproduce with `verify_channel_wall_rest.py`.
+[Centred row geometry and stationary fluid measurements](assets/centred_shear_channel_rest.json)

@@ -12,12 +12,12 @@ from tensorsph.fsi2_turek_hron import build_channel_walls, build_fluid_particles
 def measure(dx):
     case = build_case(dx, .2, 5., 10.)
     case.fluid_wall_friction = 1.
-    pos, mass = build_fluid_particles(case, torch.device("cpu"))
-    # The sampled slab is clear of the obstacle and open ends by several supports.
-    slab = (pos[:, 0] > .9) & (pos[:, 0] < 1.1)
     rows = []
     for fitted in (False, True):
         case.reconstruct_channel_shear = fitted
+        pos, mass = build_fluid_particles(case, torch.device("cpu"))
+        # The sampled slab is clear of the obstacle and open ends by several supports.
+        slab = (pos[:, 0] > .9) & (pos[:, 0] < 1.1)
         walls = build_channel_walls(case, pos.device)
         planes = channel_shear_planes(case, walls, len(walls)) if fitted else None
         rho, pressure, acc = di.rhs(pos, torch.zeros_like(pos), mass, case.fluid_config(),
