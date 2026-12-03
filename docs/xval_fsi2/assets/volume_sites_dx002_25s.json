@@ -1,0 +1,285 @@
+{
+  "anchor": "XVAL-SPH-FSI2-BENCHMARK-AND-FORCE-FROM-FLUID",
+  "tag": "lattice-both-dx002-25s",
+  "decision": "Beam-tip amplitude of the similarity-corrected FSI2 case vs Turek-Hron FSI2 within the owner 15 % standard",
+  "reference": {
+    "tip_x_amplitude": 0.01244,
+    "tip_y_amplitude": 0.0806
+  },
+  "benchmark_groups": {
+    "Re": 100.0,
+    "Ae": 1400.0,
+    "rho_s_over_rho_f": 10.0,
+    "poisson_s": 0.4,
+    "slenderness": 17.5
+  },
+  "similarity": {
+    "groups": [
+      {
+        "name": "Re",
+        "value": 100.0,
+        "target": 100.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "Ae",
+        "value": 1400.0,
+        "target": 1400.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "rho_s_over_rho_f",
+        "value": 10.0,
+        "target": 10.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "poisson_s",
+        "value": 0.4,
+        "target": 0.4,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "slenderness",
+        "value": 17.5,
+        "target": 17.5,
+        "rel_error": 0.0,
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "failed": [],
+    "tol": 0.02,
+    "mach": 0.04,
+    "informational": [],
+    "inlet_ramp": {
+      "duration_s": 10.0,
+      "reference_s": 10.0
+    }
+  },
+  "case": {
+    "dx": 0.02,
+    "dt": 0.0010400000000000001,
+    "c0": 5.0,
+    "u_mean": 0.2,
+    "u_max_inlet": 0.30000000000000004,
+    "viscosity": 0.2,
+    "Re": 100.0,
+    "Ae": 1400.0,
+    "beam_E": 56000.00000000001,
+    "beam_rho": 10000.0,
+    "beam_length": 0.35,
+    "beam_thickness": 0.02,
+    "rho_s_over_rho_f": 10.0,
+    "n_beam_nodes": 18,
+    "n_fluid": 722,
+    "ramp_time": 10.0,
+    "beam_f1_hz": 0.062411740878813765,
+    "beam_period_s": 16.022626286642474
+  },
+  "run": {
+    "solver": "aitken",
+    "max_iter": 6,
+    "tol": 0.001,
+    "lattice_beam_support": true,
+    "lattice_cylinder_support": true,
+    "reflected_outlet": false,
+    "iterate_wall_velocity": false,
+    "requested_steps": 24038,
+    "completed_steps": 24038,
+    "t_end_requested": 25.0,
+    "t_end_actual": 24.999519999994344,
+    "aborted": false,
+    "finite": true,
+    "wall_clock_s": 4059.62,
+    "restored_steps": 100,
+    "s_per_step": 0.1696,
+    "mean_coupling_iterations": 2.1309177136201014,
+    "max_coupling_iterations": 6.0
+  },
+  "window": {
+    "n_samples": 9615,
+    "t_start": 15.0,
+    "t_end": 24.999519999994344,
+    "tip_x_amplitude": 0.3750172795998612,
+    "tip_y_amplitude": 0.23915272837962864,
+    "tip_x_mean": -0.32486764680026164,
+    "tip_y_mean": -0.10633413635751478,
+    "tip_x_min": -0.7238955325159604,
+    "tip_x_max": 0.026139026683762,
+    "tip_y_min": -0.3666959824666426,
+    "tip_y_max": 0.1116094742926147
+  },
+  "gate": {
+    "beam_wall_history": {
+      "samples": 24038,
+      "total_samples": 24038,
+      "first_observed_exit": {
+        "time_s": 14.576639999997271,
+        "wall": "bottom",
+        "clearance_m": -7.199150121011896e-05
+      }
+    },
+    "first_tip_wall_exit": {
+      "time_s": 14.72327999999723,
+      "tip_height_m": -0.0005218263721127603,
+      "wall": "bottom"
+    },
+    "status": "withheld",
+    "reasons": [
+      "max_speed outside finite physical range",
+      "tip_x outside finite physical range",
+      "tip_y outside finite physical range",
+      "beam surface left the channel during integration",
+      "beam-tip centreline left the channel during integration"
+    ],
+    "periodicity": {
+      "period_s": 2.140319999999399,
+      "window_s": 9.998559999997193,
+      "periods_in_window": 4.671525753158406,
+      "amplitude_ratio_second_over_first_half": 0.8110302471490164,
+      "amplitude_stationary": true,
+      "period_band_s": [
+        1.6666666666666665,
+        3.8461538461538454
+      ],
+      "period_in_band": true
+    },
+    "rows": [],
+    "passed_15": false,
+    "passed_3": false,
+    "worst_rel_error": null
+  },
+  "tip_frequency_window": {
+    "tip_x": {
+      "reference_hz": 0.76,
+      "complete_cycles": 16,
+      "measured_hz": 2.0117922447423084,
+      "relative_error": null,
+      "status": "withheld",
+      "crossing_level_m": -0.3488782529160992,
+      "first_upcrossing_s": 15.799203795852167,
+      "last_upcrossing_s": 23.752311300772213,
+      "autocorrelation_frequency_hz": 0.16913605304111373
+    },
+    "tip_y": {
+      "reference_hz": 0.4,
+      "complete_cycles": 5,
+      "measured_hz": 0.6295426216691694,
+      "relative_error": null,
+      "status": "withheld",
+      "crossing_level_m": -0.12754325408701395,
+      "first_upcrossing_s": 16.58189460040008,
+      "last_upcrossing_s": 24.5241686067938,
+      "autocorrelation_frequency_hz": 0.46721985497508817
+    }
+  },
+  "forces": {
+    "n_samples": 9615,
+    "drag_mean": 2.597996124420073,
+    "drag_amplitude": 1236.6888169318609,
+    "lift_mean": -6.820495907691144,
+    "lift_amplitude": 1127.6883486160136
+  },
+  "whole_body_forces": {
+    "n_samples": 9615,
+    "drag_mean": 35.0046993760783,
+    "drag_amplitude": 17596.356994845468,
+    "lift_mean": 71.33637810074279,
+    "lift_amplitude": 10735.711516659016,
+    "cd_mean": 17.502349688039143,
+    "cd_amplitude": 8798.178497422732,
+    "cl_mean": 35.66818905037138,
+    "cl_amplitude": 5367.855758329508,
+    "scale_0.5_rho_U2_D": 2.0000000000000004
+  },
+  "coupling_window": {
+    "n_samples": 9615,
+    "start_s": 15.000959999997152,
+    "end_s": 24.999519999994344,
+    "iteration_counts": {
+      "2": 8438,
+      "3": 1155,
+      "4": 8,
+      "5": 3,
+      "6": 11
+    },
+    "unconverged_steps": 11,
+    "max_relative_residual": 0.3392079112238883,
+    "max_interface_residual_norm_m": 0.0014840387509745174,
+    "aitken_omega_range": [
+      -0.6897444131877865,
+      1.0
+    ]
+  },
+  "particle_balance": {
+    "n_steps": 9614,
+    "start_s": 15.000959999997152,
+    "end_s": 24.999519999994344,
+    "initial_particles": 2054,
+    "final_particles": 722,
+    "minimum_particles": 548,
+    "maximum_particles": 2057,
+    "count_change": -1332,
+    "injected": 2050,
+    "removed": 3382,
+    "maximum_step_count_defect": 0
+  },
+  "interface_work": {
+    "n_steps": 9614,
+    "start_s": 15.000959999997152,
+    "end_s": 24.999519999994344,
+    "face_virtual_work_J_m": 96.29437816630328,
+    "wall_traction_work_J_m": 66.16924582967218,
+    "raw_nodal_work_J_m": 96.29437816630328,
+    "applied_nodal_work_J_m": 96.29437816630328,
+    "max_transfer_error_J_m": 8.881784197001252e-16,
+    "wall_motion_difference_J_m": 30.125132336631086,
+    "load_relaxation_difference_J_m": 0.0,
+    "absolute_step_work_difference_J_m": 36.087524640279355
+  },
+  "tip_y_dominant_frequency_hz": 0.30001200048010346,
+  "tip_y_dominant_strouhal": 0.15000600024005173,
+  "dry_bending_frequencies_hz": [
+    0.05886609892712091,
+    0.3668092509986551
+  ],
+  "beam_mode_window": {
+    "n_samples": 9615,
+    "start_s": 15.000959999997152,
+    "end_s": 24.999519999994344,
+    "tip_variance_m2": 0.013378626009874089,
+    "mode_1": {
+      "mean_m": -0.1421981184876081,
+      "half_range_m": 0.2419996315665949,
+      "rms_fluctuation_m": 0.12718678297598182,
+      "tip_variance_fraction": 1.0479718626415349
+    },
+    "mode_2": {
+      "mean_m": 0.03797550829718531,
+      "half_range_m": 0.09682836520976949,
+      "rms_fluctuation_m": 0.043505029664270535,
+      "tip_variance_fraction": -0.01629279142809634
+    },
+    "remaining": {
+      "mean_m": -0.0021115261670919708,
+      "half_range_m": 0.07145703880692397,
+      "rms_fluctuation_m": 0.026291221205599017,
+      "tip_variance_fraction": -0.03167907121343844
+    },
+    "external_work": {
+      "n_steps": 9614,
+      "mode_1_J_m": -8.847722008071864,
+      "mode_2_J_m": 8.006041139501171,
+      "other_transverse_J_m": 20.007255189934906,
+      "transverse_J_m": 19.165574321364208,
+      "axial_J_m": 77.12880384493906,
+      "applied_J_m": 96.29437816630328,
+      "max_step_closure_J_m": 4.440892098500626e-16
+    }
+  }
+}

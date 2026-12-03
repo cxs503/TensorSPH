@@ -563,3 +563,20 @@ This short segment tests transfer consistency. The 25 s benchmark also
 requires an admissible beam trajectory and a stationary measurement window.
 Reproduce with `--vary iterate_wall_velocity --use-beam-pair-load`.
 [Matched velocity trial](assets/pair_load_volume_iterate_200.json)
+
+### Full 25 s window with cylinder and beam volume sites
+
+With both body volume quadratures enabled and the original surface load
+on the rod, all 24038 steps complete. The beam surface first passes the
+bottom wall at 14.57664 s, followed by the tip centreline at 14.72328 s.
+The 15–25 s interval meets the period and amplitude-stationarity tests,
+but the body has already left the physical channel. The reference
+drag/lift and tip-error verdict is withheld. Particle count decreases
+from 2054 to 722 in this interval, exactly accounted for by 2050
+injections and 3382 removals. Eleven of the 9615 recorded samples reach
+the iteration cap without convergence.
+
+Reproduce with `run_similarity_corrected.py --dx .02 --t-end 25
+--t-measure-start 15 --solver aitken --max-iter 6 --beam-modes
+--lattice-cylinder-support --lattice-beam-support` in `benchmarks/xval_fsi2`.
+[Gate and window measurements](assets/volume_sites_dx002_25s.json) · [Complete sampled trajectory](assets/volume_sites_dx002_25s.npz)
