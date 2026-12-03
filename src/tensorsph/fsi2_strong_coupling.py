@@ -310,7 +310,7 @@ def _fluid_load(state: FSI2State, case: FSI2Case, dt: float,
 
     all_pos = torch.cat((fluid_pos, wall), dim=0)
     pairs = cell_linked_pairs(all_pos, 2.0 * case.h())
-    rho, pressure, acc = _fluid_rhs(case, fluid_pos, fluid_vel, fluid_mass, cfg, pairs, wall, dt, wall_vel, state)
+    rho, pressure, acc = _fluid_rhs(case, fluid_pos, fluid_vel, fluid_mass, cfg, pairs, wall, dt, wall_vel, state, nodes, v_nodes)
 
     p_wall, w_sum = boundary_pressure_from_fluid(
         fluid_pos, pressure, wall, wall_start, pairs, case.h(),

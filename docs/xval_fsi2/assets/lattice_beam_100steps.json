@@ -1,0 +1,31 @@
+{
+  "dx_m": 0.02,
+  "end_s": 0.10399999999999994,
+  "steps": 100,
+  "runs": [
+    {
+      "wall_support": "surface",
+      "peak_speed_m_s": 0.5921248647508701,
+      "final_max_speed_m_s": 0.3576227297077933,
+      "peak_abs_tip_y_m": 5.133347804525679e-06,
+      "unconverged_steps": 0,
+      "final_particles": 2559
+    },
+    {
+      "wall_support": "beam",
+      "peak_speed_m_s": 7.795045192485798e-05,
+      "final_max_speed_m_s": 7.795045192485798e-05,
+      "peak_abs_tip_y_m": 6.13398221105399e-15,
+      "unconverged_steps": 0,
+      "final_particles": 2559
+    },
+    {
+      "wall_support": "both",
+      "peak_speed_m_s": 7.752270461043033e-05,
+      "final_max_speed_m_s": 7.752270461043033e-05,
+      "peak_abs_tip_y_m": 4.0245584642661925e-14,
+      "unconverged_steps": 0,
+      "final_particles": 2559
+    }
+  ]
+}

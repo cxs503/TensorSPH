@@ -152,6 +152,8 @@ def test_resumed_driver_matches_continuous_history_at_absolute_end(tmp_path, mon
                 np.testing.assert_array_equal(split[key][13:], direct[key][13:])
             else:
                 np.testing.assert_array_equal(split[key], direct[key])
+    with pytest.raises(SystemExit, match="lattice_beam_support"):
+        run("split", 25, "--ckpt", str(checkpoint), "--resume", "--lattice-beam-support")
     with pytest.raises(SystemExit, match="lattice_cylinder_support"):
         run("split", 25, "--ckpt", str(checkpoint), "--resume", "--lattice-cylinder-support")
     with pytest.raises(SystemExit, match="reflected_outlet"):
@@ -407,3 +409,39 @@ def test_fixed_cylinder_volume_support_in_weak_step(reflected):
     assert step["max_speed"] < 1e-9
     assert len(state.fluid_pos) == count
     torch.testing.assert_close(stations, state.cylinder_particles)
+
+
+def test_beam_volume_sites_follow_rigid_motion_and_bending_velocity():
+    from tensorsph.fsi2_turek_hron import beam_volume_kinematics
+
+    case = drv.build_case(.02, .2, 5., 10.)
+    case.lattice_beam_support = True
+    state = initial_state(case)
+    sites, nodes = state.beam_volume_sites, state.beam_nodes
+    def rotate90(points):
+        return torch.stack((-points[:, 1], points[:, 0]), dim=1)
+    moved = rotate90(nodes) + nodes.new_tensor([.5, .1])
+    drift = nodes.new_tensor([.3, -.2])
+    pos, vel = beam_volume_kinematics(sites, moved, drift+2.*rotate90(moved), case)
+    torch.testing.assert_close(pos, rotate90(sites)+nodes.new_tensor([.5, .1]))
+    torch.testing.assert_close(vel, drift+2.*rotate90(pos))
+    bent = nodes.clone()
+    bent[:, 1] += .04*torch.sin(9.*nodes[:, 0])
+    velocity = torch.stack((nodes[:, 0]**2, torch.cos(6.*nodes[:, 0])), dim=1)
+    _, actual = beam_volume_kinematics(sites, bent, velocity, case)
+    h = 1e-6
+    plus, _ = beam_volume_kinematics(sites, bent+h*velocity, velocity, case)
+    minus, _ = beam_volume_kinematics(sites, bent-h*velocity, velocity, case)
+    torch.testing.assert_close(actual, (plus-minus)/(2*h), rtol=1e-8, atol=1e-10)
+
+
+@pytest.mark.parametrize("dx", [.02, .01])
+def test_two_body_volume_support_preserves_quiescent_weak_and_strong_steps(dx):
+    from tensorsph.fsi2_turek_hron import step_fsi2
+
+    case = drv.build_case(dx, .2, 5., 10.)
+    case.lattice_cylinder_support = case.lattice_beam_support = True
+    state = initial_state(case)
+    assert step_fsi2(state, case, case.dt())["max_speed"] < 1e-9
+    _, output = run_fsi2_strong(case, 1, interface_solver="aitken", max_iter=6)
+    assert output["history"]["max_speed"][0] < 1e-9

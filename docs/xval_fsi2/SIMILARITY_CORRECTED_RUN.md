@@ -348,3 +348,33 @@ is dominated by the beam, and changing the cylinder support leaves the
 132.436 m/s² peak in place. The cylinder treatment is optional pending
 the full-window velocity, body-load and structural comparison.
 [Matched startup runs](assets/lattice_cylinder_100steps.json)
+
+### Moving beam quadrature
+
+With `--lattice-beam-support` the fluid force sum places one wall site at
+each reference lattice location excluded by the beam buffer outside the
+cylinder buffer. The centre of each section follows the two segment nodes
+by linear interpolation. Its material offset rotates with the current
+segment normal, and the site's velocity includes the time derivative of
+that normal. Each site carries one reference lattice mass. Tests check
+rigid motion, the velocity of a bending segment by central differences,
+and quiescent weak and strong coupling at dx = 0.02 and 0.01 m. The
+structural load still comes from the physical beam faces; the two
+quadratures need separate dynamic work validation.
+
+At dx = 0.02 m, the peak particle speed over the first 100 steps (0.104 s)
+is 0.592125 m/s with surface particles, 0.00007795 m/s with moving beam
+volume sites, and 0.00007752 m/s with both bodies using volume sites.
+All branches retain 2559 particles and converge every coupling step.
+Reproduce with the similarity driver using the published inlet ramp,
+`--dx .02 --solver aitken --max-iter 6 --t-end .104 --t-measure-start .052`
+and the desired volume options. [Matched initial trajectories](assets/lattice_beam_100steps.json)
+
+The separate outlet comparison from 13.104 to 15.704 s covers 2500 steps.
+Both branches inject 533 particles. The standard outlet removes 802, the
+reflected outlet removes 295. Peak speeds are 3.819 and 2.387 m/s.
+The standard tip crosses the upper wall at 15.3556 s. The reflected
+branch shows no tip crossing in this interval. It ends with 238 more
+particles than it started with. A full measurement window is needed to
+establish the effect on body loads and tip motion.
+[Matched 2500-step outlet comparison](assets/outlet_shared_state_2500.json)

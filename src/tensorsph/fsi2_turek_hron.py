@@ -183,6 +183,8 @@ class FSI2Case:
     reflected_outlet: bool = False  # zero-gradient fluid extension at the open exit
     lattice_cylinder_support: bool = False  # fixed volume quadrature for the fluid RHS
 
+    lattice_beam_support: bool = False  # moving material sites for fluid quadrature
+
     # -- derived --------------------------------------------------------- #
 
     def h(self) -> float:
@@ -468,12 +470,8 @@ def _inside_cylinder_buffer(pos, case):
     return dist_sq <= (case.cylinder_d/2 + .5*case.dx)**2
 
 
-def build_fluid_particles(case: FSI2Case, device) -> Tuple[torch.Tensor, torch.Tensor]:
-    """Fluid particles in the channel, excluding cylinder and beam regions."""
+def _inside_beam_buffer(pos, case):
     dx = case.dx
-    pos = _channel_lattice(case, device)
-    outside_cylinder = ~_inside_cylinder_buffer(pos, case)
-
     # Remove particles in the beam region.  The clearance is the half thickness
     # plus half a particle spacing: the beam's boundary particles sit exactly on
     # the physical surface (+-t/2) and a fluid row that landed on that surface
@@ -485,9 +483,17 @@ def build_fluid_particles(case: FSI2Case, device) -> Tuple[torch.Tensor, torch.T
     beam_x0 = case.cylinder_x + case.cylinder_d / 2
     beam_x1 = beam_x0 + case.beam_length
     clearance = 0.5 * case.beam_thickness + 0.5 * dx + 1.0e-9
-    inside_beam = ((pos[:, 0] >= beam_x0 - 0.5 * dx) & (pos[:, 0] <= beam_x1 + 0.5 * dx)
+    return ((pos[:, 0] >= beam_x0 - 0.5 * dx) & (pos[:, 0] <= beam_x1 + 0.5 * dx)
                    & ((pos[:, 1] - case.cylinder_y).abs() <= clearance))
-    outside_beam = ~inside_beam
+
+
+def build_fluid_particles(case: FSI2Case, device) -> Tuple[torch.Tensor, torch.Tensor]:
+    """Fluid particles in the channel, excluding cylinder and beam regions."""
+    dx = case.dx
+    pos = _channel_lattice(case, device)
+    outside_cylinder = ~_inside_cylinder_buffer(pos, case)
+
+    outside_beam = ~_inside_beam_buffer(pos, case)
 
     keep = outside_cylinder & outside_beam
     pos = pos[keep]
@@ -1178,6 +1184,7 @@ class FSI2State:
     # Aitken carries its last accepted relaxation factor between physical steps.
     aitken_omega: Optional[float] = None
     cylinder_volume_sites: Optional[torch.Tensor] = None
+    beam_volume_sites: Optional[torch.Tensor] = None
 
 
 def initial_state(case: FSI2Case) -> FSI2State:
@@ -1217,13 +1224,18 @@ def initial_state(case: FSI2Case) -> FSI2State:
     }
 
     cylinder_sites = None
-    if case.lattice_cylinder_support:
+    beam_sites = None
+    if case.lattice_cylinder_support or case.lattice_beam_support:
         lattice = _channel_lattice(case, device)
-        cylinder_sites = lattice[_inside_cylinder_buffer(lattice, case)]
+        cylinder_mask = _inside_cylinder_buffer(lattice, case)
+        if case.lattice_cylinder_support:
+            cylinder_sites = lattice[cylinder_mask]
+        if case.lattice_beam_support:
+            beam_sites = lattice[_inside_beam_buffer(lattice, case) & ~cylinder_mask]
     return FSI2State(
         pos, vel, mass, wall_static, m_wall, cyl, m_cyl,
         beam_interp, nodes, torch.zeros_like(nodes), time=0.0, history=history,
-        cylinder_volume_sites=cylinder_sites, cylinder_normals=cyl_normals,
+        cylinder_volume_sites=cylinder_sites, beam_volume_sites=beam_sites, cylinder_normals=cyl_normals,
         cylinder_tributary=torch.full((cyl.shape[0],), cyl_trib,
                                       dtype=cyl.dtype, device=device))
 
@@ -1326,18 +1338,51 @@ def _apply_open_boundaries(state: "FSI2State", case: FSI2Case,
     return {"injected": injected, "removed": removed}
 
 
-def _fluid_rhs(case, pos, vel, mass, cfg, pairs, wall, dt, wall_vel, state=None):
-    """Evaluate the physical particles, optionally completing outlet support with fluid images."""
-    if case.lattice_cylinder_support:
-        if state is None or state.cylinder_volume_sites is None:
-            raise ValueError("cylinder support requires a state initialized with lattice sites")
+def beam_volume_kinematics(rest_sites, nodes, velocities, case):
+    """Map material sites and velocities using the current piecewise-linear rod."""
+    origin = case.cylinder_x + case.cylinder_d/2
+    coordinate = (rest_sites[:, 0] - origin) * ((len(nodes)-1)/case.beam_length)
+    segment = coordinate.floor().long().clamp(0, len(nodes)-2)
+    fraction = (coordinate - segment)[:, None]  # include sites beyond the end caps
+    delta = nodes[segment+1] - nodes[segment]
+    length = torch.linalg.vector_norm(delta, dim=1, keepdim=True)
+    if bool((length <= 1e-12).any()):
+        raise ValueError("degenerate segment in moving beam volume quadrature")
+    tangent = delta / length
+    delta_v = velocities[segment+1] - velocities[segment]
+    tangent_rate = (delta_v - tangent * (tangent*delta_v).sum(dim=1, keepdim=True)) / length
+    offset = rest_sites[:, 1:2] - case.cylinder_y
+    normal = torch.stack((-tangent[:, 1], tangent[:, 0]), dim=1)
+    normal_rate = torch.stack((-tangent_rate[:, 1], tangent_rate[:, 0]), dim=1)
+    return (nodes[segment] + fraction*delta + offset*normal,
+            velocities[segment] + fraction*delta_v + offset*normal_rate)
+
+
+def _fluid_rhs(case, pos, vel, mass, cfg, pairs, wall, dt, wall_vel, state=None,
+               beam_nodes=None, beam_velocities=None):
+    """Evaluate fluid acceleration with the selected body and outlet quadrature."""
+    if case.lattice_cylinder_support or case.lattice_beam_support:
+        if state is None:
+            raise ValueError("body volume quadrature requires an initialized state")
         start = len(state.wall_static)
         end = start + len(state.cylinder_particles)
-        sites = state.cylinder_volume_sites
-        wall = torch.cat((wall[:start], sites, wall[end:]))
-        if wall_vel is not None:
-            wall_vel = torch.cat((wall_vel[:start], torch.zeros_like(sites), wall_vel[end:]))
-        pairs = None  # The physical surface pairs still serve the body load observations.
+        cylinder, beam = wall[start:end], wall[end:]
+        if wall_vel is None:
+            wall_vel = torch.zeros_like(wall)
+        cylinder_vel, beam_vel = wall_vel[start:end], wall_vel[end:]
+        if case.lattice_cylinder_support:
+            if state.cylinder_volume_sites is None:
+                raise ValueError("state does not contain cylinder volume sites")
+            cylinder = state.cylinder_volume_sites
+            cylinder_vel = torch.zeros_like(cylinder)
+        if case.lattice_beam_support:
+            if state.beam_volume_sites is None or beam_nodes is None or beam_velocities is None:
+                raise ValueError("moving volume support requires beam sites and nodal kinematics")
+            beam, beam_vel = beam_volume_kinematics(state.beam_volume_sites, beam_nodes,
+                                                    beam_velocities, case)
+        wall = torch.cat((wall[:start], cylinder, beam))
+        wall_vel = torch.cat((wall_vel[:start], cylinder_vel, beam_vel))
+        pairs = None  # Physical surface pairs still serve the body load observations.
     if not case.reflected_outlet:
         return di.rhs(pos, vel, mass, cfg, pairs=pairs, wall=wall, dt=dt, wall_vel=wall_vel)
     length = case.channel_length
@@ -1385,7 +1430,7 @@ def step_fsi2(state: FSI2State, case: FSI2Case, dt: float) -> Dict[str, float]:
     all_pos = torch.cat((state.fluid_pos, wall), dim=0)
     pairs = cell_linked_pairs(all_pos, 2.0 * case.h())
     rho, pressure, acc = _fluid_rhs(case, state.fluid_pos, state.fluid_vel, state.fluid_mass,
-                                      cfg, pairs, wall, dt, wall_vel, state)
+                                      cfg, pairs, wall, dt, wall_vel, state, state.beam_nodes, state.beam_vel)
 
     # Force on the beam from the fluid: each face carries its own normal
     p_wall, w_sum = boundary_pressure_from_fluid(
