@@ -385,6 +385,8 @@ def load_checkpoint(path: Path, state):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--beam-pressure-amplification-limit", type=float,
+                    help="upper bound on affine wall-pressure sensitivity to neighbour perturbations")
     ap.add_argument("--affine-beam-pressure", action="store_true",
                     help="fit an affine pressure field to the selected beam-side neighbours")
     ap.add_argument("--fluid-side-beam-pressure", action="store_true",
@@ -435,6 +437,10 @@ def main() -> int:
     if args.ckpt_every < 1:
         ap.error("--ckpt-every must be positive")
     case = build_case(args.dx, args.u_mean, args.c0, args.ratio, args.ae, args.ramp_time)
+    limit = args.beam_pressure_amplification_limit
+    if limit is not None and (not args.affine_beam_pressure or not math.isfinite(limit) or limit < 1.):
+        ap.error("a finite limit >= 1 requires --affine-beam-pressure")
+    case.beam_pressure_amplification_limit = limit
     case.affine_beam_pressure = args.affine_beam_pressure
     case.fluid_side_beam_pressure = args.fluid_side_beam_pressure
     case.trapezoidal_beam_traction = args.trapezoidal_beam_traction
@@ -477,6 +483,7 @@ def main() -> int:
     ckpt = Path(args.ckpt) if args.ckpt else None
     meta = {"dx": args.dx, "c0": args.c0, "ratio": args.ratio, "ae": args.ae, "ramp_time": ramp,
             "half_cell_clamp": case.half_cell_clamp,
+            **({"beam_pressure_amplification_limit": limit} if limit is not None else {}),
             **({"affine_beam_pressure": True} if case.affine_beam_pressure else {}),
             **({"fluid_side_beam_pressure": True} if case.fluid_side_beam_pressure else {}),
             "trapezoidal_beam_traction": case.trapezoidal_beam_traction,
@@ -505,6 +512,8 @@ def main() -> int:
         prev.setdefault("use_beam_pair_load", False)
         prev.setdefault("rotating_beam_faces", False)
         prev.setdefault("half_cell_clamp", False)
+        if prev.get("beam_pressure_amplification_limit") != limit:
+            raise SystemExit("checkpoint/case mismatch on beam_pressure_amplification_limit")
         if prev.get("affine_beam_pressure", False) != case.affine_beam_pressure:
             raise SystemExit("checkpoint/case mismatch on affine_beam_pressure")
         if prev.get("fluid_side_beam_pressure", False) != case.fluid_side_beam_pressure:
@@ -588,6 +597,7 @@ def main() -> int:
             "beam_length": case.beam_length, "beam_thickness": case.beam_thickness,
             "rho_s_over_rho_f": args.ratio,
             "half_cell_clamp": case.half_cell_clamp,
+            **({"beam_pressure_amplification_limit": limit} if limit is not None else {}),
             **({"affine_beam_pressure": True} if case.affine_beam_pressure else {}),
             **({"fluid_side_beam_pressure": True} if case.fluid_side_beam_pressure else {}),
             "trapezoidal_beam_traction": case.trapezoidal_beam_traction,
