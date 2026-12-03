@@ -1,0 +1,19 @@
+{
+  "dx": 0.01,
+  "c0": 5.0,
+  "ratio": 10.0,
+  "ae": 1400.0,
+  "ramp_time": 10.0,
+  "rotating_beam_faces": false,
+  "use_beam_pair_load": false,
+  "reconstruct_channel_shear": false,
+  "fluid_wall_friction": 0.0,
+  "lattice_beam_support": false,
+  "lattice_cylinder_support": false,
+  "reflected_outlet": true,
+  "iterate_wall_velocity": false,
+  "solver": "aitken",
+  "u_mean": 0.2,
+  "max_iter": 6,
+  "tol": 0.001
+}
