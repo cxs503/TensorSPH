@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 
-def measure(baseline, changed, scale):
+def measure(baseline, changed, scale, *, end=35.4):
     if not np.isfinite(scale) or scale <= 0:
         raise ValueError("force scale must be finite and positive")
     native_time, replay_time = baseline["t"], changed["t"]
@@ -15,14 +15,15 @@ def measure(baseline, changed, scale):
     # The 35 s checkpoint already contains the first accepted sample at or
     # after 35 s. Support either the full replay or its newly computed tail.
     first = int(np.searchsorted(native_time,35.)) + 1
-    stop = int(np.searchsorted(native_time,35.4,side="right"))
+    stop = int(np.searchsorted(native_time,end,side="right"))
     t = native_time[first:stop]
     if not len(t):
         raise ValueError("empty baseline window")
     offset = int(np.searchsorted(replay_time, t[0]))
-    if not np.array_equal(replay_time[offset:],t):
-        raise ValueError("expected all newly accepted samples through 35.4 s")
-    old, new = slice(first,stop), slice(offset,None)
+    end_index = int(np.searchsorted(replay_time,end,side="right"))
+    if not np.array_equal(replay_time[offset:end_index],t):
+        raise ValueError("expected all newly accepted samples through the requested endpoint")
+    old, new = slice(first,stop), slice(offset,end_index)
     for key in ("tip_x","tip_y","drag","lift","drag_viscous","lift_viscous","n_fluid"):
         if not np.array_equal(baseline[key][old],changed[key][new]):
             raise ValueError(f"non-cylinder history changed in {key}")
