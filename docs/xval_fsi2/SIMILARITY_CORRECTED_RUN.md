@@ -386,3 +386,23 @@ and both peak particle speeds are 0.550845 m/s. Applied nodal work changes
 from −0.92485 to −0.97238 mJ/m. This short replay measures sensitivity of
 the structural work; it does not measure the reaction work of the fluid
 volume sites. [Common-state motion, work and particle balance](assets/beam_volume_shared_state_200.json)
+
+### Full 25 s control with velocity from the coupling iterate
+
+Starting from rest at dx = 0.02 m, the published inlet ramp, Aitken cap
+six and `--iterate-wall-velocity` give a first **lower** tip-centreline
+exit at 13.40768 s. The standard wall velocity first crossed the upper
+wall at 15.35560 s. The iterate-based control therefore fails the physical
+gate 1.94792 s earlier. During 15–25 s it injects 2050 and removes 3116
+particles, ending with 769. Peak particle speed is 7.168 m/s and 11 steps
+fail the coupling tolerance. Neither the amplitude nor the frequency is
+admitted against the published reference. The complete time series and
+both quarter-second load windows around the first exit are archived.
+
+~~~sh
+p=docs/xval_fsi2/assets/iterate_wall_dx002_25s
+PYTHONPATH=src python benchmarks/xval_fsi2/audit_canonical_window.py "$p.json" "$p.npz"
+~~~
+
+[Full-interval verdict, loads and particle balance](assets/iterate_wall_dx002_25s.json) ·
+[Complete accepted-step histories](assets/iterate_wall_dx002_25s.npz)
