@@ -682,3 +682,37 @@ python benchmarks/xval_fsi2/audit_particle_flux.py reflected.pt --through 24.999
 [Window and reference verdict](assets/reflected-outlet-dx002-25s.json) ·
 [All accepted samples](assets/reflected-outlet-dx002-25s.npz) ·
 [Independent inlet audit](assets/reflected-outlet-inlet-clock.json)
+
+### Effect of face rotation and trial wall velocity over the 25 s run
+
+Starting from rest, return the actual fluid pair reaction to the rod.
+Use the original open outlet and zero wall viscosity in each run.
+The work column sums the absolute difference between applied nodal work
+and pair work over 9614 increments in 15–25 s. The amplitude ratio
+divides the transverse half-range in the second half of the window by
+the half-range in its first half.
+
+| Change to centreline interpolation and step-start wall velocity | Absolute work difference (mJ/m) | Autocorrelation period (s) | Amplitude ratio | Complete transverse upcrossing cycles |
+|---|---:|---:|---:|---:|
+| Original pair-driven run | 11.9412 | 7.02000 | 1.01947 | 1 |
+| Rotating face offsets | 2.7131 | 2.12368 | 1.44875 | 3 |
+| Trial wall velocity | 0.1944 | 7.02000 | 1.01947 | 1 |
+
+All three rods stay in the channel for 24038 steps. Every coupling sample
+in the measurement window converges. With rotating offsets the period
+moves inside the 1.667–3.846 s band but the amplitude still grows.
+With trial wall velocity, both tip components, total force components,
+maximum particle speed and particle count reproduce the original
+pair-driven histories exactly. The smaller work discrepancy alone does
+not improve the physical period. Reference scoring is withheld in both
+new runs.
+
+Use the pair-driven command above, retaining `--use-beam-pair-load
+--measure-beam-pair-work`, and add either `--rotating-beam-faces` or
+`--iterate-wall-velocity` in separate runs. The NPZ arrays contain the
+per-step pair and nodal work needed to reconstruct the last-window sums.
+
+[Rotating faces](assets/rotating-pair-surface-dx002-25s.json) ·
+[Rotating-face trajectory](assets/rotating-pair-surface-dx002-25s.npz) ·
+[Trial wall velocity](assets/paired-iterate-surface-dx002-25s.json) ·
+[Trial-velocity trajectory](assets/paired-iterate-surface-dx002-25s.npz)
