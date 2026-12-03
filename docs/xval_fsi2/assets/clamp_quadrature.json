@@ -1,0 +1,270 @@
+[
+  {
+    "segments": 8,
+    "half_cell_clamp": false,
+    "compliance_m_per_N": 0.45758056640626865,
+    "continuum_m_per_N": 0.3828124999999998,
+    "virtual_work_m_per_N": 0.4575805664062497,
+    "compliance_relative_error": 0.19531250000004952,
+    "modes": [
+      {
+        "mode": 1,
+        "reference_hz": 0.06241201172908536,
+        "solver_hz": 0.05516296732406262,
+        "relative_error": -0.11614822538470637
+      },
+      {
+        "mode": 2,
+        "reference_hz": 0.3911294010293221,
+        "solver_hz": 0.3374406723158483,
+        "relative_error": -0.137265898631458
+      },
+      {
+        "mode": 3,
+        "reference_hz": 1.0951736484560044,
+        "solver_hz": 0.9031230517547011,
+        "relative_error": -0.1753608635233871
+      }
+    ],
+    "highest_rad_s": 107.65882956644391,
+    "hessian_highest_rad_s": 107.65882956644391
+  },
+  {
+    "segments": 8,
+    "half_cell_clamp": true,
+    "compliance_m_per_N": 0.3858032226562531,
+    "continuum_m_per_N": 0.3828124999999998,
+    "virtual_work_m_per_N": 0.3858032226562498,
+    "compliance_relative_error": 0.00781250000000866,
+    "modes": [
+      {
+        "mode": 1,
+        "reference_hz": 0.06241201172908536,
+        "solver_hz": 0.06160113190688282,
+        "relative_error": -0.012992367971126462
+      },
+      {
+        "mode": 2,
+        "reference_hz": 0.3911294010293221,
+        "solver_hz": 0.3667877578274333,
+        "relative_error": -0.062234245591944015
+      },
+      {
+        "mode": 3,
+        "reference_hz": 1.0951736484560044,
+        "solver_hz": 0.9603249784028116,
+        "relative_error": -0.12312994404431199
+      }
+    ],
+    "highest_rad_s": 107.65882956644393,
+    "hessian_highest_rad_s": 107.65882956644393
+  },
+  {
+    "segments": 16,
+    "half_cell_clamp": false,
+    "compliance_m_per_N": 0.41944885253785036,
+    "continuum_m_per_N": 0.3828124999999998,
+    "virtual_work_m_per_N": 0.4194488525390623,
+    "compliance_relative_error": 0.09570312499683431,
+    "modes": [
+      {
+        "mode": 1,
+        "reference_hz": 0.06241201172908536,
+        "solver_hz": 0.058652620877155844,
+        "relative_error": -0.06023505328185974
+      },
+      {
+        "mode": 2,
+        "reference_hz": 0.3911294010293221,
+        "solver_hz": 0.36521873780292324,
+        "relative_error": -0.06624575692395052
+      },
+      {
+        "mode": 3,
+        "reference_hz": 1.0951736484560044,
+        "solver_hz": 1.0105336526113793,
+        "relative_error": -0.07728454383827821
+      }
+    ],
+    "highest_rad_s": 216.09887473031966,
+    "hessian_highest_rad_s": 216.09887473031966,
+    "free_decay": {
+      "period_s": 17.04953576721003,
+      "frequency_hz": 0.05865262337073234,
+      "f_eigen_hz": 0.058652620877150737,
+      "relative_to_eigen": 4.251441065861172e-08,
+      "period_spread_s": 1.1256624077304878e-08,
+      "n_crossings": 3,
+      "n_steps": 18429,
+      "dt": 0.0027765068223921537,
+      "amplitude_frac": 0.0001,
+      "half_range_m": 3.5000004247304206e-05,
+      "envelope_first_over_last": 1.0000000243876324,
+      "omega_max_rad_s": 216.09887473031966
+    }
+  },
+  {
+    "segments": 16,
+    "half_cell_clamp": true,
+    "compliance_m_per_N": 0.3835601806632788,
+    "continuum_m_per_N": 0.3828124999999998,
+    "virtual_work_m_per_N": 0.3835601806640623,
+    "compliance_relative_error": 0.0019531249979534149,
+    "modes": [
+      {
+        "mode": 1,
+        "reference_hz": 0.06241201172908536,
+        "solver_hz": 0.06220663030988999,
+        "relative_error": -0.003290735445075521
+      },
+      {
+        "mode": 2,
+        "reference_hz": 0.3911294010293221,
+        "solver_hz": 0.38469484199397264,
+        "relative_error": -0.01645122820840328
+      },
+      {
+        "mode": 3,
+        "reference_hz": 1.0951736484560044,
+        "solver_hz": 1.057861073193328,
+        "relative_error": -0.034070008272460095
+      }
+    ],
+    "highest_rad_s": 216.09887473031972,
+    "hessian_highest_rad_s": 216.09887473031972,
+    "free_decay": {
+      "period_s": 16.07545604079591,
+      "frequency_hz": 0.06220663335847044,
+      "f_eigen_hz": 0.06220663030989596,
+      "relative_to_eigen": 4.9007227387320995e-08,
+      "period_spread_s": 4.467623426762657e-08,
+      "n_crossings": 3,
+      "n_steps": 17377,
+      "dt": 0.0027765068223921533,
+      "amplitude_frac": 0.0001,
+      "half_range_m": 3.500000499430389e-05,
+      "envelope_first_over_last": 0.9999999114446595,
+      "omega_max_rad_s": 216.09887473031972
+    }
+  },
+  {
+    "segments": 32,
+    "half_cell_clamp": false,
+    "compliance_m_per_N": 0.4009437561053171,
+    "continuum_m_per_N": 0.3828124999999998,
+    "virtual_work_m_per_N": 0.4009437561035154,
+    "compliance_relative_error": 0.04736328125470646,
+    "modes": [
+      {
+        "mode": 1,
+        "reference_hz": 0.06241201172908536,
+        "solver_hz": 0.06049736101267705,
+        "relative_error": -0.030677599765880248
+      },
+      {
+        "mode": 2,
+        "reference_hz": 0.3911294010293221,
+        "solver_hz": 0.3785040139218374,
+        "relative_error": -0.03227930979941385
+      },
+      {
+        "mode": 3,
+        "reference_hz": 1.0951736484560044,
+        "solver_hz": 1.056585134202147,
+        "relative_error": -0.035235064602093136
+      }
+    ],
+    "highest_rad_s": 455.76643446549235,
+    "hessian_highest_rad_s": 455.76643446549235
+  },
+  {
+    "segments": 32,
+    "half_cell_clamp": true,
+    "compliance_m_per_N": 0.3829994201742926,
+    "continuum_m_per_N": 0.3828124999999998,
+    "virtual_work_m_per_N": 0.3829994201660154,
+    "compliance_relative_error": 0.0004882812716220375,
+    "modes": [
+      {
+        "mode": 1,
+        "reference_hz": 0.06241201172908536,
+        "solver_hz": 0.062360496486320825,
+        "relative_error": -0.0008254059008407921
+      },
+      {
+        "mode": 2,
+        "reference_hz": 0.3911294010293221,
+        "solver_hz": 0.38949697843851944,
+        "relative_error": -0.004173612585775088
+      },
+      {
+        "mode": 3,
+        "reference_hz": 1.0951736484560044,
+        "solver_hz": 1.0855794960455374,
+        "relative_error": -0.008760393773163733
+      }
+    ],
+    "highest_rad_s": 455.7798769788902,
+    "hessian_highest_rad_s": 455.7798769788902
+  },
+  {
+    "segments": 64,
+    "half_cell_clamp": false,
+    "compliance_m_per_N": 0.3918313979220756,
+    "continuum_m_per_N": 0.3828124999999998,
+    "virtual_work_m_per_N": 0.3918313980102537,
+    "compliance_relative_error": 0.023559570082157366,
+    "modes": [
+      {
+        "mode": 1,
+        "reference_hz": 0.06241201172908536,
+        "solver_hz": 0.061445801428268464,
+        "relative_error": -0.015481159380200227
+      },
+      {
+        "mode": 2,
+        "reference_hz": 0.3911294010293221,
+        "solver_hz": 0.38491261700134766,
+        "relative_error": -0.01589444314749522
+      },
+      {
+        "mode": 3,
+        "reference_hz": 1.0951736484560044,
+        "solver_hz": 1.0769301830563143,
+        "relative_error": -0.016658057309368313
+      }
+    ],
+    "highest_rad_s": 1826.2475054589759,
+    "hessian_highest_rad_s": 1826.2475054589759
+  },
+  {
+    "segments": 64,
+    "half_cell_clamp": true,
+    "compliance_m_per_N": 0.3828592299310214,
+    "continuum_m_per_N": 0.3828124999999998,
+    "virtual_work_m_per_N": 0.3828592300415037,
+    "compliance_relative_error": 0.0001220700238933059,
+    "modes": [
+      {
+        "mode": 1,
+        "reference_hz": 0.06241201172908536,
+        "solver_hz": 0.06239912226088105,
+        "relative_error": -0.00020652223581996143
+      },
+      {
+        "mode": 2,
+        "reference_hz": 0.3911294010293221,
+        "solver_hz": 0.39071977488170784,
+        "relative_error": -0.0010472906064751264
+      },
+      {
+        "mode": 3,
+        "reference_hz": 1.0951736484560044,
+        "solver_hz": 1.0927576897303342,
+        "relative_error": -0.0022060051655519164
+      }
+    ],
+    "highest_rad_s": 1826.2544280815791,
+    "hessian_highest_rad_s": 1826.2544280815791
+  }
+]

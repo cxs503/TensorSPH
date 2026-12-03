@@ -385,6 +385,7 @@ def load_checkpoint(path: Path, state):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--half-cell-clamp", action="store_true", help="integrate the wall-to-first-tangent rotation over half a segment")
     ap.add_argument("--beam-modes", action="store_true", help="record first and second dry bending-mode contributions to tip y")
     ap.add_argument("--dx", type=float, default=0.02)
     ap.add_argument("--t-end", type=float, default=25.0)
@@ -428,6 +429,7 @@ def main() -> int:
     if args.ckpt_every < 1:
         ap.error("--ckpt-every must be positive")
     case = build_case(args.dx, args.u_mean, args.c0, args.ratio, args.ae, args.ramp_time)
+    case.half_cell_clamp = args.half_cell_clamp
     case.reflected_outlet = args.reflected_outlet
     case.lattice_cylinder_support = args.lattice_cylinder_support
     case.lattice_beam_support = args.lattice_beam_support
@@ -465,6 +467,7 @@ def main() -> int:
                                   "coupling_residual", "coupling_converged")}
     ckpt = Path(args.ckpt) if args.ckpt else None
     meta = {"dx": args.dx, "c0": args.c0, "ratio": args.ratio, "ae": args.ae, "ramp_time": ramp,
+            "half_cell_clamp": case.half_cell_clamp,
             "rotating_beam_faces": args.rotating_beam_faces,
             "use_beam_pair_load": args.use_beam_pair_load,
             "reconstruct_channel_shear": args.reconstruct_channel_shear,
@@ -489,6 +492,7 @@ def main() -> int:
         prev.setdefault("fluid_wall_friction", 0.)
         prev.setdefault("use_beam_pair_load", False)
         prev.setdefault("rotating_beam_faces", False)
+        prev.setdefault("half_cell_clamp", False)
         bad = [k for k in meta if prev.get(k, meta[k]) != meta[k]]
         if bad:
             raise SystemExit(f"checkpoint/case mismatch on {bad}")
@@ -566,6 +570,7 @@ def main() -> int:
             "beam_E": case.beam_E, "beam_rho": case.beam_rho,
             "beam_length": case.beam_length, "beam_thickness": case.beam_thickness,
             "rho_s_over_rho_f": args.ratio,
+            "half_cell_clamp": case.half_cell_clamp,
             "rod_omega_max_rad_s": beam_max_frequency(case),
             "rod_substeps_per_fluid_step": case.rod_substeps_effective(),
             "n_beam_nodes": case.n_beam_nodes, "n_fluid": int(state.fluid_pos.shape[0]),

@@ -190,6 +190,8 @@ class FSI2Case:
     reconstruct_channel_shear: bool = False
     fluid_wall_friction: float = 0.0  # fluid-wall viscosity blend in the WCSPH RHS
 
+    half_cell_clamp: bool = False  # first segment midpoint lies half a segment from the support
+
     # -- derived --------------------------------------------------------- #
 
     def h(self) -> float:
@@ -292,7 +294,7 @@ class FSI2Case:
 
 @functools.lru_cache(maxsize=64)
 def _beam_max_frequency_cached(E: float, rho: float, t: float, length: float,
-                               n_nodes: int) -> float:
+                               n_nodes: int, half_cell_clamp: bool = False) -> float:
     """Highest eigenfrequency [rad/s] of the discrete clamped beam.
 
     Use the energy Hessian on the free degrees of freedom and the same
@@ -301,7 +303,7 @@ def _beam_max_frequency_cached(E: float, rho: float, t: float, length: float,
     from .fsi2_modal import _mass_normalized_stiffness
 
     probe = FSI2Case(beam_E=E, beam_rho=rho, beam_thickness=t,
-                     beam_length=length, n_beam_nodes=n_nodes)
+                     beam_length=length, n_beam_nodes=n_nodes, half_cell_clamp=half_cell_clamp)
     stiffness, _ = _mass_normalized_stiffness(probe)
     return math.sqrt(max(float(np.linalg.eigvalsh(stiffness)[-1]), 0.))
 
@@ -310,7 +312,7 @@ def beam_max_frequency(case: "FSI2Case") -> float:
     """Highest natural frequency of the case's discrete rod [rad/s]."""
     return _beam_max_frequency_cached(
         float(case.beam_E), float(case.beam_rho), float(case.beam_thickness),
-        float(case.beam_length), int(case.n_beam_nodes))
+        float(case.beam_length), int(case.n_beam_nodes), case.half_cell_clamp)
 
 
 # --------------------------------------------------------------------------- #
@@ -572,7 +574,8 @@ def beam_energy(nodes: torch.Tensor, case: FSI2Case) -> torch.Tensor:
     ref[0] = 1.0  # beam extends in +x from cylinder
     theta0 = torch.atan2(tangent[0, 0] * ref[1] - tangent[0, 1] * ref[0],
                          (tangent[0] * ref).sum().clamp(-1.0, 1.0))
-    return e_stretch + 0.5 * kb * (theta0.square() + theta.square().sum())
+    root_weight = 2.0 if case.half_cell_clamp else 1.0
+    return e_stretch + 0.5 * kb * (root_weight * theta0.square() + theta.square().sum())
 
 
 
