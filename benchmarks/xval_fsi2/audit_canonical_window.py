@@ -14,6 +14,13 @@ from tensorsph.fsi2_similarity import similarity_report
 
 
 def audit(info, history):
+    return audit_window(info, history, 30, 50)
+
+
+def audit_window(info, history, start_advective, end_advective):
+    """Audit a specified window in D/U on an uninterrupted startup-to-end record."""
+    if not 0 <= start_advective < end_advective:
+        raise ValueError("expected an increasing measurement window")
     conf, run = info["case"], info["run"]
     case = build_case(conf["dx"], conf["u_mean"], conf["c0"], conf["rho_s_over_rho_f"],
                       conf["Ae"], conf["ramp_time"])
@@ -32,11 +39,12 @@ def audit(info, history):
         raise ValueError("expected a complete contiguous startup-to-end trajectory")
     start = info["window"]["t_start"]
     advective_time = case.cylinder_d / conf["u_mean"]
-    end = 50 * advective_time
-    if (not math.isclose(start, 30 * advective_time) or
+    end = end_advective * advective_time
+    if (not math.isclose(start, start_advective * advective_time) or
             not math.isclose(run["t_end_requested"], end) or
             len(t) != round(end / conf["dt"]) or not t[0] <= start < t[-1]):
-        raise ValueError("expected the canonical measurement window at 30 to 50 D/U")
+        window_name = "canonical measurement window" if (start_advective, end_advective) == (30, 50) else "measurement window"
+        raise ValueError(f"expected the {window_name} at {start_advective} to {end_advective} D/U")
     for name in ("tip_x", "tip_y", "max_speed", "n_fluid"):
         values = np.asarray(history[name])
         if values.shape != t.shape or not np.isfinite(values).all():
