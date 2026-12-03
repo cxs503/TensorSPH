@@ -321,7 +321,7 @@ def _fluid_load(state: FSI2State, case: FSI2Case, dt: float,
     p_wall, w_sum = boundary_pressure_from_fluid(
         fluid_pos, pressure, wall, wall_start, pairs, case.h(),
         normals=beam_normals if case.wall_impedance or case.fluid_side_beam_pressure else None,
-        fluid_side_only=case.fluid_side_beam_pressure,
+        fluid_side_only=case.fluid_side_beam_pressure, affine_fit=case.affine_beam_pressure,
         vel=fluid_vel if case.wall_impedance else None,
         wall_vel=wall_vel if case.wall_impedance else None,
         rho0=case.rho0, sound_speed=case.sound_speed,

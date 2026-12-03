@@ -128,14 +128,18 @@ def test_short_coupled_run_is_finite_and_advances_time():
     # the beam cannot move more than its own length in 12 steps
     assert np.abs(tip).max() < case.beam_length
 
-def test_resumed_driver_matches_continuous_history_at_absolute_end(tmp_path, monkeypatch):
+@pytest.mark.parametrize("affine", [False, True])
+def test_resumed_driver_matches_continuous_history_at_absolute_end(tmp_path, monkeypatch, affine):
     dt = drv.build_case(0.05, 0.2, 5.0, 1.0).dt()
     checkpoint = tmp_path / "split.pt"
-    def run(tag, steps, *extra):
+    def run(tag, steps, *extra, affine_fit=affine):
+        pressure_flags = ["--fluid-side-beam-pressure"] if affine else []
+        if affine_fit:
+            pressure_flags.append("--affine-beam-pressure")
         monkeypatch.setattr(sys, "argv", [
             "fsi2", "--dx", "0.05", "--t-end", str(steps * dt),
             "--ckpt-every", "2", "--solver", "aitken", "--max-iter", "3",
-            "--tag", tag, "--out-dir", str(tmp_path), *extra])
+            "--tag", tag, "--out-dir", str(tmp_path), *pressure_flags, *extra])
         assert drv.main() == 0
 
     run("direct.24", 24, "--ckpt-every", "24", "--beam-modes")
@@ -152,6 +156,8 @@ def test_resumed_driver_matches_continuous_history_at_absolute_end(tmp_path, mon
                 np.testing.assert_array_equal(split[key][13:], direct[key][13:])
             else:
                 np.testing.assert_array_equal(split[key], direct[key])
+    with pytest.raises(SystemExit, match="affine_beam_pressure"):
+        run("split", 25, "--ckpt", str(checkpoint), "--resume", affine_fit=not affine)
     with pytest.raises(SystemExit, match="fluid_wall_friction"):
         run("split", 25, "--ckpt", str(checkpoint), "--resume", "--fluid-wall-friction", "1")
     with pytest.raises(SystemExit, match="lattice_beam_support"):
