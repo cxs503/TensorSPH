@@ -1,0 +1,146 @@
+[
+  {
+    "dx_m": 0.04,
+    "length_unit_m": 0.000244140625,
+    "stations": 8,
+    "covered": 8,
+    "max_pressure_error_pa": 6.682560060866649e-10,
+    "force_n_m": [
+      -0.01570796327300549,
+      0.023561944878613433
+    ],
+    "analytic_force_n_m": [
+      -0.015707963267948967,
+      0.02356194490192345
+    ],
+    "relative_force_error": 8.422986042434424e-10
+  },
+  {
+    "dx_m": 0.04,
+    "length_unit_m": 1.0,
+    "stations": 8,
+    "covered": 8,
+    "max_pressure_error_pa": 5.480903464416542e-08,
+    "force_n_m": [
+      -0.015707967103789695,
+      0.02356195047357886
+    ],
+    "analytic_force_n_m": [
+      -0.015707963267948967,
+      0.02356194490192345
+    ],
+    "relative_force_error": 2.388731296753001e-07
+  },
+  {
+    "dx_m": 0.04,
+    "length_unit_m": 4096.0,
+    "stations": 8,
+    "covered": 8,
+    "max_pressure_error_pa": 0.1007548144020054,
+    "force_n_m": [
+      -0.023980914161409926,
+      0.03585622912004656
+    ],
+    "analytic_force_n_m": [
+      -0.015707963267948967,
+      0.02356194490192345
+    ],
+    "relative_force_error": 0.5232941142775466
+  },
+  {
+    "dx_m": 0.02,
+    "length_unit_m": 0.000244140625,
+    "stations": 16,
+    "covered": 16,
+    "max_pressure_error_pa": 1.70276381883383e-09,
+    "force_n_m": [
+      -0.015707963266518736,
+      0.023561944846186966
+    ],
+    "analytic_force_n_m": [
+      -0.015707963267948967,
+      0.02356194490192345
+    ],
+    "relative_force_error": 1.968887741727558e-09
+  },
+  {
+    "dx_m": 0.02,
+    "length_unit_m": 1.0,
+    "stations": 16,
+    "covered": 16,
+    "max_pressure_error_pa": 2.6317909762596514e-07,
+    "force_n_m": [
+      -0.015707983287503835,
+      0.023561973112111043
+    ],
+    "analytic_force_n_m": [
+      -0.015707963267948967,
+      0.02356194490192345
+    ],
+    "relative_force_error": 1.2215533658809223e-06
+  },
+  {
+    "dx_m": 0.02,
+    "length_unit_m": 4096.0,
+    "stations": 16,
+    "covered": 16,
+    "max_pressure_error_pa": 0.07694726243948369,
+    "force_n_m": [
+      -0.02166431026463282,
+      0.032467131276176085
+    ],
+    "analytic_force_n_m": [
+      -0.015707963267948967,
+      0.02356194490192345
+    ],
+    "relative_force_error": 0.37833135490255276
+  },
+  {
+    "dx_m": 0.01,
+    "length_unit_m": 0.000244140625,
+    "stations": 32,
+    "covered": 32,
+    "max_pressure_error_pa": 2.738572146832041e-09,
+    "force_n_m": [
+      -0.015707963235791884,
+      0.02356194487611713
+    ],
+    "analytic_force_n_m": [
+      -0.015707963267948967,
+      0.02356194490192345
+    ],
+    "relative_force_error": 1.4560239882776785e-09
+  },
+  {
+    "dx_m": 0.01,
+    "length_unit_m": 1.0,
+    "stations": 32,
+    "covered": 32,
+    "max_pressure_error_pa": 7.59127217420108e-07,
+    "force_n_m": [
+      -0.0157080063641526,
+      0.023562005924220045
+    ],
+    "analytic_force_n_m": [
+      -0.015707963267948967,
+      0.02356194490192345
+    ],
+    "relative_force_error": 2.6381202524425594e-06
+  },
+  {
+    "dx_m": 0.01,
+    "length_unit_m": 4096.0,
+    "stations": 32,
+    "covered": 32,
+    "max_pressure_error_pa": 0.03838452556997318,
+    "force_n_m": [
+      -0.018695645732513963,
+      0.02797467567494602
+    ],
+    "analytic_force_n_m": [
+      -0.015707963267948967,
+      0.02356194490192345
+    ],
+    "relative_force_error": 0.18818529304122963
+  }
+]

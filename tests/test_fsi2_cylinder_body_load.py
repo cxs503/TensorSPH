@@ -142,3 +142,24 @@ def test_still_fluid_produces_no_spurious_body_load():
     assert abs(row["body_drag"]) < 1.0e-3 * acoustic
     assert abs(row["body_drag_fit"]) < 1.0e-3 * acoustic
     assert row["body_drag"] == pytest.approx(row["body_drag_fit"], abs=1e-3 * acoustic)
+
+
+@pytest.mark.parametrize("length_unit", [2.**-12, 1., 2.**12])
+def test_affine_cylinder_pressure_force_is_independent_of_coordinate_units(length_unit):
+    from verify_affine_pressure_units import measure
+    row = measure(.02, length_unit)
+    assert row["covered"] == row["stations"]
+    assert row["max_pressure_error_pa"] < 1.e-11
+    assert row["relative_force_error"] < 1.e-10
+
+
+def test_collinear_neighbours_fall_back_independently_of_full_rank_station():
+    from tensorsph.droplet_impact import cubic_spline_kernel
+    fluid = torch.tensor([[-.3, .4], [.2, .4], [.4,.4], [3.,.2], [3.4,.1], [2.8,.6]],dtype=torch.float64)
+    wall = fluid.new_tensor([[0.,0.],[3.,0.]])
+    p = 3. + fluid[:,0] - 2.*fluid[:,1]
+    pairs = torch.tensor([[i, len(fluid) + i//3] for i in range(len(fluid))])
+    actual,_ = boundary_pressure_from_fluid_linear_exact(fluid,p,wall,0,len(wall),pairs,1.)
+    w = cubic_spline_kernel(fluid[:3].norm(dim=1),1.)
+    assert actual[0].item() == pytest.approx(float((w*p[:3]).sum()/w.sum()),abs=1e-13)
+    assert actual[1].item() == pytest.approx(6.,abs=1e-13)

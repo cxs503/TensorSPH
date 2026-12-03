@@ -1,0 +1,50 @@
+{
+  "full": {
+    "samples": 384,
+    "start_s": 35.00120000000179,
+    "end_s": 35.39952000000304,
+    "force_scale_n_m": 2.0000000000000004,
+    "drag": {
+      "max_coefficient_change": 1.5218964662722101e-05,
+      "peak_time_s": 35.331920000002825,
+      "new_peak": 38.72784697043214,
+      "old_at_new_peak": 38.7278485776353,
+      "cylinder_pressure_at_peak": 31.90007073995644,
+      "beam_pressure_at_peak": 6.109048269432767,
+      "viscous_at_peak": 0.7187279610429336
+    },
+    "lift": {
+      "max_coefficient_change": 3.675479739229104e-06,
+      "peak_time_s": 35.36312000000292,
+      "new_peak": 126.12914237822551,
+      "old_at_new_peak": 126.129140887236,
+      "cylinder_pressure_at_peak": 32.52532068781257,
+      "beam_pressure_at_peak": 93.55988974135649,
+      "viscous_at_peak": 0.04393194905645418
+    }
+  },
+  "half": {
+    "samples": 384,
+    "start_s": 35.00120000000179,
+    "end_s": 35.39952000000304,
+    "force_scale_n_m": 2.0000000000000004,
+    "drag": {
+      "max_coefficient_change": 2.3142790979591155e-05,
+      "peak_time_s": 35.054240000001954,
+      "new_peak": 59.086406499618974,
+      "old_at_new_peak": 59.08638968882921,
+      "cylinder_pressure_at_peak": 61.67205203034583,
+      "beam_pressure_at_peak": -2.9394334238956903,
+      "viscous_at_peak": 0.3537878931688327
+    },
+    "lift": {
+      "max_coefficient_change": 8.035273914686059e-06,
+      "peak_time_s": 35.086480000002055,
+      "new_peak": 151.69274113151135,
+      "old_at_new_peak": 151.6927421086584,
+      "cylinder_pressure_at_peak": 26.676136081696413,
+      "beam_pressure_at_peak": 124.90353909753888,
+      "viscous_at_peak": 0.11306595227606779
+    }
+  }
+}
