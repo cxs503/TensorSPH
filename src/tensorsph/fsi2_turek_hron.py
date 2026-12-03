@@ -193,6 +193,8 @@ class FSI2Case:
     trapezoidal_beam_traction: bool = False  # integrate loads over the reference span
     half_cell_clamp: bool = False  # first segment midpoint lies half a segment from the support
 
+    fluid_side_beam_pressure: bool = False
+
     # -- derived --------------------------------------------------------- #
 
     def h(self) -> float:
@@ -786,7 +788,7 @@ def boundary_pressure_from_fluid(pos, pressure, wall, wall_start_idx, pairs, h,
                                  wall_stop_idx=None,
                                  normals=None, vel=None, wall_vel=None,
                                  rho0=None, sound_speed=None,
-                                 impedance_sign=1.0):
+                                 impedance_sign=1.0, fluid_side_only=False):
     """Kernel-weighted fluid pressure extrapolated onto moving wall particles.
 
     ``wall`` holds the boundary particles from index ``wall_start_idx`` on.
@@ -797,6 +799,10 @@ def boundary_pressure_from_fluid(pos, pressure, wall, wall_start_idx, pairs, h,
     Wendland C2 kernel used by the earlier one-sided port, which the audit in
     ``docs/xval_fsi2/PRESSURE_MOMENT_NORMALISATION.md`` showed carries a
     +24..28 % kernel-mismatch overload.
+
+    With fluid_side_only, use only fluid neighbours strictly in front of
+    each station's supplied outward normal. This keeps the pressures on
+    opposite faces of a thin wall distinct when their kernel supports overlap.
 
     ``impedance_sign`` is the sign of the acoustic (Riemann star-state) term and
     is ``+1`` for the heavy-wall limit derived in the comment below.  It exists
@@ -810,6 +816,8 @@ def boundary_pressure_from_fluid(pos, pressure, wall, wall_start_idx, pairs, h,
         n_moving = max(min(n_moving, wall_stop_idx - wall_start_idx), 0)
     p_out = torch.zeros((n_moving,), dtype=pos.dtype, device=pos.device)
     w_out = torch.zeros((n_moving,), dtype=pos.dtype, device=pos.device)
+    if fluid_side_only and (normals is None or normals.shape != (n_moving, pos.shape[1])):
+        raise ValueError("fluid-side pressure requires an outward normal per wall station")
     if n_moving == 0 or pairs.numel() == 0:
         return p_out, w_out
 
@@ -830,6 +838,8 @@ def boundary_pressure_from_fluid(pos, pressure, wall, wall_start_idx, pairs, h,
     delta = pos[fluid_idx] - wall[wall_start_idx + wall_idx]
     r = torch.linalg.vector_norm(delta, dim=1)
     active = (r > 1.0e-12) & (r < 2.0 * h)
+    if fluid_side_only:
+        active &= (delta * normals[wall_idx]).sum(dim=1) > 0.
     if not bool(active.any()):
         return p_out, w_out
     fluid_idx = fluid_idx[active]
@@ -1555,7 +1565,8 @@ def step_fsi2(state: FSI2State, case: FSI2Case, dt: float) -> Dict[str, float]:
     # Force on the beam from the fluid: each face carries its own normal
     p_wall, w_sum = boundary_pressure_from_fluid(
         state.fluid_pos, pressure, wall, wall_start, pairs, case.h(),
-        normals=beam_normals if case.wall_impedance else None,
+        normals=beam_normals if case.wall_impedance or case.fluid_side_beam_pressure else None,
+        fluid_side_only=case.fluid_side_beam_pressure,
         vel=state.fluid_vel if case.wall_impedance else None,
         wall_vel=wall_vel if case.wall_impedance else None,
         rho0=case.rho0, sound_speed=case.sound_speed,

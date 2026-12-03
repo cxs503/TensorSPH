@@ -1,0 +1,406 @@
+{
+  "manufactured": [
+    {
+      "fluid_side_only": false,
+      "dx_m": 0.04,
+      "angle_deg": 0.0,
+      "sample_offset_m": 0.01,
+      "peak_pressure_error_pa": 1.2039894308152013,
+      "force_n_m": [
+        0.0,
+        -0.2106992755846129
+      ],
+      "reference_n_m": [
+        0.0,
+        -1.0499999999999998
+      ],
+      "relative_force_error": 0.7993340232527496
+    },
+    {
+      "fluid_side_only": true,
+      "dx_m": 0.04,
+      "angle_deg": 0.0,
+      "sample_offset_m": 0.01,
+      "peak_pressure_error_pa": 0.0,
+      "force_n_m": [
+        0.0,
+        -1.0499999999999998
+      ],
+      "reference_n_m": [
+        0.0,
+        -1.0499999999999998
+      ],
+      "relative_force_error": 0.0
+    },
+    {
+      "fluid_side_only": false,
+      "dx_m": 0.04,
+      "angle_deg": 37.0,
+      "sample_offset_m": 0.01,
+      "peak_pressure_error_pa": 1.2039894308152022,
+      "force_n_m": [
+        0.12680198941407306,
+        -0.1682719234231118
+      ],
+      "reference_n_m": [
+        0.6319057743096506,
+        -0.8385672855496573
+      ],
+      "relative_force_error": 0.7993340232527504
+    },
+    {
+      "fluid_side_only": true,
+      "dx_m": 0.04,
+      "angle_deg": 37.0,
+      "sample_offset_m": 0.01,
+      "peak_pressure_error_pa": 0.0,
+      "force_n_m": [
+        0.6319057743096503,
+        -0.8385672855496578
+      ],
+      "reference_n_m": [
+        0.6319057743096506,
+        -0.8385672855496573
+      ],
+      "relative_force_error": 4.728636482375759e-16
+    },
+    {
+      "fluid_side_only": false,
+      "dx_m": 0.04,
+      "angle_deg": 90.0,
+      "sample_offset_m": 0.01,
+      "peak_pressure_error_pa": 1.2039894308152013,
+      "force_n_m": [
+        0.21069927558461288,
+        0.0
+      ],
+      "reference_n_m": [
+        1.0499999999999998,
+        -6.429395695523604e-17
+      ],
+      "relative_force_error": 0.7993340232527496
+    },
+    {
+      "fluid_side_only": true,
+      "dx_m": 0.04,
+      "angle_deg": 90.0,
+      "sample_offset_m": 0.01,
+      "peak_pressure_error_pa": 0.0,
+      "force_n_m": [
+        1.0499999999999998,
+        0.0
+      ],
+      "reference_n_m": [
+        1.0499999999999998,
+        -6.429395695523604e-17
+      ],
+      "relative_force_error": 6.123233995736766e-17
+    },
+    {
+      "fluid_side_only": false,
+      "dx_m": 0.02,
+      "angle_deg": 0.0,
+      "sample_offset_m": 0.005,
+      "peak_pressure_error_pa": 0.6618640009022283,
+      "force_n_m": [
+        0.0,
+        -0.5943397119871876
+      ],
+      "reference_n_m": [
+        0.0,
+        -1.0499999999999998
+      ],
+      "relative_force_error": 0.43396217905982126
+    },
+    {
+      "fluid_side_only": true,
+      "dx_m": 0.02,
+      "angle_deg": 0.0,
+      "sample_offset_m": 0.005,
+      "peak_pressure_error_pa": 0.0,
+      "force_n_m": [
+        0.0,
+        -1.0499999999999998
+      ],
+      "reference_n_m": [
+        0.0,
+        -1.0499999999999998
+      ],
+      "relative_force_error": 0.0
+    },
+    {
+      "fluid_side_only": false,
+      "dx_m": 0.02,
+      "angle_deg": 37.0,
+      "sample_offset_m": 0.005,
+      "peak_pressure_error_pa": 0.6618640009022302,
+      "force_n_m": [
+        0.35768256752975014,
+        -0.4746607990242476
+      ],
+      "reference_n_m": [
+        0.6319057743096506,
+        -0.8385672855496573
+      ],
+      "relative_force_error": 0.4339621790598225
+    },
+    {
+      "fluid_side_only": true,
+      "dx_m": 0.02,
+      "angle_deg": 37.0,
+      "sample_offset_m": 0.005,
+      "peak_pressure_error_pa": 0.0,
+      "force_n_m": [
+        0.6319057743096506,
+        -0.8385672855496575
+      ],
+      "reference_n_m": [
+        0.6319057743096506,
+        -0.8385672855496573
+      ],
+      "relative_force_error": 2.1147105230955366e-16
+    },
+    {
+      "fluid_side_only": false,
+      "dx_m": 0.02,
+      "angle_deg": 90.0,
+      "sample_offset_m": 0.005,
+      "peak_pressure_error_pa": 0.6618640009022283,
+      "force_n_m": [
+        0.5943397119871876,
+        0.0
+      ],
+      "reference_n_m": [
+        1.0499999999999998,
+        -6.429395695523604e-17
+      ],
+      "relative_force_error": 0.43396217905982126
+    },
+    {
+      "fluid_side_only": true,
+      "dx_m": 0.02,
+      "angle_deg": 90.0,
+      "sample_offset_m": 0.005,
+      "peak_pressure_error_pa": 0.0,
+      "force_n_m": [
+        1.0499999999999998,
+        0.0
+      ],
+      "reference_n_m": [
+        1.0499999999999998,
+        -6.429395695523604e-17
+      ],
+      "relative_force_error": 6.123233995736766e-17
+    },
+    {
+      "fluid_side_only": false,
+      "dx_m": 0.01,
+      "angle_deg": 0.0,
+      "sample_offset_m": 0.0025,
+      "peak_pressure_error_pa": 0.011086737700752192,
+      "force_n_m": [
+        0.0,
+        -1.0437584680937435
+      ],
+      "reference_n_m": [
+        0.0,
+        -1.0499999999999998
+      ],
+      "relative_force_error": 0.005944316101196491
+    },
+    {
+      "fluid_side_only": true,
+      "dx_m": 0.01,
+      "angle_deg": 0.0,
+      "sample_offset_m": 0.0025,
+      "peak_pressure_error_pa": 0.0,
+      "force_n_m": [
+        0.0,
+        -1.0499999999999998
+      ],
+      "reference_n_m": [
+        0.0,
+        -1.0499999999999998
+      ],
+      "relative_force_error": 0.0
+    },
+    {
+      "fluid_side_only": false,
+      "dx_m": 0.01,
+      "angle_deg": 37.0,
+      "sample_offset_m": 0.0025,
+      "peak_pressure_error_pa": 0.011086737700752636,
+      "force_n_m": [
+        0.6281495266409827,
+        -0.8335825765322282
+      ],
+      "reference_n_m": [
+        0.6319057743096506,
+        -0.8385672855496573
+      ],
+      "relative_force_error": 0.005944316101196205
+    },
+    {
+      "fluid_side_only": true,
+      "dx_m": 0.01,
+      "angle_deg": 37.0,
+      "sample_offset_m": 0.0025,
+      "peak_pressure_error_pa": 0.0,
+      "force_n_m": [
+        0.6319057743096507,
+        -0.8385672855496576
+      ],
+      "reference_n_m": [
+        0.6319057743096506,
+        -0.8385672855496573
+      ],
+      "relative_force_error": 3.3436509224540017e-16
+    },
+    {
+      "fluid_side_only": false,
+      "dx_m": 0.01,
+      "angle_deg": 90.0,
+      "sample_offset_m": 0.0025,
+      "peak_pressure_error_pa": 0.011086737700752414,
+      "force_n_m": [
+        1.0437584680937435,
+        0.0
+      ],
+      "reference_n_m": [
+        1.0499999999999998,
+        -6.429395695523604e-17
+      ],
+      "relative_force_error": 0.005944316101196491
+    },
+    {
+      "fluid_side_only": true,
+      "dx_m": 0.01,
+      "angle_deg": 90.0,
+      "sample_offset_m": 0.0025,
+      "peak_pressure_error_pa": 0.0,
+      "force_n_m": [
+        1.0499999999999998,
+        0.0
+      ],
+      "reference_n_m": [
+        1.0499999999999998,
+        -6.429395695523604e-17
+      ],
+      "relative_force_error": 6.123233995736766e-17
+    },
+    {
+      "fluid_side_only": false,
+      "dx_m": 0.005,
+      "angle_deg": 0.0,
+      "sample_offset_m": 0.00125,
+      "peak_pressure_error_pa": 0.0,
+      "force_n_m": [
+        0.0,
+        -1.0500000000000003
+      ],
+      "reference_n_m": [
+        0.0,
+        -1.0499999999999998
+      ],
+      "relative_force_error": 4.2294210461910733e-16
+    },
+    {
+      "fluid_side_only": true,
+      "dx_m": 0.005,
+      "angle_deg": 0.0,
+      "sample_offset_m": 0.00125,
+      "peak_pressure_error_pa": 0.0,
+      "force_n_m": [
+        0.0,
+        -1.0500000000000003
+      ],
+      "reference_n_m": [
+        0.0,
+        -1.0499999999999998
+      ],
+      "relative_force_error": 4.2294210461910733e-16
+    },
+    {
+      "fluid_side_only": false,
+      "dx_m": 0.005,
+      "angle_deg": 37.0,
+      "sample_offset_m": 0.00125,
+      "peak_pressure_error_pa": 0.0,
+      "force_n_m": [
+        0.6319057743096507,
+        -0.8385672855496576
+      ],
+      "reference_n_m": [
+        0.6319057743096506,
+        -0.8385672855496573
+      ],
+      "relative_force_error": 3.3436509224540017e-16
+    },
+    {
+      "fluid_side_only": true,
+      "dx_m": 0.005,
+      "angle_deg": 37.0,
+      "sample_offset_m": 0.00125,
+      "peak_pressure_error_pa": 0.0,
+      "force_n_m": [
+        0.6319057743096507,
+        -0.8385672855496576
+      ],
+      "reference_n_m": [
+        0.6319057743096506,
+        -0.8385672855496573
+      ],
+      "relative_force_error": 3.3436509224540017e-16
+    },
+    {
+      "fluid_side_only": false,
+      "dx_m": 0.005,
+      "angle_deg": 90.0,
+      "sample_offset_m": 0.00125,
+      "peak_pressure_error_pa": 0.0,
+      "force_n_m": [
+        1.0500000000000003,
+        0.0
+      ],
+      "reference_n_m": [
+        1.0499999999999998,
+        -6.429395695523604e-17
+      ],
+      "relative_force_error": 4.2735163895356076e-16
+    },
+    {
+      "fluid_side_only": true,
+      "dx_m": 0.005,
+      "angle_deg": 90.0,
+      "sample_offset_m": 0.00125,
+      "peak_pressure_error_pa": 0.0,
+      "force_n_m": [
+        1.0500000000000003,
+        0.0
+      ],
+      "reference_n_m": [
+        1.0499999999999998,
+        -6.429395695523604e-17
+      ],
+      "relative_force_error": 4.2735163895356076e-16
+    }
+  ],
+  "startup": [
+    {
+      "fluid_side_only": false,
+      "end_s": 0.12480000000000074,
+      "tip_y_m": -6.664615412321773e-08,
+      "peak_beam_pressure_lift_n_m": 1.1887391627685053,
+      "max_lift_difference_to_archived_n_m": 0.0,
+      "unconverged_samples": 0
+    },
+    {
+      "fluid_side_only": true,
+      "end_s": 0.12480000000000074,
+      "tip_y_m": -6.713988540130167e-08,
+      "peak_beam_pressure_lift_n_m": 1.1887404148431457,
+      "max_lift_difference_to_archived_n_m": 1.0719237787448765e-05,
+      "unconverged_samples": 0
+    }
+  ]
+}

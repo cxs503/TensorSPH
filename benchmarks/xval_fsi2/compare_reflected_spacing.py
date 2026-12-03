@@ -29,6 +29,7 @@ def compare(directory, end, *, half_cell_clamp=False):
     if (conditions != {k:meta[k] for k in conditions} or not meta["reflected_outlet"]
             or meta["dx"] != .01 or conf["dx"] != .02 or conf.get("half_cell_clamp",False) != half_cell_clamp
             or meta.get("half_cell_clamp",False) != half_cell_clamp
+            or meta.get("fluid_side_beam_pressure",False) or conf.get("fluid_side_beam_pressure",False)
             or meta.get("trapezoidal_beam_traction",False) or conf.get("trapezoidal_beam_traction",False)):
         raise ValueError("expected matching clamps, numerical controls and declared spacing")
     if half_cell_clamp:
