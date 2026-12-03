@@ -378,3 +378,11 @@ branch shows no tip crossing in this interval. It ends with 238 more
 particles than it started with. A full measurement window is needed to
 establish the effect on body loads and tip motion.
 [Matched 2500-step outlet comparison](assets/outlet_shared_state_2500.json)
+
+A separate 200-step replay switches beam quadrature at 13.104 s from the
+same deformed state. Both branches converge on every step and lose 19
+particles. At 13.312 s the transverse tip displacements differ by 0.274 µm
+and both peak particle speeds are 0.550845 m/s. Applied nodal work changes
+from −0.92485 to −0.97238 mJ/m. This short replay measures sensitivity of
+the structural work; it does not measure the reaction work of the fluid
+volume sites. [Common-state motion, work and particle balance](assets/beam_volume_shared_state_200.json)
