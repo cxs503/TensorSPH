@@ -1,0 +1,124 @@
+{
+  "dx_m": 0.01,
+  "timestep_s": 0.0005200000000000001,
+  "samples": 48077,
+  "end_s": 25.000040000000002,
+  "channel_height_m": 0.41,
+  "similarity": {
+    "groups": [
+      {
+        "name": "Re",
+        "value": 100.0,
+        "target": 100.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "Ae",
+        "value": 1400.0,
+        "target": 1400.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "rho_s_over_rho_f",
+        "value": 10.0,
+        "target": 10.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "poisson_s",
+        "value": 0.4,
+        "target": 0.4,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "slenderness",
+        "value": 17.5,
+        "target": 17.5,
+        "rel_error": 0.0,
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "failed": [],
+    "tol": 0.02,
+    "mach": 0.04,
+    "informational": []
+  },
+  "controls": {
+    "dx": 0.01,
+    "c0": 5.0,
+    "ratio": 10.0,
+    "ae": 1400.0,
+    "ramp_time": 10.0,
+    "rotating_beam_faces": false,
+    "use_beam_pair_load": false,
+    "reconstruct_channel_shear": false,
+    "fluid_wall_friction": 0.0,
+    "lattice_beam_support": false,
+    "lattice_cylinder_support": false,
+    "reflected_outlet": true,
+    "iterate_wall_velocity": false,
+    "solver": "aitken",
+    "u_mean": 0.2,
+    "max_iter": 6,
+    "tol": 0.001
+  },
+  "clamps": {
+    "full": {
+      "walls": {
+        "bottom": {
+          "minimum_m": -0.006068074136039926,
+          "first_exit_interval": {
+            "inside_s": 15.162159999996424,
+            "outside_s": 15.162679999996424,
+            "inside_m": 0.0003695184988185239,
+            "outside_m": -0.00010371725675248356
+          },
+          "negative_samples": 124
+        },
+        "top": {
+          "minimum_m": -0.004543042914162687,
+          "first_exit_interval": {
+            "inside_s": 11.206519999997536,
+            "outside_s": 11.207039999997535,
+            "inside_m": 8.369913950945218e-05,
+            "outside_m": -0.00033068179526857255
+          },
+          "negative_samples": 88
+        }
+      },
+      "first_tip_exit": {
+        "time_s": 15.221439999996408,
+        "tip_height_m": -6.620843859367342e-05,
+        "wall": "bottom"
+      },
+      "tip_displacement_range_m": [
+        -0.203221348689599,
+        0.20929264015946636
+      ]
+    },
+    "half": {
+      "walls": {
+        "bottom": {
+          "minimum_m": 0.0030113758839707284,
+          "first_exit_interval": null,
+          "negative_samples": 0
+        },
+        "top": {
+          "minimum_m": 0.015133145517618574,
+          "first_exit_interval": null,
+          "negative_samples": 0
+        }
+      },
+      "first_tip_exit": null,
+      "tip_displacement_range_m": [
+        -0.19178078608490828,
+        0.18907995074242295
+      ]
+    }
+  }
+}
