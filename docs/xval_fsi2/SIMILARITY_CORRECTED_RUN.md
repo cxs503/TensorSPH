@@ -838,3 +838,36 @@ PYTHONPATH=src python benchmarks/xval_fsi2/probe_wall_kinematics.py reflected-ro
 ```
 
 [Matched checkpoint, work and convergence results](assets/reflected-rotating-iterate-probe.json)
+
+
+#### Rotating-face velocity and nodal force evaluation
+
+The rotating-face option evaluates the directional derivative of the actual
+two-sided face positions and its transpose with tensor operations. For a
+normalized vector the derivative projects onto its perpendicular space
+and divides by its length. The map uses this operation when normalizing
+segments, node tangents and interpolated face normals. The transpose
+passes the two face forces back through the same geometry, including
+the thickness offset. Segment lengths below the existing floor use the
+derivative of the floor-clamped normalization.
+
+On 2, 18 and 36 nodes with 34 face sites, the maximum velocity difference
+from forward autodiff is 2.220e-16 m/s.
+The maximum nodal load difference from reverse autodiff is
+4.441e-16 N/m. Rigid rotation
+also has an independent exact face velocity. The 18-node median CPU times
+for evaluating one velocity and one load are 0.362 ms with the
+direct map and 2.331 ms with autodiff, on one CPU
+thread over 15 alternating trials. These timings cover the two interface
+operations. In the 200-step reflected-outlet checkpoint replay above,
+both wall-velocity choices have identical particle inventories across
+implementations. The largest terminal tip difference is
+5.551e-17 m.
+
+```sh
+PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python benchmarks/xval_fsi2/verify_rotating_face_derivative.py
+PYTHONPATH=src python -m pytest -q tests/test_rotating_face_derivatives.py tests/test_fsi2_similarity_corrected_run.py
+```
+
+[Geometry errors and CPU measurements](assets/rotating_face_derivative.json) ·
+[Full checkpoint replay with the direct maps](assets/reflected-rotating-direct-probe.json)
