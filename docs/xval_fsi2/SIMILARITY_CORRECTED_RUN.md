@@ -647,3 +647,38 @@ row or `--reconstruct-channel-shear --fluid-wall-friction 1` for the second.
 [Pair-driven samples](assets/pair-driven-surface-dx002-25s.npz) ·
 [Centred-shear summary](assets/centred-shear-dx002-25s.json) ·
 [Centred-shear samples](assets/centred-shear-dx002-25s.npz)
+
+### Full 25 s window with a zero-gradient outlet extension
+
+At dx = 0.02 m, enabling the reflected outlet from startup keeps both
+beam faces within the channel over all 24038 accepted steps. With the
+original outlet the tip centreline exits at 15.35560 s. Over 15–25 s,
+all 9615 coupling samples converge and the particle count changes from
+2653 to 2647, with 2050 injections and 2056 removals between these samples.
+The autocorrelation period of 3.08672 s falls within the specified band.
+The transverse amplitude in the second half of the window is only 0.65593
+times the first-half amplitude, failing stationarity. The full FSI2
+reference comparison is withheld.
+
+The independent inlet audit integrates the prescribed parabolic profile
+and half-cosine ramp over the actual 24.99952 s. It predicts 1.639961 m²
+of inlet area per unit depth. Row quadrature delivers 1.638942 m²,
+of which 1.634400 m² was emitted in whole particles and 0.004542 m²
+remains on the row clocks. The maximum per-row position discrepancy is
+7.59e−15 m. Reconstructed injections (4086) and inferred removals
+(3998) match the independently saved event arrays. The particle balance
+closes exactly at every accepted step.
+
+From the repository root, run
+
+```sh
+export PYTHONPATH=src OMP_NUM_THREADS=1
+python benchmarks/xval_fsi2/run_similarity_corrected.py --dx .02 --t-end 25 \
+  --t-measure-start 15 --solver aitken --max-iter 6 --beam-modes --reflected-outlet \
+  --ckpt reflected.pt --ckpt-every 200 --tag reflected-dx002-25s --out-dir results
+python benchmarks/xval_fsi2/audit_particle_flux.py reflected.pt --through 24.999519999994344
+```
+
+[Window and reference verdict](assets/reflected-outlet-dx002-25s.json) ·
+[All accepted samples](assets/reflected-outlet-dx002-25s.npz) ·
+[Independent inlet audit](assets/reflected-outlet-inlet-clock.json)
