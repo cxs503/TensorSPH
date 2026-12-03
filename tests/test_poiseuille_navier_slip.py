@@ -28,6 +28,7 @@ from benchmarks.poiseuille_slip.run import (
     flux_ref,
     gates,
     slip_ref,
+    summarize,
     u_max_ref,
 )
 
@@ -167,3 +168,17 @@ def test_solver_slip_is_active_and_scales_with_lambda():
     # state than the no-slip member, so the growth is a lower bound here.
     growth = out[0.25]["u_max_measured"] / out[0.0]["u_max_measured"]
     assert 1.3 < growth < 2.3
+def test_worst_wall_errors_include_upper_wall_and_noslip_normalization():
+    run = evaluate(_synthetic_case(.25), H, G, NU, RHO, 15, .25 * H)
+    run.update(wall_shear_bottom_error_pct=1., wall_shear_top_error_pct=-8.,
+               u_slip_error_pct=2., u_slip_top_error_pct=-7.)
+    run["gates"] = gates(run)
+    report = summarize([run])
+    assert report["worst_wall_shear_pct"] == 8.
+    assert report["worst_slip_pct"] == 7.
+    assert not report["all_gates_pass"]
+
+    no_slip = evaluate(_synthetic_case(0.), H, G, NU, RHO, 15, 0.)
+    no_slip["fit"]["c0"] = .09 * no_slip["u_max_measured"]
+    no_slip["gates"] = gates(no_slip)
+    assert summarize([run, no_slip])["worst_slip_pct"] == pytest.approx(9.)
