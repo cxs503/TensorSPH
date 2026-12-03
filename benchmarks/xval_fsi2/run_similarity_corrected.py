@@ -34,7 +34,7 @@ from tensorsph.fsi2_similarity import (  # noqa: E402
     BENCHMARK_FSI2, similarity_corrected_case, similarity_report,
 )
 from tensorsph.fsi2_strong_coupling import run_fsi2_strong  # noqa: E402
-from tensorsph.fsi2_turek_hron import initial_state  # noqa: E402
+from tensorsph.fsi2_turek_hron import beam_max_frequency, initial_state  # noqa: E402
 
 
 def build_case(dx: float, u_mean: float, c0: float, ratio: float, ae: float | None = None, ramp_time: float | None = None):
@@ -566,6 +566,8 @@ def main() -> int:
             "beam_E": case.beam_E, "beam_rho": case.beam_rho,
             "beam_length": case.beam_length, "beam_thickness": case.beam_thickness,
             "rho_s_over_rho_f": args.ratio,
+            "rod_omega_max_rad_s": beam_max_frequency(case),
+            "rod_substeps_per_fluid_step": case.rod_substeps_effective(),
             "n_beam_nodes": case.n_beam_nodes, "n_fluid": int(state.fluid_pos.shape[0]),
             "ramp_time": ramp, "beam_f1_hz": f1, "beam_period_s": period,
         },
