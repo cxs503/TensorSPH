@@ -1,0 +1,10 @@
+{
+ "benchmark": "tensor_benchmark_cases anchor CASE-SPH-WEDGE-ENTRY-2D: metric Cp=p/(0.5 rho V^2) on wetted wedge surface, tol<15%; ref=6.92 (Z&F1993 via Jain2022 JFM934 A26 T1 COM, refs.json provenance_tier=secondary_open_access_table); got dx1mm=6.805 err -1.7% PASS; got dx2mm=6.291 err -9.1% PASS",
+ "entry": "benchmarks/case_sph_wedge_entry_2d/run.py (single/matrix/accept 3-stage driver)",
+ "external_anchor": "Zhao & Faltinsen 1993 JFM 246:593 DOI 10.1017/S002211209300028X (closed access; value registered via Jain et al. 2022 open-access table, never substituted as original)",
+ "impl_files": "src/tensorsph/wedge_entry.py (WedgeImpact WCSPH: Tait EOS, Monaghan viscosity, Adami wall particles; Wagner analytic anchor wagner_pmax/wagner_p_centre)",
+ "integration_callers": "src/tensorsph/__main__.py --case wedge_entry (auditor-verified: python -m tensorsph --case wedge_entry --quick exit 0, 13.2s, cp_centre=5.021 vs Wagner 5.441 err 7.7%)",
+ "repro_cmd": "PYTHONPATH=src python3 -m tensorsph --case wedge_entry --quick (auditor-verified exit 0); PYTHONPATH=src python3 benchmarks/case_sph_wedge_entry_2d/run.py --stage accept --out-dir <out>",
+ "run_artifacts": "docs/artifacts/case_sph_wedge_entry_2d_ladder/ladder_closure.json (dx1mm obs_peak=6.80497 judgeable=True); docs/artifacts/case_sph_wedge_entry_2d_ladder_bandfix/ladder_closure.json (dx2mm obs_peak=6.29140); docs/m29681/fig_peak_vs_reference.png",
+ "tests": "tests/test_case_sph_wedge_entry_2d_acceptance.py 25 passed (3.79s); tests/test_case_sph_wedge_entry_2d.py + tests/test_wedge_entry.py 41 passed 1 skipped (9.35s) — re-run by auditor 2026-12-03"
+}

@@ -1,0 +1,20 @@
+{
+ "best": {
+  "cluster_job_id": 7135,
+  "got": 6.981828243251394,
+  "metric": "cp_peak",
+  "ref": 6.92,
+  "rel_error": 0.008934717232860457,
+  "run_id": "m29774-cj7135",
+  "tolerance_rel": 0.15
+ },
+ "claimed_level": null,
+ "failed_checks": [],
+ "l4_benchmark_pass": true,
+ "reason": "at least one platform-recomputed benchmark row meets tolerance",
+ "rows": 2,
+ "status": "VERIFIED",
+ "verified_metrics": [
+  "cp_peak"
+ ]
+}

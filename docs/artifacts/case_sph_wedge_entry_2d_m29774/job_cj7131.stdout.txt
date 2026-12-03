@@ -1,0 +1,14 @@
+[ensemble] dx2mm_c0v20: steps=587 wall=59.2s -> docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t6/ensemble_dx2mm_c0v20.json
+  frames= 7  peak median=6.915  spread=20.1%  err_vs_wagner=-17.7%  judgeable=False
+  frames=13  peak median=5.947  spread=18.2%  err_vs_wagner=-29.2%  judgeable=False
+  frames=25  peak median=5.552  spread=14.2%  err_vs_wagner=-33.9%  judgeable=True
+  frames=41  peak median=5.890  spread=14.6%  err_vs_wagner=-29.9%  judgeable=True
+  frames=61  peak median=5.850  spread=14.0%  err_vs_wagner=-30.4%  judgeable=True
+  hottest frame: t=0.00000s (0% of window) cp_peak_single_frame=nan n_wet=0
+[ensemble] dx4mm_c0v20: steps=329 wall=12.6s -> docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t8/ensemble_dx4mm_c0v20.json
+  frames= 7  peak median=15.850  spread=29.2%  err_vs_wagner=+88.6%  judgeable=False
+  frames=13  peak median=12.766  spread=57.6%  err_vs_wagner=+51.9%  judgeable=False
+  frames=25  peak median=10.859  spread=32.1%  err_vs_wagner=+29.2%  judgeable=False
+  frames=41  peak median=10.360  spread=38.0%  err_vs_wagner=+23.3%  judgeable=False
+  frames=61  peak median=10.360  spread=38.7%  err_vs_wagner=+23.3%  judgeable=False
+  hottest frame: t=0.00000s (0% of window) cp_peak_single_frame=nan n_wet=0

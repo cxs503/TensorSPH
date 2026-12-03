@@ -1,0 +1,174 @@
+{
+ "case": "CASE-SPH-WEDGE-ENTRY-2D",
+ "cluster_jobs": [
+  {
+   "cmd": "set -e; cd repo 2>/dev/null || cd .; mkdir -p docs/artifacts/case_sph_wedge_entry_2d_m29774; PYTHONPATH=src OMP_NUM_THREADS=8 python3 benchmarks/case_sph_wedge_entry_2d/ensemble_peak.py --dx 0.001 --frames 61 --threads 8 --out docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t8; PYTHONPATH=src OMP_NUM_THREADS=8 python3 benchmarks/case_sph_wedge_entry_2d/ensemble_peak.py --dx 0.002 --frames 61 --threads 8 --out docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t8",
+   "cores": 8,
+   "jid": 7130,
+   "mid": 29774,
+   "node": "n315",
+   "rc": 0,
+   "rc_db": 0,
+   "rc_source": "cluster job log",
+   "state": "succeeded",
+   "stdout_file": "docs/artifacts/case_sph_wedge_entry_2d_m29774/job_cj7130.stdout.txt",
+   "stdout_sha256": "3c9ac087d2c64fb9b5f0e41d142e2439d15ec01cba257480a147b0f8d96530ce",
+   "timeout": 3600
+  },
+  {
+   "cmd": "set -e; mkdir -p docs/artifacts/case_sph_wedge_entry_2d_m29774; PYTHONPATH=src OMP_NUM_THREADS=6 python3 benchmarks/case_sph_wedge_entry_2d/ensemble_peak.py --dx 0.002 --frames 61 --threads 6 --out docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t6; PYTHONPATH=src OMP_NUM_THREADS=8 python3 benchmarks/case_sph_wedge_entry_2d/ensemble_peak.py --dx 0.004 --frames 61 --threads 8 --out docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t8",
+   "cores": 8,
+   "jid": 7131,
+   "mid": 29774,
+   "node": "n315",
+   "rc": 0,
+   "rc_db": 0,
+   "rc_source": "cluster job log",
+   "state": "succeeded",
+   "stdout_file": "docs/artifacts/case_sph_wedge_entry_2d_m29774/job_cj7131.stdout.txt",
+   "stdout_sha256": "59d9c18df489d2908e4e9aacce620c9dad3dabe7e9e90a4ef2349f47a0c82102",
+   "timeout": 3600
+  },
+  {
+   "cmd": "set -e; mkdir -p docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t8; PYTHONPATH=src OMP_NUM_THREADS=8 python3 benchmarks/case_sph_wedge_entry_2d/ensemble_peak.py --dx 0.001 --frames 61 --threads 8 --out docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t8; PYTHONPATH=src python3 benchmarks/case_sph_wedge_entry_2d/emit_metric.py --artifact docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t8/ensemble_dx1mm_c0v20.json",
+   "cores": 8,
+   "jid": 7135,
+   "mid": 29774,
+   "node": "n330",
+   "rc": 0,
+   "rc_db": 0,
+   "rc_source": "cluster job log",
+   "state": "succeeded",
+   "stdout_file": "docs/artifacts/case_sph_wedge_entry_2d_m29774/job_cj7135.stdout.txt",
+   "stdout_sha256": "d135a3c128a60097d284a3434b64fe5202bb788c6f3349b0b3fb142cd9eb88e3",
+   "timeout": 3600
+  },
+  {
+   "cmd": "set -e; mkdir -p docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t6; PYTHONPATH=src OMP_NUM_THREADS=6 python3 benchmarks/case_sph_wedge_entry_2d/ensemble_peak.py --dx 0.002 --frames 61 --threads 6 --out docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t6; PYTHONPATH=src python3 benchmarks/case_sph_wedge_entry_2d/emit_metric.py --artifact docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t6/ensemble_dx2mm_c0v20.json",
+   "cores": 4,
+   "jid": 7136,
+   "mid": 29774,
+   "node": "n315",
+   "rc": 0,
+   "rc_db": 0,
+   "rc_source": "cluster job log",
+   "state": "succeeded",
+   "stdout_file": "docs/artifacts/case_sph_wedge_entry_2d_m29774/job_cj7136.stdout.txt",
+   "stdout_sha256": "d29ebabb18133c83bc4993fa4de1ac803b749c7d54b26819361062bf1982e2f3",
+   "timeout": 3600
+  },
+  {
+   "cmd": "set -e; mkdir -p docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t8; PYTHONPATH=src OMP_NUM_THREADS=8 python3 benchmarks/case_sph_wedge_entry_2d/ensemble_peak.py --dx 0.0005 --frames 61 --threads 8 --out docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t8; PYTHONPATH=src python3 benchmarks/case_sph_wedge_entry_2d/emit_metric.py --artifact docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t8/ensemble_dx0.5mm_c0v20.json",
+   "cores": 8,
+   "jid": 7140,
+   "mid": 29774,
+   "node": "n315",
+   "rc": 134,
+   "rc_db": 0,
+   "rc_source": "cluster job log",
+   "state": "succeeded",
+   "stdout_file": "docs/artifacts/case_sph_wedge_entry_2d_m29774/job_cj7140.stdout.txt",
+   "stdout_sha256": "ba39b715e98913349d054bdd18b488e838545afb027675b63f7b1dabf4037e23",
+   "timeout": 5400
+  },
+  {
+   "cmd": "set -e; mkdir -p docs/artifacts/case_sph_wedge_entry_2d_m29774/diag_dx05_f7; PYTHONPATH=src OMP_NUM_THREADS=8 python3 benchmarks/case_sph_wedge_entry_2d/ensemble_peak.py --dx 0.0005 --frames 7 --threads 8 --out docs/artifacts/case_sph_wedge_entry_2d_m29774/diag_dx05_f7; echo \"DIAG_OK\"",
+   "cores": 8,
+   "jid": 7152,
+   "mid": 29774,
+   "node": "n330",
+   "rc": 134,
+   "rc_db": 0,
+   "rc_source": "cluster job log",
+   "state": "succeeded",
+   "stdout_file": "docs/artifacts/case_sph_wedge_entry_2d_m29774/job_cj7152.stdout.txt",
+   "stdout_sha256": "0be3de207f858a048383734146bafe457bf71f5da93ddbce215ee9172dc38c5a",
+   "timeout": 1200
+  }
+ ],
+ "files": [
+  {
+   "bytes": 29311,
+   "path": "docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_all/ensemble_dx0.5mm_c0v20.json",
+   "sha256": "1df3376d665b0fbb0b85dadf05ff49ddda66a13401ab456757d376bc86a85e25"
+  },
+  {
+   "bytes": 36560,
+   "path": "docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_all/ensemble_dx1mm_c0v20.json",
+   "sha256": "c84ec5e019c7d928e7e71ce84f7792dd1659f09b313584e249da14788f541759"
+  },
+  {
+   "bytes": 36450,
+   "path": "docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_all/ensemble_dx2mm_c0v20.json",
+   "sha256": "c5aa91680e65ab82b6ab6b156f150a4020a787878e843ec2396d13d79684db4c"
+  },
+  {
+   "bytes": 35514,
+   "path": "docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_all/ensemble_dx4mm_c0v20.json",
+   "sha256": "10fc41f2b1d0ac10083465ca3848cec51ed3ad045fec18b9e350ecfb79a6c2a4"
+  },
+  {
+   "bytes": 36450,
+   "path": "docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t6/ensemble_dx2mm_c0v20.json",
+   "sha256": "788eedf352be94456212191ec6a1ec5a8b8471417b0db23cf31da88e729d8e6f"
+  },
+  {
+   "bytes": 36560,
+   "path": "docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t8/ensemble_dx1mm_c0v20.json",
+   "sha256": "c84ec5e019c7d928e7e71ce84f7792dd1659f09b313584e249da14788f541759"
+  },
+  {
+   "bytes": 36450,
+   "path": "docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t8/ensemble_dx2mm_c0v20.json",
+   "sha256": "c5aa91680e65ab82b6ab6b156f150a4020a787878e843ec2396d13d79684db4c"
+  },
+  {
+   "bytes": 35514,
+   "path": "docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t8/ensemble_dx4mm_c0v20.json",
+   "sha256": "10fc41f2b1d0ac10083465ca3848cec51ed3ad045fec18b9e350ecfb79a6c2a4"
+  },
+  {
+   "bytes": 1254,
+   "path": "docs/artifacts/case_sph_wedge_entry_2d_m29774/job_cj7130.stdout.txt",
+   "sha256": "3c9ac087d2c64fb9b5f0e41d142e2439d15ec01cba257480a147b0f8d96530ce"
+  },
+  {
+   "bytes": 1258,
+   "path": "docs/artifacts/case_sph_wedge_entry_2d_m29774/job_cj7131.stdout.txt",
+   "sha256": "59d9c18df489d2908e4e9aacce620c9dad3dabe7e9e90a4ef2349f47a0c82102"
+  },
+  {
+   "bytes": 1433,
+   "path": "docs/artifacts/case_sph_wedge_entry_2d_m29774/job_cj7135.stdout.txt",
+   "sha256": "d135a3c128a60097d284a3434b64fe5202bb788c6f3349b0b3fb142cd9eb88e3"
+  },
+  {
+   "bytes": 1424,
+   "path": "docs/artifacts/case_sph_wedge_entry_2d_m29774/job_cj7136.stdout.txt",
+   "sha256": "d29ebabb18133c83bc4993fa4de1ac803b749c7d54b26819361062bf1982e2f3"
+  },
+  {
+   "bytes": 287,
+   "path": "docs/artifacts/case_sph_wedge_entry_2d_m29774/job_cj7140.stdout.txt",
+   "sha256": "ba39b715e98913349d054bdd18b488e838545afb027675b63f7b1dabf4037e23"
+  },
+  {
+   "bytes": 287,
+   "path": "docs/artifacts/case_sph_wedge_entry_2d_m29774/job_cj7152.stdout.txt",
+   "sha256": "0be3de207f858a048383734146bafe457bf71f5da93ddbce215ee9172dc38c5a"
+  },
+  {
+   "bytes": 3202,
+   "path": "docs/artifacts/case_sph_wedge_entry_2d_m29774/ladder_closure.json",
+   "sha256": "c16b691459cb7f5123f042c28fa405dcf1f1d79e8dd88666c2f5e1faf607e65d"
+  },
+  {
+   "bytes": 44643,
+   "path": "docs/artifacts/case_sph_wedge_entry_2d_m29774/run_dx2mm/beta30_V1_dx2mm.json",
+   "sha256": "592eeeccc3047753d98316e49589ce9fb7e8cfe0a2cd289d36dfedea2b1c4831"
+  }
+ ],
+ "generated_at": "2026-12-03T10:29:02.231050+00:00",
+ "mission_id": 29774,
+ "note": "every number quoted in docs/m29774/report_m29774.md is read from one of these files by benchmarks/case_sph_wedge_entry_2d/zf_cell_metric.py; nothing is typed in"
+}

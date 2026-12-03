@@ -1,0 +1,2 @@
+free(): corrupted unsorted chunks
+bash: line 1: 2538814 Aborted                 (core dumped) PYTHONPATH=src OMP_NUM_THREADS=8 python3 benchmarks/case_sph_wedge_entry_2d/ensemble_peak.py --dx 0.0005 --frames 61 --threads 8 --out docs/artifacts/case_sph_wedge_entry_2d_m29774/ensemble_t8
