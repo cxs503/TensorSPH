@@ -57,7 +57,7 @@ from .fsi2_turek_hron import (
     _apply_open_boundaries,
     _fluid_rhs,
     beam_advance,
-    beam_boundary_geometry,
+    beam_boundary_geometry, beam_face_velocity,
     beam_wall_clearances,
     beam_nodal_mass,
     body_force_from_fluid,
@@ -302,7 +302,7 @@ def _fluid_load(state: FSI2State, case: FSI2Case, dt: float,
                    dtype=beam_boundary.dtype, device=beam_boundary.device),
     ))
     v_nodes = beam_vel if wall_vel_nodes is None else wall_vel_nodes
-    beam_boundary_vel = beam_interp @ v_nodes
+    beam_boundary_vel = beam_face_velocity(case, nodes, v_nodes, beam_interp)
     wall_vel = torch.cat((
         torch.zeros_like(state.wall_static),
         torch.zeros_like(state.cylinder_particles),
@@ -541,7 +541,8 @@ def step_fsi2_strong(state: FSI2State, case: FSI2Case, dt: float,
             _, face_increment = beam_volume_kinematics(
                 state.beam_volume_sites, last["load_nodes"], displacement, case)
         else:
-            face_increment = last["beam_interp"] @ displacement
+            face_increment = beam_face_velocity(
+                case, last["load_nodes"], displacement, last["beam_interp"])
         face_work = float((f_struct * face_increment).sum()) * case.load_scale
         wall_work = float((f_struct * last["wall_velocity"]).sum()) * dt * case.load_scale
         raw_work = float((last["raw_load"] * displacement).sum())

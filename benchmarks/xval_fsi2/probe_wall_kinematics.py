@@ -40,6 +40,8 @@ def probe(path, steps, vary="iterate_wall_velocity", *, use_beam_pair_load=False
             case.fluid_wall_friction = 1.
         pair_load = use_beam_pair_load or meta.get("use_beam_pair_load", False)
         case.use_beam_pair_load = enabled if vary == "use_beam_pair_load" else pair_load
+        case.rotating_beam_faces = (enabled if vary == "rotating_beam_faces" else
+                                    meta.get("rotating_beam_faces", False))
         state = initial_state(case)
         previous, restored = load_checkpoint(path, state)
         if restored != meta or previous["t"][-1] != state.time:
@@ -75,7 +77,7 @@ if __name__ == "__main__":
     parser.add_argument("--steps", type=int, default=64)
     choices = ["iterate_wall_velocity", "reflected_outlet", "lattice_cylinder_support",
                "lattice_beam_support", "fluid_wall_friction", "reconstruct_channel_shear",
-               "use_beam_pair_load"]
+               "use_beam_pair_load", "rotating_beam_faces"]
     parser.add_argument("--vary", choices=choices, default="iterate_wall_velocity")
     parser.add_argument("--use-beam-pair-load", action="store_true",
                         help="fix pair-driven loading in both branches")

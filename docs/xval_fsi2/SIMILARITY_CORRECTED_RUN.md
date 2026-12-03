@@ -580,3 +580,37 @@ Reproduce with `run_similarity_corrected.py --dx .02 --t-end 25
 --t-measure-start 15 --solver aitken --max-iter 6 --beam-modes
 --lattice-cylinder-support --lattice-beam-support` in `benchmarks/xval_fsi2`.
 [Gate and window measurements](assets/volume_sites_dx002_25s.json) · [Complete sampled trajectory](assets/volume_sites_dx002_25s.npz)
+
+### Torque from tangential forces on offset beam faces
+
+With `--rotating-beam-faces`, the fluid receives the time derivative of
+the two physical beam-face positions, including the change of face normal.
+The rod receives the transpose of the same positional derivative for a
+surface load. The weak and strong solvers share the two operators.
+The moving volume-site load still uses its own material-site geometry.
+
+Apply opposite tangential resultants of 1 N/m on the two faces of a
+straight rod. With face separation h and angular velocity 2 rad/s,
+the analytical moment per unit width is −h N and power is −2h W/m when h
+is expressed in metres. The original centreline interpolation cancels
+the couple. For h = 0.01, 0.02 and 0.04 m and rigid orientations 0 and
+0.7 rad, the largest absolute moment error with rotating faces is
+6.94e−18 N. A separate bent-rod regression compares the velocity with a
+centred finite difference of the face locations and checks virtual work.
+
+From the 13.104 s surface-site checkpoint, using the fluid pair reaction
+in both 200-step runs, the stepwise absolute mismatch between applied
+work and fluid-pair work increases from 0.01568 to 0.10263 mJ/m with the
+rotating faces. All 200 steps converge in both runs. Spatial virtual work
+agrees within 2.72e−20 J/m. This trial uses the step-start wall velocity;
+the geometric correction alone does not improve this time-integrated metric.
+The rotating-face treatment is opt-in.
+
+```sh
+export PYTHONPATH=src OMP_NUM_THREADS=1
+python benchmarks/xval_fsi2/verify_beam_face_couple.py
+python -m pytest -q tests/test_fsi2_similarity_corrected_run.py -k rotating_faces
+python benchmarks/xval_fsi2/probe_wall_kinematics.py CHECKPOINT --steps 200 --vary rotating_beam_faces --use-beam-pair-load
+```
+
+[Analytical couple and power](assets/rotating_beam_face_couple.json) · [Matched transient work](assets/rotating_faces_shared_state_200.json)
