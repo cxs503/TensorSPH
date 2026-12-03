@@ -871,3 +871,24 @@ PYTHONPATH=src python -m pytest -q tests/test_rotating_face_derivatives.py tests
 
 [Geometry errors and CPU measurements](assets/rotating_face_derivative.json) ·
 [Full checkpoint replay with the direct maps](assets/reflected-rotating-direct-probe.json)
+
+### Published inlet ramp at two particle spacings
+
+Repeat the open-outlet FSI2 baseline at 0.01 m spacing with the same benchmark material ratios, 10 s inlet ramp, mean speed 0.2 m/s, sound speed 5 m/s, Aitken coupling and cap of six iterations. The refined continuation used solver revision `9eb84a9e57b992bbea55c48dba85014794fc5a9a` and resumed the saved state at 7.072 s. Each accepted sample from rest to the requested 25 s is archived. Compare the first sample at or after 15 s through the last accepted time for each spacing. Counts of centreline exits span each **complete** trajectory. Particle inventory and coupling statistics refer to the **measurement window**. The [independent reference and similarity transformation](SIMILARITY_AND_REFERENCE_AUDIT.md) give a transverse reference frequency of 0.4 Hz at this velocity.
+
+| Spacing (m) | Accepted samples | First tip exit (s) | Samples outside channel | Particles in window | Peak speed (m/s) | Unconverged steps | Tip y half-range (mm) | Reference scoring |
+|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 0.020 | 24038 | 15.35560 | 2241 | 2136 → 682 | 11.711 | 10 | 383.799 | withheld |
+| 0.010 | 48077 | none | 0 | 9283 → 6422 | 0.754 | 16 | 14.351 | withheld |
+
+At 0.01 m no centreline sample leaves the channel. The tip oscillation half-range in the second half of the measurement window is 2.926 times the first half and no period is identified. Beam-surface clearance was measured for 34,477 of 48,077 samples after restart. Published displacement and frequency errors are therefore withheld.
+
+The percentage inventory loss can be compared across grids using each grid's own starting particle count. The comparison file also records the reason for each scoring decision and the minimum and maximum tip heights in SI units.
+
+```sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python benchmarks/xval_fsi2/run_similarity_corrected.py --dx .01 --t-end 25 --t-measure-start 15 --solver aitken --max-iter 6 --beam-modes --tag canonical-fine --out-dir results
+python benchmarks/xval_fsi2/compare_canonical_spacing.py docs/xval_fsi2/assets
+```
+
+[Two-grid comparison](assets/canonical-spacing-comparison.json) · [Refined run audit](assets/canonical_dx001_25s.json) · [Refined time history](assets/canonical_dx001_25s.npz)
