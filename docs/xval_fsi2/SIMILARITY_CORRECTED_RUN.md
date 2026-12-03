@@ -780,3 +780,42 @@ both scored amplitudes and upcrossing frequencies.
 
 [Complete window and reference errors](assets/reflected-outlet-dx002-45s.json) ·
 [Full 45 s trajectory](assets/reflected-outlet-dx002-45s.npz)
+
+
+### Reflected outlet with rotating beam faces and pair reaction
+
+Start both runs from rest at 0.02 m spacing with identical material and
+flow parameters, direct pair-reaction loads and rotating face offsets.
+Switch only the outlet extension. Measure from the first accepted time
+at or after 15 s through the last time step at 24.99952 s. The absolute
+work mismatch sums the absolute difference between applied nodal work and
+fluid pair work on each complete increment in this interval. Particle
+inventory is checked at every step of the full run.
+
+| Outlet | First → last particles in window | Injected | Removed | Absolute work mismatch (mJ/m) | Transverse half-range (mm) | Autocorrelation period (s) | Second/first half-range | Reference scoring |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Open | 2152 → 1309 | 2050 | 2893 | 2.7131 | 17.4249 | 2.1237 | 1.44875 | withheld |
+| Reflected | 2627 → 2648 | 2050 | 2029 | 1483.8878 | 33.0594 | 5.3019 | 0.72122 | withheld |
+
+Both histories have 24038 accepted samples with maximum
+per-step count defect 0.
+The minimum wall clearances across each complete history are
+174.416 and 157.614 mm,
+respectively. The numbers of unconverged samples in the window are
+0 and 0.
+The reference scoring column uses the original stationarity and period
+criteria, including the minimum number of observed periods.
+
+```sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python benchmarks/xval_fsi2/run_similarity_corrected.py --dx .02 --t-end 25 --t-measure-start 15 \
+  --solver aitken --max-iter 6 --beam-modes --use-beam-pair-load --rotating-beam-faces \
+  --measure-beam-pair-work --reflected-outlet --tag reflected-rotating-pair-dx002 --out-dir results
+python benchmarks/xval_fsi2/compare_rotating_outlets.py docs/xval_fsi2/assets
+```
+
+Omit `--reflected-outlet` and use a separate tag to repeat the open-outlet
+control. [Matched windows and cumulative increments](assets/rotating-face-outlet-comparison.json) ·
+[Reflected-outlet run report](assets/reflected-rotating-pair-dx002-25s.json) ·
+[Complete trajectory](assets/reflected-rotating-pair-dx002-25s.npz) ·
+[Open-outlet control](assets/rotating-pair-surface-dx002-25s.npz)

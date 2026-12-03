@@ -1,0 +1,212 @@
+[
+  {
+    "reflected_outlet": false,
+    "samples": 24038,
+    "observed_from_s": 15.000959999997152,
+    "maximum_step_count_defect": 0,
+    "minimum_wall_clearance_m": 0.17441644281589358,
+    "unconverged_window_steps": 0,
+    "initial_window_particles": 2152,
+    "cumulative": [
+      {
+        "until_s": 15.999359999996871,
+        "particle_count": 2054,
+        "count_change": -98,
+        "injected": 208,
+        "removed": 306,
+        "absolute_applied_minus_pair_J_m": 0.00023016985353198403
+      },
+      {
+        "until_s": 16.999839999996592,
+        "particle_count": 1940,
+        "count_change": -212,
+        "injected": 413,
+        "removed": 625,
+        "absolute_applied_minus_pair_J_m": 0.0009720032500463604
+      },
+      {
+        "until_s": 17.99927999999631,
+        "particle_count": 1800,
+        "count_change": -352,
+        "injected": 616,
+        "removed": 968,
+        "absolute_applied_minus_pair_J_m": 0.001232251105578236
+      },
+      {
+        "until_s": 18.99975999999603,
+        "particle_count": 1683,
+        "count_change": -469,
+        "injected": 814,
+        "removed": 1283,
+        "absolute_applied_minus_pair_J_m": 0.0016441077661159581
+      },
+      {
+        "until_s": 19.99919999999575,
+        "particle_count": 1555,
+        "count_change": -597,
+        "injected": 1027,
+        "removed": 1624,
+        "absolute_applied_minus_pair_J_m": 0.0020275339225036965
+      },
+      {
+        "until_s": 20.999679999995468,
+        "particle_count": 1419,
+        "count_change": -733,
+        "injected": 1229,
+        "removed": 1962,
+        "absolute_applied_minus_pair_J_m": 0.0022958555666896196
+      },
+      {
+        "until_s": 21.999119999995187,
+        "particle_count": 1323,
+        "count_change": -829,
+        "injected": 1438,
+        "removed": 2267,
+        "absolute_applied_minus_pair_J_m": 0.0024781506754406146
+      },
+      {
+        "until_s": 22.999599999994906,
+        "particle_count": 1304,
+        "count_change": -848,
+        "injected": 1641,
+        "removed": 2489,
+        "absolute_applied_minus_pair_J_m": 0.002573562304682059
+      },
+      {
+        "until_s": 23.999039999994626,
+        "particle_count": 1307,
+        "count_change": -845,
+        "injected": 1847,
+        "removed": 2692,
+        "absolute_applied_minus_pair_J_m": 0.0027131223025371907
+      },
+      {
+        "until_s": 24.999519999994344,
+        "particle_count": 1309,
+        "count_change": -843,
+        "injected": 2050,
+        "removed": 2893,
+        "absolute_applied_minus_pair_J_m": 0.002713122302537191
+      }
+    ],
+    "transverse_half_range_m": 0.01742490034684678,
+    "periodicity": {
+      "period_s": 2.123679999999404,
+      "window_s": 9.998559999997193,
+      "periods_in_window": 4.708129285014691,
+      "amplitude_ratio_second_over_first_half": 1.4487469878259023,
+      "amplitude_stationary": false,
+      "period_band_s": [
+        1.6666666666666665,
+        3.8461538461538454
+      ],
+      "period_in_band": true
+    },
+    "reference_status": "withheld"
+  },
+  {
+    "reflected_outlet": true,
+    "samples": 24038,
+    "observed_from_s": 15.000959999997152,
+    "maximum_step_count_defect": 0,
+    "minimum_wall_clearance_m": 0.1576139510650434,
+    "unconverged_window_steps": 0,
+    "initial_window_particles": 2627,
+    "cumulative": [
+      {
+        "until_s": 15.999359999996871,
+        "particle_count": 2646,
+        "count_change": 19,
+        "injected": 208,
+        "removed": 189,
+        "absolute_applied_minus_pair_J_m": 0.13748002188867522
+      },
+      {
+        "until_s": 16.999839999996592,
+        "particle_count": 2644,
+        "count_change": 17,
+        "injected": 413,
+        "removed": 396,
+        "absolute_applied_minus_pair_J_m": 0.32610488790906944
+      },
+      {
+        "until_s": 17.99927999999631,
+        "particle_count": 2632,
+        "count_change": 5,
+        "injected": 616,
+        "removed": 611,
+        "absolute_applied_minus_pair_J_m": 0.4442858661614522
+      },
+      {
+        "until_s": 18.99975999999603,
+        "particle_count": 2641,
+        "count_change": 14,
+        "injected": 814,
+        "removed": 800,
+        "absolute_applied_minus_pair_J_m": 0.5939863163635166
+      },
+      {
+        "until_s": 19.99919999999575,
+        "particle_count": 2639,
+        "count_change": 12,
+        "injected": 1027,
+        "removed": 1015,
+        "absolute_applied_minus_pair_J_m": 0.7529386970423693
+      },
+      {
+        "until_s": 20.999679999995468,
+        "particle_count": 2642,
+        "count_change": 15,
+        "injected": 1229,
+        "removed": 1214,
+        "absolute_applied_minus_pair_J_m": 0.8915838905493116
+      },
+      {
+        "until_s": 21.999119999995187,
+        "particle_count": 2651,
+        "count_change": 24,
+        "injected": 1438,
+        "removed": 1414,
+        "absolute_applied_minus_pair_J_m": 1.0310608479350178
+      },
+      {
+        "until_s": 22.999599999994906,
+        "particle_count": 2653,
+        "count_change": 26,
+        "injected": 1641,
+        "removed": 1615,
+        "absolute_applied_minus_pair_J_m": 1.1797720149893534
+      },
+      {
+        "until_s": 23.999039999994626,
+        "particle_count": 2650,
+        "count_change": 23,
+        "injected": 1847,
+        "removed": 1824,
+        "absolute_applied_minus_pair_J_m": 1.3383391315687518
+      },
+      {
+        "until_s": 24.999519999994344,
+        "particle_count": 2648,
+        "count_change": 21,
+        "injected": 2050,
+        "removed": 2029,
+        "absolute_applied_minus_pair_J_m": 1.4838878348420652
+      }
+    ],
+    "transverse_half_range_m": 0.03305938638280144,
+    "periodicity": {
+      "period_s": 5.301919999998511,
+      "window_s": 9.998559999997193,
+      "periods_in_window": 1.885837583366026,
+      "amplitude_ratio_second_over_first_half": 0.721220315657978,
+      "amplitude_stationary": false,
+      "period_band_s": [
+        1.6666666666666665,
+        3.8461538461538454
+      ],
+      "period_in_band": false
+    },
+    "reference_status": "withheld"
+  }
+]
