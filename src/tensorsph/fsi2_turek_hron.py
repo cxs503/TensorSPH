@@ -185,6 +185,7 @@ class FSI2Case:
 
     lattice_beam_support: bool = False  # moving material sites for fluid quadrature
     measure_beam_pair_work: bool = False  # observe work on the actual fluid wall sites
+    fluid_wall_friction: float = 0.0  # fluid-wall viscosity blend in the WCSPH RHS
 
     # -- derived --------------------------------------------------------- #
 
@@ -258,6 +259,8 @@ class FSI2Case:
         return n
 
     def validate(self) -> None:
+        if not 0. <= self.fluid_wall_friction <= 1.:
+            raise ValueError("fluid_wall_friction must be in [0, 1]")
         if self.reflected_outlet and not self.open_boundaries:
             raise ValueError("reflected outlet requires an open channel")
         if self.dx <= 0:
@@ -276,6 +279,7 @@ class FSI2Case:
             dx=self.dx, h_factor=self.h_factor, rho0=self.rho0,
             sound_speed=self.sound_speed, gamma=self.gamma, gravity=self.gravity,
             viscosity=self.viscosity / self.rho0,  # kinematic viscosity
+            wall_friction=self.fluid_wall_friction,
             dt=self.dt(), steps=1, output_every=1,
             pool_width=self.channel_length, pool_depth=self.channel_height,
             device=self.device, boundary="wall", wall_layers=3,

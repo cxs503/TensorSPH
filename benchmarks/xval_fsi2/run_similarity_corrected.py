@@ -397,6 +397,8 @@ def main() -> int:
     ap.add_argument("--ratio", type=float, default=BENCHMARK_FSI2["rho_s_over_rho_f"],
                     help="rho_s/rho_f; 10 = FSI2 benchmark")
     ap.add_argument("--solver", default="iqn-ils")
+    ap.add_argument("--fluid-wall-friction", type=float, default=0.,
+                    help="fluid-wall viscosity blend (0 to 1) in the WCSPH equations")
     ap.add_argument("--measure-beam-pair-work", action="store_true",
                     help="record actual fluid pair reaction work at beam wall sites")
     ap.add_argument("--lattice-beam-support", action="store_true",
@@ -424,6 +426,7 @@ def main() -> int:
     case.lattice_cylinder_support = args.lattice_cylinder_support
     case.lattice_beam_support = args.lattice_beam_support
     case.measure_beam_pair_work = args.measure_beam_pair_work
+    case.fluid_wall_friction = args.fluid_wall_friction
     sim = similarity_report(case)
     canonical_ramp = 2. / case.inlet_u_mean()
     sim["inlet_ramp"] = {"duration_s": case.inlet_ramp_time, "reference_s": canonical_ramp}
@@ -453,7 +456,7 @@ def main() -> int:
                                   "coupling_residual", "coupling_converged")}
     ckpt = Path(args.ckpt) if args.ckpt else None
     meta = {"dx": args.dx, "c0": args.c0, "ratio": args.ratio, "ae": args.ae, "ramp_time": ramp,
-            "lattice_beam_support": args.lattice_beam_support, "lattice_cylinder_support": args.lattice_cylinder_support, "reflected_outlet": args.reflected_outlet, "iterate_wall_velocity": args.iterate_wall_velocity,
+            "fluid_wall_friction": args.fluid_wall_friction, "lattice_beam_support": args.lattice_beam_support, "lattice_cylinder_support": args.lattice_cylinder_support, "reflected_outlet": args.reflected_outlet, "iterate_wall_velocity": args.iterate_wall_velocity,
             "solver": args.solver, "u_mean": args.u_mean, "max_iter": args.max_iter, "tol": args.tol}
     if args.resume:
         if ckpt is None or not ckpt.exists():
@@ -466,6 +469,7 @@ def main() -> int:
         prev.setdefault("reflected_outlet", False)
         prev.setdefault("lattice_cylinder_support", False)
         prev.setdefault("lattice_beam_support", False)
+        prev.setdefault("fluid_wall_friction", 0.)
         bad = [k for k in meta if prev.get(k, meta[k]) != meta[k]]
         if bad:
             raise SystemExit(f"checkpoint/case mismatch on {bad}")
@@ -548,7 +552,7 @@ def main() -> int:
         },
         "run": {
             "solver": args.solver, "max_iter": args.max_iter, "tol": args.tol,
-            "lattice_beam_support": args.lattice_beam_support, "lattice_cylinder_support": args.lattice_cylinder_support, "reflected_outlet": args.reflected_outlet, "iterate_wall_velocity": args.iterate_wall_velocity,
+            "fluid_wall_friction": args.fluid_wall_friction, "lattice_beam_support": args.lattice_beam_support, "lattice_cylinder_support": args.lattice_cylinder_support, "reflected_outlet": args.reflected_outlet, "iterate_wall_velocity": args.iterate_wall_velocity,
             "requested_steps": n_steps, "completed_steps": int(t.size),
             "t_end_requested": args.t_end,
             "t_end_actual": float(t[-1]) if t.size else 0.0,

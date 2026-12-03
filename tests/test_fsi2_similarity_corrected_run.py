@@ -152,6 +152,8 @@ def test_resumed_driver_matches_continuous_history_at_absolute_end(tmp_path, mon
                 np.testing.assert_array_equal(split[key][13:], direct[key][13:])
             else:
                 np.testing.assert_array_equal(split[key], direct[key])
+    with pytest.raises(SystemExit, match="fluid_wall_friction"):
+        run("split", 25, "--ckpt", str(checkpoint), "--resume", "--fluid-wall-friction", "1")
     with pytest.raises(SystemExit, match="lattice_beam_support"):
         run("split", 25, "--ckpt", str(checkpoint), "--resume", "--lattice-beam-support")
     with pytest.raises(SystemExit, match="lattice_cylinder_support"):
@@ -477,3 +479,19 @@ def test_split_rhs_returns_zero_wall_loads_without_particle_pairs():
                             wall=far, split=True)
     torch.testing.assert_close(loads["reaction"], torch.zeros_like(far))
     torch.testing.assert_close(loads["face_pressure"], pos.new_zeros(1))
+
+
+def test_fluid_wall_viscosity_reaction_on_a_prescribed_couette_profile():
+    from verify_fluid_wall_shear import measure
+
+    data = measure(.02)
+    limit = data["reference_traction_Pa"]
+    rows = {(r["wall_quadrature"], r["fluid_wall_friction"]): r["traction_Pa"] for r in data["rows"]}
+    for wall in ("channel", "half_cell", "linear_ghost"):
+        assert rows[wall, 0.] == pytest.approx(0., abs=1e-10)
+        assert rows[wall, .5] == pytest.approx(.5*rows[wall, 1.], abs=1e-10)
+    assert rows["linear_ghost", 1.] == pytest.approx(limit, rel=1e-4)
+    case = drv.build_case(.02, .2, 5., 10.)
+    case.fluid_wall_friction = -1.
+    with pytest.raises(ValueError, match="fluid_wall_friction"):
+        case.validate()

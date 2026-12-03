@@ -422,3 +422,27 @@ the configured impedance and friction terms. The default fluid wall
 friction coefficient in this comparison is zero. The startup improvement
 therefore leaves an unresolved interface load discrepancy in moving flow.
 [Signed and absolute work and peak reaction magnitude](assets/beam_volume_shared_state_200.json)
+
+### Fluid-side viscous wall traction
+
+The FSI2 case now exposes the WCSPH fluid-wall viscosity blend in both
+coupled solvers. `--fluid-wall-friction 1` applies full pair viscosity
+against all solid walls; the default is zero. Checkpoints record the
+choice. At the prescribed plane Couette profile (0.2 m gap, 0.2 m/s wall
+speed and 0.2 Pa s dynamic viscosity), the analytic wall traction is
+0.200000 Pa. Using the actual channel wall rows with the blend at one
+gives only 0.028037 Pa. At dx = 0.02, 0.01 and 0.005 m the results agree
+at the shown precision. Moving the wall sites to half-cell positions gives
+0.099995 Pa; additionally prescribing the analytical linear continuation
+of velocity in these ghost rows gives 0.199990 Pa. These last two cases
+are frozen-profile controls. The coupled solver exposes only the viscosity
+blend. [Couette controls, sampled width, units and relative errors](assets/fluid_wall_couette.json)
+
+On 200 matched steps from 13.104 s, activating the wall viscosity reduces
+the stepwise absolute structural/pair work difference from 2.085 to
+1.814 mJ/m. The signed fluid-pair and structural works still have opposite
+signs (+0.250 and −0.906 mJ/m with the full blend). A change to this
+coefficient alone falls short of a work-consistent coupling. Reproduce
+with `verify_fluid_wall_shear.py` and `probe_wall_kinematics.py CHECKPOINT
+--steps 200 --vary fluid_wall_friction` in `benchmarks/xval_fsi2`.
+[Accepted-step work and particle balance](assets/fluid_wall_friction_shared_state_200.json)
