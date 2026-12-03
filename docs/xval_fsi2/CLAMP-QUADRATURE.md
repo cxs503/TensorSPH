@@ -49,3 +49,21 @@ export PYTHONPATH=.:src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python benchmarks/xval_fsi2/verify_nonlinear_tip_equilibrium.py --check-archive
 python -m pytest -q tests/test_fsi2_nonlinear_tip.py
 ```
+
+## Fluid-loaded beam on the 30–50 D/U window
+
+Use the reflected-outlet FSI2 case with dx = 0.02 m, mean inlet speed 0.2 m/s and the similarity-scaled 10 s ramp. The dry-rod comparison above uses the same bending law. The coupled calculation has 17 structural segments, a 1.04 ms fluid step, two structural substeps and Aitken coupling with at most six iterations. Compare startup-to-end trajectories of 24,038 accepted steps. Both supply 9,615 samples on the requested 15–25 s window. The published x and y tip half-range amplitudes are 12.44 and 80.60 mm. The table gives raw half-range amplitudes; the independent gate also checks stationarity and cycle coverage.
+
+| Root interval | x amplitude (mm) | y amplitude (mm) | Late/early y half-range | Vertical frequency (Hz) | Gate |
+|---|---:|---:|---:|---:|---|
+| Full | 23.0216 | 78.1957 | 0.6559 | 0.33846 | withheld |
+| Half | 19.1686 | 71.8332 | 2.0855 | 0.58395 | withheld |
+
+Recorded gate outcomes: full cell — tip window lacks a stationary oscillation in the VIV band. half cell — tip window lacks a stationary oscillation in the VIV band. The [recomputed statistics](assets/reflected-clamp-window-comparison.json) retain particle counts, coupling residuals, tip means and centreline frequency diagnostics. [Half-cell metadata](assets/reflected-half-clamp-dx002-25s.json) · [Half-cell trajectory](assets/reflected-half-clamp-dx002-25s.npz) · [Full-cell trajectory](assets/reflected-outlet-dx002-25s.npz)
+
+```sh
+export PYTHONPATH=src:benchmarks/xval_fsi2 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python benchmarks/xval_fsi2/compare_clamp_windows.py docs/xval_fsi2/assets
+python benchmarks/xval_fsi2/run_similarity_corrected.py --dx .02 --t-end 25 --t-measure-start 15 --solver aitken --max-iter 6 --reflected-outlet --beam-modes --half-cell-clamp --tag reflected-half-clamp-dx002 --out-dir /tmp/fsi2-clamp
+python benchmarks/xval_fsi2/audit_canonical_window.py /tmp/fsi2-clamp/similarity_corrected_reflected-half-clamp-dx002.json /tmp/fsi2-clamp/similarity_corrected_reflected-half-clamp-dx002.npz
+```
