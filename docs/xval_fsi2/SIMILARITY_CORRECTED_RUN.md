@@ -892,3 +892,21 @@ python benchmarks/xval_fsi2/compare_canonical_spacing.py docs/xval_fsi2/assets
 ```
 
 [Two-grid comparison](assets/canonical-spacing-comparison.json) · [Refined run audit](assets/canonical_dx001_25s.json) · [Refined time history](assets/canonical_dx001_25s.npz)
+
+#### Independent inlet and outlet volume balance
+
+Integrate the published parabolic velocity over the channel height and the accepted window. Independently reconstruct integer particle injection from the individual row velocities and the saved fractional row displacements. Each particle represents an area of dx² per unit depth. Difference the cumulative budgets at the first sample at or after 15 s and the terminal sample. The inferred outlet count follows from the observed channel inventory. At 0.01 m both reconstructed event counts match the two separately recorded event arrays. At 0.02 m that history recorded only total inventory.
+
+| Spacing (m) | Injections | Removals | Emitted area (m²) | Continuum inlet (m²) | Removed area (m²) | Inventory change (m²) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0.020 | 2050 | 3504 | 0.82000 | 0.81988 | 1.40160 | -0.58160 |
+| 0.010 | 8199 | 11060 | 0.81990 | 0.81997 | 1.10600 | -0.28610 |
+
+On both grids inlet delivery is close to the continuum integral while outlet particle removal exceeds delivery over the window. Run the two trajectories above with separate checkpoint paths (`--ckpt` and `--ckpt-every 200`), then reproduce the comparison.
+
+```sh
+PYTHONPATH=src OMP_NUM_THREADS=1 python benchmarks/xval_fsi2/compare_canonical_flux.py coarse.pt fine.pt
+PYTHONPATH=src OMP_NUM_THREADS=1 python benchmarks/xval_fsi2/compare_canonical_flux.py --archive docs/xval_fsi2/assets
+```
+
+[Independent row clocks, analytic fluxes, outlet counts and signed inventory changes](assets/canonical-spacing-inlet-flux.json)
