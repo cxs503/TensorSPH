@@ -185,6 +185,7 @@ class FSI2Case:
 
     lattice_beam_support: bool = False  # moving material sites for fluid quadrature
     measure_beam_pair_work: bool = False  # observe work on the actual fluid wall sites
+    reconstruct_channel_shear: bool = False
     fluid_wall_friction: float = 0.0  # fluid-wall viscosity blend in the WCSPH RHS
 
     # -- derived --------------------------------------------------------- #
@@ -327,7 +328,7 @@ def build_channel_walls(case: FSI2Case, device) -> torch.Tensor:
     xs = torch.arange(0, case.channel_length, dx, dtype=torch.float64, device=device) + 0.5 * dx
     parts: List[torch.Tensor] = []
     for k in range(1, wall_layers + 1):
-        off = k * dx
+        off = (k - 0.5 if case.reconstruct_channel_shear else k) * dx
         # bottom wall
         parts.append(torch.stack((xs, torch.full_like(xs, -off)), dim=-1))
         # top wall
@@ -340,6 +341,17 @@ def build_channel_walls(case: FSI2Case, device) -> torch.Tensor:
         off = k * dx
         parts.append(torch.stack((torch.full_like(ys, case.channel_length + off), ys), dim=-1))
     return torch.cat(parts, dim=0)
+
+
+def channel_shear_planes(case, wall, static_count):
+    """Locate the physical plane for horizontal channel ghosts only."""
+    planes = wall.new_full((len(wall),), float("nan"))
+    static = wall[:static_count]
+    # End-wall columns start a full spacing beyond the outlet.
+    channel = static[:, 0] < case.channel_length + case.dx
+    planes[:static_count][channel & (static[:, 1] < 0)] = 0.
+    planes[:static_count][channel & (static[:, 1] > case.channel_height)] = case.channel_height
+    return planes
 
 
 def cylinder_surface_geometry(case: FSI2Case, device=None, dtype=torch.float64):
@@ -1397,7 +1409,8 @@ def _fluid_rhs(case, pos, vel, mass, cfg, pairs, wall, dt, wall_vel, state=None,
         image[:, 0] = 2 * length - image[:, 0]
         pos, vel, mass = torch.cat((pos, image)), torch.cat((vel, vel[near])), torch.cat((mass, mass[near]))
         pairs = None
-    result = di.rhs(pos, vel, mass, cfg, pairs=pairs, wall=wall, dt=dt, wall_vel=wall_vel,
+    planes = channel_shear_planes(case, wall, len(state.wall_static)) if case.reconstruct_channel_shear else None
+    result = di.rhs(pos, vel, mass, cfg, wall_plane_y=planes, pairs=pairs, wall=wall, dt=dt, wall_vel=wall_vel,
                     split=pair_work is not None)
     if pair_work is not None:
         cylinder_count = len(state.cylinder_volume_sites if case.lattice_cylinder_support

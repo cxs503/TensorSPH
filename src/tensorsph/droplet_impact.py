@@ -810,7 +810,7 @@ def drop_wall_wall_pairs(pairs: torch.Tensor, fluid_count: int) -> torch.Tensor:
 def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
         wall_vel=None, wall_accel=None, state=None, split: bool = False,
         wrap_width: float | None = None, nu_field: torch.Tensor | None = None,
-        density_offset: torch.Tensor | None = None):
+        density_offset: torch.Tensor | None = None, wall_plane_y=None):
     """Compute WCSPH RHS with pair-based compact-support interactions.
 
     ``density_offset`` is an optional material reference correction in kg/m³,
@@ -843,6 +843,10 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
     where Adami et al. (2012, eq. 11) uses ``(g - a_w).(r_w - r_f)``. Both
     default to ``None``, which is the static-wall case and reproduces the
     previous numbers bit for bit.
+
+    ``wall_plane_y`` optionally supplies horizontal boundary ordinates for
+    tangential viscous extrapolation. Mark other sites with NaN. The fit
+    uses wet-side particle samples and the prescribed physical wall speed.
 
     ``wrap_width`` makes the ``x`` direction periodic with that period: every
     pair separation is reduced to its minimum image,
@@ -1130,6 +1134,23 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
             if wall_vel.device != pos.device or wall_vel.dtype != pos.dtype:
                 raise ValueError("wall_vel must share pos device and dtype")
             wall_speed = wall_vel
+        if wall_plane_y is not None and cfg.wall_friction > 0.:
+            if wall_plane_y.shape != (nw,):
+                raise ValueError("wall_plane_y must give one plane ordinate per wall site")
+            # Fit u_x(y) = U_wall + slope * (y - y_plane) at each ghost.
+            # NaN marks bodies and end walls that retain their supplied velocity.
+            selected = crossing & torch.isfinite(wall_plane_y[wall_idx])
+            f, g = fluid_idx[selected], wall_idx[selected]
+            d = pos[f, 1] - wall_plane_y[g]
+            ghost_depth = wall[g, 1] - wall_plane_y[g]
+            w = wij[selected] * (d * ghost_depth < 0)
+            numerator = zeros.index_add(0, g, w * d * (vel[f, 0] - wall_speed[g, 0]))
+            moment = zeros.index_add(0, g, w * d.square())
+            # Limit amplification when the only wet sample grazes the plane.
+            floor = zeros.index_add(0, g, w) * (0.1 * cfg.dx)**2
+            slope = numerator / torch.maximum(moment, floor).clamp_min(torch.finfo(pos.dtype).tiny)
+            wall_speed = wall_speed.clone()
+            wall_speed[:, 0] += slope * (wall[:, 1] - wall_plane_y).nan_to_num()
         all_vel = torch.cat((vel, wall_speed))
     else:
         all_vel = vel

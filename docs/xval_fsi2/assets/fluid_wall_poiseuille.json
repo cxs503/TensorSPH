@@ -1,0 +1,197 @@
+[
+  {
+    "profile": "poiseuille",
+    "translation_m_s": 0.3,
+    "dx_m": 0.02,
+    "gap_m": 0.2,
+    "speed_m_s": 0.2,
+    "observed_width_m": 0.5,
+    "reference_traction_Pa": 0.8000000000000002,
+    "rows": [
+      {
+        "wall_quadrature": "channel",
+        "fluid_wall_friction": 0.0,
+        "traction_Pa": 0.0,
+        "relative_error": -1.0
+      },
+      {
+        "wall_quadrature": "channel",
+        "fluid_wall_friction": 0.5,
+        "traction_Pa": 0.0532271551629683,
+        "relative_error": -0.9334660560462896
+      },
+      {
+        "wall_quadrature": "channel",
+        "fluid_wall_friction": 1.0,
+        "traction_Pa": 0.1064543103259366,
+        "relative_error": -0.8669321120925793
+      },
+      {
+        "wall_quadrature": "half_cell",
+        "fluid_wall_friction": 0.0,
+        "traction_Pa": 0.0,
+        "relative_error": -1.0
+      },
+      {
+        "wall_quadrature": "half_cell",
+        "fluid_wall_friction": 0.5,
+        "traction_Pa": 0.1867128448037041,
+        "relative_error": -0.7666089439953699
+      },
+      {
+        "wall_quadrature": "half_cell",
+        "fluid_wall_friction": 1.0,
+        "traction_Pa": 0.3734256896074082,
+        "relative_error": -0.5332178879907399
+      },
+      {
+        "wall_quadrature": "fitted_ghost",
+        "fluid_wall_friction": 0.0,
+        "traction_Pa": 0.0,
+        "relative_error": -1.0
+      },
+      {
+        "wall_quadrature": "fitted_ghost",
+        "fluid_wall_friction": 0.5,
+        "traction_Pa": 0.372107615141938,
+        "relative_error": -0.5348654810725776
+      },
+      {
+        "wall_quadrature": "fitted_ghost",
+        "fluid_wall_friction": 1.0,
+        "traction_Pa": 0.744215230283876,
+        "relative_error": -0.06973096214515517
+      }
+    ]
+  },
+  {
+    "profile": "poiseuille",
+    "translation_m_s": 0.3,
+    "dx_m": 0.01,
+    "gap_m": 0.2,
+    "speed_m_s": 0.2,
+    "observed_width_m": 0.5,
+    "reference_traction_Pa": 0.8000000000000002,
+    "rows": [
+      {
+        "wall_quadrature": "channel",
+        "fluid_wall_friction": 0.0,
+        "traction_Pa": 0.0,
+        "relative_error": -1.0
+      },
+      {
+        "wall_quadrature": "channel",
+        "fluid_wall_friction": 0.5,
+        "traction_Pa": 0.05465101480026802,
+        "relative_error": -0.931686231499665
+      },
+      {
+        "wall_quadrature": "channel",
+        "fluid_wall_friction": 1.0,
+        "traction_Pa": 0.10930202960053605,
+        "relative_error": -0.86337246299933
+      },
+      {
+        "wall_quadrature": "half_cell",
+        "fluid_wall_friction": 0.0,
+        "traction_Pa": 0.0,
+        "relative_error": -1.0
+      },
+      {
+        "wall_quadrature": "half_cell",
+        "fluid_wall_friction": 0.5,
+        "traction_Pa": 0.1933512894492121,
+        "relative_error": -0.7583108881884849
+      },
+      {
+        "wall_quadrature": "half_cell",
+        "fluid_wall_friction": 1.0,
+        "traction_Pa": 0.3867025788984242,
+        "relative_error": -0.5166217763769698
+      },
+      {
+        "wall_quadrature": "fitted_ghost",
+        "fluid_wall_friction": 0.0,
+        "traction_Pa": 0.0,
+        "relative_error": -1.0
+      },
+      {
+        "wall_quadrature": "fitted_ghost",
+        "fluid_wall_friction": 0.5,
+        "traction_Pa": 0.3860435416656892,
+        "relative_error": -0.5174455729178886
+      },
+      {
+        "wall_quadrature": "fitted_ghost",
+        "fluid_wall_friction": 1.0,
+        "traction_Pa": 0.7720870833313784,
+        "relative_error": -0.034891145835777126
+      }
+    ]
+  },
+  {
+    "profile": "poiseuille",
+    "translation_m_s": 0.3,
+    "dx_m": 0.005,
+    "gap_m": 0.2,
+    "speed_m_s": 0.2,
+    "observed_width_m": 0.5,
+    "reference_traction_Pa": 0.8000000000000002,
+    "rows": [
+      {
+        "wall_quadrature": "channel",
+        "fluid_wall_friction": 0.0,
+        "traction_Pa": 0.0,
+        "relative_error": -1.0
+      },
+      {
+        "wall_quadrature": "channel",
+        "fluid_wall_friction": 0.5,
+        "traction_Pa": 0.05536294461891793,
+        "relative_error": -0.9307963192263526
+      },
+      {
+        "wall_quadrature": "channel",
+        "fluid_wall_friction": 1.0,
+        "traction_Pa": 0.11072588923783586,
+        "relative_error": -0.8615926384527052
+      },
+      {
+        "wall_quadrature": "half_cell",
+        "fluid_wall_friction": 0.0,
+        "traction_Pa": 0.0,
+        "relative_error": -1.0
+      },
+      {
+        "wall_quadrature": "half_cell",
+        "fluid_wall_friction": 0.5,
+        "traction_Pa": 0.19667051177196615,
+        "relative_error": -0.7541618602850424
+      },
+      {
+        "wall_quadrature": "half_cell",
+        "fluid_wall_friction": 1.0,
+        "traction_Pa": 0.3933410235439323,
+        "relative_error": -0.5083237205700848
+      },
+      {
+        "wall_quadrature": "fitted_ghost",
+        "fluid_wall_friction": 0.0,
+        "traction_Pa": 0.0,
+        "relative_error": -1.0
+      },
+      {
+        "wall_quadrature": "fitted_ghost",
+        "fluid_wall_friction": 0.5,
+        "traction_Pa": 0.39301150492756515,
+        "relative_error": -0.5087356188405436
+      },
+      {
+        "wall_quadrature": "fitted_ghost",
+        "fluid_wall_friction": 1.0,
+        "traction_Pa": 0.7860230098551303,
+        "relative_error": -0.01747123768108727
+      }
+    ]
+  }
+]

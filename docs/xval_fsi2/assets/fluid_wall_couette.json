@@ -1,5 +1,7 @@
 [
   {
+    "profile": "couette",
+    "translation_m_s": 0.0,
     "dx_m": 0.02,
     "gap_m": 0.2,
     "speed_m_s": 0.2,
@@ -59,10 +61,30 @@
         "fluid_wall_friction": 1.0,
         "traction_Pa": 0.19998973409471973,
         "relative_error": -5.132952640152233e-05
+      },
+      {
+        "wall_quadrature": "fitted_ghost",
+        "fluid_wall_friction": 0.0,
+        "traction_Pa": 0.0,
+        "relative_error": -1.0
+      },
+      {
+        "wall_quadrature": "fitted_ghost",
+        "fluid_wall_friction": 0.5,
+        "traction_Pa": 0.09999486704735985,
+        "relative_error": -0.5000256647632009
+      },
+      {
+        "wall_quadrature": "fitted_ghost",
+        "fluid_wall_friction": 1.0,
+        "traction_Pa": 0.1999897340947197,
+        "relative_error": -5.132952640163335e-05
       }
     ]
   },
   {
+    "profile": "couette",
+    "translation_m_s": 0.0,
     "dx_m": 0.01,
     "gap_m": 0.2,
     "speed_m_s": 0.2,
@@ -122,10 +144,30 @@
         "fluid_wall_friction": 1.0,
         "traction_Pa": 0.1999897340947197,
         "relative_error": -5.132952640163335e-05
+      },
+      {
+        "wall_quadrature": "fitted_ghost",
+        "fluid_wall_friction": 0.0,
+        "traction_Pa": 0.0,
+        "relative_error": -1.0
+      },
+      {
+        "wall_quadrature": "fitted_ghost",
+        "fluid_wall_friction": 0.5,
+        "traction_Pa": 0.09999486704735985,
+        "relative_error": -0.5000256647632009
+      },
+      {
+        "wall_quadrature": "fitted_ghost",
+        "fluid_wall_friction": 1.0,
+        "traction_Pa": 0.1999897340947197,
+        "relative_error": -5.132952640163335e-05
       }
     ]
   },
   {
+    "profile": "couette",
+    "translation_m_s": 0.0,
     "dx_m": 0.005,
     "gap_m": 0.2,
     "speed_m_s": 0.2,
@@ -182,6 +224,24 @@
       },
       {
         "wall_quadrature": "linear_ghost",
+        "fluid_wall_friction": 1.0,
+        "traction_Pa": 0.19998973409471965,
+        "relative_error": -5.132952640196642e-05
+      },
+      {
+        "wall_quadrature": "fitted_ghost",
+        "fluid_wall_friction": 0.0,
+        "traction_Pa": 0.0,
+        "relative_error": -1.0
+      },
+      {
+        "wall_quadrature": "fitted_ghost",
+        "fluid_wall_friction": 0.5,
+        "traction_Pa": 0.09999486704735983,
+        "relative_error": -0.500025664763201
+      },
+      {
+        "wall_quadrature": "fitted_ghost",
         "fluid_wall_friction": 1.0,
         "traction_Pa": 0.19998973409471965,
         "relative_error": -5.132952640196642e-05

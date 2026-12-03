@@ -435,8 +435,7 @@ gives only 0.028037 Pa. At dx = 0.02, 0.01 and 0.005 m the results agree
 at the shown precision. Moving the wall sites to half-cell positions gives
 0.099995 Pa; additionally prescribing the analytical linear continuation
 of velocity in these ghost rows gives 0.199990 Pa. These last two cases
-are frozen-profile controls. The coupled solver exposes only the viscosity
-blend. [Couette controls, sampled width, units and relative errors](assets/fluid_wall_couette.json)
+are frozen-profile controls. [Couette controls, sampled width, units and relative errors](assets/fluid_wall_couette.json)
 
 On 200 matched steps from 13.104 s, activating the wall viscosity reduces
 the stepwise absolute structural/pair work difference from 2.085 to
@@ -446,3 +445,36 @@ coefficient alone falls short of a work-consistent coupling. Reproduce
 with `verify_fluid_wall_shear.py` and `probe_wall_kinematics.py CHECKPOINT
 --steps 200 --vary fluid_wall_friction` in `benchmarks/xval_fsi2`.
 [Accepted-step work and particle balance](assets/fluid_wall_friction_shared_state_200.json)
+
+
+### Channel shear reconstructed from fluid samples
+
+With `--reconstruct-channel-shear --fluid-wall-friction 1`, the horizontal
+channel rows lie half a spacing outside each physical wall. Each ghost fits
+a wall-normal tangential velocity slope to neighbouring wet-side samples
+using SPH kernel weights and the prescribed velocity at the wall. Sites
+with no wet support use the wall velocity. The fit regularizes normal
+sample distances below 0.1 dx. The cylinder, beam and outlet keep their
+existing velocity treatment.
+
+For the Couette profile, the fitted reaction is 0.199990 Pa on all three
+grids, with a relative error of −0.00513%. For a parabolic Poiseuille
+profile in a frame translating at 0.3 m/s, the analytical bottom traction
+is 0.8 Pa. At dx = 0.02, 0.01 and 0.005 m, the reactions are 0.74422,
+0.77209 and 0.78602 Pa. Halving the spacing approximately halves the error.
+These tests evaluate the fluid operator on exact profiles. Reproduce with
+`verify_fluid_wall_shear.py` and `verify_fluid_wall_shear.py --poiseuille
+--translation .3` in `benchmarks/xval_fsi2`.
+
+[Couette reactions](assets/fluid_wall_couette.json) · [Poiseuille reactions](assets/fluid_wall_poiseuille.json)
+
+A 200-step switch from the common 13.104 s checkpoint raises the maximum
+fluid speed from 0.551 to 2.550 m/s and the stepwise absolute beam work
+difference from 0.001814 to 1.2031 J/m. Both runs use full wall friction.
+The stationary channel test isolates a geometry defect. At dx = 0.02 m
+the upper fluid row lies on the 0.41 m wall, and introducing a half-cell
+ghost there creates 14.78 kPa of pressure and −263.43 m/s² of vertical
+acceleration at rest. At the commensurate spacings 0.0205 and 0.01 m,
+the absolute vertical acceleration stays below 0.000003 m/s². The warm
+switch changes the quadrature of an existing deformed state.
+[Warm switch](assets/fitted_shear_shared_state_200.json) · [Stationary rows](assets/fitted_shear_channel_rest.json)

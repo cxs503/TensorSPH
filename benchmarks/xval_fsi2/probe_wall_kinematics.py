@@ -29,6 +29,9 @@ def probe(path, steps, vary="iterate_wall_velocity"):
         case.lattice_cylinder_support = enabled if vary == "lattice_cylinder_support" else meta.get("lattice_cylinder_support", False)
         case.lattice_beam_support = enabled if vary == "lattice_beam_support" else meta.get("lattice_beam_support", False)
         case.fluid_wall_friction = float(enabled) if vary == "fluid_wall_friction" else meta.get("fluid_wall_friction", 0.)
+        case.reconstruct_channel_shear = enabled if vary == "reconstruct_channel_shear" else meta.get("reconstruct_channel_shear", False)
+        if vary == "reconstruct_channel_shear":
+            case.fluid_wall_friction = 1.
         state = initial_state(case)
         previous, restored = load_checkpoint(path, state)
         if restored != meta or previous["t"][-1] != state.time:
@@ -62,6 +65,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--steps", type=int, default=64)
-    parser.add_argument("--vary", choices=["iterate_wall_velocity", "reflected_outlet", "lattice_cylinder_support", "lattice_beam_support", "fluid_wall_friction"], default="iterate_wall_velocity")
+    parser.add_argument("--vary", choices=["iterate_wall_velocity", "reflected_outlet", "lattice_cylinder_support", "lattice_beam_support", "fluid_wall_friction", "reconstruct_channel_shear"], default="iterate_wall_velocity")
     args = parser.parse_args()
     print(json.dumps(probe(args.checkpoint, args.steps, args.vary), indent=2, allow_nan=False))

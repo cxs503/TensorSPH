@@ -487,11 +487,26 @@ def test_fluid_wall_viscosity_reaction_on_a_prescribed_couette_profile():
     data = measure(.02)
     limit = data["reference_traction_Pa"]
     rows = {(r["wall_quadrature"], r["fluid_wall_friction"]): r["traction_Pa"] for r in data["rows"]}
-    for wall in ("channel", "half_cell", "linear_ghost"):
+    for wall in ("channel", "half_cell", "linear_ghost", "fitted_ghost"):
         assert rows[wall, 0.] == pytest.approx(0., abs=1e-10)
         assert rows[wall, .5] == pytest.approx(.5*rows[wall, 1.], abs=1e-10)
+    assert rows["fitted_ghost", 1.] == pytest.approx(rows["linear_ghost", 1.], abs=1e-10)
     assert rows["linear_ghost", 1.] == pytest.approx(limit, rel=1e-4)
     case = drv.build_case(.02, .2, 5., 10.)
     case.fluid_wall_friction = -1.
     with pytest.raises(ValueError, match="fluid_wall_friction"):
         case.validate()
+
+
+def test_fitted_channel_shear_converges_for_poiseuille_in_translating_frame():
+    from verify_fluid_wall_shear import measure
+
+    def reaction(spacing, translation):
+        result = measure(spacing, poiseuille=True, translation=translation)
+        return next(row["traction_Pa"] for row in result["rows"]
+                    if row["wall_quadrature"] == "fitted_ghost" and row["fluid_wall_friction"] == 1.)
+
+    coarse = reaction(.02, .3)
+    fine = reaction(.01, .3)
+    assert coarse == pytest.approx(reaction(.02, 0.), abs=1e-10)
+    assert 0.45 < (.8 - fine) / (.8 - coarse) < .55
