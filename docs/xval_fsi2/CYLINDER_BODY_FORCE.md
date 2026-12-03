@@ -93,3 +93,20 @@ Turek-Hron FSI2（Turek & Hron, LNCSE 53, 2006）的受力体是**圆柱 + 弹�
 python benchmarks/xval_fsi2/cylinder_load_audit.py          # 四个门 + JSON + 图
 python -m pytest tests/test_fsi2_cylinder_body_load.py -q   # 6 项门测试
 ```
+
+## 圆柱仿射压力的单位回归与耦合重算
+
+圆柱直径 0.1 m，二维单位展长，施加压力场 `p = 1 + 2x − 3y` Pa（坐标以 m 计）。由散度定理，表面压力合力为 `−πR²(2, −3)` N/m。粒距 40、20、10 mm 分别使用 2⁻¹²、1、2¹² m 三种长度单位表达同一几何。以解析合力范数归一化，旧算法九组中的最大相对误差为 52.33%，使用以核长归一化的中心矩后为 6.13 × 10⁻¹⁶。[原算法](assets/affine-cylinder-pressure-before.json) · [修正后九组结果](assets/affine-cylinder-pressure-after.json)
+
+在 FSI2 的两种固支工况中，从原 35 s 检查点（33654 个已接受样本）以相同参数推进到 35.4 s，每种新增 384 个样本。梁尖位置、粒子数及梁压力和黏性力逐点相同。半格固支的升力系数在 35.08648 s 达到 151.693，梁压力贡献 124.904，圆柱压力贡献 26.676，黏性项贡献 0.113。这个窗口内更改圆柱重建所导致的最大升力系数变化仅 8.04 × 10⁻⁶。下一项要查的是梁面压力的采样与传递。[两个窗口的分量](assets/plane-restart-comparison.json) · [完整 35–45 s 周期参考](CLAMP-QUADRATURE.md)
+
+在仓库根目录复核解析参照和两个重算窗口：
+
+```sh
+export PYTHONPATH=src:benchmarks/xval_fsi2 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+assets=docs/xval_fsi2/assets
+python benchmarks/xval_fsi2/verify_affine_pressure_units.py --check-against "$assets/affine-cylinder-pressure-after.json"
+python benchmarks/xval_fsi2/compare_pressure_fit_restart.py "$assets" "$assets/pressure-fit-replay" | diff "$assets/plane-restart-comparison.json" -
+```
+
+原始积分使用 `run_similarity_corrected.py` 的 `--dx .02 --t-end 35.4 --t-measure-start 35 --solver aitken --max-iter 6 --reflected-outlet --beam-modes`，半格固支另加 `--half-cell-clamp`。续算时传入相应 35 s 状态的工作副本作为 `--ckpt`，并加 `--resume`。归档的 NPZ 保存新算出的所有样本及上述复核使用的各力分量。

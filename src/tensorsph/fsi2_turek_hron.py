@@ -886,8 +886,8 @@ def boundary_pressure_from_fluid_linear_exact(pos, pressure, wall,
     directly; no analytic half-space correction is assumed.
 
     Returns ``(p_wall, w_sum)`` like the kernel-average arm; stations with fewer
-    than three usable neighbours fall back to the kernel average (documented,
-    and reported through ``w_sum``).
+    than three usable neighbours or an ill-conditioned covariance fall back
+    to the kernel average. The weight sum measures support in either case.
     """
     n = pos.shape[0]
     n_wall = max(min(wall.shape[0] - wall_start_idx, wall_stop_idx - wall_start_idx), 0)
@@ -910,7 +910,7 @@ def boundary_pressure_from_fluid_linear_exact(pos, pressure, wall,
 
     delta = pos[fluid_idx] - wall[wall_start_idx + wall_idx]
     r = torch.linalg.vector_norm(delta, dim=1)
-    active = (r > 1.0e-12) & (r < 2.0 * h)
+    active = (r > 0.) & (r < 2.0 * h)
     if not bool(active.any()):
         return p_out, w_out
     fluid_idx, wall_idx = fluid_idx[active], wall_idx[active]
@@ -918,34 +918,32 @@ def boundary_pressure_from_fluid_linear_exact(pos, pressure, wall,
     w = di.cubic_spline_kernel(r, h)
     p_src = pressure[fluid_idx]
 
-    # normal equations of the weighted plane fit, accumulated per station
-    one = torch.ones_like(r)
-    basis = torch.stack((one, delta[:, 0], delta[:, 1]), dim=1)      # (P, 3)
-    lhs = torch.zeros((n_wall, 3, 3), dtype=pos.dtype, device=pos.device)
-    lhs = lhs.index_add(0, wall_idx, w[:, None, None] * (basis[:, :, None] * basis[:, None, :]))
-    rhs = torch.zeros((n_wall, 3), dtype=pos.dtype, device=pos.device)
-    rhs = rhs.index_add(0, wall_idx, w[:, None] * p_src[:, None] * basis)
+    # Centre the two coordinates in units of the smoothing length. Normalising
+    # each station's weights preserves the affine intercept under length-unit changes.
     w_out = w_out.index_add(0, wall_idx, w)
+    support = w_out[wall_idx]
+    weights = w / torch.where(support > 0., support, 1.)
+    offset = delta / h
+    centre = torch.zeros_like(wall[wall_start_idx:wall_start_idx+n_wall]).index_add(
+        0, wall_idx, weights[:, None] * offset)
+    mean_p = p_out.index_add(0, wall_idx, weights * p_src)
+    x, y = (offset - centre[wall_idx]).unbind(dim=1)
+    pressure_delta = p_src - mean_p[wall_idx]
 
-    # Tikhonov-regularised solve: the penalty is scaled by the station's own
-    # weight sum, so a well-populated station is unaffected while a degenerate
-    # one (collinear neighbours) falls back to its kernel-weighted mean instead
-    # of producing a huge gradient.
-    wsum = w_out.clamp_min(1.0e-30)
-    scale = wsum[:, None, None]
-    eye = torch.eye(3, dtype=pos.dtype, device=pos.device).expand(n_wall, 3, 3)
-    reg = 1.0e-10 * scale * eye
-    fallback = (torch.zeros_like(rhs[:, 0]).index_add(0, wall_idx, w * p_src)
-                / wsum)
-    try:
-        sol = torch.linalg.solve(lhs + reg, rhs.unsqueeze(-1)).squeeze(-1)
-    except Exception:  # pragma: no cover - singular batch on exotic input
-        sol = None
-    if sol is None or not bool(torch.isfinite(sol).all()):
-        p_out = fallback
-    else:
-        ok = (wsum > 1.0e-30) & torch.isfinite(sol[:, 0])
-        p_out = torch.where(ok, sol[:, 0], fallback)
+    def weighted_sum(values):
+        return torch.zeros_like(mean_p).index_add(0, wall_idx, weights * values)
+
+    xx, xy, yy = weighted_sum(x*x), weighted_sum(x*y), weighted_sum(y*y)
+    xp, yp = weighted_sum(x*pressure_delta), weighted_sum(y*pressure_delta)
+    det = xx*yy - xy*xy
+    # Collinear neighbours do not identify the wall intercept. Use their
+    # weighted mean when the two-coordinate fit loses half its precision.
+    full_rank = det > math.sqrt(torch.finfo(pos.dtype).eps) * (xx+yy).square()
+    denom = torch.where(full_rank, det, 1.)
+    gradient_x = (yy*xp - xy*yp) / denom
+    gradient_y = (xx*yp - xy*xp) / denom
+    intercept = mean_p - centre[:,0]*gradient_x - centre[:,1]*gradient_y
+    p_out = torch.where(full_rank, intercept, mean_p)
     return p_out, w_out
 
 
