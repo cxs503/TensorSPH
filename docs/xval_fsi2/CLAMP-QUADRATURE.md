@@ -28,3 +28,24 @@ python -m pytest -q tests/test_fsi2_modal_reference.py
 ```
 
 [Eight static/modal cases and two free-decay records](assets/clamp_quadrature.json) · [Structural time-step reference](ROD-SUBSTEP-SPECTRUM.md)
+
+## Static equilibrium under a finite transverse tip load
+
+Use the same 0.35 m dry beam and a fixed-direction vertical force P at the tip. The load parameter is PL²/EI. The static solver eliminates segment lengths using axial equilibrium, so a segment tilted by θ has length h(1 + P sinθ/EA). The remaining rotational equations use the clamp and interior spring energies of the time-domain rod. At the returned nodes, the actual Cartesian nodal forces (autograd of the production energy plus applied load) agree with equilibrium to within 1.5 × 10⁻⁹ of P for all 32 runs.
+
+For the independent extensible elastica, use undeformed arclength divided by L, fix the base angle and impose zero tip bending moment. The continuum equation is θ″ = −(PL²/EI)(1 + P sinθ/EA)cosθ. Integrate both coordinates using the local stretch and solve the two-point boundary-value problem. At zero axial strain this reproduces the separately implemented inextensible shooting solution. Displacements below are taken relative to the root. The x coordinate measures the horizontal projection along the undeformed rod.
+
+| PL²/EI | Reference tip y/L | 16-segment full-cell tip y/L | 16-segment half-cell tip y/L | Full / half transverse error (%) |
+|---:|---:|---:|---:|---:|
+| 0.1 | 0.033295 | 0.036476 | 0.033360 | +9.554 / +0.195 |
+| 1 | 0.301774 | 0.326911 | 0.302327 | +8.330 / +0.183 |
+| 3 | 0.603732 | 0.637470 | 0.604742 | +5.588 / +0.167 |
+| 10 | 0.812784 | 0.843192 | 0.814541 | +3.741 / +0.216 |
+
+The half-cell result captures the large transverse displacement and horizontal shortening on the primary static branch. The [32 equilibrium records](assets/nonlinear_cantilever_tip.json) include both tip coordinates, last-segment midpoint angle, continuum tip angle and Cartesian force residual. The fluid-loaded oscillation is measured in a separate time-domain experiment.
+
+```sh
+export PYTHONPATH=.:src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python benchmarks/xval_fsi2/verify_nonlinear_tip_equilibrium.py --check-archive
+python -m pytest -q tests/test_fsi2_nonlinear_tip.py
+```

@@ -1,0 +1,706 @@
+[
+  {
+    "segments": 8,
+    "half_cell_clamp": false,
+    "load_parameter": 0.1,
+    "load_N": 0.03047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.9993355037939251,
+      0.033295391572634045
+    ],
+    "tip_over_L": [
+      0.9991005593658537,
+      0.03978577109452097
+    ],
+    "reference_tip_angle_rad": 0.04995431221811244,
+    "last_segment_angle_rad": 0.056184397324186064,
+    "transverse_relative_error": 0.19493326899994967,
+    "axial_position_error_over_L": -0.00023494442807137084,
+    "max_free_force_over_load": 2.7431723071454765e-11
+  },
+  {
+    "segments": 8,
+    "half_cell_clamp": true,
+    "load_parameter": 0.1,
+    "load_N": 0.03047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.9993355037939251,
+      0.033295391572634045
+    ],
+    "tip_over_L": [
+      0.9993289814871141,
+      0.03355528847565895
+    ],
+    "reference_tip_angle_rad": 0.04995431221811244,
+    "last_segment_angle_rad": 0.04995398921625175,
+    "transverse_relative_error": 0.007805792055574523,
+    "axial_position_error_over_L": -6.522306810974321e-06,
+    "max_free_force_over_load": 6.3009547327463e-11
+  },
+  {
+    "segments": 16,
+    "half_cell_clamp": false,
+    "load_parameter": 0.1,
+    "load_N": 0.03047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.9993355037939251,
+      0.033295391572634045
+    ],
+    "tip_over_L": [
+      0.9992251115465896,
+      0.036476383804985385
+    ],
+    "reference_tip_angle_rad": 0.04995431221811244,
+    "last_segment_angle_rad": 0.05307008084687036,
+    "transverse_relative_error": 0.09553851395356006,
+    "axial_position_error_over_L": -0.00011039224733555564,
+    "max_free_force_over_load": 2.85566302253722e-10
+  },
+  {
+    "segments": 16,
+    "half_cell_clamp": true,
+    "load_parameter": 0.1,
+    "load_N": 0.03047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.9993355037939251,
+      0.033295391572634045
+    ],
+    "tip_over_L": [
+      0.9993338808243815,
+      0.03336036605518051
+    ],
+    "reference_tip_angle_rad": 0.04995431221811244,
+    "last_segment_angle_rad": 0.04995423127613746,
+    "transverse_relative_error": 0.0019514557263795584,
+    "axial_position_error_over_L": -1.6229695436464908e-06,
+    "max_free_force_over_load": 3.0754567085556907e-10
+  },
+  {
+    "segments": 32,
+    "half_cell_clamp": false,
+    "load_parameter": 0.1,
+    "load_N": 0.03047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.9993355037939251,
+      0.033295391572634045
+    ],
+    "tip_over_L": [
+      0.9992819995615124,
+      0.03486982136914254
+    ],
+    "reference_tip_angle_rad": 0.04995431221811244,
+    "last_segment_angle_rad": 0.0515123678903927,
+    "transverse_relative_error": 0.047286718135567396,
+    "axial_position_error_over_L": -5.350423241268221e-05,
+    "max_free_force_over_load": 8.001846133940355e-10
+  },
+  {
+    "segments": 32,
+    "half_cell_clamp": true,
+    "load_parameter": 0.1,
+    "load_N": 0.03047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.9993355037939251,
+      0.033295391572634045
+    ],
+    "tip_over_L": [
+      0.9993350985291175,
+      0.03331163520892593
+    ],
+    "reference_tip_angle_rad": 0.04995431221811244,
+    "last_segment_angle_rad": 0.04995429197046485,
+    "transverse_relative_error": 0.00048786440178827384,
+    "axial_position_error_over_L": -4.0526480760139094e-07,
+    "max_free_force_over_load": 4.4372099683518785e-10
+  },
+  {
+    "segments": 64,
+    "half_cell_clamp": false,
+    "load_parameter": 0.1,
+    "load_N": 0.03047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.9993355037939251,
+      0.033295391572634045
+    ],
+    "tip_over_L": [
+      0.9993091650815872,
+      0.03407858789231904
+    ],
+    "reference_tip_angle_rad": 0.04995431221811244,
+    "last_segment_angle_rad": 0.050733381671137986,
+    "transverse_relative_error": 0.023522664329579834,
+    "axial_position_error_over_L": -2.6338712337925507e-05,
+    "max_free_force_over_load": 1.1213355419171455e-09
+  },
+  {
+    "segments": 64,
+    "half_cell_clamp": true,
+    "load_parameter": 0.1,
+    "load_N": 0.03047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.9993355037939251,
+      0.033295391572634045
+    ],
+    "tip_over_L": [
+      0.9993354025097004,
+      0.033299452482552824
+    ],
+    "reference_tip_angle_rad": 0.04995431221811244,
+    "last_segment_angle_rad": 0.04995430715526096,
+    "transverse_relative_error": 0.00012196612585024802,
+    "axial_position_error_over_L": -1.012842246739254e-07,
+    "max_free_force_over_load": 1.4233544488303828e-09
+  },
+  {
+    "segments": 8,
+    "half_cell_clamp": false,
+    "load_parameter": 1.0,
+    "load_N": 0.3047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.9436334993150616,
+      0.30177437559628845
+    ],
+    "tip_over_L": [
+      0.9266283459370951,
+      0.35227207879991007
+    ],
+    "reference_tip_angle_rad": 0.4613921598980564,
+    "last_segment_angle_rad": 0.5092368250271477,
+    "transverse_relative_error": 0.16733595456486694,
+    "axial_position_error_over_L": -0.017005153377966487,
+    "max_free_force_over_load": 4.089677815150015e-12
+  },
+  {
+    "segments": 8,
+    "half_cell_clamp": true,
+    "load_parameter": 1.0,
+    "load_N": 0.3047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.9436334993150616,
+      0.30177437559628845
+    ],
+    "tip_over_L": [
+      0.9431395735565739,
+      0.3039857060360082
+    ],
+    "reference_tip_angle_rad": 0.4613921598980564,
+    "last_segment_angle_rad": 0.46116396239474045,
+    "transverse_relative_error": 0.007327760799273664,
+    "axial_position_error_over_L": -0.0004939257584877232,
+    "max_free_force_over_load": 6.448741280556943e-12
+  },
+  {
+    "segments": 16,
+    "half_cell_clamp": false,
+    "load_parameter": 1.0,
+    "load_N": 0.3047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.9436334993150616,
+      0.30177437559628845
+    ],
+    "tip_over_L": [
+      0.9354956467547211,
+      0.3269110832264956
+    ],
+    "reference_tip_angle_rad": 0.4613921598980564,
+    "last_segment_angle_rad": 0.4857272069485981,
+    "transverse_relative_error": 0.08329636199408408,
+    "axial_position_error_over_L": -0.008137852560340497,
+    "max_free_force_over_load": 1.646207909572483e-11
+  },
+  {
+    "segments": 16,
+    "half_cell_clamp": true,
+    "load_parameter": 1.0,
+    "load_N": 0.3047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.9436334993150616,
+      0.30177437559628845
+    ],
+    "tip_over_L": [
+      0.9435106264927613,
+      0.30232732776417265
+    ],
+    "reference_tip_angle_rad": 0.4613921598980564,
+    "last_segment_angle_rad": 0.46133490100652375,
+    "transverse_relative_error": 0.0018323363830730077,
+    "axial_position_error_over_L": -0.00012287282230027952,
+    "max_free_force_over_load": 1.4489939196421491e-11
+  },
+  {
+    "segments": 32,
+    "half_cell_clamp": false,
+    "load_parameter": 1.0,
+    "load_N": 0.3047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.9436334993150616,
+      0.30177437559628845
+    ],
+    "tip_over_L": [
+      0.9396551199080015,
+      0.3143082238445649
+    ],
+    "reference_tip_angle_rad": 0.4613921598980564,
+    "last_segment_angle_rad": 0.47366025327589784,
+    "transverse_relative_error": 0.04153383872805749,
+    "axial_position_error_over_L": -0.003978379407060029,
+    "max_free_force_over_load": 5.541025971389499e-11
+  },
+  {
+    "segments": 32,
+    "half_cell_clamp": true,
+    "load_parameter": 1.0,
+    "load_N": 0.3047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.9436334993150616,
+      0.30177437559628845
+    ],
+    "tip_over_L": [
+      0.9436028191479646,
+      0.30191262088603676
+    ],
+    "reference_tip_angle_rad": 0.4613921598980564,
+    "last_segment_angle_rad": 0.46137783206822275,
+    "transverse_relative_error": 0.00045810811297397613,
+    "axial_position_error_over_L": -3.068016709695254e-05,
+    "max_free_force_over_load": 4.783521885889928e-11
+  },
+  {
+    "segments": 64,
+    "half_cell_clamp": false,
+    "load_parameter": 1.0,
+    "load_N": 0.3047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.9436334993150616,
+      0.30177437559628845
+    ],
+    "tip_over_L": [
+      0.9416668400620305,
+      0.3080318751682757
+    ],
+    "reference_tip_angle_rad": 0.4613921598980564,
+    "last_segment_angle_rad": 0.46755101006204636,
+    "transverse_relative_error": 0.020735688905404226,
+    "axial_position_error_over_L": -0.001966659253031078,
+    "max_free_force_over_load": 1.9456777335113965e-10
+  },
+  {
+    "segments": 64,
+    "half_cell_clamp": true,
+    "load_parameter": 1.0,
+    "load_N": 0.3047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.9436334993150616,
+      0.30177437559628845
+    ],
+    "tip_over_L": [
+      0.9436258316512156,
+      0.3018089373680682
+    ],
+    "reference_tip_angle_rad": 0.4613921598980564,
+    "last_segment_angle_rad": 0.4613885771210964,
+    "transverse_relative_error": 0.0001145285172454713,
+    "axial_position_error_over_L": -7.667663845967176e-06,
+    "max_free_force_over_load": 1.9740410478127904e-10
+  },
+  {
+    "segments": 8,
+    "half_cell_clamp": false,
+    "load_parameter": 3.0,
+    "load_N": 0.9142857142857147,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.7457777341835479,
+      0.603732144490768
+    ],
+    "tip_over_L": [
+      0.697399479344302,
+      0.6695146339464034
+    ],
+    "reference_tip_angle_rad": 0.9863047837743317,
+    "last_segment_angle_rad": 1.0409727814243215,
+    "transverse_relative_error": 0.10895972668661069,
+    "axial_position_error_over_L": -0.04837825483924585,
+    "max_free_force_over_load": 1.6470245306487988e-12
+  },
+  {
+    "segments": 8,
+    "half_cell_clamp": true,
+    "load_parameter": 3.0,
+    "load_N": 0.9142857142857147,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.7457777341835479,
+      0.603732144490768
+    ],
+    "tip_over_L": [
+      0.7441500745962463,
+      0.6077727609677225
+    ],
+    "reference_tip_angle_rad": 0.9863047837743317,
+    "last_segment_angle_rad": 0.9847210236224845,
+    "transverse_relative_error": 0.006692730400105873,
+    "axial_position_error_over_L": -0.0016276595873015998,
+    "max_free_force_over_load": 2.1533295979647696e-12
+  },
+  {
+    "segments": 16,
+    "half_cell_clamp": false,
+    "load_parameter": 3.0,
+    "load_N": 0.9142857142857147,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.7457777341835479,
+      0.603732144490768
+    ],
+    "tip_over_L": [
+      0.7218235221143996,
+      0.6374704350189874
+    ],
+    "reference_tip_angle_rad": 0.9863047837743317,
+    "last_segment_angle_rad": 1.0152731262664794,
+    "transverse_relative_error": 0.05588287924718127,
+    "axial_position_error_over_L": -0.023954212069148273,
+    "max_free_force_over_load": 4.074240944618167e-12
+  },
+  {
+    "segments": 16,
+    "half_cell_clamp": true,
+    "load_parameter": 3.0,
+    "load_N": 0.9142857142857147,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.7457777341835479,
+      0.603732144490768
+    ],
+    "tip_over_L": [
+      0.7453746551334883,
+      0.6047420846276115
+    ],
+    "reference_tip_angle_rad": 0.9863047837743317,
+    "last_segment_angle_rad": 0.9859058864282504,
+    "transverse_relative_error": 0.0016728281673579204,
+    "axial_position_error_over_L": -0.0004030790500595405,
+    "max_free_force_over_load": 4.81739648172663e-12
+  },
+  {
+    "segments": 32,
+    "half_cell_clamp": false,
+    "load_parameter": 3.0,
+    "load_N": 0.9142857142857147,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.7457777341835479,
+      0.603732144490768
+    ],
+    "tip_over_L": [
+      0.7338669671348746,
+      0.6208072381777304
+    ],
+    "reference_tip_angle_rad": 0.9863047837743317,
+    "last_segment_angle_rad": 1.0012114833250503,
+    "transverse_relative_error": 0.028282565112322855,
+    "axial_position_error_over_L": -0.011910767048673221,
+    "max_free_force_over_load": 9.679843732124378e-12
+  },
+  {
+    "segments": 32,
+    "half_cell_clamp": true,
+    "load_parameter": 3.0,
+    "load_N": 0.9142857142857147,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.7457777341835479,
+      0.603732144490768
+    ],
+    "tip_over_L": [
+      0.7456772034701434,
+      0.6039846115731475
+    ],
+    "reference_tip_angle_rad": 0.9863047837743317,
+    "last_segment_angle_rad": 0.9862048738392646,
+    "transverse_relative_error": 0.0004181773070779382,
+    "axial_position_error_over_L": -0.0001005307134044342,
+    "max_free_force_over_load": 1.3199146636777564e-11
+  },
+  {
+    "segments": 64,
+    "half_cell_clamp": false,
+    "load_parameter": 3.0,
+    "load_N": 0.9142857142857147,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.7457777341835479,
+      0.603732144490768
+    ],
+    "tip_over_L": [
+      0.7398398432962392,
+      0.6123204369977978
+    ],
+    "reference_tip_angle_rad": 0.9863047837743317,
+    "last_segment_angle_rad": 0.9938655034321073,
+    "transverse_relative_error": 0.014225335830468033,
+    "axial_position_error_over_L": -0.005937890887308672,
+    "max_free_force_over_load": 1.171623562057355e-10
+  },
+  {
+    "segments": 64,
+    "half_cell_clamp": true,
+    "load_parameter": 3.0,
+    "load_N": 0.9142857142857147,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.7457777341835479,
+      0.603732144490768
+    ],
+    "tip_over_L": [
+      0.7457526164338572,
+      0.6037952600697399
+    ],
+    "reference_tip_angle_rad": 0.9863047837743317,
+    "last_segment_angle_rad": 0.9862797946794525,
+    "transverse_relative_error": 0.00010454235300860759,
+    "axial_position_error_over_L": -2.511774969071734e-05,
+    "max_free_force_over_load": 1.217306377226945e-10
+  },
+  {
+    "segments": 8,
+    "half_cell_clamp": false,
+    "load_parameter": 10.0,
+    "load_N": 3.047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.4453211704758287,
+      0.8127842094263743
+    ],
+    "tip_over_L": [
+      0.385008041706566,
+      0.8703688563176063
+    ],
+    "reference_tip_angle_rad": 1.4308297560665062,
+    "last_segment_angle_rad": 1.451879007409443,
+    "transverse_relative_error": 0.07084862897603861,
+    "axial_position_error_over_L": -0.0603131287692627,
+    "max_free_force_over_load": 6.531025720235559e-13
+  },
+  {
+    "segments": 8,
+    "half_cell_clamp": true,
+    "load_parameter": 10.0,
+    "load_N": 3.047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.4453211704758287,
+      0.8127842094263743
+    ],
+    "tip_over_L": [
+      0.44222601665776745,
+      0.8198213474626987
+    ],
+    "reference_tip_angle_rad": 1.4308297560665062,
+    "last_segment_angle_rad": 1.4280114808698996,
+    "transverse_relative_error": 0.008658064409606148,
+    "axial_position_error_over_L": -0.003095153818061247,
+    "max_free_force_over_load": 3.807579251891012e-13
+  },
+  {
+    "segments": 16,
+    "half_cell_clamp": false,
+    "load_parameter": 10.0,
+    "load_N": 3.047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.4453211704758287,
+      0.8127842094263743
+    ],
+    "tip_over_L": [
+      0.4148134426013216,
+      0.8431915052126832
+    ],
+    "reference_tip_angle_rad": 1.4308297560665062,
+    "last_segment_angle_rad": 1.4429306151983585,
+    "transverse_relative_error": 0.03741127772126496,
+    "axial_position_error_over_L": -0.030507727874507118,
+    "max_free_force_over_load": 1.1552425682737062e-12
+  },
+  {
+    "segments": 16,
+    "half_cell_clamp": true,
+    "load_parameter": 10.0,
+    "load_N": 3.047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.4453211704758287,
+      0.8127842094263743
+    ],
+    "tip_over_L": [
+      0.44457485875016334,
+      0.8145405313876586
+    ],
+    "reference_tip_angle_rad": 1.4308297560665062,
+    "last_segment_angle_rad": 1.4301153265363555,
+    "transverse_relative_error": 0.0021608711647138623,
+    "axial_position_error_over_L": -0.0007463117256653606,
+    "max_free_force_over_load": 7.261066747865638e-13
+  },
+  {
+    "segments": 32,
+    "half_cell_clamp": false,
+    "load_parameter": 10.0,
+    "load_N": 3.047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.4453211704758287,
+      0.8127842094263743
+    ],
+    "tip_over_L": [
+      0.4299889882021721,
+      0.828386706566085
+    ],
+    "reference_tip_angle_rad": 1.4308297560665062,
+    "last_segment_angle_rad": 1.4373116534068657,
+    "transverse_relative_error": 0.019196358589104845,
+    "axial_position_error_over_L": -0.015332182273656625,
+    "max_free_force_over_load": 3.357314426466472e-12
+  },
+  {
+    "segments": 32,
+    "half_cell_clamp": true,
+    "load_parameter": 10.0,
+    "load_N": 3.047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.4453211704758287,
+      0.8127842094263743
+    ],
+    "tip_over_L": [
+      0.4451362932411231,
+      0.8132229981551
+    ],
+    "reference_tip_angle_rad": 1.4308297560665062,
+    "last_segment_angle_rad": 1.4306505264378204,
+    "transverse_relative_error": 0.0005398588255489667,
+    "axial_position_error_over_L": -0.000184877234705616,
+    "max_free_force_over_load": 3.6277647552651603e-12
+  },
+  {
+    "segments": 64,
+    "half_cell_clamp": false,
+    "load_parameter": 10.0,
+    "load_N": 3.047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.4453211704758287,
+      0.8127842094263743
+    ],
+    "tip_over_L": [
+      0.4376362231135105,
+      0.8206849606195569
+    ],
+    "reference_tip_angle_rad": 1.4308297560665062,
+    "last_segment_angle_rad": 1.4341836905525889,
+    "transverse_relative_error": 0.009720601238991211,
+    "axial_position_error_over_L": -0.007684947362318173,
+    "max_free_force_over_load": 2.6543621467478563e-11
+  },
+  {
+    "segments": 64,
+    "half_cell_clamp": true,
+    "load_parameter": 10.0,
+    "load_N": 3.047619047619049,
+    "length_m": 0.35,
+    "EI_N_m2": 0.03733333333333334,
+    "EA_N": 1120.0000000000002,
+    "reference_tip_over_L": [
+      0.4453211704758287,
+      0.8127842094263743
+    ],
+    "tip_over_L": [
+      0.4452750570818401,
+      0.8128938868711344
+    ],
+    "reference_tip_angle_rad": 1.4308297560665062,
+    "last_segment_angle_rad": 1.430784909706793,
+    "transverse_relative_error": 0.00013494042267070405,
+    "axial_position_error_over_L": -4.611339398857828e-05,
+    "max_free_force_over_load": 3.2456225207422294e-11
+  }
+]
