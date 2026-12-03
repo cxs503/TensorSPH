@@ -1,0 +1,71 @@
+[
+  {
+    "window_end_s": 25,
+    "source": "reflected-clamp-window-comparison.json",
+    "reference_y_m": 0.0806,
+    "runs": {
+      "full_cell": {
+        "amplitudes_m": [
+          0.023021612017930293,
+          0.07819573655443408
+        ],
+        "cycles": 3.2392183288409706,
+        "gate": "withheld"
+      },
+      "half_cell": {
+        "amplitudes_m": [
+          0.019168629753297584,
+          0.07183320499653952
+        ],
+        "cycles": 3.165623971024037,
+        "gate": "withheld"
+      }
+    }
+  },
+  {
+    "window_end_s": 35,
+    "source": "reflected-clamp-later-comparison.json",
+    "reference_y_m": 0.0806,
+    "runs": {
+      "full_cell": {
+        "amplitudes_m": [
+          0.015170287295341978,
+          0.059154270745482865
+        ],
+        "cycles": 2.8624590651979758,
+        "gate": "withheld"
+      },
+      "half_cell": {
+        "amplitudes_m": [
+          0.009027228812213017,
+          0.04425855346610581
+        ],
+        "cycles": 3.038874841972187,
+        "gate": "scored"
+      }
+    }
+  },
+  {
+    "window_end_s": 45,
+    "source": "reflected-clamp-third-comparison.json",
+    "reference_y_m": 0.0806,
+    "runs": {
+      "full_cell": {
+        "amplitudes_m": [
+          0.017397356370414396,
+          0.06032933659993239
+        ],
+        "cycles": 3.137030995106036,
+        "gate": "scored"
+      },
+      "half_cell": {
+        "amplitudes_m": [
+          0.02010583066992344,
+          0.06423589084321762
+        ],
+        "cycles": 3.2737487231869253,
+        "gate": "scored"
+      }
+    }
+  }
+]

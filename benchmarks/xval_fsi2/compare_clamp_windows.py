@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from audit_canonical_window import audit_window
-from run_similarity_corrected import build_case
+from run_similarity_corrected import build_case, window_stats
 from tensorsph.fsi2_modal import _mass_normalized_stiffness
 
 
@@ -17,6 +17,15 @@ def observe(metadata, trajectory, half_cell, window=(30, 50)):
     if case.get("half_cell_clamp", False) != half_cell or not run["reflected_outlet"]:
         raise ValueError("expected the specified clamp and reflected outlet")
     with np.load(trajectory, allow_pickle=False) as hist:
+        # The original full-cell 45 s archive reported the longer 25–45 s
+        # window. Verify its stored amplitudes before taking the matched slice.
+        if window == (70, 90) and not half_cell and meta["window"]["t_start"] == 25.:
+            original = window_stats(hist, 25.)
+            for axis in ("x", "y"):
+                key = f"tip_{axis}_amplitude"
+                if not math.isclose(original[key], meta["window"][key], abs_tol=1e-13):
+                    raise ValueError("original 25–45 s amplitude disagrees with trajectory")
+            meta = dict(meta, window=window_stats(hist, 35.))
         checked = audit_window(meta, hist, *window)
         time = hist["t"].copy()
         disp = np.column_stack((hist["tip_x"],hist["tip_y"]))
@@ -62,13 +71,15 @@ def verify_prefix(previous, extended):
                 raise ValueError(f"restart changed archived samples in {key}")
 
 
-def compare(directory, *, late_window=False):
-    end = 35 if late_window else 25
-    window = (50, 70) if late_window else (30, 50)
+def compare(directory, *, late_window=False, window_end=None):
+    if window_end is not None and (late_window or window_end not in (25, 35, 45)):
+        raise ValueError("select a single archived window ending at 25, 35 or 45 s")
+    end = window_end if window_end is not None else (35 if late_window else 25)
+    window = (2*(end-10), 2*end)
     prefixes = ("reflected-outlet-dx002", "reflected-half-clamp-dx002")
-    if late_window:
+    if end > 25:
         for prefix in prefixes:
-            verify_prefix(directory/f"{prefix}-25s.npz", directory/f"{prefix}-35s.npz")
+            verify_prefix(directory/f"{prefix}-{end-10}s.npz", directory/f"{prefix}-{end}s.npz")
     full, half = [observe(directory/f"{prefix}-{end}s.json", directory/f"{prefix}-{end}s.npz", mode, window)
                   for prefix, mode in zip(prefixes, (False, True))]
     if full[0] != half[0] or not np.array_equal(full[2],half[2]):
@@ -83,6 +94,8 @@ def compare(directory, *, late_window=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory",type=Path)
-    parser.add_argument("--late-window", action="store_true", help="verify the 25 s restart prefixes and compare 25–35 s")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--window-end", type=int, choices=(25, 35, 45), help="end of a ten-second measurement window")
+    selection.add_argument("--late-window", action="store_true", help="verify the 25 s restart prefixes and compare 25–35 s")
     args = parser.parse_args()
-    print(json.dumps(compare(args.directory, late_window=args.late_window),indent=2,allow_nan=False))
+    print(json.dumps(compare(args.directory, late_window=args.late_window, window_end=args.window_end),indent=2,allow_nan=False))

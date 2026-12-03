@@ -86,3 +86,28 @@ export PYTHONPATH=src:benchmarks/xval_fsi2 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREAD
 python benchmarks/xval_fsi2/compare_clamp_windows.py docs/xval_fsi2/assets --late-window
 python benchmarks/xval_fsi2/run_similarity_corrected.py --dx .02 --t-end 35 --t-measure-start 25 --solver aitken --max-iter 6 --reflected-outlet --beam-modes --half-cell-clamp --tag reflected-half-clamp-dx002-35s --out-dir /tmp/fsi2-later
 ```
+
+## Third matched window at 35–45 s
+
+Retain both uninterrupted histories from rest. Verify the 35 s prefix of each raw trajectory array bit for bit, then verify matching accepted times and structural substeps across root rules. The full-cell archive originally measured 25–45 s. Recompute that amplitude from its original trajectory before taking the narrower slice. The half-cell run restarts at step 33654. For this similarity scaling 35–45 s corresponds to 70–90 D/U. The independent Turek–Hron reference half-amplitudes are 12.44 mm streamwise and 80.60 mm transverse. Each window uses the existing stationarity, frequency-band, cycle-count and wall-containment checks.
+
+| Time window (s) | Root | x / y half-amplitude (mm) | Measured cycles | Window status | Signed transverse error if scored (%) |
+|---|---|---:|---:|---|---:|
+| 15–25 | full_cell | 23.022 / 78.196 | 3.239 | withheld | withheld |
+| 15–25 | half_cell | 19.169 / 71.833 | 3.166 | withheld | withheld |
+| 25–35 | full_cell | 15.170 / 59.154 | 2.862 | withheld | withheld |
+| 25–35 | half_cell | 9.027 / 44.259 | 3.039 | scored | -45.09 |
+| 35–45 | full_cell | 17.397 / 60.329 | 3.137 | scored | -25.15 |
+| 35–45 | half_cell | 20.106 / 64.236 | 3.274 | scored | -20.30 |
+
+The full-cell third window contains 9616 samples. Its eligibility result is scored.
+
+The half-cell third window contains 9616 samples. Its eligibility result is scored.
+
+[Third-window statistics](assets/reflected-clamp-third-comparison.json) · [Half-cell metadata](assets/reflected-half-clamp-dx002-45s.json) · [Half-cell trajectory](assets/reflected-half-clamp-dx002-45s.npz) · [Full-cell trajectory](assets/reflected-outlet-dx002-45s.npz)
+
+```sh
+export PYTHONPATH=src:benchmarks/xval_fsi2 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python benchmarks/xval_fsi2/compare_clamp_windows.py docs/xval_fsi2/assets --window-end 45
+python benchmarks/xval_fsi2/run_similarity_corrected.py --dx .02 --t-end 45 --t-measure-start 35 --solver aitken --max-iter 6 --reflected-outlet --beam-modes --half-cell-clamp --tag reflected-half-clamp-dx002-45s --out-dir /tmp/fsi2-third
+```
