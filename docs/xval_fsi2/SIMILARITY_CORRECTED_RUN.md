@@ -489,3 +489,16 @@ at both walls. This is a stationary-fluid check away from the body. The
 fixed particle mass still assigns 20 rows a nominal transverse width of
 0.40 m on this grid. Reproduce with `verify_channel_wall_rest.py`.
 [Centred row geometry and stationary fluid measurements](assets/centred_shear_channel_rest.json)
+
+Testing both walls at the actual channel height of 0.41 m also checks the
+off-grid placement at dx = 0.02 m. With a prescribed 0.2 m/s Couette wall,
+the analytical fluid-on-wall tractions are +0.097561 Pa on the bottom and
+−0.097561 Pa on the top. The fitted operator recovers both to 0.0052% at
+all four tested spacings. With a 0.2 m/s centreline Poiseuille profile the
+traction is +0.390244 Pa at both walls. The fitted operator underpredicts
+that value by 4.32% at dx = 0.02 m, 3.49% at 0.0205 m, 1.70% at 0.01 m,
+and 0.855% at 0.005 m. The slightly coarser 0.0205 m lattice tiles the
+height exactly and outperforms 0.02 m for the curved profile. These are
+instantaneous reactions on prescribed fields. Reproduce with
+`verify_channel_wall_rest.py --shear --dx .02 .0205 .01 .005`.
+[Signed reactions and tributary widths](assets/centred_channel_wall_traction.json)

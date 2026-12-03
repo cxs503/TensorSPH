@@ -1,0 +1,450 @@
+[
+  {
+    "dx_m": 0.02,
+    "channel_height_m": 0.41,
+    "rows": [
+      {
+        "fitted": false,
+        "side": "bottom",
+        "clearance_m": 0.01,
+        "density_kg_m3": 835.1422916055265,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": -2.4943022217540238e-14
+      },
+      {
+        "fitted": false,
+        "side": "top",
+        "clearance_m": -5.551115123125783e-17,
+        "density_kg_m3": 999.9999948321031,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": 3.0112846913905326e-14
+      },
+      {
+        "fitted": true,
+        "side": "bottom",
+        "clearance_m": 0.014999999999999986,
+        "density_kg_m3": 999.9999948321026,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": -2.676697503458273e-14
+      },
+      {
+        "fitted": true,
+        "side": "top",
+        "clearance_m": 0.014999999999999958,
+        "density_kg_m3": 999.9999948321031,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": 1.490540657957162e-14
+      }
+    ],
+    "shear_reactions": [
+      {
+        "fitted": false,
+        "profile": "couette",
+        "side": "bottom",
+        "width_m": 0.2,
+        "reference_Pa": 0.09756097560975613,
+        "traction_Pa": 0.013676798643309172,
+        "relative_error": -0.859812813906081
+      },
+      {
+        "fitted": false,
+        "profile": "couette",
+        "side": "top",
+        "width_m": 0.2,
+        "reference_Pa": -0.09756097560975613,
+        "traction_Pa": -0.005329109896389022,
+        "relative_error": -0.9453766235620126
+      },
+      {
+        "fitted": false,
+        "profile": "poiseuille",
+        "side": "bottom",
+        "width_m": 0.2,
+        "reference_Pa": 0.3902439024390245,
+        "traction_Pa": 0.05335194447229711,
+        "relative_error": -0.8632856422897387
+      },
+      {
+        "fitted": false,
+        "profile": "poiseuille",
+        "side": "top",
+        "width_m": 0.2,
+        "reference_Pa": 0.3902439024390245,
+        "traction_Pa": 0.020276613264309743,
+        "relative_error": -0.9480411785102063
+      },
+      {
+        "fitted": true,
+        "profile": "couette",
+        "side": "bottom",
+        "width_m": 0.2,
+        "reference_Pa": 0.09756097560975613,
+        "traction_Pa": 0.09755596785108277,
+        "relative_error": -5.132952640196642e-05
+      },
+      {
+        "fitted": true,
+        "profile": "couette",
+        "side": "top",
+        "width_m": 0.2,
+        "reference_Pa": -0.09756097560975613,
+        "traction_Pa": -0.09755596785108285,
+        "relative_error": -5.132952640107824e-05
+      },
+      {
+        "fitted": true,
+        "profile": "poiseuille",
+        "side": "bottom",
+        "width_m": 0.2,
+        "reference_Pa": 0.3902439024390245,
+        "traction_Pa": 0.373385617330891,
+        "relative_error": -0.0431993555895922
+      },
+      {
+        "fitted": true,
+        "profile": "poiseuille",
+        "side": "top",
+        "width_m": 0.2,
+        "reference_Pa": 0.3902439024390245,
+        "traction_Pa": 0.37338561733089176,
+        "relative_error": -0.043199355589590205
+      }
+    ]
+  },
+  {
+    "dx_m": 0.0205,
+    "channel_height_m": 0.41,
+    "rows": [
+      {
+        "fitted": false,
+        "side": "bottom",
+        "clearance_m": 0.01025,
+        "density_kg_m3": 835.142294641331,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": -4.5156234102315856e-14
+      },
+      {
+        "fitted": false,
+        "side": "top",
+        "clearance_m": 0.010249999999999981,
+        "density_kg_m3": 835.1422946413306,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": 4.961063135777074e-14
+      },
+      {
+        "fitted": true,
+        "side": "bottom",
+        "clearance_m": 0.010249999999999981,
+        "density_kg_m3": 1000.0000048309881,
+        "pressure_Pa": 0.00012077470349211189,
+        "acceleration_y_m_s2": 2.469335649190453e-06
+      },
+      {
+        "fitted": true,
+        "side": "top",
+        "clearance_m": 0.010249999999999981,
+        "density_kg_m3": 1000.0000048309873,
+        "pressure_Pa": 0.00012077468406320896,
+        "acceleration_y_m_s2": -2.469335154748364e-06
+      }
+    ],
+    "shear_reactions": [
+      {
+        "fitted": false,
+        "profile": "couette",
+        "side": "bottom",
+        "width_m": 0.20500000000000002,
+        "reference_Pa": 0.09756097560975613,
+        "traction_Pa": 0.013676799220974969,
+        "relative_error": -0.8598128079850066
+      },
+      {
+        "fitted": false,
+        "profile": "couette",
+        "side": "top",
+        "width_m": 0.20500000000000002,
+        "reference_Pa": -0.09756097560975613,
+        "traction_Pa": -0.013676799220974903,
+        "relative_error": -0.8598128079850073
+      },
+      {
+        "fitted": false,
+        "profile": "poiseuille",
+        "side": "bottom",
+        "width_m": 0.20500000000000002,
+        "reference_Pa": 0.3902439024390245,
+        "traction_Pa": 0.05331806547176417,
+        "relative_error": -0.8633724572286043
+      },
+      {
+        "fitted": false,
+        "profile": "poiseuille",
+        "side": "top",
+        "width_m": 0.20500000000000002,
+        "reference_Pa": 0.3902439024390245,
+        "traction_Pa": 0.05331806547176399,
+        "relative_error": -0.8633724572286048
+      },
+      {
+        "fitted": true,
+        "profile": "couette",
+        "side": "bottom",
+        "width_m": 0.20500000000000002,
+        "reference_Pa": 0.09756097560975613,
+        "traction_Pa": 0.09755597151791291,
+        "relative_error": -5.129194139297244e-05
+      },
+      {
+        "fitted": true,
+        "profile": "couette",
+        "side": "top",
+        "width_m": 0.20500000000000002,
+        "reference_Pa": -0.09756097560975613,
+        "traction_Pa": -0.097555971515132,
+        "relative_error": -5.1291969897393486e-05
+      },
+      {
+        "fitted": true,
+        "profile": "poiseuille",
+        "side": "bottom",
+        "width_m": 0.20500000000000002,
+        "reference_Pa": 0.3902439024390245,
+        "traction_Pa": 0.376627859679759,
+        "relative_error": -0.03489110957061792
+      },
+      {
+        "fitted": true,
+        "profile": "poiseuille",
+        "side": "top",
+        "width_m": 0.20500000000000002,
+        "reference_Pa": 0.3902439024390245,
+        "traction_Pa": 0.3766278596797764,
+        "relative_error": -0.03489110957057329
+      }
+    ]
+  },
+  {
+    "dx_m": 0.01,
+    "channel_height_m": 0.41,
+    "rows": [
+      {
+        "fitted": false,
+        "side": "bottom",
+        "clearance_m": 0.005,
+        "density_kg_m3": 835.1422916055268,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": -1.0957817248418457e-13
+      },
+      {
+        "fitted": false,
+        "side": "top",
+        "clearance_m": 0.004999999999999949,
+        "density_kg_m3": 835.1422916055274,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": 9.131514373681996e-14
+      },
+      {
+        "fitted": true,
+        "side": "bottom",
+        "clearance_m": 0.004999999999999977,
+        "density_kg_m3": 999.9999948321032,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": -1.0653433435962392e-13
+      },
+      {
+        "fitted": true,
+        "side": "top",
+        "clearance_m": 0.004999999999999949,
+        "density_kg_m3": 999.9999948321047,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": 9.131514373681996e-14
+      }
+    ],
+    "shear_reactions": [
+      {
+        "fitted": false,
+        "profile": "couette",
+        "side": "bottom",
+        "width_m": 0.2,
+        "reference_Pa": 0.09756097560975613,
+        "traction_Pa": 0.013676798643309177,
+        "relative_error": -0.859812813906081
+      },
+      {
+        "fitted": false,
+        "profile": "couette",
+        "side": "top",
+        "width_m": 0.2,
+        "reference_Pa": -0.09756097560975613,
+        "traction_Pa": -0.013676798643309195,
+        "relative_error": -0.8598128139060808
+      },
+      {
+        "fitted": false,
+        "profile": "poiseuille",
+        "side": "bottom",
+        "width_m": 0.2,
+        "reference_Pa": 0.3902439024390245,
+        "traction_Pa": 0.05402956952276693,
+        "relative_error": -0.8615492280979098
+      },
+      {
+        "fitted": false,
+        "profile": "poiseuille",
+        "side": "top",
+        "width_m": 0.2,
+        "reference_Pa": 0.3902439024390245,
+        "traction_Pa": 0.054029569522767114,
+        "relative_error": -0.8615492280979093
+      },
+      {
+        "fitted": true,
+        "profile": "couette",
+        "side": "bottom",
+        "width_m": 0.2,
+        "reference_Pa": 0.09756097560975613,
+        "traction_Pa": 0.09755596785108282,
+        "relative_error": -5.132952640141131e-05
+      },
+      {
+        "fitted": true,
+        "profile": "couette",
+        "side": "top",
+        "width_m": 0.2,
+        "reference_Pa": -0.09756097560975613,
+        "traction_Pa": -0.09755596785108327,
+        "relative_error": -5.132952639685939e-05
+      },
+      {
+        "fitted": true,
+        "profile": "poiseuille",
+        "side": "bottom",
+        "width_m": 0.2,
+        "reference_Pa": 0.3902439024390245,
+        "traction_Pa": 0.3835916636595363,
+        "relative_error": -0.017046361872438576
+      },
+      {
+        "fitted": true,
+        "profile": "poiseuille",
+        "side": "top",
+        "width_m": 0.2,
+        "reference_Pa": 0.3902439024390245,
+        "traction_Pa": 0.3835916636595388,
+        "relative_error": -0.017046361872432136
+      }
+    ]
+  },
+  {
+    "dx_m": 0.005,
+    "channel_height_m": 0.41,
+    "rows": [
+      {
+        "fitted": false,
+        "side": "bottom",
+        "clearance_m": 0.0025,
+        "density_kg_m3": 835.1422916055266,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": -1.826302874736404e-13
+      },
+      {
+        "fitted": false,
+        "side": "top",
+        "clearance_m": 0.0024999999999999467,
+        "density_kg_m3": 835.1422916055283,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": 1.5827958247715416e-13
+      },
+      {
+        "fitted": true,
+        "side": "bottom",
+        "clearance_m": 0.0024999999999999745,
+        "density_kg_m3": 999.9999948321029,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": -1.7349877309995843e-13
+      },
+      {
+        "fitted": true,
+        "side": "top",
+        "clearance_m": 0.0025000000000000022,
+        "density_kg_m3": 999.9999948321022,
+        "pressure_Pa": 0.0,
+        "acceleration_y_m_s2": 1.5827958247715416e-13
+      }
+    ],
+    "shear_reactions": [
+      {
+        "fitted": false,
+        "profile": "couette",
+        "side": "bottom",
+        "width_m": 0.2,
+        "reference_Pa": 0.09756097560975613,
+        "traction_Pa": 0.013676798643309179,
+        "relative_error": -0.859812813906081
+      },
+      {
+        "fitted": false,
+        "profile": "couette",
+        "side": "top",
+        "width_m": 0.2,
+        "reference_Pa": -0.09756097560975613,
+        "traction_Pa": -0.013676798643309247,
+        "relative_error": -0.8598128139060803
+      },
+      {
+        "fitted": false,
+        "profile": "poiseuille",
+        "side": "bottom",
+        "width_m": 0.2,
+        "reference_Pa": 0.3902439024390245,
+        "traction_Pa": 0.054368382048001845,
+        "relative_error": -0.8606810210019953
+      },
+      {
+        "fitted": false,
+        "profile": "poiseuille",
+        "side": "top",
+        "width_m": 0.2,
+        "reference_Pa": 0.3902439024390245,
+        "traction_Pa": 0.05436838204800234,
+        "relative_error": -0.8606810210019941
+      },
+      {
+        "fitted": true,
+        "profile": "couette",
+        "side": "bottom",
+        "width_m": 0.2,
+        "reference_Pa": 0.09756097560975613,
+        "traction_Pa": 0.09755596785108278,
+        "relative_error": -5.1329526401855397e-05
+      },
+      {
+        "fitted": true,
+        "profile": "couette",
+        "side": "top",
+        "width_m": 0.2,
+        "reference_Pa": -0.09756097560975613,
+        "traction_Pa": -0.09755596785108257,
+        "relative_error": -5.132952640396482e-05
+      },
+      {
+        "fitted": true,
+        "profile": "poiseuille",
+        "side": "bottom",
+        "width_m": 0.2,
+        "reference_Pa": 0.3902439024390245,
+        "traction_Pa": 0.3869077675319336,
+        "relative_error": -0.008548845699420382
+      },
+      {
+        "fitted": true,
+        "profile": "poiseuille",
+        "side": "top",
+        "width_m": 0.2,
+        "reference_Pa": 0.3902439024390245,
+        "traction_Pa": 0.3869077675319328,
+        "relative_error": -0.008548845699422492
+      }
+    ]
+  }
+]

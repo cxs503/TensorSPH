@@ -522,3 +522,17 @@ def test_fitted_channel_starts_at_rest_on_both_walls(dx):
     for side in (bottom, top):
         assert side["pressure_Pa"] < .001
         assert abs(side["acceleration_y_m_s2"]) < 3e-6
+
+
+def test_both_fitted_wall_reactions_in_noncommensurate_fsi2_channel():
+    from verify_channel_wall_rest import measure
+
+    pairs = measure(.02, shear=True)["shear_reactions"]
+    for row in pairs:
+        if row["fitted"]:
+            expected = .2 * .2 / .41
+            if row["profile"] == "couette":
+                expected *= 1 if row["side"] == "bottom" else -1
+                assert row["traction_Pa"] == pytest.approx(expected, rel=1e-4)
+            else:
+                assert row["traction_Pa"] == pytest.approx(4 * expected, rel=.05)
