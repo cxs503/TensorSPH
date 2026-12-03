@@ -12,12 +12,14 @@ from tensorsph.fsi2_reference import compare_body_forces
 from tensorsph.fsi2_similarity import similarity_report
 
 
-def compare(directory, end):
-    coarse = f"reflected-outlet-dx002-{end}s"
-    fine = f"reflected-outlet-dx001-{end}s"
+def compare(directory, end, *, half_cell_clamp=False):
+    prefix = "reflected-half-clamp" if half_cell_clamp else "reflected-outlet"
+    coarse = f"{prefix}-dx002-{end}s"
+    fine = f"{prefix}-dx001-{end}s"
     info = json.loads((directory/(coarse+".json")).read_text())
     conf, run = info["case"], info["run"]
-    meta = json.loads((directory/(fine+"-controls.json")).read_text())
+    controls_name = "reflected-half-clamp-dx001-controls.json" if half_cell_clamp else fine+"-controls.json"
+    meta = json.loads((directory/controls_name).read_text())
     conditions = dict(c0=conf["c0"], ratio=conf["rho_s_over_rho_f"], ae=conf["Ae"],
                       ramp_time=conf["ramp_time"], u_mean=conf["u_mean"])
     options = ("solver","max_iter","tol","reflected_outlet","rotating_beam_faces","use_beam_pair_load",
@@ -25,13 +27,17 @@ def compare(directory, end):
                "lattice_cylinder_support","iterate_wall_velocity")
     conditions.update({k:run[k] for k in options})
     if (conditions != {k:meta[k] for k in conditions} or not meta["reflected_outlet"]
-            or meta["dx"] != .01 or conf["dx"] != .02 or conf.get("half_cell_clamp",False)
-            or meta.get("half_cell_clamp",False) or meta.get("trapezoidal_beam_traction",False)):
-        raise ValueError("expected matched full-cell clamps, numerical controls and declared spacing")
+            or meta["dx"] != .01 or conf["dx"] != .02 or conf.get("half_cell_clamp",False) != half_cell_clamp
+            or meta.get("half_cell_clamp",False) != half_cell_clamp
+            or meta.get("trapezoidal_beam_traction",False) or conf.get("trapezoidal_beam_traction",False)):
+        raise ValueError("expected matching clamps, numerical controls and declared spacing")
+    if half_cell_clamp:
+        conditions["half_cell_clamp"] = True
     source = json.loads((Path(__file__).parent/"reference/canonical/sources.json").read_text())
     rows = []
     for name, dx in ((coarse,.02),(fine,.01)):
         case = build_case(dx,meta["u_mean"],meta["c0"],meta["ratio"],meta["ae"],meta["ramp_time"])
+        case.half_cell_clamp = half_cell_clamp
         groups = similarity_report(case)
         if not groups["passed"]:
             raise ValueError("prescribed dimensionless groups differ")
@@ -82,9 +88,10 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("assets",type=Path)
     p.add_argument("--end",type=int,choices=(25,35,45),required=True)
+    p.add_argument("--half-cell-clamp", action="store_true", help="compare both particle spacings using a half-cell clamp")
     p.add_argument("--check-against",type=Path)
     args = p.parse_args()
-    result = compare(args.assets,args.end)
+    result = compare(args.assets,args.end,half_cell_clamp=args.half_cell_clamp)
     if args.check_against and result != json.loads(args.check_against.read_text()):
         raise ValueError("matched window differs from its archive")
     print(json.dumps(result,indent=2,allow_nan=False))
