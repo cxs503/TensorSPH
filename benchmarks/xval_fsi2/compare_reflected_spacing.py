@@ -26,11 +26,17 @@ def compare(directory, end, *, half_cell_clamp=False):
                "reconstruct_channel_shear","fluid_wall_friction","lattice_beam_support",
                "lattice_cylinder_support","iterate_wall_velocity")
     conditions.update({k:run[k] for k in options})
+    default_traction = all(
+        not record.get("fluid_side_beam_pressure", False)
+        and not record.get("affine_beam_pressure", False)
+        and record.get("beam_pressure_amplification_limit") is None
+        and not record.get("trapezoidal_beam_traction", False)
+        for record in (meta, conf)
+    )
     if (conditions != {k:meta[k] for k in conditions} or not meta["reflected_outlet"]
             or meta["dx"] != .01 or conf["dx"] != .02 or conf.get("half_cell_clamp",False) != half_cell_clamp
             or meta.get("half_cell_clamp",False) != half_cell_clamp
-            or meta.get("fluid_side_beam_pressure",False) or conf.get("fluid_side_beam_pressure",False)
-            or meta.get("trapezoidal_beam_traction",False) or conf.get("trapezoidal_beam_traction",False)):
+            or not default_traction):
         raise ValueError("expected matching clamps, numerical controls and declared spacing")
     if half_cell_clamp:
         conditions["half_cell_clamp"] = True
