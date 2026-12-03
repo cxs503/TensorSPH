@@ -1,0 +1,134 @@
+{
+  "physical_window_s": [
+    15,
+    25
+  ],
+  "reference_mean_cl": 0.0176,
+  "reference_half_range_cl": 4.684,
+  "source": {
+    "url": "https://raw.githubusercontent.com/t7saeki/turek-hron/2bff8dfed59de0526e207fdfd94a51056461c718/README.md",
+    "sha256": "8a0645e7c00c7d01d2b6e21a3282973500d7da909a50520b3866a7087ca5ccfc"
+  },
+  "runs": [
+    {
+      "half_cell_clamp": false,
+      "dx_m": 0.02,
+      "tip_window_status": "withheld",
+      "samples": 9615,
+      "unconverged_samples": 0,
+      "outside_samples": 8688,
+      "converged_outside_samples": 8688,
+      "full_half_range_cl": 131.17361637025343,
+      "converged_half_range_cl": 131.17361637025343,
+      "central_95_half_range_cl": 72.49822015595933,
+      "extrema": {
+        "min": {
+          "time_s": 15.75703999999694,
+          "total_cl": -144.28383926483102,
+          "beam_pressure_cl": -63.21955677156868,
+          "cylinder_pressure_cl": -81.26834175643476,
+          "viscous_cl": 0.20405926317244008,
+          "coupling_converged": true
+        },
+        "max": {
+          "time_s": 23.677679999994716,
+          "total_cl": 118.06339347567582,
+          "beam_pressure_cl": 115.31718032539663,
+          "cylinder_pressure_cl": 2.845236132432191,
+          "viscous_cl": -0.09902298215299818,
+          "coupling_converged": true
+        }
+      }
+    },
+    {
+      "half_cell_clamp": false,
+      "dx_m": 0.01,
+      "tip_window_status": "withheld",
+      "samples": 19231,
+      "unconverged_samples": 0,
+      "outside_samples": 18281,
+      "converged_outside_samples": 18281,
+      "full_half_range_cl": 449.8804761556702,
+      "converged_half_range_cl": 449.8804761556702,
+      "central_95_half_range_cl": 165.13416870202616,
+      "extrema": {
+        "min": {
+          "time_s": 19.616480000007527,
+          "total_cl": -433.27454526392626,
+          "beam_pressure_cl": -413.4429767794084,
+          "cylinder_pressure_cl": -20.163092397961915,
+          "viscous_cl": 0.33152391344408133,
+          "coupling_converged": true
+        },
+        "max": {
+          "time_s": 24.492000000022813,
+          "total_cl": 466.4864070474141,
+          "beam_pressure_cl": 429.4789617980044,
+          "cylinder_pressure_cl": 35.68983671815396,
+          "viscous_cl": 1.3176085312557813,
+          "coupling_converged": true
+        }
+      }
+    },
+    {
+      "half_cell_clamp": true,
+      "dx_m": 0.02,
+      "tip_window_status": "withheld",
+      "samples": 9615,
+      "unconverged_samples": 0,
+      "outside_samples": 8656,
+      "converged_outside_samples": 8656,
+      "full_half_range_cl": 121.81369863181106,
+      "converged_half_range_cl": 121.81369863181106,
+      "central_95_half_range_cl": 70.06645859942935,
+      "extrema": {
+        "min": {
+          "time_s": 24.096799999994598,
+          "total_cl": -116.43822380193816,
+          "beam_pressure_cl": -94.21674106272106,
+          "cylinder_pressure_cl": -22.27108220249428,
+          "viscous_cl": 0.04959946327716183,
+          "coupling_converged": true
+        },
+        "max": {
+          "time_s": 18.589999999996145,
+          "total_cl": 127.18917346168398,
+          "beam_pressure_cl": 91.3061822962389,
+          "cylinder_pressure_cl": 35.93198191392566,
+          "viscous_cl": -0.048990748480574005,
+          "coupling_converged": true
+        }
+      }
+    },
+    {
+      "half_cell_clamp": true,
+      "dx_m": 0.01,
+      "tip_window_status": "scored",
+      "samples": 19231,
+      "unconverged_samples": 3,
+      "outside_samples": 18369,
+      "converged_outside_samples": 18366,
+      "full_half_range_cl": 398.07968367769223,
+      "converged_half_range_cl": 398.07968367769223,
+      "central_95_half_range_cl": 171.6899683460916,
+      "extrema": {
+        "min": {
+          "time_s": 16.36439999999733,
+          "total_cl": -369.2600520662847,
+          "beam_pressure_cl": -358.1406322910904,
+          "cylinder_pressure_cl": -11.931134910801857,
+          "viscous_cl": 0.8117151356076086,
+          "coupling_converged": true
+        },
+        "max": {
+          "time_s": 22.056320000015177,
+          "total_cl": 426.8993152890998,
+          "beam_pressure_cl": 385.5920678652488,
+          "cylinder_pressure_cl": 41.179655875442386,
+          "viscous_cl": 0.12759154840857892,
+          "coupling_converged": true
+        }
+      }
+    }
+  ]
+}
