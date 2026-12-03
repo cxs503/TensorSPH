@@ -25,3 +25,20 @@ python benchmarks/xval_fsi2/run_similarity_corrected.py --dx .01 --t-end 25 --t-
 ```
 
 [Independent reference sources and dimensional values](../../benchmarks/xval_fsi2/reference/canonical/sources.json)
+
+## 25–35 s window
+
+The fine history reproduces every archived channel of the preceding prefix. Use the same full-cell clamp and reflected outlet, retaining the complete startup history for physical admissibility.
+
+| Spacing (mm) | Window tip half-amplitude (mm) | Mean drag coefficient | Window particle counts, first → last | Periodicity status |
+|---:|---:|---:|---|---|
+| 20 | 59.1543 | 3.76800 | 2646 → 2636 | withheld |
+| 10 | 190.6193 | -1.31926 | 10553 → 10572 | withheld |
+
+[Matched observations and gate reasons](assets/reflected-spacing-35s.json) · [Fine trajectory](assets/reflected-outlet-dx001-35s.npz)
+
+```bash
+export PYTHONPATH=src:benchmarks/xval_fsi2 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/xval_fsi2/assets
+python benchmarks/xval_fsi2/compare_reflected_spacing.py "$d" --end 35 --check-against "$d/reflected-spacing-35s.json"
+```
