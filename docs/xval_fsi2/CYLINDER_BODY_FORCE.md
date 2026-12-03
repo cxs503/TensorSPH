@@ -110,3 +110,23 @@ python benchmarks/xval_fsi2/compare_pressure_fit_restart.py "$assets" "$assets/p
 ```
 
 原始积分使用 `run_similarity_corrected.py` 的 `--dx .02 --t-end 35.4 --t-measure-start 35 --solver aitken --max-iter 6 --reflected-outlet --beam-modes`，半格固支另加 `--half-cell-clamp`。续算时传入相应 35 s 状态的工作副本作为 `--ckpt`，并加 `--resume`。归档的 NPZ 保存新算出的所有样本及上述复核使用的各力分量。
+
+## Integrating the two beam faces over their reference span
+
+The root and tip are both sampled. At 20 mm particle spacing, each face has 17 stations spanning 16 intervals. Giving every station one interval assigns 0.371875 m of load-bearing length to a 0.35 m face. The optional `--trapezoidal-beam-traction` switch uses half an interval at both ends for both the pressure and viscous tractions. The two-sided boundary geometry and the reference span are otherwise identical. The historical uniform-weight case remains the control.
+
+For the isolated straight beam, prescribe an upper-face pressure of 2 + ks Pa for material distance s in metres, and zero lower-face pressure. For a unit outward normal n the exact force per unit depth is −n(2L + kL²/2). Check four station counts (including just two endpoints), with k = 0 or 3 Pa/m at 0° and 37°. At 20 mm the uniform weights give 6.25% relative force error. The maximum across all 16 trapezoidal evaluations is 7.82 × 10⁻¹⁵. [All analytical forces and errors](assets/beam-traction-span.json)
+
+Run two coupled 20 mm half-cell clamp cases independently from rest through 240 accepted samples (0.2496 s). The uniform control reproduces the original 45 s archive's beam pressure lift, tip displacement and both work channels exactly at those sample times. The terminal transverse tip displacements are −1.98786 mm (uniform) and −1.67274 mm (trapezoidal); the maximum absolute beam pressure lifts are 41.7298 and 41.7102 N/m. The maximum face-to-raw-nodal virtual work mismatch is 2.17 × 10⁻¹⁹ J/m across the two runs. Periodic lift and tip amplitude require a longer measurement window. [Matching startup summaries](assets/beam-startup-compare.json) · [Complete startup samples](assets/beam-traction-startup)
+
+```bash
+export PYTHONPATH=src:benchmarks/xval_fsi2 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/xval_fsi2/assets
+python benchmarks/xval_fsi2/verify_beam_traction_span.py --check-against "$d/beam-traction-span.json"
+for arm in uniform trapezoidal; do
+  opt=()
+  if [ "$arm" = trapezoidal ]; then opt+=(--trapezoidal-beam-traction); fi
+  python benchmarks/xval_fsi2/run_similarity_corrected.py --dx .02 --t-end .25 --t-measure-start 0 --solver aitken --max-iter 6 --reflected-outlet --beam-modes --half-cell-clamp "${opt[@]}" --tag "$arm" --out-dir /tmp/fsi2-traction
+done
+python benchmarks/xval_fsi2/compare_beam_traction_startup.py /tmp/fsi2-traction "$d/reflected-half-clamp-dx002-45s.npz" | diff "$d/beam-startup-compare.json" -
+```
