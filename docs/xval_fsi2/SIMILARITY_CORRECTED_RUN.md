@@ -910,3 +910,22 @@ PYTHONPATH=src OMP_NUM_THREADS=1 python benchmarks/xval_fsi2/compare_canonical_f
 ```
 
 [Independent row clocks, analytic fluxes, outlet counts and signed inventory changes](assets/canonical-spacing-inlet-flux.json)
+
+### Trial wall velocity through the full 25 s rotating-face run
+
+Repeat the reflected-outlet, rotating-face, pair-reaction case from rest with the coupling iterate displacement divided by the time step as the wall velocity. Particle spacing is 0.02 m, mean inlet speed is 0.2 m/s, and the wall-friction blend is zero in both runs. The time grids match at all 24,038 accepted samples. In 15–25 s sum |applied nodal work − fluid pair work| over complete increments. The absolute value is taken before summation to avoid cancellation.
+
+| Wall velocity | Work mismatch (J/m) | Tip transverse half-range (mm) | Period (s) | Converged window samples | Final particle count |
+|---|---:|---:|---:|---:|---:|
+| Step-start velocity | 1.483888 | 33.0594 | 5.30192 | 9615 | 2648 |
+| Coupling iterate velocity | 0.007371 | 33.0594 | 5.30192 | 9615 | 2648 |
+
+The work mismatch decreases by a factor of 201.3. The recorded tip displacements, drag, lift, peak particle speed and applied nodal work are identical sample by sample. The fluid pair work uses the supplied wall velocity. The period lies outside the independently specified 1.667–3.846 s band and the half-range ratio is 0.7212, so published amplitude and frequency errors remain unscored.
+
+```sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python benchmarks/xval_fsi2/run_similarity_corrected.py --dx .02 --t-end 25 --t-measure-start 15 --solver aitken --max-iter 6 --beam-modes --use-beam-pair-load --rotating-beam-faces --measure-beam-pair-work --reflected-outlet --iterate-wall-velocity --tag reflected-rotating-iterate-dx002 --out-dir results
+python benchmarks/xval_fsi2/compare_rotating_outlets.py docs/xval_fsi2/assets --compare-wall-velocity
+```
+
+[Ten cumulative windows per run](assets/reflected-rotating-wall-work.json) · [Full iterate-velocity trajectory](assets/reflected-rotating-iterate-dx002-25s.npz) · [Run report](assets/reflected-rotating-iterate-dx002-25s.json)

@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 
-def compare(directory):
+def compare(directory, *, compare_wall_velocity=False):
     results = []
     observed_time = None
     common_case = None
@@ -21,12 +21,14 @@ def compare(directory):
         "fluid_wall_friction",
         "lattice_beam_support",
         "lattice_cylinder_support",
-        "iterate_wall_velocity",
+        "reflected_outlet" if compare_wall_velocity else "iterate_wall_velocity",
     )
-    for name, reflected in (
-        ("rotating-pair-surface-dx002-25s", False),
-        ("reflected-rotating-pair-dx002-25s", True),
-    ):
+    varying = "iterate_wall_velocity" if compare_wall_velocity else "reflected_outlet"
+    if compare_wall_velocity:
+        names = ("reflected-rotating-pair-dx002-25s", "reflected-rotating-iterate-dx002-25s")
+    else:
+        names = ("rotating-pair-surface-dx002-25s", "reflected-rotating-pair-dx002-25s")
+    for enabled, name in enumerate(names):
         report = json.loads((directory / (name + ".json")).read_text())
         run = report["run"]
         # The case report includes the terminal fluid count along with its input parameters.
@@ -38,7 +40,8 @@ def compare(directory):
             common_case = controls
         if (
             common_case != controls
-            or run["reflected_outlet"] != reflected
+            or run[varying] != bool(enabled)
+            or (compare_wall_velocity and not run["reflected_outlet"])
             or not (run["rotating_beam_faces"] and run["use_beam_pair_load"])
         ):
             raise ValueError("runs must share the case and rotating pair treatment")
@@ -86,7 +89,7 @@ def compare(directory):
                 raise ValueError("window particle inventory does not close")
             results.append(
                 dict(
-                    reflected_outlet=reflected,
+                    reflected_outlet=run["reflected_outlet"],
                     samples=len(t),
                     observed_from_s=float(t[first]),
                     maximum_step_count_defect=int(np.max(np.abs(defect))),
@@ -101,10 +104,14 @@ def compare(directory):
                     reference_status=report["gate"]["status"],
                 )
             )
+            if compare_wall_velocity:
+                results[-1]["iterate_wall_velocity"] = run["iterate_wall_velocity"]
     return results
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    print(json.dumps(compare(parser.parse_args().directory), indent=2, allow_nan=False))
+    parser.add_argument("--compare-wall-velocity", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(compare(args.directory, compare_wall_velocity=args.compare_wall_velocity), indent=2, allow_nan=False))
