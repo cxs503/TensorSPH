@@ -12,7 +12,8 @@ from compare_reflected_spacing import compare
 
 @pytest.mark.parametrize("change_coarse", [True, False])
 @pytest.mark.parametrize(("field", "value"), [("half_cell_clamp", False), ("trapezoidal_beam_traction", True),
-                                               ("fluid_side_beam_pressure", True)])
+                                               ("fluid_side_beam_pressure", True), ("affine_beam_pressure", True),
+                                               ("beam_pressure_amplification_limit", 2.)])
 def test_half_clamp_spacing_requires_the_declared_control(tmp_path, change_coarse, field, value):
     source = ROOT / "docs/xval_fsi2/assets"
     coarse = "reflected-half-clamp-dx002-25s.json"
