@@ -73,3 +73,29 @@ def test_affine_beam_pressure_at_moving_wall_with_rank_two_support(impedance):
         fluid_side_only=True, affine_fit=True, **options)
     assert support.item() > 0.
     assert p.item() == pytest.approx(6. if impedance else 3., abs=1.e-12, rel=0.)
+
+
+@pytest.mark.parametrize("limit", [1., 2., 4., None])
+def test_pressure_amplification_limit_bounds_worst_case_input(limit):
+    # Closely spaced rows are far from the wall relative to their separation.
+    # Exact affine extrapolation from pressures at y=1 and 1.1 uses weights
+    # 11 and -10 respectively, with an unconstrained one-norm of 21.
+    pos = torch.tensor([[-.1, 1.], [.1, 1.], [-.1, 1.1], [.1, 1.1]], dtype=torch.float64)
+    wall = torch.zeros((1, 2), dtype=pos.dtype)
+    normal = torch.tensor([[0., 1.]], dtype=pos.dtype)
+    pairs = torch.tensor([[i,len(pos)] for i in range(len(pos))])
+    def sample(p):
+        return boundary_pressure_from_fluid(
+            pos,p,wall,0,pairs,1.,normals=normal,fluid_side_only=True,
+            affine_fit=True,amplification_limit=limit)[0].item()
+    eye = torch.eye(len(pos),dtype=pos.dtype)
+    coefficients = torch.tensor([sample(p) for p in eye], dtype=pos.dtype)
+    gain = coefficients.abs().sum().item()
+    assert coefficients.sum().item() == pytest.approx(1., abs=1.e-12)
+    assert sample(coefficients.sign()) == pytest.approx(gain, abs=1.e-12)
+    if limit is None:
+        assert gain == pytest.approx(21., abs=1.e-11)
+        assert sample(pos[:,1]) == pytest.approx(0., abs=1.e-12)
+    else:
+        assert gain <= limit + 1.e-12
+        assert sample(torch.ones(len(pos),dtype=pos.dtype)) == pytest.approx(1.)
