@@ -67,3 +67,22 @@ python benchmarks/xval_fsi2/compare_clamp_windows.py docs/xval_fsi2/assets
 python benchmarks/xval_fsi2/run_similarity_corrected.py --dx .02 --t-end 25 --t-measure-start 15 --solver aitken --max-iter 6 --reflected-outlet --beam-modes --half-cell-clamp --tag reflected-half-clamp-dx002 --out-dir /tmp/fsi2-clamp
 python benchmarks/xval_fsi2/audit_canonical_window.py /tmp/fsi2-clamp/similarity_corrected_reflected-half-clamp-dx002.json /tmp/fsi2-clamp/similarity_corrected_reflected-half-clamp-dx002.npz
 ```
+
+## Continuation from 25 to 35 s with matched root quadratures
+
+Retain the startup-to-25 s trajectories from the preceding section, then continue each calculation to 35 s. For both root rules compare every archived array up to the restart sample exactly. Verify the full accepted clock, material groups, solver settings, particle balance and structural substeps before comparing the next 50–70 D/U interval. This interval tests whether the suppressed response persists after the standard assessment window. The Turek–Hron reference half-amplitudes remain 12.44 and 80.60 mm.
+
+| Root rule | Early y half-amplitude (mm) | Later x / y half-amplitudes (mm) | Later y amplitude ratio (second/first half) | Measured cycles | Later gate |
+|---|---:|---:|---:|---:|---|
+| full_cell | 78.196 | 15.170 / 59.154 | 0.8979876718682337 | 2.8624590651979758 | withheld |
+| half_cell | 71.833 | 9.027 / 44.259 | 1.080849854060341 | 3.038874841972187 | scored |
+
+Assessment details: full_cell — fewer than three measured cycles in the window. half_cell — scored.
+
+[Matched 25–35 s statistics](assets/reflected-clamp-later-comparison.json) · [Half-cell continuation metadata](assets/reflected-half-clamp-dx002-35s.json) · [Half-cell history](assets/reflected-half-clamp-dx002-35s.npz) · [Full-cell history](assets/reflected-outlet-dx002-35s.npz)
+
+```sh
+export PYTHONPATH=src:benchmarks/xval_fsi2 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python benchmarks/xval_fsi2/compare_clamp_windows.py docs/xval_fsi2/assets --late-window
+python benchmarks/xval_fsi2/run_similarity_corrected.py --dx .02 --t-end 35 --t-measure-start 25 --solver aitken --max-iter 6 --reflected-outlet --beam-modes --half-cell-clamp --tag reflected-half-clamp-dx002-35s --out-dir /tmp/fsi2-later
+```

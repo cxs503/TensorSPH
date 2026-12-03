@@ -6,18 +6,18 @@ from pathlib import Path
 
 import numpy as np
 
-from audit_canonical_window import audit
+from audit_canonical_window import audit_window
 from run_similarity_corrected import build_case
 from tensorsph.fsi2_modal import _mass_normalized_stiffness
 
 
-def observe(metadata, trajectory, half_cell):
+def observe(metadata, trajectory, half_cell, window=(30, 50)):
     meta = json.loads(metadata.read_text())
     run, case = meta["run"], meta["case"]
     if case.get("half_cell_clamp", False) != half_cell or not run["reflected_outlet"]:
         raise ValueError("expected the specified clamp and reflected outlet")
     with np.load(trajectory, allow_pickle=False) as hist:
-        checked = audit(meta, hist)
+        checked = audit_window(meta, hist, *window)
         time = hist["t"].copy()
         disp = np.column_stack((hist["tip_x"],hist["tip_y"]))
         mask = time >= meta["window"]["t_start"]
@@ -53,14 +53,29 @@ def observe(metadata, trajectory, half_cell):
     return controls, result, time, disp
 
 
-def compare(directory):
-    full, half = [observe(directory/(name+".json"), directory/(name+".npz"), mode) for name,mode in
-                  (("reflected-outlet-dx002-25s",False), ("reflected-half-clamp-dx002-25s",True))]
+def verify_prefix(previous, extended):
+    with np.load(previous, allow_pickle=False) as old, np.load(extended, allow_pickle=False) as new:
+        if len(new["t"]) <= len(old["t"]) or not set(old.files).issubset(new.files):
+            raise ValueError("expected a complete extension of the earlier history")
+        for key in old.files:
+            if not np.array_equal(old[key], new[key][:len(old[key])], equal_nan=True):
+                raise ValueError(f"restart changed archived samples in {key}")
+
+
+def compare(directory, *, late_window=False):
+    end = 35 if late_window else 25
+    window = (50, 70) if late_window else (30, 50)
+    prefixes = ("reflected-outlet-dx002", "reflected-half-clamp-dx002")
+    if late_window:
+        for prefix in prefixes:
+            verify_prefix(directory/f"{prefix}-25s.npz", directory/f"{prefix}-35s.npz")
+    full, half = [observe(directory/f"{prefix}-{end}s.json", directory/f"{prefix}-{end}s.npz", mode, window)
+                  for prefix, mode in zip(prefixes, (False, True))]
     if full[0] != half[0] or not np.array_equal(full[2],half[2]):
         raise ValueError("different physical settings, discretization or accepted times")
     if full[1]["rod_substeps"] != half[1]["rod_substeps"]:
         raise ValueError("structural substep counts differ")
-    mask = full[2] >= 15.
+    mask = full[2] >= full[1]["start_s"]
     rms = np.sqrt(np.mean((full[3][mask]-half[3][mask])**2,axis=0))
     return dict(controls=full[0], full_cell=full[1], half_cell=half[1], sampled_tip_difference_rms_m=rms.tolist())
 
@@ -68,5 +83,6 @@ def compare(directory):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory",type=Path)
+    parser.add_argument("--late-window", action="store_true", help="verify the 25 s restart prefixes and compare 25–35 s")
     args = parser.parse_args()
-    print(json.dumps(compare(args.directory),indent=2,allow_nan=False))
+    print(json.dumps(compare(args.directory, late_window=args.late_window),indent=2,allow_nan=False))
