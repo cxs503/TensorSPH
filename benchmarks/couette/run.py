@@ -538,6 +538,11 @@ def verdict(runs, ladder, control) -> dict:
     status = ("PASS" if (gated_results and all(g["passed"] for g in gated_results)
                          and resolution_ok and control_ok) else "FAIL")
     reasons = []
+    if not gated_results:
+        reasons.append(
+            f"finest H/dx={finest['resolution_H_over_dx']} is below the "
+            f"required H/dx={REFERENCE_RESOLUTION}"
+        )
     for g in gated_results:
         for name, ok in g["checks"].items():
             if not ok:
