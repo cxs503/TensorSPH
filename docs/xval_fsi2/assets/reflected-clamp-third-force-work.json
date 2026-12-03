@@ -1,0 +1,190 @@
+{
+  "published_reference": {
+    "url": "https://raw.githubusercontent.com/t7saeki/turek-hron/2bff8dfed59de0526e207fdfd94a51056461c718/README.md",
+    "sha256": "8a0645e7c00c7d01d2b6e21a3282973500d7da909a50520b3866a7087ca5ccfc"
+  },
+  "runs": {
+    "full_cell": {
+      "tip_window_status": "scored",
+      "start_s": 35.000160000001785,
+      "end_s": 44.999760000033135,
+      "whole_body_forces": {
+        "n_samples": 9616,
+        "drag_mean": 7.722064910305741,
+        "drag_amplitude": 153.56697057522246,
+        "lift_mean": -1.3638340071593749,
+        "lift_amplitude": 253.84755344988474,
+        "cd_mean": 3.8610324551528694,
+        "cd_amplitude": 76.78348528761123,
+        "cl_mean": -0.6819170035796872,
+        "cl_amplitude": 126.92377672494234,
+        "scale_0.5_rho_U2_D": 2.0000000000000004
+      },
+      "coefficient_comparison": {
+        "rows": [
+          {
+            "quantity": "drag_mean",
+            "reference": 4.1766000000000005,
+            "computed": 3.8610324551528694,
+            "rel_error": -0.07555608505653667,
+            "pass_15": true,
+            "pass_3": false
+          },
+          {
+            "quantity": "drag_amplitude",
+            "reference": 1.475,
+            "computed": 76.78348528761123,
+            "rel_error": 51.056600194990665,
+            "pass_15": false,
+            "pass_3": false
+          },
+          {
+            "quantity": "lift_amplitude",
+            "reference": 4.684,
+            "computed": 126.92377672494234,
+            "rel_error": 26.097305022404427,
+            "pass_15": false,
+            "pass_3": false
+          }
+        ],
+        "passed_15": false,
+        "passed_3": false,
+        "worst_rel_error": 51.056600194990665
+      },
+      "extrema": {
+        "drag": {
+          "min": {
+            "time_s": 41.74872000002294,
+            "pressure_coefficient": -66.4219956216047,
+            "viscous_coefficient": 0.43161500625780524,
+            "total_coefficient": -65.9903806153469
+          },
+          "max": {
+            "time_s": 42.38624000002494,
+            "pressure_coefficient": 87.21365026514563,
+            "viscous_coefficient": 0.36293969472991566,
+            "total_coefficient": 87.57658995987555
+          }
+        },
+        "lift": {
+          "min": {
+            "time_s": 37.66152000001013,
+            "pressure_coefficient": -127.69382464070861,
+            "viscous_coefficient": -0.024587921940088166,
+            "total_coefficient": -127.7184125626487
+          },
+          "max": {
+            "time_s": 35.36312000000292,
+            "pressure_coefficient": 126.08520893817955,
+            "viscous_coefficient": 0.04393194905645418,
+            "total_coefficient": 126.129140887236
+          }
+        }
+      },
+      "interface_work": {
+        "n_steps": 9615,
+        "start_s": 35.000160000001785,
+        "end_s": 44.999760000033135,
+        "face_virtual_work_J_m": 0.560980829106575,
+        "wall_traction_work_J_m": -1.833405785954429,
+        "raw_nodal_work_J_m": 0.5609808291065751,
+        "applied_nodal_work_J_m": 0.5609808291065751,
+        "max_transfer_error_J_m": 6.071532165918825e-18,
+        "wall_motion_difference_J_m": 2.394386615061004,
+        "load_relaxation_difference_J_m": 0.0,
+        "absolute_step_work_difference_J_m": 2.4024059880821413
+      }
+    },
+    "half_cell": {
+      "tip_window_status": "scored",
+      "start_s": 35.000160000001785,
+      "end_s": 44.999760000033135,
+      "whole_body_forces": {
+        "n_samples": 9616,
+        "drag_mean": 8.759181586693982,
+        "drag_amplitude": 163.74912115136547,
+        "lift_mean": 0.8955034956195566,
+        "lift_amplitude": 275.5012575467667,
+        "cd_mean": 4.379590793346991,
+        "cd_amplitude": 81.87456057568272,
+        "cl_mean": 0.4477517478097783,
+        "cl_amplitude": 137.7506287733833,
+        "scale_0.5_rho_U2_D": 2.0000000000000004
+      },
+      "coefficient_comparison": {
+        "rows": [
+          {
+            "quantity": "drag_mean",
+            "reference": 4.1766000000000005,
+            "computed": 4.379590793346991,
+            "rel_error": 0.04860192341784957,
+            "pass_15": true,
+            "pass_3": false
+          },
+          {
+            "quantity": "drag_amplitude",
+            "reference": 1.475,
+            "computed": 81.87456057568272,
+            "rel_error": 54.50817666147981,
+            "pass_15": false,
+            "pass_3": false
+          },
+          {
+            "quantity": "lift_amplitude",
+            "reference": 4.684,
+            "computed": 137.7506287733833,
+            "rel_error": 28.408759345299597,
+            "pass_15": false,
+            "pass_3": false
+          }
+        ],
+        "passed_15": false,
+        "passed_3": false,
+        "worst_rel_error": 54.50817666147981
+      },
+      "extrema": {
+        "drag": {
+          "min": {
+            "time_s": 35.75208000000414,
+            "pressure_coefficient": -80.17232834868248,
+            "viscous_coefficient": 0.400651666244908,
+            "total_coefficient": -79.77167668243757
+          },
+          "max": {
+            "time_s": 37.124880000008446,
+            "pressure_coefficient": 83.50297131236452,
+            "viscous_coefficient": 0.47447315656335554,
+            "total_coefficient": 83.97744446892787
+          }
+        },
+        "lift": {
+          "min": {
+            "time_s": 41.80488000002312,
+            "pressure_coefficient": -123.95675926149349,
+            "viscous_coefficient": 0.14824382338525563,
+            "total_coefficient": -123.80851543810823
+          },
+          "max": {
+            "time_s": 35.086480000002055,
+            "pressure_coefficient": 151.57967615638233,
+            "viscous_coefficient": 0.11306595227606779,
+            "total_coefficient": 151.6927421086584
+          }
+        }
+      },
+      "interface_work": {
+        "n_steps": 9615,
+        "start_s": 35.000160000001785,
+        "end_s": 44.999760000033135,
+        "face_virtual_work_J_m": 0.8214742768615989,
+        "wall_traction_work_J_m": -1.3646541028430232,
+        "raw_nodal_work_J_m": 0.8214742768615988,
+        "applied_nodal_work_J_m": 0.8214742768615988,
+        "max_transfer_error_J_m": 4.7704895589362195e-18,
+        "wall_motion_difference_J_m": 2.186128379704622,
+        "load_relaxation_difference_J_m": 0.0,
+        "absolute_step_work_difference_J_m": 2.1940350434018367
+      }
+    }
+  }
+}

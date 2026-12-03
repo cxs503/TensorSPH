@@ -111,3 +111,21 @@ export PYTHONPATH=src:benchmarks/xval_fsi2 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREAD
 python benchmarks/xval_fsi2/compare_clamp_windows.py docs/xval_fsi2/assets --window-end 45
 python benchmarks/xval_fsi2/run_similarity_corrected.py --dx .02 --t-end 45 --t-measure-start 35 --solver aitken --max-iter 6 --reflected-outlet --beam-modes --half-cell-clamp --tag reflected-half-clamp-dx002-45s --out-dir /tmp/fsi2-third
 ```
+
+## Whole-body force and interface work in the third window
+
+Retain the accepted trajectories, root models and physical settings above. Compare pressure-fit and viscous load on the entire cylinder–beam body on the same 9616 samples from 35.00016 to 44.99976 s. Sum the two loads at each time, then divide by ½ρU²D = 2 N/m and take the mean and half range. The published table's force scale is 50 N/m. In both similarity systems its dimensionless references are 4.1766 for mean drag, 1.475 for drag half range and 4.684 for lift half range. Sum work only on the 9615 complete intervals between the first and last displacement samples.
+
+| Clamp | Mean drag coefficient | Drag half range | Lift half range | Sum of absolute structural minus wall-work increments (J/m) |
+|---|---:|---:|---:|---:|
+| Full cell | 3.86103 | 76.7835 | 126.924 | 2.40241 |
+| Half cell | 4.37959 | 81.8746 | 137.751 | 2.19404 |
+
+Mean drag is within 15% for both clamps. Both force half ranges exceed that tolerance by large margins. At the half-cell maximum lift, the pressure coefficient is 151.580 and the viscous coefficient 0.1131. At minimum lift, they are −123.957 and +0.1482. This locates the excessive extrema in the sampled pressure load. The data do not isolate a specific pressure reconstruction error. The archive exposes each extremum time, signed coefficient error, work transfer identity and original independent table digest.
+
+[Unfiltered whole-body loads and work](assets/reflected-clamp-third-force-work.json) · [Independent material and reference scales](FSI2_REFERENCE_CORRECTION.md)
+
+```sh
+export PYTHONPATH=src:benchmarks/xval_fsi2 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python benchmarks/xval_fsi2/compare_clamp_force_work.py docs/xval_fsi2/assets --check-against docs/xval_fsi2/assets/reflected-clamp-third-force-work.json
+```
