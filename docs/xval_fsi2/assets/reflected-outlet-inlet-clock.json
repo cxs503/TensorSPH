@@ -1,0 +1,33 @@
+{
+  "settings": {
+    "dx": 0.02,
+    "c0": 5.0,
+    "ratio": 10.0,
+    "ae": 1400.0,
+    "ramp_time": 10.0,
+    "rotating_beam_faces": false,
+    "use_beam_pair_load": false,
+    "reconstruct_channel_shear": false,
+    "fluid_wall_friction": 0.0,
+    "lattice_beam_support": false,
+    "lattice_cylinder_support": false,
+    "reflected_outlet": true,
+    "iterate_wall_velocity": false,
+    "solver": "aitken",
+    "u_mean": 0.2,
+    "max_iter": 6,
+    "tol": 0.001
+  },
+  "steps": 24038,
+  "end_s": 24.999519999994344,
+  "initial_particles": 2559,
+  "final_particles": 2647,
+  "reconstructed_injections": 4086,
+  "inferred_removals": 3998,
+  "reference_inlet_area_m2": 1.6399606399995363,
+  "row_quadrature_area_m2": 1.6389424390243923,
+  "emitted_lattice_area_m2": 1.6344,
+  "unspent_row_area_m2": 0.00454243902439222,
+  "clock_verification_end_s": 24.999519999994344,
+  "maximum_checkpoint_clock_error_m": 7.587680483922554e-15
+}
