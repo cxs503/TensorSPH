@@ -397,6 +397,28 @@ def gates(res: dict) -> dict:
     return g
 
 
+def summarize(results: list[dict]) -> dict:
+    """Summarize the errors assessed by the wall gates across all runs."""
+    all_gates = [g for res in results for g in res["gates"].values()]
+    return {
+        "all_gates_pass": bool(all(all_gates)),
+        "n_gate_checks": len(all_gates),
+        "n_gate_fail": int(sum(1 for v in all_gates if not v)),
+        "worst_centreline_pct": max(abs(r["u_max_error_pct"]) for r in results),
+        "worst_profile_rms_pct": max(r["profile_rms_interior_pct"] for r in results),
+        "worst_wall_shear_pct": max(
+            abs(r[key]) for r in results
+            for key in ("wall_shear_bottom_error_pct", "wall_shear_top_error_pct")),
+        "worst_slip_pct": max(
+            max(abs(r["u_slip_error_pct"]), abs(r["u_slip_top_error_pct"]))
+            if r["slip_length"] > 0 else 100 * abs(r["fit"]["c0"]) / r["u_max_measured"]
+            for r in results),
+        "worst_flux_enhancement_pct": max(
+            abs(r["flux_enhancement_error_pct"]) for r in results),
+        "worst_steady_drift": max(r["steady_drift"] for r in results),
+    }
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path,
@@ -499,20 +521,7 @@ def main(argv=None) -> int:
                 "flux_enhancement_error_pct", "max_mach", "wall_clock_s")})
     payload["by_resolution"] = by_res
 
-    all_gates = [g for res in results for g in res["gates"].values()]
-    payload["summary"] = {
-        "all_gates_pass": bool(all(all_gates)),
-        "n_gate_checks": len(all_gates),
-        "n_gate_fail": int(sum(1 for v in all_gates if not v)),
-        "worst_centreline_pct": max(abs(r["u_max_error_pct"]) for r in results),
-        "worst_profile_rms_pct": max(r["profile_rms_interior_pct"] for r in results),
-        "worst_wall_shear_pct": max(
-            abs(r["wall_shear_bottom_error_pct"]) for r in results),
-        "worst_slip_pct": max(abs(r["u_slip_error_pct"]) for r in results),
-        "worst_flux_enhancement_pct": max(
-            abs(r["flux_enhancement_error_pct"]) for r in results),
-        "worst_steady_drift": max(r["steady_drift"] for r in results),
-    }
+    payload["summary"] = summarize(results)
 
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "results.json").write_text(json.dumps(payload, indent=1))
