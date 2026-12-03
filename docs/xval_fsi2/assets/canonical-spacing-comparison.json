@@ -1,0 +1,56 @@
+[
+  {
+    "dx_m": 0.02,
+    "dt_s": 0.0010400000000000001,
+    "samples": 24038,
+    "start_s": 15.000959999997152,
+    "end_s": 24.999519999994344,
+    "wall_exit": {
+      "time_s": 15.355599999997052,
+      "tip_height_m": 0.41021262984589124,
+      "wall": "top"
+    },
+    "minimum_tip_height_m": -0.190608294627437,
+    "maximum_tip_height_m": 0.5769895021614369,
+    "centreline_outside_steps": 2241,
+    "window_initial_particles": 2136,
+    "window_final_particles": 682,
+    "final_over_initial_inventory": 0.3192883895131086,
+    "peak_window_speed_m_s": 11.711277903424053,
+    "failed_window_iterations": 10,
+    "tip_y_half_range_m": 0.3837988983944369,
+    "reference_frequency_hz": 0.4,
+    "reference_status": "withheld",
+    "reasons": [
+      "tip window lacks a stationary oscillation in the VIV band",
+      "max_speed outside finite physical range",
+      "tip_x outside finite physical range",
+      "tip_y outside finite physical range",
+      "beam-tip centreline left the channel during integration"
+    ]
+  },
+  {
+    "dx_m": 0.01,
+    "dt_s": 0.0005200000000000001,
+    "samples": 48077,
+    "start_s": 15.00043999999647,
+    "end_s": 25.000040000024406,
+    "wall_exit": null,
+    "minimum_tip_height_m": 0.1814735002710642,
+    "maximum_tip_height_m": 0.21277032752661668,
+    "centreline_outside_steps": 0,
+    "window_initial_particles": 9283,
+    "window_final_particles": 6422,
+    "final_over_initial_inventory": 0.6918022191102015,
+    "peak_window_speed_m_s": 0.7536305414017516,
+    "failed_window_iterations": 16,
+    "tip_y_half_range_m": 0.014350845514147989,
+    "reference_frequency_hz": 0.4,
+    "reference_status": "withheld",
+    "reasons": [
+      "tip window lacks a stationary oscillation in the VIV band",
+      "fewer than three measured cycles in the window",
+      "beam surface clearance has incomplete coverage"
+    ]
+  }
+]

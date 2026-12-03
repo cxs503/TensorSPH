@@ -1,0 +1,146 @@
+{
+  "case": {
+    "dx": 0.01,
+    "dt": 0.0005200000000000001,
+    "c0": 5.0,
+    "u_mean": 0.2,
+    "u_max_inlet": 0.30000000000000004,
+    "viscosity": 0.2,
+    "Re": 100.0,
+    "Ae": 1400.0,
+    "beam_E": 56000.00000000001,
+    "beam_rho": 10000.0,
+    "beam_length": 0.35,
+    "beam_thickness": 0.02,
+    "rho_s_over_rho_f": 10.0,
+    "n_beam_nodes": 35,
+    "n_fluid": 6422,
+    "ramp_time": 10.0,
+    "beam_f1_hz": 0.062411740878813765,
+    "beam_period_s": 16.022626286642474
+  },
+  "run": {
+    "solver": "aitken",
+    "max_iter": 6,
+    "tol": 0.001,
+    "rotating_beam_faces": false,
+    "use_beam_pair_load": false,
+    "reconstruct_channel_shear": false,
+    "fluid_wall_friction": 0.0,
+    "lattice_beam_support": false,
+    "lattice_cylinder_support": false,
+    "reflected_outlet": false,
+    "iterate_wall_velocity": false,
+    "requested_steps": 48077,
+    "completed_steps": 48077,
+    "t_end_requested": 25.0,
+    "t_end_actual": 25.000040000024406,
+    "aborted": false,
+    "finite": true,
+    "wall_clock_s": 12640.04,
+    "restored_steps": 13600,
+    "s_per_step": 0.3666,
+    "mean_coupling_iterations": 2.0073007883187386,
+    "max_coupling_iterations": 6.0
+  },
+  "window": {
+    "n_samples": 19231,
+    "t_start": 15.0,
+    "t_end": 25.000040000024406,
+    "tip_x_amplitude": 0.0006822315025734049,
+    "tip_y_amplitude": 0.014350845514147989,
+    "tip_x_mean": -0.00021132737324698145,
+    "tip_y_mean": -0.005289584043568859,
+    "tip_x_min": -0.0009439766875721789,
+    "tip_x_max": 0.00042048631757463095,
+    "tip_y_min": -0.015931363501679313,
+    "tip_y_max": 0.012770327526616665
+  },
+  "gate": {
+    "beam_wall_history": {
+      "samples": 34477,
+      "total_samples": 48077,
+      "first_observed_exit": null
+    },
+    "first_tip_wall_exit": null,
+    "status": "withheld",
+    "reasons": [
+      "tip window lacks a stationary oscillation in the VIV band",
+      "fewer than three measured cycles in the window",
+      "beam surface clearance has incomplete coverage"
+    ],
+    "periodicity": {
+      "period_s": null,
+      "window_s": 9.999600000027936,
+      "periods_in_window": null,
+      "amplitude_ratio_second_over_first_half": 2.925532712204753,
+      "amplitude_stationary": false,
+      "period_band_s": [
+        1.6666666666666665,
+        3.8461538461538454
+      ],
+      "period_in_band": null
+    },
+    "rows": [],
+    "passed_15": false,
+    "passed_3": false,
+    "worst_rel_error": null
+  },
+  "frequency": {
+    "tip_x": {
+      "reference_hz": 0.76,
+      "complete_cycles": 121,
+      "measured_hz": 12.305526274493362,
+      "relative_error": null,
+      "status": "withheld",
+      "crossing_level_m": -0.00026174518499877397,
+      "first_upcrossing_s": 15.10002338939939,
+      "last_upcrossing_s": 24.933003897580196,
+      "autocorrelation_frequency_hz": 4.85625485624129
+    },
+    "tip_y": {
+      "reference_hz": 0.4,
+      "complete_cycles": 14,
+      "measured_hz": 16.348711119269254,
+      "relative_error": null,
+      "status": "withheld",
+      "crossing_level_m": -0.0015805179875313241,
+      "first_upcrossing_s": 21.64464936482858,
+      "last_upcrossing_s": 22.50098598352992,
+      "autocorrelation_frequency_hz": null
+    }
+  },
+  "particle_balance": {
+    "n_steps": 19230,
+    "start_s": 15.00043999999647,
+    "end_s": 25.000040000024406,
+    "initial_particles": 9283,
+    "final_particles": 6422,
+    "minimum_particles": 6414,
+    "maximum_particles": 9283,
+    "count_change": -2861,
+    "injected": 8199,
+    "removed": 11060,
+    "maximum_step_count_defect": 0
+  },
+  "coupling": {
+    "n_samples": 19231,
+    "start_s": 15.00043999999647,
+    "end_s": 25.000040000024406,
+    "iteration_counts": {
+      "2": 19001,
+      "3": 184,
+      "4": 23,
+      "5": 6,
+      "6": 17
+    },
+    "unconverged_steps": 16,
+    "max_relative_residual": 0.7347666501115759,
+    "max_interface_residual_norm_m": 7.444732179827073e-05,
+    "aitken_omega_range": [
+      -3.0,
+      1.0
+    ]
+  },
+  "peak_particle_speed_m_s": 0.7536305414017516
+}
