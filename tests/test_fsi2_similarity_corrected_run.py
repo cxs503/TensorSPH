@@ -545,3 +545,51 @@ def test_fitted_channel_advances_decaying_shear_mode():
     assert row["relative_velocity_l2"] < .0004
     for side in ("bottom_traction_Pa", "top_traction_Pa"):
         assert row[side] == pytest.approx(row["reference_traction_Pa"], rel=.003)
+
+
+def test_beam_volume_force_transfer_matches_position_gradient_and_rigid_balances():
+    from tensorsph.fsi2_turek_hron import beam_volume_kinematics, beam_volume_nodal_load
+
+    case = drv.build_case(.01, .2, 5., 10.)
+    case.lattice_beam_support = True
+    state = initial_state(case)
+    nodes = state.beam_nodes.clone()
+    nodes[:, 1] += .03 * torch.sin(11 * nodes[:, 0])
+    nodes.requires_grad_()
+    sites = state.beam_volume_sites
+    forces = torch.stack((torch.cos(12 * sites[:, 0]), torch.sin(17 * sites[:, 0])), dim=1)
+    trial_velocity = torch.stack((nodes[:, 1]**2, nodes[:, 0]**3), dim=1)
+    locations, velocities = beam_volume_kinematics(sites, nodes, trial_velocity, case)
+    loads = beam_volume_nodal_load(sites, nodes, forces, case)
+    gradient, = torch.autograd.grad((locations * forces).sum(), nodes)
+    torch.testing.assert_close(loads, gradient, rtol=1e-12, atol=1e-12)
+    torch.testing.assert_close(loads.sum(dim=0), forces.sum(dim=0))
+    def moment(position, force):
+        return (position[:, 0]*force[:, 1] - position[:, 1]*force[:, 0]).sum()
+    torch.testing.assert_close(moment(nodes, loads), moment(locations, forces))
+    torch.testing.assert_close((loads * trial_velocity).sum(), (forces * velocities).sum())
+
+
+@pytest.mark.parametrize("volume", [False, True])
+@pytest.mark.parametrize("strong", [False, True])
+def test_pair_driven_rod_applies_fluid_reaction_on_supported_sites(volume, strong):
+    from tensorsph.fsi2_turek_hron import step_fsi2
+    from tensorsph.fsi2_strong_coupling import step_fsi2_strong
+
+    case = drv.build_case(.02, .2, 5., 10.)
+    case.use_beam_pair_load = True
+    case.measure_beam_pair_work = True
+    case.lattice_beam_support = volume
+    case.fluid_wall_friction = 1.
+    state = initial_state(case)
+    state.fluid_vel[:, 0] = .1
+    if strong:
+        row, stats = step_fsi2_strong(state, case, case.dt(), interface_solver="aitken")
+        assert stats.converged
+        assert row["raw_nodal_work_J_m"] == pytest.approx(row["face_virtual_work_J_m"], abs=1e-15)
+        assert row["wall_traction_work_J_m"] == pytest.approx(row["beam_pair_work_J_m"], abs=1e-15)
+    else:
+        row = step_fsi2(state, case, case.dt())
+    assert abs(row["drag_struct"]) > 1e-7
+    resultant = state.load.new_tensor([row["drag_struct"], row["lift_struct"]])
+    torch.testing.assert_close(state.load.sum(dim=0), resultant)

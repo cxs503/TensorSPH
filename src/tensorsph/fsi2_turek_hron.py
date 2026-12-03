@@ -184,6 +184,7 @@ class FSI2Case:
     lattice_cylinder_support: bool = False  # fixed volume quadrature for the fluid RHS
 
     lattice_beam_support: bool = False  # moving material sites for fluid quadrature
+    use_beam_pair_load: bool = False
     measure_beam_pair_work: bool = False  # observe work on the actual fluid wall sites
     reconstruct_channel_shear: bool = False
     fluid_wall_friction: float = 0.0  # fluid-wall viscosity blend in the WCSPH RHS
@@ -1367,8 +1368,8 @@ def _apply_open_boundaries(state: "FSI2State", case: FSI2Case,
     return {"injected": injected, "removed": removed}
 
 
-def beam_volume_kinematics(rest_sites, nodes, velocities, case):
-    """Map material sites and velocities using the current piecewise-linear rod."""
+def _beam_volume_geometry(rest_sites, nodes, case):
+    """Locate sites on rod segments and construct their current material frame."""
     origin = case.cylinder_x + case.cylinder_d/2
     coordinate = (rest_sites[:, 0] - origin) * ((len(nodes)-1)/case.beam_length)
     segment = coordinate.floor().long().clamp(0, len(nodes)-2)
@@ -1378,17 +1379,42 @@ def beam_volume_kinematics(rest_sites, nodes, velocities, case):
     if bool((length <= 1e-12).any()):
         raise ValueError("degenerate segment in moving beam volume quadrature")
     tangent = delta / length
-    delta_v = velocities[segment+1] - velocities[segment]
-    tangent_rate = (delta_v - tangent * (tangent*delta_v).sum(dim=1, keepdim=True)) / length
     offset = rest_sites[:, 1:2] - case.cylinder_y
     normal = torch.stack((-tangent[:, 1], tangent[:, 0]), dim=1)
+    return segment, fraction, offset, length, tangent, normal
+
+
+def beam_volume_kinematics(rest_sites, nodes, velocities, case):
+    """Map material sites and velocities using the current piecewise-linear rod."""
+    geometry = _beam_volume_geometry(rest_sites, nodes, case)
+    segment, fraction, offset, length, tangent, normal = geometry
+    delta = nodes[segment+1] - nodes[segment]
+    delta_v = velocities[segment+1] - velocities[segment]
+    tangent_rate = (delta_v - tangent * (tangent*delta_v).sum(dim=1, keepdim=True)) / length
     normal_rate = torch.stack((-tangent_rate[:, 1], tangent_rate[:, 0]), dim=1)
     return (nodes[segment] + fraction*delta + offset*normal,
             velocities[segment] + fraction*delta_v + offset*normal_rate)
 
 
+def beam_volume_nodal_load(rest_sites, nodes, site_forces, case):
+    """Apply the transpose of the site velocity map, including the offset moment."""
+    geometry = _beam_volume_geometry(rest_sites, nodes, case)
+    segment, fraction, offset, length, tangent, normal = geometry
+    axial_force = (site_forces * tangent).sum(dim=1, keepdim=True)
+    right = fraction * site_forces - offset / length * axial_force * normal
+    nodal = torch.zeros_like(nodes).index_add(0, segment, site_forces - right)
+    return nodal.index_add(0, segment+1, right)
+
+
+def _beam_structural_load(case, state, nodes, interp, forces):
+    if case.use_beam_pair_load and case.lattice_beam_support:
+        nodal = beam_volume_nodal_load(state.beam_volume_sites, nodes, forces, case)
+        return case.load_scale * nodal
+    return (interp.T @ forces) * case.load_scale
+
+
 def _fluid_rhs(case, pos, vel, mass, cfg, pairs, wall, dt, wall_vel, state=None,
-               beam_nodes=None, beam_velocities=None, pair_work=None):
+               beam_nodes=None, beam_velocities=None, pair_work=None, pair_load=None):
     """Evaluate fluid acceleration with the selected body and outlet quadrature."""
     if case.lattice_cylinder_support or case.lattice_beam_support:
         if state is None:
@@ -1423,12 +1449,15 @@ def _fluid_rhs(case, pos, vel, mass, cfg, pairs, wall, dt, wall_vel, state=None,
         pairs = None
     planes = channel_shear_planes(case, wall, len(state.wall_static)) if case.reconstruct_channel_shear else None
     result = di.rhs(pos, vel, mass, cfg, wall_plane_y=planes, pairs=pairs, wall=wall, dt=dt, wall_vel=wall_vel,
-                    split=pair_work is not None)
-    if pair_work is not None:
+                    split=pair_work is not None or pair_load is not None)
+    if pair_work is not None or pair_load is not None:
         cylinder_count = len(state.cylinder_volume_sites if case.lattice_cylinder_support
                              else state.cylinder_particles)
         beam_start = len(state.wall_static) + cylinder_count
         reaction = result[3]["reaction"][beam_start:]
+        if pair_load is not None:
+            pair_load.update(forces=reaction, velocity=wall_vel[beam_start:])
+    if pair_work is not None:
         site_work = (reaction * wall_vel[beam_start:]).sum(dim=1) * dt
         pair_work["beam_pair_work_J_m"] = float(site_work.sum())
         pair_work["beam_pair_abs_site_work_J_m"] = float(site_work.abs().sum())
@@ -1470,8 +1499,10 @@ def step_fsi2(state: FSI2State, case: FSI2Case, dt: float) -> Dict[str, float]:
 
     all_pos = torch.cat((state.fluid_pos, wall), dim=0)
     pairs = cell_linked_pairs(all_pos, 2.0 * case.h())
+    pair_load = {} if case.use_beam_pair_load else None
     rho, pressure, acc = _fluid_rhs(case, state.fluid_pos, state.fluid_vel, state.fluid_mass,
-                                      cfg, pairs, wall, dt, wall_vel, state, state.beam_nodes, state.beam_vel)
+                                    cfg, pairs, wall, dt, wall_vel, state, state.beam_nodes,
+                                    state.beam_vel, pair_load=pair_load)
 
     # Force on the beam from the fluid: each face carries its own normal
     p_wall, w_sum = boundary_pressure_from_fluid(
@@ -1508,7 +1539,9 @@ def step_fsi2(state: FSI2State, case: FSI2Case, dt: float) -> Dict[str, float]:
     f_beam_struct = (f_beam + f_visc_beam
                      if (case.beam_viscous_load and f_visc_beam.numel())
                      else f_beam)
-    raw_load = (beam_interp.T @ f_beam_struct) * case.load_scale
+    if pair_load is not None:
+        f_beam_struct = pair_load["forces"]
+    raw_load = _beam_structural_load(case, state, state.beam_nodes, beam_interp, f_beam_struct)
     alpha = float(case.coupling_relaxation)
     if alpha >= 1.0 or state.load is None:
         nodal_load = raw_load
