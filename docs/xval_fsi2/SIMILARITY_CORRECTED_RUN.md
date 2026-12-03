@@ -614,3 +614,36 @@ python benchmarks/xval_fsi2/probe_wall_kinematics.py CHECKPOINT --steps 200 --va
 ```
 
 [Analytical couple and power](assets/rotating_beam_face_couple.json) · [Matched transient work](assets/rotating_faces_shared_state_200.json)
+
+### Full-window checks on the surface reaction and channel shear options
+
+Two separate runs at dx = 0.02 m complete 24038 steps to 24.99952 s.
+They address different changes relative to the canonical case. The
+surface-reaction run uses the original horizontal channel layout, surface
+sites and zero fluid-wall viscosity. It applies the actual WCSPH beam
+reaction to the rod with the original centreline interpolation. The
+centred-shear run uses full wall viscosity, centred channel rows and the
+original structural traction estimator.
+
+| Option | First beam-face exit | Samples failing coupling tolerance in 15–25 s | Tip autocorrelation period | Particle count at the final sample |
+|---|---|---:|---:|---:|
+| Pair-driven surface load | None over all 24038 samples | 0 | 7.020 s | 1317 |
+| Centred channel shear | Top wall at 16.85944 s | 14 | 2.24328 s | 777 |
+
+The canonical tip centreline exits at 15.35560 s. Applying the actual
+surface reaction keeps the entire rod within the channel through this run.
+Only one complete transverse upcrossing cycle occurs in the measurement
+window. The autocorrelation period exceeds the admissible upper bound of
+3.84615 s, and the reference-error verdict is withheld. The centred-shear
+run passes the periodicity test but violates wall clearance. These results
+retain the distinction between a verified local operator and a coupled
+benchmark that passes its physical gates.
+
+Run `benchmarks/xval_fsi2/run_similarity_corrected.py` with `--dx .02
+--solver aitken --max-iter 6 --t-end 25 --t-measure-start 15 --beam-modes
+--measure-beam-pair-work`, adding `--use-beam-pair-load` for the first
+row or `--reconstruct-channel-shear --fluid-wall-friction 1` for the second.
+[Pair-driven summary](assets/pair-driven-surface-dx002-25s.json) ·
+[Pair-driven samples](assets/pair-driven-surface-dx002-25s.npz) ·
+[Centred-shear summary](assets/centred-shear-dx002-25s.json) ·
+[Centred-shear samples](assets/centred-shear-dx002-25s.npz)
