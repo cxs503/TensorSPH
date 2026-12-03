@@ -240,6 +240,14 @@ def time_max(art: dict, key: str) -> tuple[float, float]:
     return best, best_t
 
 
+def _zf_source() -> dict:
+    """The ``zhao_faltinsen_1993`` record exactly as ``refs.json`` states it."""
+    for r in load_refs()["references"]:
+        if r["id"] == "zhao_faltinsen_1993":
+            return r
+    raise KeyError("zhao_faltinsen_1993 missing from refs.json")
+
+
 def refs_derived() -> dict:
     """Analytic reference values, computed - never typed."""
     beta = math.radians(BETA_DEG)
@@ -594,10 +602,3 @@ def main(argv=None) -> int:
 if __name__ == "__main__":
     raise SystemExit(main())
 
-
-def _zf_source() -> dict:
-    """The ``zhao_faltinsen_1993`` record exactly as ``refs.json`` states it."""
-    for r in load_refs()["references"]:
-        if r["id"] == "zhao_faltinsen_1993":
-            return r
-    raise KeyError("zhao_faltinsen_1993 missing from refs.json")

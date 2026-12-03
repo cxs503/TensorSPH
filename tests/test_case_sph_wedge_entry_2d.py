@@ -131,15 +131,34 @@ def _synthetic_case(beta_deg: float, dx: float, scale: float = 1.0,
 
 
 def test_grade_passes_on_exact_reference_field():
-    arts = {f"c{i}": _synthetic_case(30.0, dx) for i, dx in
+    """Positive control: the grader must be able to pass.
+
+    The mission reference for the *peak* is the Zhao & Faltinsen (1993)
+    composite value (Jain et al. 2022 Table 1, column COM, 6.92 in the case's
+    q = rho V^2/2 units), which is *lower* than the Wagner closed-form peak
+    (8.40): the nonlinear solution regularises the spray-root singularity.  A
+    synthetic field that is to count as "exactly the reference" must therefore
+    be scaled to the Z&F peak, not left at the Wagner value (the old version
+    asserted a 21 %-off field as PASS -- it could never fail and carried no
+    information).  The scale is read from the references, never typed.
+    """
+    ref = run.refs_derived()
+    zf_peak = ref["zhao_faltinsen_1993"]["cp_max"]
+    wagner_peak = ref["wagner"]["cp_max"]
+    scale = zf_peak / wagner_peak          # ~0.8235: Z&F peak in a Wagner shape
+    arts = {f"c{i}": _synthetic_case(30.0, dx, scale=scale) for i, dx in
             enumerate((4e-3, 2e-3, 1e-3))}
-    res = run.grade(arts, run.refs_derived())
+    res = run.grade(arts, ref)
     worst = max(abs(r["err_band_peak"]) for r in res["rows"])
     # bins are 0.01 wide in tau, so the sampled peak sits a hair below the
     # analytic maximum: 1e-3 is the discretisation floor of the test field.
     assert worst < 5e-3, res["rows"]
     assert all(r["verdict_band_peak"] == "PASS" for r in res["rows"])
-    assert all(r["verdict_centre"] == "PASS" for r in res["rows"])
+    # The centre is a *separate* reference (Wagner's stagnation value 2C); a
+    # field scaled to the Z&F peak sits 17.6 % below it, so the centre verdict
+    # is legitimately not PASS here -- it is exercised by the negative control
+    # and by the real-artefact acceptance test below.
+    assert all(r["err_centre_mean"] > 0.10 for r in res["rows"])
 
 
 def test_grade_fails_on_fifty_percent_bias():
