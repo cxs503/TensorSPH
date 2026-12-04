@@ -1,0 +1,163 @@
+{
+  "case": {
+    "dx": 0.02,
+    "dt": 0.0010400000000000001,
+    "c0": 5.0,
+    "u_mean": 0.2,
+    "u_max_inlet": 0.30000000000000004,
+    "viscosity": 0.2,
+    "Re": 100.0,
+    "Ae": 1400.0,
+    "beam_E": 56000.00000000001,
+    "beam_rho": 10000.0,
+    "beam_length": 0.35,
+    "beam_thickness": 0.02,
+    "rho_s_over_rho_f": 10.0,
+    "half_cell_clamp": true,
+    "fluid_side_beam_pressure": true,
+    "trapezoidal_beam_traction": false,
+    "rod_omega_max_rad_s": 229.63666744525227,
+    "rod_substeps_per_fluid_step": 2,
+    "n_beam_nodes": 18,
+    "n_fluid": 2648,
+    "ramp_time": 10.0,
+    "beam_f1_hz": 0.062411740878813765,
+    "beam_period_s": 16.022626286642474
+  },
+  "run": {
+    "solver": "aitken",
+    "max_iter": 6,
+    "tol": 0.001,
+    "rotating_beam_faces": false,
+    "use_beam_pair_load": false,
+    "reconstruct_channel_shear": false,
+    "fluid_wall_friction": 0.0,
+    "lattice_beam_support": false,
+    "lattice_cylinder_support": false,
+    "reflected_outlet": true,
+    "iterate_wall_velocity": false,
+    "requested_steps": 43269,
+    "completed_steps": 43269,
+    "t_end_requested": 45.0,
+    "t_end_actual": 44.999760000033135,
+    "aborted": false,
+    "finite": true,
+    "restored_steps": 33654,
+    "mean_coupling_iterations": 2.6945850377868683,
+    "max_coupling_iterations": 6.0
+  },
+  "similarity": {
+    "groups": [
+      {
+        "name": "Re",
+        "value": 100.0,
+        "target": 100.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "Ae",
+        "value": 1400.0,
+        "target": 1400.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "rho_s_over_rho_f",
+        "value": 10.0,
+        "target": 10.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "poisson_s",
+        "value": 0.4,
+        "target": 0.4,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "slenderness",
+        "value": 17.5,
+        "target": 17.5,
+        "rel_error": 0.0,
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "failed": [],
+    "tol": 0.02,
+    "mach": 0.04,
+    "informational": [],
+    "inlet_ramp": {
+      "duration_s": 10.0,
+      "reference_s": 10.0
+    }
+  },
+  "window": {
+    "n_samples": 9616,
+    "t_start": 35.0,
+    "t_end": 44.999760000033135,
+    "tip_x_amplitude": 0.013877855768280267,
+    "tip_y_amplitude": 0.052307447729833756,
+    "tip_x_mean": -0.005262979087702699,
+    "tip_y_mean": -0.012130328976947395,
+    "tip_x_min": -0.01998355734366608,
+    "tip_x_max": 0.007772154192894454,
+    "tip_y_min": -0.06318163282455957,
+    "tip_y_max": 0.04143326263510794
+  },
+  "gate": {
+    "beam_wall_history": {
+      "samples": 43269,
+      "total_samples": 43269,
+      "first_observed_exit": null
+    },
+    "rows": [
+      {
+        "quantity": "tip_x_amplitude",
+        "reference": 0.01244,
+        "computed": 0.013877855768280267,
+        "rel_error": 0.11558326111577714,
+        "pass_15": true,
+        "pass_3": false
+      },
+      {
+        "quantity": "tip_y_amplitude",
+        "reference": 0.0806,
+        "computed": 0.052307447729833756,
+        "rel_error": -0.35102422171422143,
+        "pass_15": false,
+        "pass_3": false
+      }
+    ],
+    "passed_15": false,
+    "passed_3": false,
+    "worst_rel_error": 0.35102422171422143,
+    "status": "scored",
+    "periodicity": {
+      "period_s": 2.978560000009338,
+      "window_s": 9.99960000003135,
+      "periods_in_window": 3.3571927374301676,
+      "amplitude_ratio_second_over_first_half": 0.8506883416536856,
+      "amplitude_stationary": true,
+      "period_band_s": [
+        1.6666666666666665,
+        3.8461538461538454
+      ],
+      "period_in_band": true
+    }
+  },
+  "whole_body_forces": {
+    "n_samples": 9616,
+    "drag_mean": 7.303207299115016,
+    "drag_amplitude": 159.34816644481572,
+    "lift_mean": 0.2539940365697711,
+    "lift_amplitude": 395.31881595794613,
+    "cd_mean": 3.651603649557507,
+    "cd_amplitude": 79.67408322240786,
+    "cl_mean": 0.1269970182848855,
+    "cl_amplitude": 197.659407978973,
+    "scale_0.5_rho_U2_D": 2.0000000000000004
+  }
+}
