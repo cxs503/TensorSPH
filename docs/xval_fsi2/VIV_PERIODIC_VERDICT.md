@@ -183,3 +183,5 @@ python -m pytest tests/test_fsi2_verdict_admissibility.py \
                  tests/test_fsi2_viv_verdict_pipeline.py -q
 ```
 
+
+[在相同观察器输出间隔下复核梁尖频率](FSI2-OBSERVER-CADENCE.md)

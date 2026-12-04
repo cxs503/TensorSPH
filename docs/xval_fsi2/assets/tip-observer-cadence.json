@@ -1,0 +1,386 @@
+{
+  "observer_cadence_s": 0.5,
+  "nyquist_Hz": 1.0,
+  "reference_outputs": [
+    {
+      "run": "0",
+      "samples": 107,
+      "sha256": "d3a2b81c3594275c27b51fb987944424f6a44e5a04abc827604b1aa20cc57a86",
+      "fft_peak_Hz": 0.6542056074766355,
+      "fft_bin_width_Hz": 0.018691588785046728,
+      "half_range_mm": 79.66850000000001,
+      "upcrossings": 34,
+      "period_s": 1.495392740622122,
+      "frequency_Hz": 0.668720646312603,
+      "mean_tip_position_y_mm": 202.70283018867923
+    },
+    {
+      "run": "4",
+      "samples": 107,
+      "sha256": "4dd9ea44f58b02bcdd1121d16d26e08379b936827a03a94ac744d2add3bd9083",
+      "fft_peak_Hz": 0.6542056074766355,
+      "fft_bin_width_Hz": 0.018691588785046728,
+      "half_range_mm": 82.7235,
+      "upcrossings": 34,
+      "period_s": 1.5486516884256258,
+      "frequency_Hz": 0.6457229908273368,
+      "mean_tip_position_y_mm": 200.01187735849058
+    },
+    {
+      "run": "9",
+      "samples": 107,
+      "sha256": "707177d9e3e08651c3343fa0f9867dc07c3315ada8c72ac64319d8748232074d",
+      "fft_peak_Hz": 0.6728971962616822,
+      "fft_bin_width_Hz": 0.018691588785046728,
+      "half_range_mm": 76.83000000000001,
+      "upcrossings": 34,
+      "period_s": 1.5043295070884308,
+      "frequency_Hz": 0.664747979274474,
+      "mean_tip_position_y_mm": 199.34377358490562
+    }
+  ],
+  "simulations": [
+    {
+      "file": "reflected-half-clamp-dx001-45s.npz",
+      "sha256": "cf46a452c8a91ff98d3c9f95fdfc2429660a5c05e255f64903e41c45eeee5df4",
+      "phases": [
+        {
+          "phase_s": 0.0,
+          "interval_s": [
+            35.0,
+            44.5
+          ],
+          "native_samples": 18271,
+          "observer_samples": 20,
+          "native": {
+            "fft_peak_Hz": 0.526286983400766,
+            "fft_bin_width_Hz": 0.1052573966801532,
+            "half_range_mm": 202.26668085297263,
+            "mean_mm": 2.247063186422546,
+            "upcrossings": 11,
+            "period_s": 0.6790943523471661,
+            "frequency_Hz": 1.4725494278426583
+          },
+          "observer": {
+            "fft_peak_Hz": 0.5,
+            "fft_bin_width_Hz": 0.1,
+            "half_range_mm": 176.9708837598214,
+            "mean_mm": -0.10385355094663358,
+            "upcrossings": 4,
+            "period_s": 1.880936732898147,
+            "frequency_Hz": 0.5316499925328164
+          }
+        },
+        {
+          "phase_s": 0.125,
+          "interval_s": [
+            35.125,
+            44.625
+          ],
+          "native_samples": 18271,
+          "observer_samples": 20,
+          "native": {
+            "fft_peak_Hz": 0.526286983400766,
+            "fft_bin_width_Hz": 0.1052573966801532,
+            "half_range_mm": 202.26668085297263,
+            "mean_mm": 2.0053687386710264,
+            "upcrossings": 10,
+            "period_s": 0.7546210168210187,
+            "frequency_Hz": 1.3251684987686745
+          },
+          "observer": {
+            "fft_peak_Hz": 0.5,
+            "fft_bin_width_Hz": 0.1,
+            "half_range_mm": 176.8288763069276,
+            "mean_mm": 5.147450396928699,
+            "upcrossings": 3,
+            "period_s": 2.0661896888210904,
+            "frequency_Hz": 0.4839826688761436
+          }
+        },
+        {
+          "phase_s": 0.25,
+          "interval_s": [
+            35.25,
+            44.75
+          ],
+          "native_samples": 18271,
+          "observer_samples": 20,
+          "native": {
+            "fft_peak_Hz": 0.526286983400766,
+            "fft_bin_width_Hz": 0.1052573966801532,
+            "half_range_mm": 202.26668085297263,
+            "mean_mm": 1.486430486596193,
+            "upcrossings": 9,
+            "period_s": 0.8490509567563107,
+            "frequency_Hz": 1.1777856111491478
+          },
+          "observer": {
+            "fft_peak_Hz": 0.5,
+            "fft_bin_width_Hz": 0.1,
+            "half_range_mm": 153.31926636579843,
+            "mean_mm": 1.4981567712303243,
+            "upcrossings": 4,
+            "period_s": 1.8220638343795674,
+            "frequency_Hz": 0.5488281920378003
+          }
+        },
+        {
+          "phase_s": 0.375,
+          "interval_s": [
+            35.375,
+            44.875
+          ],
+          "native_samples": 18272,
+          "observer_samples": 20,
+          "native": {
+            "fft_peak_Hz": 0.5262869849786201,
+            "fft_bin_width_Hz": 0.10525739699572402,
+            "half_range_mm": 202.26668085297263,
+            "mean_mm": 1.518805045525257,
+            "upcrossings": 9,
+            "period_s": 0.8490460047623225,
+            "frequency_Hz": 1.1777924804910127
+          },
+          "observer": {
+            "fft_peak_Hz": 0.6000000000000001,
+            "fft_bin_width_Hz": 0.1,
+            "half_range_mm": 179.0878882850792,
+            "mean_mm": 1.7535935393730315,
+            "upcrossings": 4,
+            "period_s": 1.8673818871974344,
+            "frequency_Hz": 0.5355091033365432
+          }
+        }
+      ]
+    },
+    {
+      "file": "reflected-half-clamp-dx002-45s.npz",
+      "sha256": "ae6c5f225f01a84c9b538894fe08deb1bf68169005bac2a8a7940cb671601614",
+      "phases": [
+        {
+          "phase_s": 0.0,
+          "interval_s": [
+            35.0,
+            44.5
+          ],
+          "native_samples": 9137,
+          "observer_samples": 20,
+          "native": {
+            "fft_peak_Hz": 0.31575491206955986,
+            "fft_bin_width_Hz": 0.10525163735651996,
+            "half_range_mm": 64.23589084321762,
+            "mean_mm": -2.906107754366765,
+            "upcrossings": 3,
+            "period_s": 3.1662421822308993,
+            "frequency_Hz": 0.31583181021718654
+          },
+          "observer": {
+            "fft_peak_Hz": 0.30000000000000004,
+            "fft_bin_width_Hz": 0.1,
+            "half_range_mm": 60.66194311664118,
+            "mean_mm": -2.74649535620815,
+            "upcrossings": 3,
+            "period_s": 3.1471381115650523,
+            "frequency_Hz": 0.31774900387282534
+          }
+        },
+        {
+          "phase_s": 0.125,
+          "interval_s": [
+            35.125,
+            44.625
+          ],
+          "native_samples": 9136,
+          "observer_samples": 20,
+          "native": {
+            "fft_peak_Hz": 0.3157549082875021,
+            "fft_bin_width_Hz": 0.10525163609583402,
+            "half_range_mm": 64.23589084321762,
+            "mean_mm": -3.404970418524961,
+            "upcrossings": 3,
+            "period_s": 3.166811206375378,
+            "frequency_Hz": 0.31577506040992104
+          },
+          "observer": {
+            "fft_peak_Hz": 0.30000000000000004,
+            "fft_bin_width_Hz": 0.1,
+            "half_range_mm": 57.35866598591778,
+            "mean_mm": -3.252271077074024,
+            "upcrossings": 3,
+            "period_s": 3.163778355110381,
+            "frequency_Hz": 0.3160777677060475
+          }
+        },
+        {
+          "phase_s": 0.25,
+          "interval_s": [
+            35.25,
+            44.75
+          ],
+          "native_samples": 9136,
+          "observer_samples": 20,
+          "native": {
+            "fft_peak_Hz": 0.3157549082875021,
+            "fft_bin_width_Hz": 0.10525163609583402,
+            "half_range_mm": 64.23589084321762,
+            "mean_mm": -3.8656364444475306,
+            "upcrossings": 3,
+            "period_s": 3.167552426803123,
+            "frequency_Hz": 0.3157011677338701
+          },
+          "observer": {
+            "fft_peak_Hz": 0.30000000000000004,
+            "fft_bin_width_Hz": 0.1,
+            "half_range_mm": 58.401358520160024,
+            "mean_mm": -4.656791886890057,
+            "upcrossings": 3,
+            "period_s": 3.2171118045560405,
+            "frequency_Hz": 0.31083781377563885
+          }
+        },
+        {
+          "phase_s": 0.375,
+          "interval_s": [
+            35.375,
+            44.875
+          ],
+          "native_samples": 9137,
+          "observer_samples": 20,
+          "native": {
+            "fft_peak_Hz": 0.31575491206955986,
+            "fft_bin_width_Hz": 0.10525163735651996,
+            "half_range_mm": 64.23589084321762,
+            "mean_mm": -4.343307814975811,
+            "upcrossings": 3,
+            "period_s": 3.168533760826559,
+            "frequency_Hz": 0.3156033911846769
+          },
+          "observer": {
+            "fft_peak_Hz": 0.30000000000000004,
+            "fft_bin_width_Hz": 0.1,
+            "half_range_mm": 61.73430184481636,
+            "mean_mm": -4.035759960425723,
+            "upcrossings": 3,
+            "period_s": 3.2195425799919413,
+            "frequency_Hz": 0.31060312921921446
+          }
+        }
+      ]
+    },
+    {
+      "file": "fluid-side-quadrature-45s/similarity_corrected_fluid-side-mean-trapezoid-dx002.npz",
+      "sha256": "b05b6a63251bc481463272b5a0b3030f0dae8708374b618cf9380fcac67ec0af",
+      "phases": [
+        {
+          "phase_s": 0.0,
+          "interval_s": [
+            35.0,
+            44.5
+          ],
+          "native_samples": 9137,
+          "observer_samples": 20,
+          "native": {
+            "fft_peak_Hz": 0.10525163735651996,
+            "fft_bin_width_Hz": 0.10525163735651996,
+            "half_range_mm": 46.110429235628274,
+            "mean_mm": -0.33474212804575715,
+            "upcrossings": 7,
+            "period_s": 1.433610804810738,
+            "frequency_Hz": 0.6975393856159012
+          },
+          "observer": {
+            "fft_peak_Hz": 0.1,
+            "fft_bin_width_Hz": 0.1,
+            "half_range_mm": 39.73241482211776,
+            "mean_mm": -0.2918708764912993,
+            "upcrossings": 3,
+            "period_s": 4.170496777302628,
+            "frequency_Hz": 0.2397795882357149
+          }
+        },
+        {
+          "phase_s": 0.125,
+          "interval_s": [
+            35.125,
+            44.625
+          ],
+          "native_samples": 9136,
+          "observer_samples": 20,
+          "native": {
+            "fft_peak_Hz": 0.10525163609583402,
+            "fft_bin_width_Hz": 0.10525163609583402,
+            "half_range_mm": 46.110429235628274,
+            "mean_mm": -0.43042199968004347,
+            "upcrossings": 6,
+            "period_s": 1.6911001709100646,
+            "frequency_Hz": 0.5913310265126699
+          },
+          "observer": {
+            "fft_peak_Hz": 0.30000000000000004,
+            "fft_bin_width_Hz": 0.1,
+            "half_range_mm": 38.936944707975094,
+            "mean_mm": -0.8657406964098369,
+            "upcrossings": 2,
+            "period_s": 2.7618079017668293,
+            "frequency_Hz": 0.3620816637392715
+          }
+        },
+        {
+          "phase_s": 0.25,
+          "interval_s": [
+            35.25,
+            44.75
+          ],
+          "native_samples": 9136,
+          "observer_samples": 20,
+          "native": {
+            "fft_peak_Hz": 0.10525163609583402,
+            "fft_bin_width_Hz": 0.10525163609583402,
+            "half_range_mm": 46.110429235628274,
+            "mean_mm": -0.6418942011208629,
+            "upcrossings": 5,
+            "period_s": 1.9845512455902625,
+            "frequency_Hz": 0.503892253839266
+          },
+          "observer": {
+            "fft_peak_Hz": 0.30000000000000004,
+            "fft_bin_width_Hz": 0.1,
+            "half_range_mm": 42.19650291959008,
+            "mean_mm": -1.8537573506175113,
+            "upcrossings": 2,
+            "period_s": 2.6522312616253103,
+            "frequency_Hz": 0.3770410274808356
+          }
+        },
+        {
+          "phase_s": 0.375,
+          "interval_s": [
+            35.375,
+            44.875
+          ],
+          "native_samples": 9137,
+          "observer_samples": 20,
+          "native": {
+            "fft_peak_Hz": 0.10525163735651996,
+            "fft_bin_width_Hz": 0.10525163735651996,
+            "half_range_mm": 46.110429235628274,
+            "mean_mm": -1.0814512278180892,
+            "upcrossings": 7,
+            "period_s": 1.363829241430004,
+            "frequency_Hz": 0.7332296226113166
+          },
+          "observer": {
+            "fft_peak_Hz": 0.1,
+            "fft_bin_width_Hz": 0.1,
+            "half_range_mm": 38.09547806603724,
+            "mean_mm": -0.47961211230631395,
+            "upcrossings": 1,
+            "period_s": null,
+            "frequency_Hz": null
+          }
+        }
+      ]
+    }
+  ]
+}
