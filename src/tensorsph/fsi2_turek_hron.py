@@ -154,10 +154,8 @@ class FSI2Case:
     #: the laminar skin friction is the dominant axial load, so a pressure-only
     #: rod never deflects (measured tip displacement == 0 in the coupled probe).
     beam_viscous_load: bool = True
-    #: arm used for the *reported* body coefficients: ``"fit"`` (plane fit,
-    #: exact on a linear pressure field) or ``"avg"`` (OSS kernel average).
-    #: Both are always computed for the rigid cylinder; only the reported
-    #: ``*_fit`` keys depend on this switch.
+    #: Pressure reconstruction for reported cylinder loads: plane fit ("fit"),
+    #: kernel mean ("avg"), or quadratic fit with affine fallback ("quadratic_affine").
     cylinder_load_arm: str = "fit"
 
     # Loosely-coupled FSI: under-relaxation of the fluid load on the beam.
@@ -1013,7 +1011,7 @@ def _affine_wall_pressure(delta, h, wall_idx, w, p_src, p_out, amplification_lim
 
 def boundary_pressure_from_fluid_quadratic_exact(pos, pressure, wall,
                                                  wall_start_idx, wall_stop_idx,
-                                                 pairs, h):
+                                                 pairs, h, *, affine_fallback=False):
     """Wall pressure from a *local quadratic fit*, exact on a quadratic field.
 
     Companion of :func:`boundary_pressure_from_fluid_linear_exact`.  The plane
@@ -1038,6 +1036,9 @@ def boundary_pressure_from_fluid_quadratic_exact(pos, pressure, wall,
     in ``docs/xval_fsi2/CURVED_SURFACE_LOAD_ADMISSIBILITY.md``.  Stations without six linearly independent, numerically resolved
     basis directions fall back to the kernel-weighted mean (reported
     through the returned weight sum, as for the plane arm).
+
+    With affine_fallback, a rank-deficient quadratic stencil first attempts
+    a plane fit. Collinear or empty stencils retain the kernel-mean fallback.
 
     Returns ``(p_wall, w_sum)``.
     """
@@ -1085,10 +1086,13 @@ def boundary_pressure_from_fluid_quadratic_exact(pos, pressure, wall,
     # identifiable stencils so a degenerate station cannot spoil its neighbours.
     eigenvalues = torch.linalg.eigvalsh(lhs)
     resolved = eigenvalues[:, 0] > (64 * torch.finfo(lhs.dtype).eps * eigenvalues[:, -1])
-    p_out = mean.clone()
+    if affine_fallback and bool((~resolved & (w_out > 0.)).any()):
+        p_out, _ = _affine_wall_pressure(delta, h, wall_idx, w, p_src, p_out)
+    else:
+        p_out = mean.clone()
     if bool(resolved.any()):
         correction = torch.linalg.solve(lhs[resolved], rhs[resolved].unsqueeze(-1))
-        p_out[resolved] += correction[:, 0, 0]
+        p_out[resolved] = mean[resolved] + correction[:, 0, 0]
     return p_out, w_out
 
 
@@ -1189,8 +1193,7 @@ def body_force_from_fluid(pos, rho, pressure, wall, pairs, case: "FSI2Case",
         ``m/rho``); required when ``case.body_viscous_load`` is true.
 
     Returns a dict with ``f_cyl`` (kernel-average arm), ``f_cyl_fit``
-    (linear-exact plane-fit arm; equal to ``f_cyl`` unless
-    ``case.cylinder_load_arm == "fit"``), the friction arms ``f_visc_cyl`` /
+    (the selected cylinder pressure reconstruction), the friction arms ``f_visc_cyl`` /
     ``f_visc_beam`` and ``cyl_coverage`` -- the fraction of cylinder rows with a
     non-empty fluid neighbourhood, so a silent (zero) load is distinguishable
     from a small one.
@@ -1222,6 +1225,10 @@ def body_force_from_fluid(pos, rho, pressure, wall, pairs, case: "FSI2Case",
             pos, pressure, wall, cyl_start, cyl_start + n_cyl, pairs, case.h())
         f_cyl_fit = boundary_force_from_pressure(
             p_cyl_fit, cyl_normals, cyl_tributary)
+    elif case.cylinder_load_arm == "quadratic_affine":
+        p_cyl_fit, _ = boundary_pressure_from_fluid_quadratic_exact(
+            pos, pressure, wall, cyl_start, cyl_start + n_cyl, pairs, case.h(), affine_fallback=True)
+        f_cyl_fit = boundary_force_from_pressure(p_cyl_fit, cyl_normals, cyl_tributary)
     else:
         f_cyl_fit = f_cyl
 

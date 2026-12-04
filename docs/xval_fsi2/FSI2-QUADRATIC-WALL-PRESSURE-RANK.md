@@ -38,3 +38,5 @@ python -m pytest -q tests/test_quadratic_wall_pressure_rank.py tests/test_curved
 [曲面制造解与势流升力网格加密](CURVED_SURFACE_LOAD_ADMISSIBILITY.md)
 
 [修正前原始值](assets/quadratic-wall-pressure-rank-before.json) · [修正后原始值](assets/quadratic-wall-pressure-rank-after.json) · [线性拟合的独立测点加密](FSI2-CYLINDER-ANGULAR-SAMPLING.md)
+
+[FSI2 cylinder pressure with degree-adaptive reconstruction](FSI2-DEGREE-ADAPTIVE-CYLINDER.md)
