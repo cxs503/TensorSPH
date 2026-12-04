@@ -284,7 +284,7 @@ def _fluid_load(state: FSI2State, case: FSI2Case, dt: float,
                 nodes: torch.Tensor, beam_vel: torch.Tensor,
                 fluid_pos: torch.Tensor, fluid_vel: torch.Tensor,
                 fluid_mass: torch.Tensor,
-                cfg, wall_vel_nodes: Optional[torch.Tensor] = None
+                cfg, wall_vel_nodes: Optional[torch.Tensor] = None, *, record_particle_pressure: bool = False
                 ) -> Dict[str, torch.Tensor]:
     """One WCSPH step from the given fluid snapshot with the beam at ``nodes``.
 
@@ -365,6 +365,8 @@ def _fluid_load(state: FSI2State, case: FSI2Case, dt: float,
         f_beam_struct = pair_load["forces"]
         beam_boundary_vel = pair_load["velocity"]
     raw_load = _beam_structural_load(case, state, nodes, beam_interp, f_beam_struct)
+    if record_particle_pressure:
+        pair_work["particle_pressure"] = pressure
     return {**pair_work, "raw_load": raw_load, "f_beam": f_beam,
             "beam_interp": beam_interp, "load_nodes": nodes, "wall_velocity": beam_boundary_vel,
             "f_beam_struct": f_beam_struct, "f_visc_beam": f_visc_beam,

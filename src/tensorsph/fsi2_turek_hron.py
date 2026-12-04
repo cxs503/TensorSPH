@@ -370,7 +370,7 @@ def channel_shear_planes(case, wall, static_count):
     return planes
 
 
-def cylinder_surface_geometry(case: FSI2Case, device=None, dtype=torch.float64):
+def cylinder_surface_geometry(case: FSI2Case, device=None, dtype=torch.float64, *, station_count=None):
     """Cylinder surface stations with outward normals and tributary arc length.
 
     The cylinder is rigid, so its stations are fixed: ``n_circ`` points evenly
@@ -384,12 +384,17 @@ def cylinder_surface_geometry(case: FSI2Case, device=None, dtype=torch.float64):
     accumulated the *beam* load, so the Turek-Hron drag/lift coefficients --
     which are defined on the whole body -- could not be formed at all.
 
-    Returns ``(pos, normals, tributary)``; ``pos`` is the same particle set as
+    Supply station_count to place a separate pressure quadrature on the same ring.
+    By default, returns ``(pos, normals, tributary)`` and the same particle set as
     :func:`build_cylinder_particles` (bit for bit, same angle lattice).
     """
     dx = case.dx
     r = case.cylinder_d / 2.0
     n_circ = max(int(math.ceil(2 * math.pi * r / dx)), 8)
+    if station_count is not None:
+        if type(station_count) is not int or station_count < 3:
+            raise ValueError("station_count must be an integer of at least three")
+        n_circ = station_count
     angles = torch.arange(n_circ, dtype=dtype, device=device) * (2 * math.pi) / n_circ
     normals = torch.stack((torch.cos(angles), torch.sin(angles)), dim=-1)
     pos = torch.stack((case.cylinder_x + r * normals[:, 0],
