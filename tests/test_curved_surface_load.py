@@ -9,7 +9,7 @@ The tests pin *properties*, not just execution:
    carry six parameters**, on both a flat wall and a curved (closed-disk) wall;
 2. the information limit -- at the coupled FSI2 support ratio (``h/dx = 1.3``,
    ~9 neighbours per station) the same arm is rank deficient / extrapolating and
-   is off by >5 %, so it must not be presented as admissible there;
+   returns the kernel mean on the rank-deficient flat-wall stencil;
 3. quadrature closure -- the discrete surface measure closes exactly, which is
    what lets the net force of a *closed* body be blind to quadratic content
    (the reason the ruling is written in station-level terms);
@@ -84,10 +84,9 @@ def test_quadratic_arm_is_information_limited_at_coupled_ratio():
     diag = D._design_condition(fluid, wall, h, int(wall.shape[0]))
 
     assert diag["n_neighbours_median"] <= 12
-    assert err > 0.05, "starved quadratic fit unexpectedly exact -- update the doc"
-    if diag["cond_median"] > 1.0e12:
-        # rank deficiency: the fit is only kept finite by the Tikhonov term
-        assert err > 0.05
+    assert diag["cond_median"] > 1.0e12
+    torch.testing.assert_close(arms["quadratic"]["p_wall"], arms["kernel"]["p_wall"])
+    assert err == pytest.approx(0.02982143, abs=1e-6)
 
 
 def test_surface_measure_closes_on_a_closed_body():

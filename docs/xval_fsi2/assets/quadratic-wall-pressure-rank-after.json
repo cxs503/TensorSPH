@@ -1,0 +1,302 @@
+[
+  {
+    "length_unit_m": 1.0,
+    "gauge_Pa": 0.0,
+    "dtype": "torch.float64",
+    "surface_pressure_Pa": [
+      2.999999999999989,
+      6.396638526887169,
+      0.0
+    ],
+    "expected_Pa": [
+      3.0,
+      6.396638526887167,
+      0.0
+    ],
+    "error_Pa": [
+      -1.1102230246251565e-14,
+      1.7763568394002505e-15,
+      0.0
+    ],
+    "supported": [
+      true,
+      true,
+      false
+    ]
+  },
+  {
+    "length_unit_m": 1.0,
+    "gauge_Pa": 1024.0,
+    "dtype": "torch.float64",
+    "surface_pressure_Pa": [
+      1026.9999999999998,
+      1030.396638526887,
+      0.0
+    ],
+    "expected_Pa": [
+      1027.0,
+      1030.3966385268868,
+      0.0
+    ],
+    "error_Pa": [
+      -2.2737367544323206e-13,
+      2.2737367544323206e-13,
+      0.0
+    ],
+    "supported": [
+      true,
+      true,
+      false
+    ]
+  },
+  {
+    "length_unit_m": 1000.0,
+    "gauge_Pa": 0.0,
+    "dtype": "torch.float64",
+    "surface_pressure_Pa": [
+      2.999999999999996,
+      6.396638526887169,
+      0.0
+    ],
+    "expected_Pa": [
+      3.0,
+      6.396638526887167,
+      0.0
+    ],
+    "error_Pa": [
+      -3.9968028886505635e-15,
+      1.7763568394002505e-15,
+      0.0
+    ],
+    "supported": [
+      true,
+      true,
+      false
+    ]
+  },
+  {
+    "length_unit_m": 1000.0,
+    "gauge_Pa": 1024.0,
+    "dtype": "torch.float64",
+    "surface_pressure_Pa": [
+      1026.9999999999998,
+      1030.396638526887,
+      0.0
+    ],
+    "expected_Pa": [
+      1027.0,
+      1030.3966385268868,
+      0.0
+    ],
+    "error_Pa": [
+      -2.2737367544323206e-13,
+      2.2737367544323206e-13,
+      0.0
+    ],
+    "supported": [
+      true,
+      true,
+      false
+    ]
+  },
+  {
+    "length_unit_m": 10000000000000.0,
+    "gauge_Pa": 0.0,
+    "dtype": "torch.float64",
+    "surface_pressure_Pa": [
+      2.9999999999999876,
+      6.396638526887168,
+      0.0
+    ],
+    "expected_Pa": [
+      3.0,
+      6.396638526887167,
+      0.0
+    ],
+    "error_Pa": [
+      -1.2434497875801753e-14,
+      8.881784197001252e-16,
+      0.0
+    ],
+    "supported": [
+      true,
+      true,
+      false
+    ]
+  },
+  {
+    "length_unit_m": 10000000000000.0,
+    "gauge_Pa": 1024.0,
+    "dtype": "torch.float64",
+    "surface_pressure_Pa": [
+      1026.9999999999998,
+      1030.396638526887,
+      0.0
+    ],
+    "expected_Pa": [
+      1027.0,
+      1030.3966385268868,
+      0.0
+    ],
+    "error_Pa": [
+      -2.2737367544323206e-13,
+      2.2737367544323206e-13,
+      0.0
+    ],
+    "supported": [
+      true,
+      true,
+      false
+    ]
+  },
+  {
+    "length_unit_m": 1.0,
+    "gauge_Pa": 0.0,
+    "dtype": "torch.float32",
+    "surface_pressure_Pa": [
+      3.000004529953003,
+      6.396638870239258,
+      0.0
+    ],
+    "expected_Pa": [
+      3.0,
+      6.396638676062793,
+      0.0
+    ],
+    "error_Pa": [
+      4.5299530029296875e-06,
+      1.9417646512920328e-07,
+      0.0
+    ],
+    "supported": [
+      true,
+      true,
+      false
+    ]
+  },
+  {
+    "length_unit_m": 1.0,
+    "gauge_Pa": 1024.0,
+    "dtype": "torch.float32",
+    "surface_pressure_Pa": [
+      1026.9998779296875,
+      1030.3966064453125,
+      0.0
+    ],
+    "expected_Pa": [
+      1027.0,
+      1030.396666273252,
+      0.0
+    ],
+    "error_Pa": [
+      -0.0001220703125,
+      -5.982793959447008e-05,
+      0.0
+    ],
+    "supported": [
+      true,
+      true,
+      false
+    ]
+  },
+  {
+    "length_unit_m": 1000.0,
+    "gauge_Pa": 0.0,
+    "dtype": "torch.float32",
+    "surface_pressure_Pa": [
+      3.0000033378601074,
+      6.396638870239258,
+      0.0
+    ],
+    "expected_Pa": [
+      3.0,
+      6.396638676062793,
+      0.0
+    ],
+    "error_Pa": [
+      3.337860107421875e-06,
+      1.9417646512920328e-07,
+      0.0
+    ],
+    "supported": [
+      true,
+      true,
+      false
+    ]
+  },
+  {
+    "length_unit_m": 1000.0,
+    "gauge_Pa": 1024.0,
+    "dtype": "torch.float32",
+    "surface_pressure_Pa": [
+      1026.9998779296875,
+      1030.396728515625,
+      0.0
+    ],
+    "expected_Pa": [
+      1027.0,
+      1030.396666273252,
+      0.0
+    ],
+    "error_Pa": [
+      -0.0001220703125,
+      6.224237290552992e-05,
+      0.0
+    ],
+    "supported": [
+      true,
+      true,
+      false
+    ]
+  },
+  {
+    "length_unit_m": 10000000000000.0,
+    "gauge_Pa": 0.0,
+    "dtype": "torch.float32",
+    "surface_pressure_Pa": [
+      3.0000057220458984,
+      6.396638870239258,
+      0.0
+    ],
+    "expected_Pa": [
+      3.0,
+      6.396638676062793,
+      0.0
+    ],
+    "error_Pa": [
+      5.7220458984375e-06,
+      1.9417646512920328e-07,
+      0.0
+    ],
+    "supported": [
+      true,
+      true,
+      false
+    ]
+  },
+  {
+    "length_unit_m": 10000000000000.0,
+    "gauge_Pa": 1024.0,
+    "dtype": "torch.float32",
+    "surface_pressure_Pa": [
+      1026.9998779296875,
+      1030.396728515625,
+      0.0
+    ],
+    "expected_Pa": [
+      1027.0,
+      1030.396666273252,
+      0.0
+    ],
+    "error_Pa": [
+      -0.0001220703125,
+      6.224237290552992e-05,
+      0.0
+    ],
+    "supported": [
+      true,
+      true,
+      false
+    ]
+  }
+]

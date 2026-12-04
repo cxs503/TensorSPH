@@ -1032,15 +1032,11 @@ def boundary_pressure_from_fluid_quadratic_exact(pos, pressure, wall,
     Scope (measured, not assumed)
     -----------------------------
     Exactness on a quadratic field is a property of the algebra.  Whether the
-    curvature of a *flow* field is captured is a resolution question: on the
-    FSI2 cylinder in potential flow this arm is worse than the plane fit when
-    the neighbour set is thin (``3h`` shell) because six parameters are fitted
-    to ~8 samples, and better when it is thick (``5h``: +5.9 % vs +11.6 % at
-    ``dx = 10 mm``).  At the coupled spacing ``dx = 20 mm`` no near-field arm
-    reaches the 15 % gate -- see
-    ``docs/xval_fsi2/CURVED_SURFACE_LOAD_ADMISSIBILITY.md`` and
-    ``artifacts/xval_fsi2/curved_surface_load.json``.  Stations with fewer than
-    six usable neighbours fall back to the kernel-weighted mean (reported
+    curvature of a *flow* field is captured depends on particle spacing and
+    support. On the FSI2 potential-flow cylinder at dx = 20 mm, both the 3h
+    and 5h shells exceed the 15 % lift error target. See the refinement table
+    in ``docs/xval_fsi2/CURVED_SURFACE_LOAD_ADMISSIBILITY.md``.  Stations without six linearly independent, numerically resolved
+    basis directions fall back to the kernel-weighted mean (reported
     through the returned weight sum, as for the plane arm).
 
     Returns ``(p_wall, w_sum)``.
@@ -1066,7 +1062,7 @@ def boundary_pressure_from_fluid_quadratic_exact(pos, pressure, wall,
 
     delta = pos[fluid_idx] - wall[wall_start_idx + wall_idx]
     r = torch.linalg.vector_norm(delta, dim=1)
-    active = (r > 1.0e-12) & (r < 2.0 * h)
+    active = (r > 0.) & (r < 2.0 * h)
     if not bool(active.any()):
         return p_out, w_out
     fluid_idx, wall_idx = fluid_idx[active], wall_idx[active]
@@ -1078,31 +1074,21 @@ def boundary_pressure_from_fluid_quadratic_exact(pos, pressure, wall,
     one = torch.ones_like(u)
     basis = torch.stack((one, u, v, u * u, u * v, v * v), dim=1)     # (P, 6)
     m = 6
-    lhs = torch.zeros((n_wall, m, m), dtype=pos.dtype, device=pos.device)
-    lhs = lhs.index_add(0, wall_idx,
-                        w[:, None, None] * (basis[:, :, None] * basis[:, None, :]))
-    rhs = torch.zeros((n_wall, m), dtype=pos.dtype, device=pos.device)
-    rhs = rhs.index_add(0, wall_idx, w[:, None] * p_src[:, None] * basis)
     w_out = w_out.index_add(0, wall_idx, w)
-    count = torch.zeros((n_wall,), dtype=pos.dtype, device=pos.device)
-    count = count.index_add(0, wall_idx, torch.ones_like(r))
-
-    # Tikhonov regularisation scaled by the station's own weight sum (same
-    # policy as the plane arm) plus a hard fallback when the station cannot
-    # support six parameters at all.
-    wsum = w_out.clamp_min(1.0e-30)
-    eye = torch.eye(m, dtype=pos.dtype, device=pos.device).expand(n_wall, m, m)
-    reg = 1.0e-10 * wsum[:, None, None] * eye
-    fallback = torch.zeros_like(rhs[:, 0]).index_add(0, wall_idx, w * p_src) / wsum
-    try:
-        sol = torch.linalg.solve(lhs + reg, rhs.unsqueeze(-1)).squeeze(-1)
-    except Exception:  # pragma: no cover - singular batch on exotic input
-        sol = None
-    if sol is None or not bool(torch.isfinite(sol).all()):
-        p_out = fallback
-    else:
-        ok = (wsum > 1.0e-30) & torch.isfinite(sol[:, 0]) & (count >= m)
-        p_out = torch.where(ok, sol[:, 0], fallback)
+    weight = w / torch.where(w_out[wall_idx] > 0., w_out[wall_idx], 1.)
+    mean = torch.zeros_like(p_out).index_add(0, wall_idx, weight * p_src)
+    lhs = p_out.new_zeros((n_wall, m, m)).index_add(
+        0, wall_idx, weight[:, None, None] * basis[:, :, None] * basis[:, None, :])
+    rhs = p_out.new_zeros((n_wall, m)).index_add(
+        0, wall_idx, (weight * (p_src-mean[wall_idx]))[:, None] * basis)
+    # Normalized Gram eigenvalues are independent of length units. Only solve
+    # identifiable stencils so a degenerate station cannot spoil its neighbours.
+    eigenvalues = torch.linalg.eigvalsh(lhs)
+    resolved = eigenvalues[:, 0] > (64 * torch.finfo(lhs.dtype).eps * eigenvalues[:, -1])
+    p_out = mean.clone()
+    if bool(resolved.any()):
+        correction = torch.linalg.solve(lhs[resolved], rhs[resolved].unsqueeze(-1))
+        p_out[resolved] += correction[:, 0, 0]
     return p_out, w_out
 
 
