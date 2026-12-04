@@ -11,9 +11,10 @@ from tensorsph.fsi2_strong_coupling import run_fsi2_strong
 from verify_fsi2_tip_developed_window import developed_state
 
 
-def measure(archive):
+def measure(archive, amplification_limit=None):
     case, state = developed_state(archive, False)
     case.cylinder_load_arm = "quadratic_affine"
+    case.cylinder_pressure_amplification_limit = amplification_limit
     _, weights = transverse_tip_projection(case)
     _, run = run_fsi2_strong(
         case,
@@ -58,10 +59,14 @@ def measure(archive):
                 np.sqrt(np.mean((adaptive - control) ** 2))
             )
             result[direction] = values
+    if amplification_limit is not None:
+        result["amplification_limit"] = amplification_limit
     return result
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
-    print(json.dumps(measure(parser.parse_args().archive), indent=2, allow_nan=False))
+    parser.add_argument("--amplification-limit", type=float)
+    args = parser.parse_args()
+    print(json.dumps(measure(args.archive, args.amplification_limit), indent=2, allow_nan=False))

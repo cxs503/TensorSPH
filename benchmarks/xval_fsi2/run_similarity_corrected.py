@@ -385,6 +385,8 @@ def load_checkpoint(path: Path, state):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--cylinder-pressure-amplification-limit", type=float,
+                    help="maximum pressure perturbation gain for the quadratic cylinder observer")
     ap.add_argument("--cylinder-load-arm", choices=("fit", "avg", "quadratic_affine"), default="fit",
                     help="pressure reconstruction for the reported cylinder force")
     ap.add_argument("--beam-pressure-amplification-limit", type=float,
@@ -444,6 +446,11 @@ def main() -> int:
         ap.error("--ckpt-every must be positive")
     case = build_case(args.dx, args.u_mean, args.c0, args.ratio, args.ae, args.ramp_time)
     case.cylinder_load_arm = args.cylinder_load_arm
+    cylinder_limit = args.cylinder_pressure_amplification_limit
+    if cylinder_limit is not None and (case.cylinder_load_arm != "quadratic_affine"
+                                       or not math.isfinite(cylinder_limit) or cylinder_limit < 1.):
+        ap.error("a finite cylinder limit >= 1 requires --cylinder-load-arm quadratic_affine")
+    case.cylinder_pressure_amplification_limit = cylinder_limit
     limit = args.beam_pressure_amplification_limit
     if limit is not None and (not args.affine_beam_pressure or not math.isfinite(limit) or limit < 1.):
         ap.error("a finite limit >= 1 requires --affine-beam-pressure")
@@ -495,6 +502,7 @@ def main() -> int:
     meta = {"dx": args.dx, "c0": args.c0, "ratio": args.ratio, "ae": args.ae, "ramp_time": ramp,
             "half_cell_clamp": case.half_cell_clamp,
             "cylinder_load_arm": case.cylinder_load_arm,
+            "cylinder_pressure_amplification_limit": cylinder_limit,
             **({"beam_pressure_amplification_limit": limit} if limit is not None else {}),
             **({"affine_beam_pressure": True} if case.affine_beam_pressure else {}),
             **({"fluid_side_beam_pressure": True} if case.fluid_side_beam_pressure else {}),
@@ -527,6 +535,7 @@ def main() -> int:
         prev.setdefault("rotating_beam_faces", False)
         prev.setdefault("half_cell_clamp", False)
         prev.setdefault("cylinder_load_arm", "fit")
+        prev.setdefault("cylinder_pressure_amplification_limit", None)
         if prev.get("beam_pressure_amplification_limit") != limit:
             raise SystemExit("checkpoint/case mismatch on beam_pressure_amplification_limit")
         if prev.get("affine_beam_pressure", False) != case.affine_beam_pressure:
@@ -616,6 +625,7 @@ def main() -> int:
             "rho_s_over_rho_f": args.ratio,
             "half_cell_clamp": case.half_cell_clamp,
             "cylinder_load_arm": case.cylinder_load_arm,
+            "cylinder_pressure_amplification_limit": cylinder_limit,
             **({"beam_pressure_amplification_limit": limit} if limit is not None else {}),
             **({"affine_beam_pressure": True} if case.affine_beam_pressure else {}),
             **({"fluid_side_beam_pressure": True} if case.fluid_side_beam_pressure else {}),
