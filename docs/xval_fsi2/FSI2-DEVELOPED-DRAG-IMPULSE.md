@@ -35,3 +35,5 @@ python -m pytest -q tests/test_fsi2_drag_excursion_impulse.py
 [逐步力与梁尖位移](assets/fluid-side-quadrature-45s/exposed-tip-developed-sides.npz) · [独立验收判据及结果](assets/fluid-side-quadrature-45s/exposed-tip-developed-sides.json)
 
 [原始积分结果](assets/fluid-side-quadrature-45s/developed-side-drag-impulse.json)
+
+[单独比较圆柱压力的两种读数](FSI2-DEVELOPED-CYLINDER-PRESSURE.md)

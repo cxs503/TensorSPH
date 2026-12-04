@@ -1,0 +1,39 @@
+{
+  "interval_s": [
+    35.00120000000179,
+    35.24976000000257
+  ],
+  "scale_N_per_m": 2.0000000000000004,
+  "minimum_coverage": 1.0,
+  "observations": 240,
+  "drag": {
+    "kernel_average": {
+      "cylinder_mean_N_per_m": -0.3026900795007812,
+      "cylinder_half_range_N_per_m": 95.14804853883726,
+      "body_mean_coefficient": 0.35889275042976215,
+      "body_half_range_coefficient": 44.94689260392461
+    },
+    "linear_fit": {
+      "cylinder_mean_N_per_m": -0.2540098015530974,
+      "cylinder_half_range_N_per_m": 89.52646333448578,
+      "body_mean_coefficient": 0.38323288940360367,
+      "body_half_range_coefficient": 42.14046134039076
+    },
+    "rms_cylinder_difference_N_per_m": 10.37859209921348
+  },
+  "lift": {
+    "kernel_average": {
+      "cylinder_mean_N_per_m": -0.721517928641763,
+      "cylinder_half_range_N_per_m": 96.97376493136355,
+      "body_mean_coefficient": 3.867555982482628,
+      "body_half_range_coefficient": 120.13830876874232
+    },
+    "linear_fit": {
+      "cylinder_mean_N_per_m": 0.11007005496195768,
+      "cylinder_half_range_N_per_m": 93.98335281795976,
+      "body_mean_coefficient": 4.283349974284488,
+      "body_half_range_coefficient": 122.29501686915745
+    },
+    "rms_cylinder_difference_N_per_m": 5.879422982941511
+  }
+}
