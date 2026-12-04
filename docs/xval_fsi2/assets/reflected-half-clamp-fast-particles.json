@@ -1,0 +1,327 @@
+{
+  "speed_limit_m_s": 5.0,
+  "first_checkpoint_samples": 48077,
+  "verified_through_s": 28.323880000034826,
+  "rows": [
+    {
+      "time_s": 28.314000000034795,
+      "position_m": [
+        0.3304064957897517,
+        0.22342536950402372
+      ],
+      "velocity_m_s": [
+        -3.8921587605826455,
+        3.0826437713190855
+      ],
+      "speed_m_s": 4.965037002725417,
+      "particles_above_limit": 0,
+      "nearest_beam_node_m": 0.006392617883500901,
+      "distance_to_channel_wall_m": 0.18657463049597625,
+      "outlet_distance_m": 2.1695935042102485
+    },
+    {
+      "time_s": 28.314520000034797,
+      "position_m": [
+        0.32833987438066037,
+        0.22505861265460714
+      ],
+      "velocity_m_s": [
+        -3.974271940560223,
+        3.1408522126604215
+      ],
+      "speed_m_s": 5.065549336379835,
+      "particles_above_limit": 1,
+      "nearest_beam_node_m": 0.004163659660091947,
+      "distance_to_channel_wall_m": 0.18494138734539284,
+      "outlet_distance_m": 2.1716601256193395
+    },
+    {
+      "time_s": 28.3150400000348,
+      "position_m": [
+        0.32625150383215,
+        0.22672327355149954
+      ],
+      "velocity_m_s": [
+        -4.016097208673804,
+        3.2012709555622947
+      ],
+      "speed_m_s": 5.135871154969159,
+      "particles_above_limit": 1,
+      "nearest_beam_node_m": 0.004405506543143088,
+      "distance_to_channel_wall_m": 0.18327672644850043,
+      "outlet_distance_m": 2.17374849616785
+    },
+    {
+      "time_s": 28.3155600000348,
+      "position_m": [
+        0.3241563343025222,
+        0.22841672728812523
+      ],
+      "velocity_m_s": [
+        -4.02917217236118,
+        3.25664180120325
+      ],
+      "speed_m_s": 5.18072815498691,
+      "particles_above_limit": 1,
+      "nearest_beam_node_m": 0.006831673390927636,
+      "distance_to_channel_wall_m": 0.18158327271187474,
+      "outlet_distance_m": 2.175843665697478
+    },
+    {
+      "time_s": 28.316080000034802,
+      "position_m": [
+        0.32206159972942794,
+        0.2301320394606623
+      ],
+      "velocity_m_s": [
+        -4.028335717489016,
+        3.2986772548789443
+      ],
+      "speed_m_s": 5.206607368013593,
+      "particles_above_limit": 1,
+      "nearest_beam_node_m": 0.009679268476759194,
+      "distance_to_channel_wall_m": 0.17986796053933768,
+      "outlet_distance_m": 2.177938400270572
+    },
+    {
+      "time_s": 28.316600000034803,
+      "position_m": [
+        0.31996938313907586,
+        0.23186108214072246
+      ],
+      "velocity_m_s": [
+        -4.023493442984743,
+        3.3250820770387906
+      ],
+      "speed_m_s": 5.219642737274825,
+      "particles_above_limit": 1,
+      "nearest_beam_node_m": 0.008279543846477304,
+      "distance_to_channel_wall_m": 0.17813891785927752,
+      "outlet_distance_m": 2.180030616860924
+    },
+    {
+      "time_s": 28.317120000034805,
+      "position_m": [
+        0.3178784559963761,
+        0.2335979610969614
+      ],
+      "velocity_m_s": [
+        -4.021013735961126,
+        3.340151838921076
+      ],
+      "speed_m_s": 5.227347871706636,
+      "particles_above_limit": 1,
+      "nearest_beam_node_m": 0.007872268833081508,
+      "distance_to_channel_wall_m": 0.17640203890303857,
+      "outlet_distance_m": 2.182121544003624
+    },
+    {
+      "time_s": 28.317640000034807,
+      "position_m": [
+        0.3157882276533226,
+        0.23533934443956153
+      ],
+      "velocity_m_s": [
+        -4.019669890487473,
+        3.3488141203848825
+      ],
+      "speed_m_s": 5.231854550862509,
+      "particles_above_limit": 1,
+      "nearest_beam_node_m": 0.00869501565124408,
+      "distance_to_channel_wall_m": 0.17466065556043844,
+      "outlet_distance_m": 2.1842117723466776
+    },
+    {
+      "time_s": 28.31816000003481,
+      "position_m": [
+        0.31369963307786247,
+        0.23708320528213025
+      ],
+      "velocity_m_s": [
+        -4.01652802973098,
+        3.353578543401402
+      ],
+      "speed_m_s": 5.232493331135444,
+      "particles_above_limit": 1,
+      "nearest_beam_node_m": 0.010527232268807026,
+      "distance_to_channel_wall_m": 0.17291679471786972,
+      "outlet_distance_m": 2.1863003669221377
+    },
+    {
+      "time_s": 28.31868000003481,
+      "position_m": [
+        0.31161379364559794,
+        0.23882770426402444
+      ],
+      "velocity_m_s": [
+        -4.011229677431792,
+        3.354805734411902
+      ],
+      "speed_m_s": 5.229214572070316,
+      "particles_above_limit": 1,
+      "nearest_beam_node_m": 0.012983793881795365,
+      "distance_to_channel_wall_m": 0.17117229573597553,
+      "outlet_distance_m": 2.188386206354402
+    },
+    {
+      "time_s": 28.31920000003481,
+      "position_m": [
+        0.30953133045750886,
+        0.24057139737935543
+      ],
+      "velocity_m_s": [
+        -4.004736900171344,
+        3.3532559910211384
+      ],
+      "speed_m_s": 5.223240697202566,
+      "particles_above_limit": 1,
+      "nearest_beam_node_m": 0.015173103545199062,
+      "distance_to_channel_wall_m": 0.16942860262064455,
+      "outlet_distance_m": 2.1904686695424913
+    },
+    {
+      "time_s": 28.319720000034813,
+      "position_m": [
+        0.3074524015674804,
+        0.24231381480344277
+      ],
+      "velocity_m_s": [
+        -3.997940173131665,
+        3.350802738629532
+      ],
+      "speed_m_s": 5.216455177718602,
+      "particles_above_limit": 1,
+      "nearest_beam_node_m": 0.015541210771454202,
+      "distance_to_channel_wall_m": 0.1676861851965572,
+      "outlet_distance_m": 2.19254759843252
+    },
+    {
+      "time_s": 28.320240000034815,
+      "position_m": [
+        0.30537807273251216,
+        0.2440548552306653
+      ],
+      "velocity_m_s": [
+        -3.989093913400398,
+        3.348154667735659
+      ],
+      "speed_m_s": 5.20797560756655,
+      "particles_above_limit": 1,
+      "nearest_beam_node_m": 0.01637625571542516,
+      "distance_to_channel_wall_m": 0.16594514476933467,
+      "outlet_distance_m": 2.194621927267488
+    },
+    {
+      "time_s": 28.320760000034817,
+      "position_m": [
+        0.30331105186056795,
+        0.24579477510344888
+      ],
+      "velocity_m_s": [
+        -3.97504013835425,
+        3.345999755353052
+      ],
+      "speed_m_s": 5.195830873339706,
+      "particles_above_limit": 1,
+      "nearest_beam_node_m": 0.017649602488224635,
+      "distance_to_channel_wall_m": 0.1642052248965511,
+      "outlet_distance_m": 2.196688948139432
+    },
+    {
+      "time_s": 28.321280000034818,
+      "position_m": [
+        0.30126169442730394,
+        0.24753202814483122
+      ],
+      "velocity_m_s": [
+        -3.9410719870461213,
+        3.3408712334275457
+      ],
+      "speed_m_s": 5.166572268479689,
+      "particles_above_limit": 1,
+      "nearest_beam_node_m": 0.019304426798675087,
+      "distance_to_channel_wall_m": 0.16246797185516876,
+      "outlet_distance_m": 2.198738305572696
+    },
+    {
+      "time_s": 28.32180000003482,
+      "position_m": [
+        0.2992397259469868,
+        0.24926878514669554
+      ],
+      "velocity_m_s": [
+        -3.888400923686831,
+        3.3399173112775595
+      ],
+      "speed_m_s": 5.125886205281982,
+      "particles_above_limit": 1,
+      "nearest_beam_node_m": 0.02127574851941687,
+      "distance_to_channel_wall_m": 0.16073121485330444,
+      "outlet_distance_m": 2.200760274053013
+    },
+    {
+      "time_s": 28.32232000003482,
+      "position_m": [
+        0.29725573122390003,
+        0.25101454402699547
+      ],
+      "velocity_m_s": [
+        -3.8153744674745442,
+        3.3572286159614064
+      ],
+      "speed_m_s": 5.082132063109616,
+      "particles_above_limit": 1,
+      "nearest_beam_node_m": 0.023506060039860752,
+      "distance_to_channel_wall_m": 0.1589854559730045,
+      "outlet_distance_m": 2.2027442687761
+    },
+    {
+      "time_s": 28.322840000034823,
+      "position_m": [
+        0.29531134387643865,
+        0.2527712465545188
+      ],
+      "velocity_m_s": [
+        -3.739206437425753,
+        3.378274091391111
+      ],
+      "speed_m_s": 5.039285725006137,
+      "particles_above_limit": 1,
+      "nearest_beam_node_m": 0.025939132015855328,
+      "distance_to_channel_wall_m": 0.15722875344548115,
+      "outlet_distance_m": 2.2046886561235612
+    },
+    {
+      "time_s": 28.323360000034825,
+      "position_m": [
+        0.29339435483242193,
+        0.25453643941748083
+      ],
+      "velocity_m_s": [
+        -3.686517392339872,
+        3.3946016595423365
+      ],
+      "speed_m_s": 5.011360185717242,
+      "particles_above_limit": 1,
+      "nearest_beam_node_m": 0.02852999740446569,
+      "distance_to_channel_wall_m": 0.15546356058251914,
+      "outlet_distance_m": 2.206605645167578
+    },
+    {
+      "time_s": 28.323880000034826,
+      "position_m": [
+        0.2914902968750759,
+        0.25629608111011826
+      ],
+      "velocity_m_s": [
+        -3.6616499179731283,
+        3.383926331995044
+      ],
+      "speed_m_s": 4.985843714173365,
+      "particles_above_limit": 0,
+      "nearest_beam_node_m": 0.03123470913719445,
+      "distance_to_channel_wall_m": 0.15370391888988172,
+      "outlet_distance_m": 2.208509703124924
+    }
+  ]
+}
