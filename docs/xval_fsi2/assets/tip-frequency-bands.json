@@ -1,0 +1,140 @@
+[
+  {
+    "file": "reflected-half-clamp-dx001-45s.npz",
+    "interval_s": [
+      35.0,
+      44.5
+    ],
+    "observer_cutoff_Hz": 1.0,
+    "viv_band_Hz": [
+      0.26,
+      0.6
+    ],
+    "native_samples": 18271,
+    "bin_width_Hz": 0.1052573966801532,
+    "native_variance_m2": 0.008500438145390433,
+    "band_shares": {
+      "below_viv": 0.5524337668246849,
+      "in_viv": 0.31404799091738334,
+      "above_viv_resolved": 0.083541541560299,
+      "above_nyquist": 0.049976700697632714
+    },
+    "hann_band_shares": {
+      "below_viv": 0.25565210766219276,
+      "in_viv": 0.43808949449231627,
+      "above_viv_resolved": 0.23707970756219032,
+      "above_nyquist": 0.06917869028330072
+    },
+    "reconstruction_error_m": 1.491862189340054e-16,
+    "native": {
+      "fft_peak_Hz": 0.526286983400766,
+      "fft_bin_width_Hz": 0.1052573966801532,
+      "half_range_mm": 202.265134085479,
+      "mean_mm": 0.005047396931778671,
+      "upcrossings": 11,
+      "period_s": 0.6790936133866324,
+      "frequency_Hz": 1.472551030207766
+    },
+    "below_nyquist": {
+      "fft_peak_Hz": 0.526286983400766,
+      "fft_bin_width_Hz": 0.1052573966801532,
+      "half_range_mm": 163.36566088646205,
+      "mean_mm": 0.005038059894036972,
+      "upcrossings": 4,
+      "period_s": 1.9027937654331974,
+      "frequency_Hz": 0.525543029500276
+    }
+  },
+  {
+    "file": "reflected-half-clamp-dx002-45s.npz",
+    "interval_s": [
+      35.0,
+      44.5
+    ],
+    "observer_cutoff_Hz": 1.0,
+    "viv_band_Hz": [
+      0.26,
+      0.6
+    ],
+    "native_samples": 9137,
+    "bin_width_Hz": 0.10525163735651996,
+    "native_variance_m2": 0.0014174674204534454,
+    "band_shares": {
+      "below_viv": 0.016903740147137813,
+      "in_viv": 0.9433205359519488,
+      "above_viv_resolved": 0.028693701632382232,
+      "above_nyquist": 0.011082022268531196
+    },
+    "hann_band_shares": {
+      "below_viv": 0.1745997974343939,
+      "in_viv": 0.8135017007152872,
+      "above_viv_resolved": 0.00530768647117822,
+      "above_nyquist": 0.0065908153791406155
+    },
+    "reconstruction_error_m": 1.1015494072452725e-16,
+    "native": {
+      "fft_peak_Hz": 0.31575491206955986,
+      "fft_bin_width_Hz": 0.10525163735651996,
+      "half_range_mm": 64.2346429275476,
+      "mean_mm": -0.0009138704936952451,
+      "upcrossings": 3,
+      "period_s": 3.1662427361916308,
+      "frequency_Hz": 0.3158317549597615
+    },
+    "below_nyquist": {
+      "fft_peak_Hz": 0.31575491206955986,
+      "fft_bin_width_Hz": 0.10525163735651996,
+      "half_range_mm": 60.85597844867917,
+      "mean_mm": -0.0020466505343261373,
+      "upcrossings": 3,
+      "period_s": 3.1823095091874904,
+      "frequency_Hz": 0.3142371906670136
+    }
+  },
+  {
+    "file": "fluid-side-quadrature-45s/similarity_corrected_fluid-side-mean-trapezoid-dx002.npz",
+    "interval_s": [
+      35.0,
+      44.5
+    ],
+    "observer_cutoff_Hz": 1.0,
+    "viv_band_Hz": [
+      0.26,
+      0.6
+    ],
+    "native_samples": 9137,
+    "bin_width_Hz": 0.10525163735651996,
+    "native_variance_m2": 0.00037374117323649104,
+    "band_shares": {
+      "below_viv": 0.6741257968776646,
+      "in_viv": 0.15241435602310013,
+      "above_viv_resolved": 0.12453502401183648,
+      "above_nyquist": 0.04892482308739873
+    },
+    "hann_band_shares": {
+      "below_viv": 0.5773994936200063,
+      "in_viv": 0.26806667865533,
+      "above_viv_resolved": 0.10465694485789467,
+      "above_nyquist": 0.04987688286676902
+    },
+    "reconstruction_error_m": 6.028164079019405e-17,
+    "native": {
+      "fft_peak_Hz": 0.10525163735651996,
+      "fft_bin_width_Hz": 0.10525163735651996,
+      "half_range_mm": 46.1089443882102,
+      "mean_mm": 0.0005799814281530173,
+      "upcrossings": 7,
+      "period_s": 1.4336107200602772,
+      "frequency_Hz": 0.6975394268521892
+    },
+    "below_nyquist": {
+      "fft_peak_Hz": 0.10525163735651996,
+      "fft_bin_width_Hz": 0.10525163735651996,
+      "half_range_mm": 39.697194639622815,
+      "mean_mm": 0.0006699852592986169,
+      "upcrossings": 3,
+      "period_s": 4.21878238250093,
+      "frequency_Hz": 0.23703521758977092
+    }
+  }
+]

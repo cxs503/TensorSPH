@@ -41,3 +41,5 @@ python -m pytest -q tests/test_fsi2_observer_cadence.py
 ```
 
 [粒距与原物理判定](HALF-CLAMP-SPACING-45S.md) · [流体侧压力积分工况](FLUID-SIDE-QUADRATURE-45S.md) · [上游文件溯源](../../benchmarks/xval_fsi2/reference/oss/README.md)
+
+[复算超过观察器奈奎斯特频率的方差与上穿次数](FSI2-TIP-FREQUENCY-BANDS.md)
