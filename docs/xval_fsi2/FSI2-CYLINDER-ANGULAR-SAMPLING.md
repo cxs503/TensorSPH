@@ -33,3 +33,5 @@ python -m pytest -q tests/test_fsi2_cylinder_angular_sampling.py
 ```
 
 [逐站压力与协方差](assets/fluid-side-quadrature-45s/cylinder-angular-sampling.json) · [同一轨迹上的两种圆柱压力](FSI2-DEVELOPED-CYLINDER-PRESSURE.md) · [FSI2 独立参考](https://doi.org/10.1007/3-540-34596-5_15)
+
+[共线与二维支撑下的二次压力重构](FSI2-QUADRATIC-WALL-PRESSURE-RANK.md)

@@ -159,7 +159,7 @@ def _design_condition(fluid_pos, wall_pos, h, n_wall, station=None):
         "n_neighbours_min": float(count.min()),
         "n_neighbours_median": float(count.median()),
         "cond_median": float(torch.tensor(conds, dtype=DT).median()),
-        "cond_max": float(max(c for c in conds if c == c)),
+        "cond_max": max(conds) if all(math.isfinite(c) for c in conds) else None,
     }
 
 
@@ -462,32 +462,11 @@ def write_doc(payload: dict, path: Path) -> None:
           f"| {r['station_max_rel_err']:.3e} | {r['n_neighbours_median']:.0f} "
           f"| {r['cond_median']:.2e} |")
     A("")
-    A("Two separate statements follow, and they must not be conflated:")
-    A("")
-    A("* **The algebra is right.**  When the neighbour set can carry six "
-      "parameters (``h/dx = 3``, ~56 neighbours per station) the quadratic arm "
-      "reproduces a quadratic field at machine precision on both the flat wall "
-      "and the curved disk; the kernel arm is off by ~1..3 % and the plane arm "
-      "by ~5e-4..5e-3 (the plane's residual is the *mean* of the second "
-      "derivative over a symmetric support -- it is small on this field but it "
-      "does not vanish).")
-    A("* **The information is not there at the coupled ratio.**  The coupled "
-      "FSI2 run uses ``h/dx = 1.3``, i.e. ~9 fluid neighbours inside ``r < 2h`` "
-      "per wall station.  Two different failure mechanisms show up there and "
-      "the table separates them: on the **flat wall** the six-parameter design "
-      "matrix is numerically rank deficient (cond ~1e16, only three distinct "
-      "normal offsets to fit a normal parabola to), and on the **curved disk** "
-      "it is still conditioned (cond ~36) but the samples sit in a thin shell "
-      "*away* from the surface, so the fit becomes an extrapolation whose "
-      "amplification is set by the shell thickness.  Either way the arm "
-      "degrades to +8 % (flat wall) / +22 % (curved disk) **at station level** "
-      "on a field that is *exactly representable* -- an information limit of a "
-      "nine-sample neighbour set, not an implementation defect.")
-    A("")
-    A("So H1 is **confirmed as algebra and falsified as a cure**: the curved-body "
-      "bias of round 3 is angular smearing of a field sampled over an arc of "
-      "order `h/R` with ~6..14 samples per station, not a missing polynomial "
-      "term (X7 measures the consequence on the flow field).")
+    A("At h/dx = 3 the full-rank wall and disk stencils reproduce the quadratic "
+      "pressure to floating-point accuracy. At h/dx = 1.3 the flat-wall design "
+      "has a median condition number above 1e16. Those stations use the normalized "
+      "kernel mean. On the disk, local support varies by station. The maximum "
+      "errors for both meshes are reported above.")
     A("")
     A("## 3. X7 -- potential flow past the FSI2 cylinder, ladder in h/R")
     A("")
@@ -510,10 +489,9 @@ def write_doc(payload: dict, path: Path) -> None:
     A("")
     A("Read-out:")
     A("")
-    A("* the quadratic arm helps only where the shell is *thick* relative to "
-      "the station spacing (5h shell: it is the best arm at dx = 10 mm and "
-      "finer) and hurts on thin shells, where six parameters are fitted to "
-      "~8 samples.  Neither arm is admissible at the coupled spacing.")
+    A("* At 20 mm all three reconstructions exceed the 15 % lift error limit "
+      "for both shells. Use each shell's measured rows to identify where increased "
+      "resolution first brings its force error within the requested tolerance.")
     A("* the error is a resolution effect, not a dx-independent structural "
       "offset: the arms converge under refinement (see the error law below), "
       "which is the opposite of the flat-wall OSS bias of "
@@ -611,7 +589,7 @@ def main() -> int:
     payload = {
         "anchor": "XVAL-SPH-FSI2-BENCHMARK-AND-FORCE-FROM-FLUID",
         "driver": "benchmarks/xval_fsi2/curved_surface_load_audit.py",
-        "factor": __file__,
+        "factor": str(Path(__file__).resolve().relative_to(ROOT)),
         "x6_quadratic_exactness": x6,
         "x7_ladder": rows,
         "x7_error_law": laws,
@@ -619,7 +597,7 @@ def main() -> int:
     }
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2))
+    out.write_text(json.dumps(payload, indent=2, allow_nan=False))
     make_figure(rows, x6, Path(args.fig))
     write_doc(payload, Path(args.doc))
 
