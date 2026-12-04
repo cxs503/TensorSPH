@@ -1,0 +1,163 @@
+{
+  "case": {
+    "dx": 0.02,
+    "dt": 0.0010400000000000001,
+    "c0": 5.0,
+    "u_mean": 0.2,
+    "u_max_inlet": 0.30000000000000004,
+    "viscosity": 0.2,
+    "Re": 100.0,
+    "Ae": 1400.0,
+    "beam_E": 56000.00000000001,
+    "beam_rho": 10000.0,
+    "beam_length": 0.35,
+    "beam_thickness": 0.02,
+    "rho_s_over_rho_f": 10.0,
+    "half_cell_clamp": true,
+    "fluid_side_beam_pressure": true,
+    "trapezoidal_beam_traction": false,
+    "rod_omega_max_rad_s": 229.63666744525227,
+    "rod_substeps_per_fluid_step": 2,
+    "n_beam_nodes": 18,
+    "n_fluid": 2644,
+    "ramp_time": 10.0,
+    "beam_f1_hz": 0.062411740878813765,
+    "beam_period_s": 16.022626286642474
+  },
+  "run": {
+    "solver": "aitken",
+    "max_iter": 6,
+    "tol": 0.001,
+    "rotating_beam_faces": false,
+    "use_beam_pair_load": false,
+    "reconstruct_channel_shear": false,
+    "fluid_wall_friction": 0.0,
+    "lattice_beam_support": false,
+    "lattice_cylinder_support": false,
+    "reflected_outlet": true,
+    "iterate_wall_velocity": false,
+    "requested_steps": 24038,
+    "completed_steps": 24038,
+    "t_end_requested": 25.0,
+    "t_end_actual": 24.999519999994344,
+    "aborted": false,
+    "finite": true,
+    "restored_steps": 0,
+    "mean_coupling_iterations": 2.635909809468342,
+    "max_coupling_iterations": 6.0
+  },
+  "similarity": {
+    "groups": [
+      {
+        "name": "Re",
+        "value": 100.0,
+        "target": 100.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "Ae",
+        "value": 1400.0,
+        "target": 1400.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "rho_s_over_rho_f",
+        "value": 10.0,
+        "target": 10.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "poisson_s",
+        "value": 0.4,
+        "target": 0.4,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "slenderness",
+        "value": 17.5,
+        "target": 17.5,
+        "rel_error": 0.0,
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "failed": [],
+    "tol": 0.02,
+    "mach": 0.04,
+    "informational": [],
+    "inlet_ramp": {
+      "duration_s": 10.0,
+      "reference_s": 10.0
+    }
+  },
+  "window": {
+    "n_samples": 9615,
+    "t_start": 15.0,
+    "t_end": 24.999519999994344,
+    "tip_x_amplitude": 0.011102940284763108,
+    "tip_y_amplitude": 0.04828247932876363,
+    "tip_x_mean": -0.003735636988190455,
+    "tip_y_mean": -0.007413857272371157,
+    "tip_x_min": -0.01637402437999902,
+    "tip_x_max": 0.005831856189527196,
+    "tip_y_min": -0.05913321767412322,
+    "tip_y_max": 0.037431740983404044
+  },
+  "gate": {
+    "beam_wall_history": {
+      "samples": 24038,
+      "total_samples": 24038,
+      "first_observed_exit": null
+    },
+    "rows": [
+      {
+        "quantity": "tip_x_amplitude",
+        "reference": 0.01244,
+        "computed": 0.011102940284763108,
+        "rel_error": -0.10748068450457332,
+        "pass_15": true,
+        "pass_3": false
+      },
+      {
+        "quantity": "tip_y_amplitude",
+        "reference": 0.0806,
+        "computed": 0.04828247932876363,
+        "rel_error": -0.400961794928491,
+        "pass_15": false,
+        "pass_3": false
+      }
+    ],
+    "passed_15": false,
+    "passed_3": false,
+    "worst_rel_error": 0.400961794928491,
+    "status": "scored",
+    "periodicity": {
+      "period_s": 3.041999999999146,
+      "window_s": 9.998559999997193,
+      "periods_in_window": 3.286837606837607,
+      "amplitude_ratio_second_over_first_half": 0.9258016556378885,
+      "amplitude_stationary": true,
+      "period_band_s": [
+        1.6666666666666665,
+        3.8461538461538454
+      ],
+      "period_in_band": true
+    }
+  },
+  "whole_body_forces": {
+    "n_samples": 9615,
+    "drag_mean": 5.981798105805224,
+    "drag_amplitude": 158.365057923171,
+    "lift_mean": 0.07662605669419478,
+    "lift_amplitude": 299.9224126621192,
+    "cd_mean": 2.990899052902611,
+    "cd_amplitude": 79.18252896158549,
+    "cl_mean": 0.0383130283470973,
+    "cl_amplitude": 149.9612063310596,
+    "scale_0.5_rho_U2_D": 2.0000000000000004
+  }
+}
