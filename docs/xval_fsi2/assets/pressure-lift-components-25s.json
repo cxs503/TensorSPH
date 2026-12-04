@@ -1,0 +1,116 @@
+{
+  "physical_window_s": [
+    15,
+    25
+  ],
+  "reference_mean_cl": 0.0176,
+  "reference_half_range_cl": 4.684,
+  "source": {
+    "url": "https://raw.githubusercontent.com/t7saeki/turek-hron/2bff8dfed59de0526e207fdfd94a51056461c718/README.md",
+    "sha256": "8a0645e7c00c7d01d2b6e21a3282973500d7da909a50520b3866a7087ca5ccfc"
+  },
+  "runs": {
+    "similarity_corrected_fluid-side-all-dx002": {
+      "tip_window_status": "withheld",
+      "samples": 9615,
+      "unconverged_samples": 0,
+      "outside_samples": 8656,
+      "converged_outside_samples": 8656,
+      "full_half_range_cl": 121.81369754633846,
+      "converged_half_range_cl": 121.81369754633846,
+      "central_95_half_range_cl": 70.06645928373146,
+      "extrema": {
+        "min": {
+          "time_s": 24.096799999994598,
+          "total_cl": -116.43822318264323,
+          "beam_pressure_cl": -94.21674106272106,
+          "cylinder_pressure_cl": -22.271081583199344,
+          "viscous_cl": 0.04959946327716183,
+          "coupling_converged": true
+        },
+        "max": {
+          "time_s": 18.589999999996145,
+          "total_cl": 127.18917191003369,
+          "beam_pressure_cl": 91.3061822962389,
+          "cylinder_pressure_cl": 35.931980362275375,
+          "viscous_cl": -0.048990748480574005,
+          "coupling_converged": true
+        }
+      },
+      "total_variance_cl2": 1303.6351051123124,
+      "covariance_cl2": {
+        "beam_pressure": 1001.7962672945166,
+        "cylinder_pressure": 302.20773160062225,
+        "viscous": -0.3688937828266431
+      }
+    },
+    "similarity_corrected_fluid-side-mean-dx002": {
+      "tip_window_status": "scored",
+      "samples": 9615,
+      "unconverged_samples": 1,
+      "outside_samples": 8769,
+      "converged_outside_samples": 8768,
+      "full_half_range_cl": 149.9612063310596,
+      "converged_half_range_cl": 149.9612063310596,
+      "central_95_half_range_cl": 80.23033177250093,
+      "extrema": {
+        "min": {
+          "time_s": 17.93687999999633,
+          "total_cl": -150.51918265739639,
+          "beam_pressure_cl": -138.03312778963158,
+          "cylinder_pressure_cl": -12.556952091825078,
+          "viscous_cl": 0.07089722406026128,
+          "coupling_converged": true
+        },
+        "max": {
+          "time_s": 15.286959999997071,
+          "total_cl": 149.4032300047228,
+          "beam_pressure_cl": 104.44917983454418,
+          "cylinder_pressure_cl": 45.00336963018578,
+          "viscous_cl": -0.0493194600071789,
+          "coupling_converged": true
+        }
+      },
+      "total_variance_cl2": 1703.146894501737,
+      "covariance_cl2": {
+        "beam_pressure": 1407.5178640887293,
+        "cylinder_pressure": 295.87236273363095,
+        "viscous": -0.24333232062303586
+      }
+    },
+    "similarity_corrected_fluid-side-limited-dx002": {
+      "tip_window_status": "withheld",
+      "samples": 9615,
+      "unconverged_samples": 2,
+      "outside_samples": 9167,
+      "converged_outside_samples": 9165,
+      "full_half_range_cl": 297.48884459556643,
+      "converged_half_range_cl": 297.48884459556643,
+      "central_95_half_range_cl": 156.00156949535017,
+      "extrema": {
+        "min": {
+          "time_s": 16.489199999996735,
+          "total_cl": -288.0172439241344,
+          "beam_pressure_cl": -278.85311876440227,
+          "cylinder_pressure_cl": -9.068121501995789,
+          "viscous_cl": -0.09600365773634453,
+          "coupling_converged": true
+        },
+        "max": {
+          "time_s": 19.67159999999584,
+          "total_cl": 306.9604452669985,
+          "beam_pressure_cl": 302.549995701829,
+          "cylinder_pressure_cl": 4.368716619472138,
+          "viscous_cl": 0.041732945697356326,
+          "coupling_converged": true
+        }
+      },
+      "total_variance_cl2": 6095.156812053755,
+      "covariance_cl2": {
+        "beam_pressure": 5696.718014605209,
+        "cylinder_pressure": 398.7340555116003,
+        "viscous": -0.295258063054638
+      }
+    }
+  }
+}
