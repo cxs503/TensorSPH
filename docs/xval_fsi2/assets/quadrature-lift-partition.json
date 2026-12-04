@@ -1,0 +1,99 @@
+{
+  "reference_half_range_cl": 4.684,
+  "published_table": {
+    "url": "https://raw.githubusercontent.com/t7saeki/turek-hron/2bff8dfed59de0526e207fdfd94a51056461c718/README.md",
+    "sha256": "8a0645e7c00c7d01d2b6e21a3282973500d7da909a50520b3866a7087ca5ccfc"
+  },
+  "runs": [
+    {
+      "window_s": [
+        15,
+        25
+      ],
+      "quadrature": "uniform",
+      "tip_gate": "scored",
+      "relative_amplitude_error": 31.015629020294533,
+      "minimum_s": 17.93687999999633,
+      "maximum_s": 15.286959999997071,
+      "amplitude_cl": 149.9612063310596,
+      "beam_pressure_cl": 121.24115381208787,
+      "cylinder_pressure_cl": 28.780160861005427,
+      "viscous_cl": -0.06010834203372009
+    },
+    {
+      "window_s": [
+        15,
+        25
+      ],
+      "quadrature": "trapezoidal",
+      "tip_gate": "withheld",
+      "relative_amplitude_error": 28.60874758002491,
+      "minimum_s": 19.203599999995973,
+      "maximum_s": 24.667759999994438,
+      "amplitude_cl": 138.68737366483668,
+      "beam_pressure_cl": 95.9184194697518,
+      "cylinder_pressure_cl": 42.729447445762496,
+      "viscous_cl": 0.03950674932241352
+    },
+    {
+      "window_s": [
+        25,
+        35
+      ],
+      "quadrature": "uniform",
+      "tip_gate": "withheld",
+      "relative_amplitude_error": 32.84076341674998,
+      "minimum_s": 31.807359999992432,
+      "maximum_s": 28.7123199999933,
+      "amplitude_cl": 158.51013584405692,
+      "beam_pressure_cl": 127.15710407895887,
+      "cylinder_pressure_cl": 31.36933092555298,
+      "viscous_cl": -0.016299160454903344
+    },
+    {
+      "window_s": [
+        25,
+        35
+      ],
+      "quadrature": "trapezoidal",
+      "tip_gate": "withheld",
+      "relative_amplitude_error": 34.59126747489927,
+      "minimum_s": 27.027519999993775,
+      "maximum_s": 30.151679999992897,
+      "amplitude_cl": 166.70949685242817,
+      "beam_pressure_cl": 146.28323852020054,
+      "cylinder_pressure_cl": 20.495580654580362,
+      "viscous_cl": -0.06932232235273075
+    },
+    {
+      "window_s": [
+        35,
+        45
+      ],
+      "quadrature": "uniform",
+      "tip_gate": "scored",
+      "relative_amplitude_error": 41.19884884265009,
+      "minimum_s": 36.30640000000588,
+      "maximum_s": 43.91712000002974,
+      "amplitude_cl": 197.659407978973,
+      "beam_pressure_cl": 153.64792129776936,
+      "cylinder_pressure_cl": 43.99011046629618,
+      "viscous_cl": 0.02137621490748767
+    },
+    {
+      "window_s": [
+        35,
+        45
+      ],
+      "quadrature": "trapezoidal",
+      "tip_gate": "withheld",
+      "relative_amplitude_error": 33.320853432904535,
+      "minimum_s": 35.5784000000036,
+      "maximum_s": 43.20472000002751,
+      "amplitude_cl": 160.75887747972484,
+      "beam_pressure_cl": 132.09328868751643,
+      "cylinder_pressure_cl": 28.686355004806977,
+      "viscous_cl": -0.02076621259858895
+    }
+  ]
+}
