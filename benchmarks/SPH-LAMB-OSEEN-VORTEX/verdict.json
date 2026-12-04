@@ -1,0 +1,108 @@
+{
+  "case": "SPH-LAMB-OSEEN-VORTEX",
+  "verdict": "FAIL",
+  "mission_id": "m30055",
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "peak_velocity_decay_law_u_max_over_sqrt_t"
+  },
+  "checks": [
+    {
+      "name": "u_max_t0.5_dx0.050",
+      "measured": 0.5817401547396881,
+      "ref": 0.5864301684303129,
+      "rel_err_pct": -0.7997565512665392,
+      "limit_pct": 10.0,
+      "pass": true
+    },
+    {
+      "name": "core_radius_t0.5_dx0.050",
+      "measured": 0.17962803772197142,
+      "ref": 0.19414557502039545,
+      "rel_err_pct": -7.47765551540329,
+      "limit_pct": 10.0,
+      "pass": true
+    },
+    {
+      "name": "circulation_R0_2_t0.5_dx0.050",
+      "measured": 0.661627976486527,
+      "ref": 0.7364028618842733,
+      "rel_err_pct": -10.154073166746766,
+      "limit_pct": 10.0,
+      "pass": false
+    },
+    {
+      "name": "u_max_t1.0_dx0.050",
+      "measured": 0.44166415301300704,
+      "ref": 0.4542468552088424,
+      "rel_err_pct": -2.770014156740917,
+      "limit_pct": 10.0,
+      "pass": true
+    },
+    {
+      "name": "core_radius_t1.0_dx0.050",
+      "measured": 0.2808068275361778,
+      "ref": 0.2506408595979514,
+      "rel_err_pct": 12.035534823258706,
+      "limit_pct": 10.0,
+      "pass": false
+    },
+    {
+      "name": "circulation_R0_2_t1.0_dx0.050",
+      "measured": 0.40680354678495434,
+      "ref": 0.5506710358827784,
+      "rel_err_pct": -26.1258500489663,
+      "limit_pct": 10.0,
+      "pass": false
+    },
+    {
+      "name": "u_max_t0.5_dx0.025",
+      "measured": 0.5944738138146367,
+      "ref": 0.5864301684303129,
+      "rel_err_pct": 1.3716288515398285,
+      "limit_pct": 10.0,
+      "pass": true
+    },
+    {
+      "name": "core_radius_t0.5_dx0.025",
+      "measured": 0.23305295679921045,
+      "ref": 0.19414557502039545,
+      "rel_err_pct": 20.040313447642415,
+      "limit_pct": 10.0,
+      "pass": false
+    },
+    {
+      "name": "circulation_R0_2_t0.5_dx0.025",
+      "measured": 0.6725311082653693,
+      "ref": 0.7364028618842733,
+      "rel_err_pct": -8.673479819927898,
+      "limit_pct": 10.0,
+      "pass": true
+    },
+    {
+      "name": "u_max_t1.0_dx0.025",
+      "measured": 0.41724818415267867,
+      "ref": 0.4542468552088424,
+      "rel_err_pct": -8.145058272148828,
+      "limit_pct": 10.0,
+      "pass": true
+    },
+    {
+      "name": "core_radius_t1.0_dx0.025",
+      "measured": 0.2571164986736672,
+      "ref": 0.2506408595979514,
+      "rel_err_pct": 2.5836326471682467,
+      "limit_pct": 10.0,
+      "pass": true
+    },
+    {
+      "name": "circulation_R0_2_t1.0_dx0.025",
+      "measured": 0.45284128081312974,
+      "ref": 0.5506710358827784,
+      "rel_err_pct": -17.7655530606977,
+      "limit_pct": 10.0,
+      "pass": false
+    }
+  ],
+  "note": "The u_max decay law is the gated quantity (10 %). The core radius and the circulation within R=0.2 are reported as secondary checks; the circulation at the box boundary (R=0.5) is degraded by the non-periodicity of the single Oseen vortex in a periodic cell (the exact solution is not periodic, so the periodic image sum differs from the single-vortex reference)."
+}
