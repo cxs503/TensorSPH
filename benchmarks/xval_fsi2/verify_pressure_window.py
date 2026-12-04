@@ -18,12 +18,12 @@ MODES = {
 }
 
 
-def measure(base, mode):
+def measure(base, mode, *, trapezoidal=False):
     report = json.loads(base.with_suffix(".json").read_bytes())
     cfg, run = report["case"], report["run"]
     expected = {"dx": .02, "u_mean": .2, "c0": 5., "Ae": 1400.,
                 "rho_s_over_rho_f": 10., "half_cell_clamp": True, "ramp_time": 10.}
-    if any(cfg[k] != value for k, value in expected.items()) or cfg.get("trapezoidal_beam_traction", False):
+    if any(cfg[k] != value for k, value in expected.items()) or cfg.get("trapezoidal_beam_traction", False) != trapezoidal:
         raise ValueError("spacing, clamp, load weights or material controls differ")
     switches = (cfg.get("fluid_side_beam_pressure", False), cfg.get("affine_beam_pressure", False),
                 cfg.get("beam_pressure_amplification_limit"))
@@ -74,11 +74,12 @@ def measure(base, mode):
                     unconverged_samples=int(np.count_nonzero(h["coupling_converged"][selected]==0)))
 
 
-def verify_startup(directory, steps=120):
+def verify_startup(directory, steps=120, *, modes=None, trapezoidal_names=()):
     """Replay from rest independently of the chunked driver and saved restart."""
-    for name, (sided, affine, limit) in MODES.items():
+    for name, (sided, affine, limit) in (MODES if modes is None else modes).items():
         case = build_case(.02,.2,5.,10.,1400.,10.)
         case.half_cell_clamp = case.reflected_outlet = True
+        case.trapezoidal_beam_traction = name in trapezoidal_names
         case.fluid_side_beam_pressure = sided
         case.affine_beam_pressure = affine
         case.beam_pressure_amplification_limit = limit
@@ -90,11 +91,12 @@ def verify_startup(directory, steps=120):
                 np.testing.assert_allclose(run["history"][key], h[key][:steps], atol=1.e-12, rtol=0.)
 
 
-def study(directory):
+def study(directory, *, modes=None, trapezoidal_names=()):
     refs = json.loads((Path(__file__).parent/"reference/canonical/sources.json").read_bytes())
     return dict(tip_reference_mm=refs["source_tip_half_range_mm"][1],
                 published_table=refs["sources"]["published_table"],
-                runs={name:measure(directory/name,mode) for name,mode in MODES.items()})
+                runs={name:measure(directory/name, mode, trapezoidal=name in trapezoidal_names)
+                      for name, mode in (MODES if modes is None else modes).items()})
 
 
 if __name__ == "__main__":
@@ -102,10 +104,19 @@ if __name__ == "__main__":
     parser.add_argument("directory",type=Path)
     parser.add_argument("--check-against",type=Path)
     parser.add_argument("--verify-startup",action="store_true",help="independently replay the first 120 steps of each trajectory")
+    parser.add_argument("--compare-fluid-side-quadrature", action="store_true",
+                        help="compare uniform and trapezoidal load lengths with fluid-side mean pressure")
     args = parser.parse_args()
+    modes = MODES
+    trapezoidal_names = ()
+    if args.compare_fluid_side_quadrature:
+        uniform = "similarity_corrected_fluid-side-mean-dx002"
+        trapezoidal = "similarity_corrected_fluid-side-mean-trapezoid-dx002"
+        modes = {uniform: MODES[uniform], trapezoidal: MODES[uniform]}
+        trapezoidal_names = (trapezoidal,)
     if args.verify_startup:
-        verify_startup(args.directory)
-    result = study(args.directory)
+        verify_startup(args.directory, modes=modes, trapezoidal_names=trapezoidal_names)
+    result = study(args.directory, modes=modes, trapezoidal_names=trapezoidal_names)
     if args.check_against and result != json.loads(args.check_against.read_bytes()):
         raise ValueError("pressure window differs from archive")
     print(json.dumps(result,indent=2,allow_nan=False))
