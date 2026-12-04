@@ -24,3 +24,5 @@ python benchmarks/xval_fsi2/verify_fsi2_tip_developed_window.py "$d" --with-tip 
 [独立 FSI2 参数及参考载荷表](https://github.com/t7saeki/turek-hron/blob/2bff8dfed59de0526e207fdfd94a51056461c718/README.md)
 
 [解析端面力和独立起步复验](EXPOSED-TIP-PRESSURE.md) · [exposed-tip-developed-sides.npz](assets/fluid-side-quadrature-45s/exposed-tip-developed-sides.npz) · [exposed-tip-developed-sides.json](assets/fluid-side-quadrature-45s/exposed-tip-developed-sides.json) · [exposed-tip-developed-tip.npz](assets/fluid-side-quadrature-45s/exposed-tip-developed-tip.npz) · [exposed-tip-developed-tip.json](assets/fluid-side-quadrature-45s/exposed-tip-developed-tip.json)
+
+[为什么梁尖振幅增大时，流体对梁做的净功反而减小？](DEVELOPED-TIP-WORK.md)
