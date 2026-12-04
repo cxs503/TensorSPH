@@ -18,7 +18,7 @@ MODES = {
 }
 
 
-def measure(base, mode, *, trapezoidal=False, end=25., start=15.):
+def measure(base, mode, *, trapezoidal=False, deformed_faces=False, end=25., start=15.):
     if not 0 <= start < end:
         raise ValueError("measurement start must precede the requested end")
     report = json.loads(base.with_suffix(".json").read_bytes())
@@ -29,6 +29,8 @@ def measure(base, mode, *, trapezoidal=False, end=25., start=15.):
         raise ValueError("expected the archived lateral-face pressure setup")
     if any(cfg[k] != value for k, value in expected.items()) or cfg.get("trapezoidal_beam_traction", False) != trapezoidal:
         raise ValueError("spacing, clamp, load weights or material controls differ")
+    if cfg.get("deformed_face_pressure", False) != deformed_faces:
+        raise ValueError("deformed-face pressure setting differs")
     switches = (cfg.get("fluid_side_beam_pressure", False), cfg.get("affine_beam_pressure", False),
                 cfg.get("beam_pressure_amplification_limit"))
     controls = dict(reflected_outlet=True, solver="aitken", max_iter=6, tol=.001,
@@ -78,12 +80,13 @@ def measure(base, mode, *, trapezoidal=False, end=25., start=15.):
                     unconverged_samples=int(np.count_nonzero(h["coupling_converged"][selected]==0)))
 
 
-def verify_startup(directory, steps=120, *, modes=None, trapezoidal_names=()):
+def verify_startup(directory, steps=120, *, modes=None, trapezoidal_names=(), deformed_names=()):
     """Replay from rest independently of the chunked driver and saved restart."""
     for name, (sided, affine, limit) in (MODES if modes is None else modes).items():
         case = build_case(.02,.2,5.,10.,1400.,10.)
         case.half_cell_clamp = case.reflected_outlet = True
         case.trapezoidal_beam_traction = name in trapezoidal_names
+        case.deformed_face_pressure = name in deformed_names
         case.fluid_side_beam_pressure = sided
         case.affine_beam_pressure = affine
         case.beam_pressure_amplification_limit = limit
@@ -95,11 +98,11 @@ def verify_startup(directory, steps=120, *, modes=None, trapezoidal_names=()):
                 np.testing.assert_allclose(run["history"][key], h[key][:steps], atol=1.e-12, rtol=0.)
 
 
-def study(directory, *, modes=None, trapezoidal_names=(), end=25., start=15.):
+def study(directory, *, modes=None, trapezoidal_names=(), deformed_names=(), end=25., start=15.):
     refs = json.loads((Path(__file__).parent/"reference/canonical/sources.json").read_bytes())
     return dict(tip_reference_mm=refs["source_tip_half_range_mm"][1],
                 published_table=refs["sources"]["published_table"],
-                runs={name:measure(directory/name, mode, trapezoidal=name in trapezoidal_names, end=end, start=start)
+                runs={name:measure(directory/name, mode, trapezoidal=name in trapezoidal_names, deformed_faces=name in deformed_names, end=end, start=start)
                       for name, mode in (MODES if modes is None else modes).items()})
 
 
@@ -108,22 +111,43 @@ if __name__ == "__main__":
     parser.add_argument("directory",type=Path)
     parser.add_argument("--check-against",type=Path)
     parser.add_argument("--verify-startup",action="store_true",help="independently replay the first 120 steps of each trajectory")
-    parser.add_argument("--compare-fluid-side-quadrature", action="store_true",
+    modes_group = parser.add_mutually_exclusive_group()
+    modes_group.add_argument("--compare-deformed-faces", action="store_true",
+                             help="compare reference-span and current-face pressure quadratures")
+    modes_group.add_argument("--compare-fluid-side-quadrature", action="store_true",
                         help="compare uniform and trapezoidal load lengths with fluid-side mean pressure")
     parser.add_argument("--window", nargs=2, type=float, default=(15.,25.), metavar=("START", "END"),
                         help="score histories integrated to END from the first sample at or after START")
     args = parser.parse_args()
     modes = MODES
     trapezoidal_names = ()
+    deformed_names = ()
     if args.compare_fluid_side_quadrature:
         uniform = "similarity_corrected_fluid-side-mean-dx002"
         trapezoidal = "similarity_corrected_fluid-side-mean-trapezoid-dx002"
         modes = {uniform: MODES[uniform], trapezoidal: MODES[uniform]}
         trapezoidal_names = (trapezoidal,)
+    elif args.compare_deformed_faces:
+        previous = "similarity_corrected_fluid-side-mean-trapezoid-dx002"
+        current = "similarity_corrected_deformed-face-dx002"
+        modes = {previous: (True, False, None), current: (True, False, None)}
+        trapezoidal_names = (previous,current)
+        deformed_names = (current,)
     if args.verify_startup:
-        verify_startup(args.directory, modes=modes, trapezoidal_names=trapezoidal_names)
-    result = study(args.directory, modes=modes, trapezoidal_names=trapezoidal_names,
+        verify_startup(args.directory, modes=modes, trapezoidal_names=trapezoidal_names, deformed_names=deformed_names)
+    result = study(args.directory, modes=modes, trapezoidal_names=trapezoidal_names, deformed_names=deformed_names,
                    start=args.window[0], end=args.window[1])
+    if args.compare_deformed_faces:
+        from compare_quadrature_lift_extrema import partition
+        for name, row in result["runs"].items():
+            if row["aborted"]:
+                continue
+            with np.load(args.directory/(name+".npz"), allow_pickle=False) as history:
+                mask = history["t"] >= args.window[0]
+                channels = [history[key][mask] for key in ("t", "lift", "body_lift_fit", "lift_viscous")]
+            row["lift_extrema"] = partition(*channels, row["force"]["scale_0.5_rho_U2_D"])
+            np.testing.assert_allclose(row["lift_extrema"]["amplitude_cl"],
+                                       row["force"]["cl_amplitude"], rtol=1.e-13)
     if args.check_against and result != json.loads(args.check_against.read_bytes()):
         raise ValueError("pressure window differs from archive")
     print(json.dumps(result,indent=2,allow_nan=False))
