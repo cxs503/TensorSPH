@@ -1,0 +1,150 @@
+{
+  "case": {
+    "dx": 0.02,
+    "dt": 0.0010400000000000001,
+    "c0": 5.0,
+    "u_mean": 0.2,
+    "u_max_inlet": 0.30000000000000004,
+    "viscosity": 0.2,
+    "Re": 100.0,
+    "Ae": 1400.0,
+    "beam_E": 56000.00000000001,
+    "beam_rho": 10000.0,
+    "beam_length": 0.35,
+    "beam_thickness": 0.02,
+    "rho_s_over_rho_f": 10.0,
+    "half_cell_clamp": true,
+    "fluid_side_beam_pressure": true,
+    "trapezoidal_beam_traction": true,
+    "rod_omega_max_rad_s": 229.63666744525227,
+    "rod_substeps_per_fluid_step": 2,
+    "n_beam_nodes": 18,
+    "n_fluid": 2661,
+    "ramp_time": 10.0,
+    "beam_f1_hz": 0.062411740878813765,
+    "beam_period_s": 16.022626286642474
+  },
+  "run": {
+    "solver": "aitken",
+    "max_iter": 6,
+    "tol": 0.001,
+    "rotating_beam_faces": false,
+    "use_beam_pair_load": false,
+    "reconstruct_channel_shear": false,
+    "fluid_wall_friction": 0.0,
+    "lattice_beam_support": false,
+    "lattice_cylinder_support": false,
+    "reflected_outlet": true,
+    "iterate_wall_velocity": false,
+    "requested_steps": 33654,
+    "completed_steps": 33654,
+    "t_end_requested": 35.0,
+    "t_end_actual": 35.000160000001785,
+    "aborted": false,
+    "finite": true,
+    "restored_steps": 24038,
+    "mean_coupling_iterations": 2.514886789088964,
+    "max_coupling_iterations": 5.0
+  },
+  "similarity": {
+    "groups": [
+      {
+        "name": "Re",
+        "value": 100.0,
+        "target": 100.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "Ae",
+        "value": 1400.0,
+        "target": 1400.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "rho_s_over_rho_f",
+        "value": 10.0,
+        "target": 10.0,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "poisson_s",
+        "value": 0.4,
+        "target": 0.4,
+        "rel_error": 0.0,
+        "passed": true
+      },
+      {
+        "name": "slenderness",
+        "value": 17.5,
+        "target": 17.5,
+        "rel_error": 0.0,
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "failed": [],
+    "tol": 0.02,
+    "mach": 0.04,
+    "informational": [],
+    "inlet_ramp": {
+      "duration_s": 10.0,
+      "reference_s": 10.0
+    }
+  },
+  "window": {
+    "n_samples": 9616,
+    "t_start": 25.0,
+    "t_end": 35.000160000001785,
+    "tip_x_amplitude": 0.008452927187532933,
+    "tip_y_amplitude": 0.03606634808987451,
+    "tip_x_mean": -0.0030745497085757282,
+    "tip_y_mean": 0.0017064807220240994,
+    "tip_x_min": -0.012410739751808841,
+    "tip_x_max": 0.004495114623257024,
+    "tip_y_min": -0.03860927469051495,
+    "tip_y_max": 0.03352342148923407
+  },
+  "gate": {
+    "beam_wall_history": {
+      "samples": 33654,
+      "total_samples": 33654,
+      "first_observed_exit": null
+    },
+    "first_tip_wall_exit": null,
+    "status": "withheld",
+    "reasons": [
+      "tip window lacks a stationary oscillation in the VIV band"
+    ],
+    "periodicity": {
+      "period_s": 0.8808800000006555,
+      "window_s": 9.99960000000744,
+      "periods_in_window": 11.351829988193623,
+      "amplitude_ratio_second_over_first_half": 0.7568346307929579,
+      "amplitude_stationary": false,
+      "period_band_s": [
+        1.6666666666666665,
+        3.8461538461538454
+      ],
+      "period_in_band": false
+    },
+    "rows": [],
+    "passed_15": false,
+    "passed_3": false,
+    "worst_rel_error": null
+  },
+  "whole_body_forces": {
+    "n_samples": 9616,
+    "drag_mean": 7.718541773929523,
+    "drag_amplitude": 187.938859301734,
+    "lift_mean": -1.6284191766641491,
+    "lift_amplitude": 333.41899370485646,
+    "cd_mean": 3.8592708869647607,
+    "cd_amplitude": 93.96942965086697,
+    "cl_mean": -0.8142095883320747,
+    "cl_amplitude": 166.70949685242817,
+    "scale_0.5_rho_U2_D": 2.0000000000000004
+  }
+}

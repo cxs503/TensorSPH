@@ -18,7 +18,9 @@ MODES = {
 }
 
 
-def measure(base, mode, *, trapezoidal=False):
+def measure(base, mode, *, trapezoidal=False, end=25., start=15.):
+    if not 0 <= start < end:
+        raise ValueError("measurement start must precede the requested end")
     report = json.loads(base.with_suffix(".json").read_bytes())
     cfg, run = report["case"], report["run"]
     expected = {"dx": .02, "u_mean": .2, "c0": 5., "Ae": 1400.,
@@ -35,17 +37,17 @@ def measure(base, mode, *, trapezoidal=False):
         raise ValueError("pressure reconstruction or coupling controls differ")
     case = build_case(.02,.2,5.,10.,1400.,10.)
     groups = similarity_report(case)
-    if not groups["passed"] or not report["similarity"]["passed"] or run["t_end_requested"] != 25.:
+    if not groups["passed"] or not report["similarity"]["passed"] or run["t_end_requested"] != end:
         raise ValueError("dimensionless groups or requested duration differ")
     with np.load(base.with_suffix(".npz"),allow_pickle=False) as h:
         t = h["t"]
         if not len(t) or len(t) != run["completed_steps"]:
             raise ValueError("history length does not match completed step count")
         np.testing.assert_allclose(t, case.dt()*np.arange(1,len(t)+1), atol=1.e-9, rtol=0.)
-        expected_steps = round(25./case.dt())
+        expected_steps = round(end/case.dt())
         if run["requested_steps"] != expected_steps or (not run["aborted"] and len(t) != expected_steps):
             raise ValueError("unexplained incomplete run")
-        selected = t >= 15.
+        selected = t >= start
         row = dict(accepted_steps=len(t),end_s=float(t[-1]),aborted=run["aborted"],window_samples=int(selected.sum()))
         # Retain a decimated display trace; all scores use the full time grid.
         stride = max(1, round(.1/case.dt()))
@@ -58,7 +60,7 @@ def measure(base, mode, *, trapezoidal=False):
                     "coupling_converged","body_drag_fit","body_lift_fit","drag_viscous","lift_viscous"):
             if h[key].shape != t.shape or not np.isfinite(h[key]).all():
                 raise ValueError("incomplete physical channel: "+key)
-        stats = window_stats(h,15.)
+        stats = window_stats(h,start)
         gate = tip_comparison(h,stats,case,groups,False)
         forces = whole_body_force_window(h,selected,case)
         for k in ("tip_x_amplitude","tip_y_amplitude"):
@@ -91,11 +93,11 @@ def verify_startup(directory, steps=120, *, modes=None, trapezoidal_names=()):
                 np.testing.assert_allclose(run["history"][key], h[key][:steps], atol=1.e-12, rtol=0.)
 
 
-def study(directory, *, modes=None, trapezoidal_names=()):
+def study(directory, *, modes=None, trapezoidal_names=(), end=25., start=15.):
     refs = json.loads((Path(__file__).parent/"reference/canonical/sources.json").read_bytes())
     return dict(tip_reference_mm=refs["source_tip_half_range_mm"][1],
                 published_table=refs["sources"]["published_table"],
-                runs={name:measure(directory/name, mode, trapezoidal=name in trapezoidal_names)
+                runs={name:measure(directory/name, mode, trapezoidal=name in trapezoidal_names, end=end, start=start)
                       for name, mode in (MODES if modes is None else modes).items()})
 
 
@@ -106,6 +108,8 @@ if __name__ == "__main__":
     parser.add_argument("--verify-startup",action="store_true",help="independently replay the first 120 steps of each trajectory")
     parser.add_argument("--compare-fluid-side-quadrature", action="store_true",
                         help="compare uniform and trapezoidal load lengths with fluid-side mean pressure")
+    parser.add_argument("--window", nargs=2, type=float, default=(15.,25.), metavar=("START", "END"),
+                        help="score histories integrated to END from the first sample at or after START")
     args = parser.parse_args()
     modes = MODES
     trapezoidal_names = ()
@@ -116,7 +120,8 @@ if __name__ == "__main__":
         trapezoidal_names = (trapezoidal,)
     if args.verify_startup:
         verify_startup(args.directory, modes=modes, trapezoidal_names=trapezoidal_names)
-    result = study(args.directory, modes=modes, trapezoidal_names=trapezoidal_names)
+    result = study(args.directory, modes=modes, trapezoidal_names=trapezoidal_names,
+                   start=args.window[0], end=args.window[1])
     if args.check_against and result != json.loads(args.check_against.read_bytes()):
         raise ValueError("pressure window differs from archive")
     print(json.dumps(result,indent=2,allow_nan=False))
