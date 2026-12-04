@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from tensorsph.fsi2_similarity import similarity_corrected_case  # noqa: E402
-from tensorsph.fsi2_strong_coupling import step_fsi2_strong  # noqa: E402
+from tensorsph.fsi2_strong_coupling import run_fsi2_strong, step_fsi2_strong  # noqa: E402
 from tensorsph.fsi2_turek_hron import initial_state, step_fsi2  # noqa: E402
 
 KEYS = ("cyl_drag", "cyl_lift", "body_drag", "body_lift", "cyl_drag_fit",
@@ -82,3 +82,15 @@ def test_body_force_stays_finite_over_a_few_steps(case):
         for key in KEYS:
             assert math.isfinite(row[key]), f"{key} went non-finite"
         assert state.fluid_vel.norm(dim=1).max() < 50.0
+
+def test_optional_cylinder_pressure_history_matches_accepted_steps(case):
+    _, control = run_fsi2_strong(case, 3, max_iter=2)
+    _, observed = run_fsi2_strong(case, 3, max_iter=2, record_cylinder_pressure=True)
+    history = observed["history"]
+    assert all(history[k] == values for k, values in control["history"].items())
+    assert set(history) - set(control["history"]) == {
+        "cyl_drag", "cyl_lift", "cyl_drag_fit", "cyl_lift_fit", "cyl_coverage"}
+    for i in range(3):
+        assert history["cyl_coverage"][i] == pytest.approx(1.0)
+        for direction in ("drag","lift"):
+            assert history["cyl_"+direction+"_fit"][i] + history[direction][i] == history["body_"+direction+"_fit"][i]

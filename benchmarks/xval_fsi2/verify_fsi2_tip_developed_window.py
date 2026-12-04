@@ -14,7 +14,7 @@ from tensorsph.fsi2_similarity import similarity_report
 from tensorsph.fsi2_strong_coupling import run_fsi2_strong
 
 
-def measure(archive, with_tip, history_file):
+def developed_state(archive, with_tip):
     case = build_case(.02,.2,5.,10.,1400.,10.)
     case.reflected_outlet = case.half_cell_clamp = True
     case.trapezoidal_beam_traction = case.fluid_side_beam_pressure = case.deformed_face_pressure = True
@@ -27,6 +27,11 @@ def measure(archive, with_tip, history_file):
             setattr(state,key,torch.from_numpy(snap[key].copy()))
         for key in ("time","inflow_deficit","aitken_omega"):
             setattr(state,key,float(snap[key].item()))
+    return case, state
+
+
+def measure(archive, with_tip, history_file):
+    case, state = developed_state(archive, with_tip)
     start = state.time
     stop = round((45.-start)/case.dt())
     control, = (r for r in json.loads((archive/"exposed-tip-35s-window.json").read_bytes())

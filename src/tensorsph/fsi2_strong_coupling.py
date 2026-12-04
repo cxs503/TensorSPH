@@ -598,7 +598,8 @@ def run_fsi2_strong(case: FSI2Case, n_steps: int,
                     wall_impedance: bool = False,
                     wall_velocity_from_iterate: bool = False,
                     state: Optional[FSI2State] = None,
-                    stop_on_abort: bool = True, tip_mode_weights: Optional[torch.Tensor] = None):
+                    stop_on_abort: bool = True, tip_mode_weights: Optional[torch.Tensor] = None,
+                    record_cylinder_pressure: bool = False):
     """Integrate ``n_steps`` with strong coupling; return state + time history."""
     if state is None:
         state = initial_state(case)
@@ -614,6 +615,8 @@ def run_fsi2_strong(case: FSI2Case, n_steps: int,
         "max_speed": [], "n_fluid": [], "injected": [], "removed": [], "coupling_iterations": [],
         "coupling_residual": [], "coupling_residual_abs": [], "coupling_converged": [],
     }
+    if record_cylinder_pressure:
+        hist.update({key: [] for key in ("cyl_drag", "cyl_lift", "cyl_drag_fit", "cyl_lift_fit", "cyl_coverage")})
     if case.measure_beam_pair_work:
         hist.update({key: [] for key in (
             "beam_pair_work_J_m", "beam_pair_abs_site_work_J_m", "beam_pair_sum_force_norms_N_m")})
