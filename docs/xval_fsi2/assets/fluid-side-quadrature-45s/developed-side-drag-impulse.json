@@ -1,0 +1,23 @@
+{
+  "samples": 9615,
+  "interval_s": [
+    35.00120000000179,
+    44.999760000033135
+  ],
+  "force_scale_N_per_m": 2.0000000000000004,
+  "drag_interval_N_per_m": [
+    5.403200000000002,
+    11.303200000000002
+  ],
+  "above": {
+    "time_s": 4.686249657083966,
+    "excess_impulse_N_s_per_m": 129.4645506064612
+  },
+  "below": {
+    "time_s": 4.6534178054476545,
+    "excess_impulse_N_s_per_m": 144.0077239244442
+  },
+  "inside_s": 0.6588925374997263,
+  "integrated_drag_N_s_per_m": 69.08091057406381,
+  "clipped_drag_N_s_per_m": 83.62408389204684
+}

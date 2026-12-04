@@ -1,0 +1,81 @@
+{
+  "exposed_tip_pressure": false,
+  "start_s": 35.000160000001785,
+  "end_s": 44.999760000033135,
+  "steps": 9615,
+  "verified_prefix_steps": 240,
+  "aborted": false,
+  "unconverged_steps": 0,
+  "tip_y_half_range_mm": 40.32839834932996,
+  "tip_gate": {
+    "beam_wall_history": {
+      "samples": 9615,
+      "total_samples": 9615,
+      "first_observed_exit": null
+    },
+    "first_tip_wall_exit": null,
+    "status": "withheld",
+    "reasons": [
+      "tip window lacks a stationary oscillation in the VIV band"
+    ],
+    "periodicity": {
+      "period_s": 2.14344000000672,
+      "window_s": 9.998560000031347,
+      "periods_in_window": 4.664725861232411,
+      "amplitude_ratio_second_over_first_half": 1.3995884772831064,
+      "amplitude_stationary": false,
+      "period_band_s": [
+        1.6666666666666665,
+        3.8461538461538454
+      ],
+      "period_in_band": true
+    },
+    "rows": [],
+    "passed_15": false,
+    "passed_3": false,
+    "worst_rel_error": null
+  },
+  "force": {
+    "n_samples": 9615,
+    "drag_mean": 6.907732189335474,
+    "drag_amplitude": 178.74017387870822,
+    "lift_mean": -0.011903704902345269,
+    "lift_amplitude": 263.12087431261693,
+    "cd_mean": 3.453866094667737,
+    "cd_amplitude": 89.3700869393541,
+    "cl_mean": -0.005951852451172824,
+    "cl_amplitude": 131.56043715630844,
+    "scale_0.5_rho_U2_D": 2.0000000000000004
+  },
+  "force_reference": {
+    "rows": [
+      {
+        "quantity": "drag_mean",
+        "reference": 4.1766000000000005,
+        "computed": 3.453866094667737,
+        "rel_error": -0.1730436013341626,
+        "pass_15": false,
+        "pass_3": false
+      },
+      {
+        "quantity": "drag_amplitude",
+        "reference": 1.475,
+        "computed": 89.3700869393541,
+        "rel_error": 59.58988945040956,
+        "pass_15": false,
+        "pass_3": false
+      },
+      {
+        "quantity": "lift_amplitude",
+        "reference": 4.684,
+        "computed": 131.56043715630844,
+        "rel_error": 27.087198368127336,
+        "pass_15": false,
+        "pass_3": false
+      }
+    ],
+    "passed_15": false,
+    "passed_3": false,
+    "worst_rel_error": 59.58988945040956
+  }
+}

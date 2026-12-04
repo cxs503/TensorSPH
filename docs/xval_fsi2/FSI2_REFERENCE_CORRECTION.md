@@ -57,3 +57,5 @@ Over the next 200 coupled steps, each method injects 43 particles. The stationar
 python benchmarks/xval_fsi2/verify_outlet_support.py saved.pt
 python benchmarks/xval_fsi2/probe_wall_kinematics.py saved.pt --steps 200 --vary reflected_outlet
 ```
+
+[核算已发展轨迹在参考阻力区间外的时长与冲量](FSI2-DEVELOPED-DRAG-IMPULSE.md)
