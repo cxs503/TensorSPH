@@ -1,0 +1,26 @@
+[
+  {
+    "current_faces": true,
+    "steps": 240,
+    "start_s": 35.000160000001785,
+    "end_s": 35.24976000000257,
+    "total_lift_min": -219.20366367067467,
+    "total_lift_max": 269.9764038059553,
+    "total_lift_half_range_cl": 122.29501686915748,
+    "beam_lift_half_range_cl": 116.6696505274337,
+    "terminal_tip_y_m": 0.002739916821670657,
+    "exposed_tip_pressure": false
+  },
+  {
+    "current_faces": true,
+    "steps": 240,
+    "start_s": 35.000160000001785,
+    "end_s": 35.24976000000257,
+    "total_lift_min": -212.6406888309136,
+    "total_lift_max": 204.6919466931374,
+    "total_lift_half_range_cl": 104.33315888101275,
+    "beam_lift_half_range_cl": 98.44219160957923,
+    "terminal_tip_y_m": 0.001873075653428119,
+    "exposed_tip_pressure": true
+  }
+]

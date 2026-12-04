@@ -199,6 +199,8 @@ class FSI2Case:
 
     deformed_face_pressure: bool = False  # consistent pressure loads on current face segments
 
+    exposed_tip_pressure: bool = False  # pressure on the free end of the finite-thickness beam
+
     # -- derived --------------------------------------------------------- #
 
     def h(self) -> float:
@@ -1122,6 +1124,39 @@ def integrate_beam_face_pressure(positions, pressure):
     return nodal.reshape_as(positions)
 
 
+def add_exposed_tip_pressure(case, face_load, pos, fluid_pressure, wall, wall_start,
+                            pairs, fluid_velocity, wall_velocity):
+    """Return updated loads and the two exterior kernel weight sums at the tip."""
+    if case.use_beam_pair_load:
+        raise ValueError("exposed tip pressure requires pressure-derived beam loads")
+    count = len(face_load)
+    if count < 4 or count % 2 or len(wall) - wall_start != count:
+        raise ValueError("expected upper and lower beam rows at the end of the wall array")
+    tips = (count // 2 - 1, count - 1)
+    edge = wall[wall_start + tips[1]] - wall[wall_start + tips[0]]
+    outward_length = torch.stack((-edge[1], edge[0]))
+    length = torch.linalg.vector_norm(outward_length)
+    if length <= 0.:
+        raise ValueError("beam tip has zero thickness")
+    normal = (outward_length / length).reshape(1, 2)
+    pressures, weights = [], []
+    for tip in tips:
+        index = wall_start + tip
+        value, weight = boundary_pressure_from_fluid(
+            pos, fluid_pressure, wall, index, pairs, case.h(), wall_stop_idx=index+1,
+            normals=normal, fluid_side_only=True, affine_fit=case.affine_beam_pressure,
+            amplification_limit=case.beam_pressure_amplification_limit,
+            vel=fluid_velocity if case.wall_impedance else None, wall_vel=wall_velocity,
+            rho0=case.rho0, sound_speed=case.sound_speed, impedance_sign=case.wall_impedance_sign)
+        pressures.append(value[0])
+        weights.append(weight[0])
+    upper, lower = pressures
+    result = face_load.clone()
+    result[tips[0]] -= outward_length * ((2*upper + lower) / 6.)
+    result[tips[1]] -= outward_length * ((upper + 2*lower) / 6.)
+    return result, torch.stack(weights)
+
+
 def boundary_force_from_pressure(p_wall, normals, tributary):
     """Traction on a boundary particle: ``F = -p n trib`` (n points into fluid).
 
@@ -1637,6 +1672,10 @@ def step_fsi2(state: FSI2State, case: FSI2Case, dt: float) -> Dict[str, float]:
         impedance_sign=case.wall_impedance_sign)
     f_beam = (integrate_beam_face_pressure(beam_boundary, p_wall) if case.deformed_face_pressure
               else boundary_force_from_pressure(p_wall, beam_normals, tributary))
+    if case.exposed_tip_pressure:
+        f_beam, tip_weights = add_exposed_tip_pressure(
+            case, f_beam, state.fluid_pos, pressure, wall, wall_start, pairs, state.fluid_vel, wall_vel)
+        w_sum = torch.cat((w_sum, tip_weights))
     coverage = float((w_sum > 1.0e-30).to(torch.float64).mean()) if p_wall.numel() else 0.0
 
     # ---- rigid-body (cylinder) load from the fluid ------------------------ #

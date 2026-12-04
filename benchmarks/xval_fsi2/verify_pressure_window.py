@@ -25,6 +25,8 @@ def measure(base, mode, *, trapezoidal=False, end=25., start=15.):
     cfg, run = report["case"], report["run"]
     expected = {"dx": .02, "u_mean": .2, "c0": 5., "Ae": 1400.,
                 "rho_s_over_rho_f": 10., "half_cell_clamp": True, "ramp_time": 10.}
+    if cfg.get("exposed_tip_pressure", False):
+        raise ValueError("expected the archived lateral-face pressure setup")
     if any(cfg[k] != value for k, value in expected.items()) or cfg.get("trapezoidal_beam_traction", False) != trapezoidal:
         raise ValueError("spacing, clamp, load weights or material controls differ")
     switches = (cfg.get("fluid_side_beam_pressure", False), cfg.get("affine_beam_pressure", False),
