@@ -34,3 +34,5 @@ python benchmarks/xval_fsi2/verify_developed_quadratic_cylinder.py docs/xval_fsi
 Both JSON outputs were reproduced twice. The mixed-rank regression checks that an adaptive neighbour cannot change the intercept at a resolved quadratic station. The coupled driver exposes the observer with `--cylinder-load-arm quadratic_affine`; the default is the linear fit.
 
 [Analytic field results](assets/fluid-side-quadrature-45s/degree-adaptive-wall-fields.json) · [Coupled replay](assets/fluid-side-quadrature-45s/developed-degree-adaptive-cylinder.json)
+
+[冻结几何上的 1 Pa 压力扰动界](FSI2-CYLINDER-PRESSURE-SENSITIVITY.md)
