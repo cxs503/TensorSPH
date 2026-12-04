@@ -1,0 +1,63 @@
+{
+  "interval_s": [
+    35.00120000000179,
+    35.24976000000257
+  ],
+  "steps": 240,
+  "coefficient_scale_N_per_m": 2.0000000000000004,
+  "identical_channels": [
+    "aitken_omega",
+    "applied_nodal_work_J_m",
+    "axial_load_work_J_m",
+    "beam_bottom_clearance_m",
+    "beam_drag_friction",
+    "beam_top_clearance_m",
+    "coupling_converged",
+    "coupling_iterations",
+    "coupling_residual",
+    "coupling_residual_abs",
+    "drag",
+    "drag_struct",
+    "drag_viscous",
+    "face_virtual_work_J_m",
+    "injected",
+    "lift",
+    "lift_struct",
+    "lift_viscous",
+    "max_speed",
+    "n_fluid",
+    "raw_nodal_work_J_m",
+    "removed",
+    "t",
+    "tip_x",
+    "tip_y",
+    "tip_y_mode_1_m",
+    "tip_y_mode_2_m",
+    "transverse_load_work_J_m",
+    "transverse_mode_1_work_J_m",
+    "transverse_mode_2_work_J_m",
+    "wall_traction_work_J_m"
+  ],
+  "drag": {
+    "linear": {
+      "mean": 0.38323288940360367,
+      "half_range": 42.14046134039076
+    },
+    "quadratic_affine": {
+      "mean": -1.6687682272019433,
+      "half_range": 82.84144727085068
+    },
+    "rms_force_difference_N_per_m": 40.34273989802189
+  },
+  "lift": {
+    "linear": {
+      "mean": 4.283349974284488,
+      "half_range": 122.29501686915745
+    },
+    "quadratic_affine": {
+      "mean": 8.202983195793092,
+      "half_range": 138.0280461852742
+    },
+    "rms_force_difference_N_per_m": 41.57051386802985
+  }
+}
