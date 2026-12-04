@@ -1,0 +1,28 @@
+{
+  "params": {
+    "H": 0.1,
+    "nu": 0.01,
+    "g0": 9.81,
+    "omega": 13.0,
+    "omega_fast": 31.4,
+    "R3_g": -4.905,
+    "R3_U_w": 1.47
+  },
+  "R1_steady_centreline_u_max": 1.2262500000000003,
+  "R2_centreline_amplitude_at_Wo_1.8_bvp": 0.7375645399945986,
+  "R2_centreline_phase_at_Wo_1.8_bvp": -0.9577121415333779,
+  "R2_centreline_amplitude_at_Wo_1.8_sympy": 0.7375646098519751,
+  "R2_centreline_phase_at_Wo_1.8_sympy": -0.9577121340643531,
+  "R2_centreline_amplitude_at_Wo_2.8_bvp": 0.3573375127345096,
+  "R2_centreline_phase_at_Wo_2.8_bvp": -1.3463026096010047,
+  "R2_centreline_amplitude_at_Wo_2.8_sympy": 0.35733755018109,
+  "R2_centreline_phase_at_Wo_2.8_sympy": -1.3463026395786406,
+  "R3_backflow_minimum_velocity_u_min": -0.09840022935779819,
+  "R3_backflow_location_y_star": 0.020030581039755357,
+  "cross_method_rel_diff": {
+    "amp_13": 9.471356897681868e-08,
+    "pha_13": 7.469024843054228e-09,
+    "amp_31": 1.0479329802615835e-07,
+    "pha_31": 2.997763592915703e-08
+  }
+}
