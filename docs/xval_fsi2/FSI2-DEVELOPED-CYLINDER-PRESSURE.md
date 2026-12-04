@@ -31,3 +31,5 @@ python -m pytest -q tests/test_fsi2_body_force_strong.py
 ```
 
 [完整读数](assets/fluid-side-quadrature-45s/developed-cylinder-pressure-arms.json) · [9615 步全窗的阻力越界冲量](FSI2-DEVELOPED-DRAG-IMPULSE.md)
+
+[圆柱压力占总阻力方差多少，圆周测点是否足够？](FSI2-CYLINDER-ANGULAR-SAMPLING.md)
