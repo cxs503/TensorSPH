@@ -1,0 +1,90 @@
+[
+  {
+    "geometry": "straight",
+    "station_count": 17,
+    "exact_resultant_N_m": [
+      0.0,
+      -1.3789999999999527
+    ],
+    "exact_moment_N": -0.5860749999999717,
+    "exact_power_W_m": 1.5226720325049194,
+    "errors": {
+      "reference_span": {
+        "resultant_error_N_m": 4.729550084903167e-14,
+        "moment_error_N": 2.7533531010703882e-14,
+        "power_error_W_m": 5.3512749786932545e-14
+      },
+      "current_segments": {
+        "resultant_error_N_m": 4.440892098500626e-16,
+        "moment_error_N": 0.0,
+        "power_error_W_m": 2.220446049250313e-16
+      }
+    }
+  },
+  {
+    "geometry": "stretched_curved",
+    "station_count": 17,
+    "exact_resultant_N_m": [
+      0.2269265765208361,
+      -1.4716116635570429
+    ],
+    "exact_moment_N": -0.7078555143714655,
+    "exact_power_W_m": 1.577770102449799,
+    "errors": {
+      "reference_span": {
+        "resultant_error_N_m": 0.11934395277506042,
+        "moment_error_N": 0.06982966059719009,
+        "power_error_W_m": 0.14044961705930636
+      },
+      "current_segments": {
+        "resultant_error_N_m": 2.482534153247273e-16,
+        "moment_error_N": 2.220446049250313e-16,
+        "power_error_W_m": 8.881784197001252e-16
+      }
+    }
+  },
+  {
+    "geometry": "fluid-side-mean-35s",
+    "station_count": 17,
+    "exact_resultant_N_m": [
+      -0.10425694448291895,
+      -1.4220505775862575
+    ],
+    "exact_moment_N": -0.5769029566842746,
+    "exact_power_W_m": 1.5274105934028206,
+    "errors": {
+      "reference_span": {
+        "resultant_error_N_m": 0.04872572492951213,
+        "moment_error_N": 0.011157811086459968,
+        "power_error_W_m": 0.03975854422137792
+      },
+      "current_segments": {
+        "resultant_error_N_m": 1.1103097574110882e-15,
+        "moment_error_N": 1.1102230246251565e-16,
+        "power_error_W_m": 6.661338147750939e-16
+      }
+    }
+  },
+  {
+    "geometry": "fluid-side-mean-trapezoid-35s",
+    "station_count": 17,
+    "exact_resultant_N_m": [
+      -0.012101444139998321,
+      -1.3800034023438554
+    ],
+    "exact_moment_N": -0.5858083354930071,
+    "exact_power_W_m": 1.5949108763416258,
+    "errors": {
+      "reference_span": {
+        "resultant_error_N_m": 0.00849254976989999,
+        "moment_error_N": 0.006640803041583654,
+        "power_error_W_m": 0.007024179384131246
+      },
+      "current_segments": {
+        "resultant_error_N_m": 4.443059973708341e-16,
+        "moment_error_N": 5.551115123125783e-16,
+        "power_error_W_m": 0.0
+      }
+    }
+  }
+]
