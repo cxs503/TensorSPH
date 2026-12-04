@@ -23,3 +23,14 @@ def test_total_extrema_are_synchronized_and_failed_step_is_visible():
 def test_incomplete_convergence_history_is_refused():
     with pytest.raises(ValueError, match="aligned"):
         excursions(np.arange(3), [1,2,3], [1,2,3], [1,2,3], [1,0], 1., (0.,1.))
+
+
+def test_lift_covariance_allows_cancellation_and_constant_channels():
+    from compare_pressure_lift_components import variance_budget
+
+    beam = np.array([1., 3., 5.])
+    result = variance_budget(beam, -.5*beam, np.full(3, 17.))
+    variance = result["total_variance_cl2"]
+    assert variance == pytest.approx(2./3.)
+    assert result["covariance_cl2"] == pytest.approx(
+        {"beam_pressure": 2*variance, "cylinder_pressure": -variance, "viscous": 0.})
