@@ -17,8 +17,7 @@ from tensorsph.neighbor_search import cell_linked_pairs
 from verify_fsi2_tip_developed_window import developed_state
 
 
-def coefficients(offsets, quadratic):
-    """Recover the intercept functional directly on the weighted design by SVD."""
+def kernel_weights(offsets):
     x, y = offsets.T
     radius = np.hypot(x, y)
     weights = np.where(
@@ -26,7 +25,13 @@ def coefficients(offsets, quadratic):
         1.0 - 1.5 * radius**2 + 0.75 * radius**3,
         0.25 * (2.0 - radius) ** 3,
     )
-    weights /= weights.sum()
+    return weights / weights.sum()
+
+
+def coefficients(offsets, quadratic):
+    """Recover the intercept functional directly on the weighted design by SVD."""
+    x, y = offsets.T
+    weights = kernel_weights(offsets)
     root = np.sqrt(weights)
     linear = np.column_stack((np.ones_like(x), x, y))
     if quadratic:
@@ -44,7 +49,7 @@ def coefficients(offsets, quadratic):
     return "mean", weights
 
 
-def measure(archive):
+def measure(archive, amplification_limit=None):
     case, state = developed_state(archive, False)
     pos = state.fluid_pos
     ring, normals, arc = cylinder_surface_geometry(
@@ -62,6 +67,12 @@ def measure(archive):
             r = np.linalg.norm(offsets, axis=1)
             active = (r > 0.0) & (r < 2.0)
             degree, weights = coefficients(offsets[active], mode == "quadratic_affine")
+            if mode == "quadratic_affine" and amplification_limit is not None:
+                gain = np.linalg.norm(weights, ord=1)
+                if gain > amplification_limit:
+                    blend = (amplification_limit - 1.0) / (gain - 1.0)
+                    mean_weights = kernel_weights(offsets[active])
+                    weights = mean_weights + blend * (weights - mean_weights)
             modes.append(degree)
             matrix[i, active] = weights
         np.testing.assert_allclose(matrix.sum(axis=1), 1.0, rtol=0.0, atol=1e-10)
@@ -75,7 +86,7 @@ def measure(archive):
                 boundary_pressure_from_fluid_linear_exact(*args)
                 if mode == "linear"
                 else boundary_pressure_from_fluid_quadratic_exact(
-                    *args, affine_fallback=True
+                    *args, affine_fallback=True, amplification_limit=amplification_limit
                 )
             )
             np.testing.assert_allclose(
@@ -90,7 +101,40 @@ def measure(archive):
             exact_force_bound_N_per_m=limits.tolist(),
             observed_force_N_per_m=measured,
         )
+        if amplification_limit is not None and mode == "quadratic_affine":
+            if np.max(np.abs(matrix).sum(axis=1)) > amplification_limit + 1e-10:
+                raise ArithmeticError("station gain exceeds requested bound")
+            # Dimensionless coordinates about the cylinder centre; pressures in Pa.
+            centre = pos.new_tensor([case.cylinder_x, case.cylinder_y])
+
+            def field(points):
+                x, y = ((points - centre) / (case.cylinder_d / 2)).T
+                return 2 + 3 * x - y + x * x + 2 * x * y - 3 * y * y
+
+            source = field(pos)
+            predicted, _ = boundary_pressure_from_fluid_quadratic_exact(
+                pos,
+                source,
+                ring,
+                0,
+                n,
+                pairs,
+                h,
+                affine_fallback=True,
+                amplification_limit=amplification_limit,
+            )
+            np.testing.assert_allclose(
+                predicted.numpy(), matrix @ source.numpy(), atol=1e-8
+            )
+            result[mode]["polynomial_max_error_Pa"] = float(
+                (predicted - field(ring)).abs().max()
+            )
     return dict(
+        **(
+            {"amplification_limit": amplification_limit}
+            if amplification_limit is not None
+            else {}
+        ),
         checkpoint_s=state.time,
         stations=n,
         perturbation_bound_Pa=1.0,
@@ -101,4 +145,10 @@ def measure(archive):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
-    print(json.dumps(measure(parser.parse_args().archive), indent=2, allow_nan=False))
+    parser.add_argument("--amplification-limit", type=float)
+    args = parser.parse_args()
+    print(
+        json.dumps(
+            measure(args.archive, args.amplification_limit), indent=2, allow_nan=False
+        )
+    )

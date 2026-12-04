@@ -34,3 +34,5 @@ python -m pytest -q tests/test_cylinder_pressure_sensitivity.py
 程序逐测点核对 SVD 参考与求解器压力，并按方向核对达到上界的力。检查点重复读入两次，结果逐字节一致。
 
 [逐站秩、放大倍数和独立参考](assets/fluid-side-quadrature-45s/developed-cylinder-pressure-sensitivity.json) · [短窗动态载荷对照](FSI2-DEGREE-ADAPTIVE-CYLINDER.md)
+
+[限制壁面压力放大倍数，会如何改变圆柱阻力？](FSI2-BOUNDED-QUADRATIC-CYLINDER.md)

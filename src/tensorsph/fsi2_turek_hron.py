@@ -157,6 +157,7 @@ class FSI2Case:
     #: Pressure reconstruction for reported cylinder loads: plane fit ("fit"),
     #: kernel mean ("avg"), or quadratic fit with affine fallback ("quadratic_affine").
     cylinder_load_arm: str = "fit"
+    cylinder_pressure_amplification_limit: float | None = None
 
     # Loosely-coupled FSI: under-relaxation of the fluid load on the beam.
     # 1.0 = no relaxation (one fluid solve per step).  Needed when the added
@@ -1011,7 +1012,8 @@ def _affine_wall_pressure(delta, h, wall_idx, w, p_src, p_out, amplification_lim
 
 def boundary_pressure_from_fluid_quadratic_exact(pos, pressure, wall,
                                                  wall_start_idx, wall_stop_idx,
-                                                 pairs, h, *, affine_fallback=False):
+                                                 pairs, h, *, affine_fallback=False,
+                                                 amplification_limit=None):
     """Wall pressure from a *local quadratic fit*, exact on a quadratic field.
 
     Companion of :func:`boundary_pressure_from_fluid_linear_exact`.  The plane
@@ -1040,8 +1042,14 @@ def boundary_pressure_from_fluid_quadratic_exact(pos, pressure, wall,
     With affine_fallback, a rank-deficient quadratic stencil first attempts
     a plane fit. Collinear or empty stencils retain the kernel-mean fallback.
 
+    A finite amplification limit blends excessive intercept weights toward
+    the kernel mean, trading polynomial reproduction for bounded sensitivity.
+
     Returns ``(p_wall, w_sum)``.
     """
+    if amplification_limit is not None and (
+            not math.isfinite(amplification_limit) or amplification_limit < 1.):
+        raise ValueError("amplification_limit must be finite and at least one")
     n = pos.shape[0]
     n_wall = max(min(wall.shape[0] - wall_start_idx, wall_stop_idx - wall_start_idx), 0)
     p_out = torch.zeros((n_wall,), dtype=pos.dtype, device=pos.device)
@@ -1087,12 +1095,26 @@ def boundary_pressure_from_fluid_quadratic_exact(pos, pressure, wall,
     eigenvalues = torch.linalg.eigvalsh(lhs)
     resolved = eigenvalues[:, 0] > (64 * torch.finfo(lhs.dtype).eps * eigenvalues[:, -1])
     if affine_fallback and bool((~resolved & (w_out > 0.)).any()):
-        p_out, _ = _affine_wall_pressure(delta, h, wall_idx, w, p_src, p_out)
+        p_out, _ = _affine_wall_pressure(delta, h, wall_idx, w, p_src, p_out, amplification_limit)
     else:
         p_out = mean.clone()
     if bool(resolved.any()):
         correction = torch.linalg.solve(lhs[resolved], rhs[resolved].unsqueeze(-1))
-        p_out[resolved] = mean[resolved] + correction[:, 0, 0]
+        increment = correction[:, 0, 0]
+        if amplification_limit is not None:
+            # The first row of the inverse Gram matrix gives the intercept's
+            # pressure weights. Their one-norm bounds amplification of bounded noise.
+            unit = torch.zeros_like(rhs[resolved])
+            unit[:, 0] = 1.
+            dual = torch.zeros_like(rhs)
+            dual[resolved] = torch.linalg.solve(lhs[resolved], unit.unsqueeze(-1)).squeeze(-1)
+            coefficients = weight * (basis * dual[wall_idx]).sum(dim=1)
+            gain = torch.zeros_like(mean).index_add(0, wall_idx, coefficients.abs())[resolved]
+            limited = gain > amplification_limit
+            excess = torch.where(limited, gain - 1., 1.)
+            blend = torch.where(limited, (amplification_limit - 1.) / excess, 1.)
+            increment = blend * increment
+        p_out[resolved] = mean[resolved] + increment
     return p_out, w_out
 
 
@@ -1227,7 +1249,8 @@ def body_force_from_fluid(pos, rho, pressure, wall, pairs, case: "FSI2Case",
             p_cyl_fit, cyl_normals, cyl_tributary)
     elif case.cylinder_load_arm == "quadratic_affine":
         p_cyl_fit, _ = boundary_pressure_from_fluid_quadratic_exact(
-            pos, pressure, wall, cyl_start, cyl_start + n_cyl, pairs, case.h(), affine_fallback=True)
+            pos, pressure, wall, cyl_start, cyl_start + n_cyl, pairs, case.h(), affine_fallback=True,
+            amplification_limit=case.cylinder_pressure_amplification_limit)
         f_cyl_fit = boundary_force_from_pressure(p_cyl_fit, cyl_normals, cyl_tributary)
     else:
         f_cyl_fit = f_cyl
