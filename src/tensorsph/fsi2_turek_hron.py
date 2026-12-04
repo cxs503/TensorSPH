@@ -197,6 +197,8 @@ class FSI2Case:
     affine_beam_pressure: bool = False
     beam_pressure_amplification_limit: float | None = None
 
+    deformed_face_pressure: bool = False  # consistent pressure loads on current face segments
+
     # -- derived --------------------------------------------------------- #
 
     def h(self) -> float:
@@ -1097,6 +1099,29 @@ def boundary_pressure_from_fluid_quadratic_exact(pos, pressure, wall,
     return p_out, w_out
 
 
+def integrate_beam_face_pressure(positions, pressure):
+    """Return consistent nodal pressure loads on the two current face polylines.
+
+    Upper then lower stations are ordered root to tip. Pressure and virtual
+    displacement are linear over each segment. Loads are per unit span.
+    """
+    if (positions.ndim != 2 or positions.shape[1] != 2 or len(positions) < 4
+            or len(positions) % 2 or pressure.shape != (len(positions),)):
+        raise ValueError("expected equal upper and lower rows of planar stations and pressures")
+    faces = positions.reshape(2, -1, 2)
+    values = pressure.reshape(2, -1)
+    edges = faces[:, 1:] - faces[:, :-1]
+    # Outward upper normal times length is (-dy, dx); the lower sign reverses.
+    normal_length = torch.stack((-edges[..., 1], edges[..., 0]), dim=-1)
+    signs = positions.new_tensor([-1., 1.]).view(2, 1, 1)
+    load = signs * normal_length / 6.
+    left, right = values[:, :-1, None], values[:, 1:, None]
+    nodal = torch.zeros_like(faces)
+    nodal[:, :-1] += load*(2*left + right)
+    nodal[:, 1:] += load*(left + 2*right)
+    return nodal.reshape_as(positions)
+
+
 def boundary_force_from_pressure(p_wall, normals, tributary):
     """Traction on a boundary particle: ``F = -p n trib`` (n points into fluid).
 
@@ -1610,7 +1635,8 @@ def step_fsi2(state: FSI2State, case: FSI2Case, dt: float) -> Dict[str, float]:
         wall_vel=wall_vel if case.wall_impedance else None,
         rho0=case.rho0, sound_speed=case.sound_speed,
         impedance_sign=case.wall_impedance_sign)
-    f_beam = boundary_force_from_pressure(p_wall, beam_normals, tributary)
+    f_beam = (integrate_beam_face_pressure(beam_boundary, p_wall) if case.deformed_face_pressure
+              else boundary_force_from_pressure(p_wall, beam_normals, tributary))
     coverage = float((w_sum > 1.0e-30).to(torch.float64).mean()) if p_wall.numel() else 0.0
 
     # ---- rigid-body (cylinder) load from the fluid ------------------------ #

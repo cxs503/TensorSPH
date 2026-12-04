@@ -391,6 +391,8 @@ def main() -> int:
                     help="fit an affine pressure field to the selected beam-side neighbours")
     ap.add_argument("--fluid-side-beam-pressure", action="store_true",
                     help="sample beam pressure only on the fluid side of each moving face")
+    ap.add_argument("--deformed-face-pressure", action="store_true",
+                    help="integrate linearly interpolated pressures on current upper and lower face segments")
     ap.add_argument("--trapezoidal-beam-traction", action="store_true",
                     help="use half tributary lengths at both ends of each beam face")
     ap.add_argument("--half-cell-clamp", action="store_true", help="integrate the wall-to-first-tangent rotation over half a segment")
@@ -443,6 +445,7 @@ def main() -> int:
     case.beam_pressure_amplification_limit = limit
     case.affine_beam_pressure = args.affine_beam_pressure
     case.fluid_side_beam_pressure = args.fluid_side_beam_pressure
+    case.deformed_face_pressure = args.deformed_face_pressure
     case.trapezoidal_beam_traction = args.trapezoidal_beam_traction
     case.half_cell_clamp = args.half_cell_clamp
     case.reflected_outlet = args.reflected_outlet
@@ -486,6 +489,7 @@ def main() -> int:
             **({"beam_pressure_amplification_limit": limit} if limit is not None else {}),
             **({"affine_beam_pressure": True} if case.affine_beam_pressure else {}),
             **({"fluid_side_beam_pressure": True} if case.fluid_side_beam_pressure else {}),
+            "deformed_face_pressure": case.deformed_face_pressure,
             "trapezoidal_beam_traction": case.trapezoidal_beam_traction,
             "rotating_beam_faces": args.rotating_beam_faces,
             "use_beam_pair_load": args.use_beam_pair_load,
@@ -518,6 +522,8 @@ def main() -> int:
             raise SystemExit("checkpoint/case mismatch on affine_beam_pressure")
         if prev.get("fluid_side_beam_pressure", False) != case.fluid_side_beam_pressure:
             raise SystemExit("checkpoint/case mismatch on fluid_side_beam_pressure")
+        if prev.get("deformed_face_pressure", False) != case.deformed_face_pressure:
+            raise SystemExit("checkpoint/case mismatch on deformed_face_pressure")
         prev.setdefault("trapezoidal_beam_traction", False)
         bad = [k for k in meta if prev.get(k, meta[k]) != meta[k]]
         if bad:
@@ -600,6 +606,7 @@ def main() -> int:
             **({"beam_pressure_amplification_limit": limit} if limit is not None else {}),
             **({"affine_beam_pressure": True} if case.affine_beam_pressure else {}),
             **({"fluid_side_beam_pressure": True} if case.fluid_side_beam_pressure else {}),
+            "deformed_face_pressure": case.deformed_face_pressure,
             "trapezoidal_beam_traction": case.trapezoidal_beam_traction,
             "rod_omega_max_rad_s": beam_max_frequency(case),
             "rod_substeps_per_fluid_step": case.rod_substeps_effective(),
