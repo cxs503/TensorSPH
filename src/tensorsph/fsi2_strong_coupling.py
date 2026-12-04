@@ -63,6 +63,7 @@ from .fsi2_turek_hron import (
     body_force_from_fluid,
     boundary_force_from_pressure,
     integrate_beam_face_pressure,
+    add_exposed_tip_pressure,
     boundary_pressure_from_fluid,
     initial_state,
 )
@@ -330,6 +331,10 @@ def _fluid_load(state: FSI2State, case: FSI2Case, dt: float,
         impedance_sign=case.wall_impedance_sign)
     f_beam = (integrate_beam_face_pressure(beam_boundary, p_wall) if case.deformed_face_pressure
               else boundary_force_from_pressure(p_wall, beam_normals, tributary))
+    if case.exposed_tip_pressure:
+        f_beam, tip_weights = add_exposed_tip_pressure(
+            case, f_beam, fluid_pos, pressure, wall, wall_start, pairs, fluid_vel, wall_vel)
+        w_sum = torch.cat((w_sum, tip_weights))
     coverage = (float((w_sum > 1.0e-30).to(torch.float64).mean())
                 if p_wall.numel() else 0.0)
     # The body (cylinder + beam) force-from-fluid arms: without them the
