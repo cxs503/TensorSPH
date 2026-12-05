@@ -1,0 +1,76 @@
+{
+  "case": "SPH-POISEUILLE-WOMERSLEY",
+  "mission_id": 30047,
+  "round": 1,
+  "rel_tol": 0.05,
+  "quantities": {
+    "R1_steady_centreline_u_max": {
+      "ref": 1.2262500000000003,
+      "got": 1.2231071428819136,
+      "rel_error": 0.002562982359295988,
+      "ladder": {
+        "8": 1.2309874946420842,
+        "12": 1.2261205044659702,
+        "16": 1.2231071428819136
+      }
+    },
+    "R2_centreline_amplitude_at_Wo_1.8": {
+      "ref": 0.7375646098519754,
+      "got": 0.7353529645916362,
+      "rel_error": 0.002998578335778593,
+      "ladder": {
+        "8": 0.7305696702253266,
+        "12": 0.73450795256078,
+        "16": 0.7353529645916362
+      }
+    },
+    "R2_centreline_phase_at_Wo_1.8": {
+      "ref": -0.9577121340643532,
+      "got": -0.9546549943161706,
+      "rel_error": 0.003192128030380718,
+      "ladder": {
+        "8": -0.9684489714255503,
+        "12": -0.9572465278691814,
+        "16": -0.9546549943161706
+      }
+    },
+    "R2_centreline_amplitude_at_Wo_2.8": {
+      "ref": 0.35733755018109004,
+      "got": 0.3593177393692017,
+      "rel_error": 0.005541508825781524,
+      "rung_H_over_dx": 12
+    },
+    "R2_centreline_phase_at_Wo_2.8": {
+      "ref": -1.3463026395786408,
+      "got": -1.347042784350925,
+      "rel_error": 0.0005497610645075839,
+      "rung_H_over_dx": 12
+    },
+    "R3_backflow_minimum_velocity_u_min": {
+      "ref": -0.09840022935779819,
+      "got": -0.09885427897626703,
+      "rel_error": 0.0046143146355670595,
+      "ladder": {
+        "8": -0.1101207435131073,
+        "12": -0.1063292148438367,
+        "16": -0.09885427897626703
+      }
+    },
+    "R2_amplitude_and_phase_RMS_over_interior_rows_0.15_to_0.85": {
+      "omega_13_amp_rms": 0.003910953875929452,
+      "omega_13_phase_rms_of_quarter_turn": 0.0020752591512121794,
+      "omega_31_4_amp_rms": 0.013248661139359606,
+      "omega_31_4_phase_rms_of_quarter_turn": 0.003657429149583199,
+      "all_within_rel_tol": true
+    },
+    "tolerance_quantity_pass": true
+  },
+  "all_reference_quantities_within_rel_tol": true,
+  "case_pool_gates": {
+    "R1_R2_all_gates_pass": true,
+    "R3_combined_all_gates_pass": false,
+    "R3_C6_backflow_peak_5pct": false
+  },
+  "repro_cmd": "PYTHONPATH=.:src python3 benchmarks/SPH-POISEUILLE-WOMERSLEY/run.py",
+  "generated_by": "benchmarks/SPH-POISEUILLE-WOMERSLEY/run.py"
+}

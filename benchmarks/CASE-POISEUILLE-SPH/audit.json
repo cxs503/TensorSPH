@@ -1,0 +1,39 @@
+{
+  "mission_id": 30319,
+  "round": 1,
+  "verdict": "PASS",
+  "headline": "PASS: independent rerun (cj7769) reproduces all six got values bit-for-bit on a different node; all six rel_errors within rel_tol=0.05 (worst 0.55% on R2_centreline_amplitude_at_Wo_2.8); reference values independently re-derived from closed-form Womersley/parabola/combined-Couette-Poiseuille",
+  "rerun_got": {
+    "R1_steady_centreline_u_max": 1.2231071428819136,
+    "R2_centreline_amplitude_at_Wo_1.8": 0.7353529645916362,
+    "R2_centreline_phase_at_Wo_1.8": -0.9546549943161706,
+    "R2_centreline_amplitude_at_Wo_2.8": 0.3593177393692017,
+    "R2_centreline_phase_at_Wo_2.8": -1.347042784350925,
+    "R3_backflow_minimum_velocity_u_min": -0.09885427897626703
+  },
+  "rel_error": {
+    "R1_steady_centreline_u_max": 0.00256298,
+    "R2_centreline_amplitude_at_Wo_1.8": 0.00299858,
+    "R2_centreline_phase_at_Wo_1.8": 0.00319213,
+    "R2_centreline_amplitude_at_Wo_2.8": 0.00554151,
+    "R2_centreline_phase_at_Wo_2.8": 0.00054976,
+    "R3_backflow_minimum_velocity_u_min": 0.00461431
+  },
+  "ref_check": "All six reference values independently re-derived from closed-form analytic expressions (R1: u_max=g0 H^2/(8 nu)=1.22625; R2: Uhat(y)=(g0/(i om))[1-cosh(alpha(y-H/2))/cosh(alpha H/2)] with alpha=sqrt(i om/nu), |Uhat| and arg at y=H/2 for om=13.0 (Wo=1.8) and om=31.4 (Wo=2.8); R3: u=g y(H-y)/(2 nu)+U_w y/H with g=-4.905, U_w=+1.470, u_min at y*=H/2+nu U_w/(g H)=0.02003). Matches case.json refs to 1e-12. Independent sources: White Viscous Fluid Flow 3rd ed Sec 3-2.2 / Batchelor Sec 4.2 (R1), Womersley 1955 J Physiol 127:553-563 / Batchelor Sec 4.2 (R2), superposition of linear drivers (R3). Also cross-checked by prior independent audit m30059 (BVP finite-difference + sympy).",
+  "tamper_check": "git diff main...HEAD: only adds benchmarks/CASE-POISEUILLE-SPH/ (driver+case+results+verdict) and regenerates benchmarks/case_poiseuille/out/*.json; solver (src/tensorsph/womersley.py), reference code (benchmarks/case_poiseuille/ref.py), and GATES/rel_tol (0.05) unchanged vs main. No ref-value edits, no tolerance loosening, no hardcoded got (got values differ from analytic by resolution-dependent 0.05-0.55% and show 8/12/16 convergence ladder).",
+  "evidence": [
+    "benchmarks/CASE-POISEUILLE-SPH/run.py (repro driver, runs spec entry point)",
+    "benchmarks/SPH-POISEUILLE-WOMERSLEY/run.py (spec wrapper, runs case_run.main + combined_mod.main)",
+    "benchmarks/case_poiseuille/run.py (production case-pool driver, G1-G9 gates)",
+    "benchmarks/case_poiseuille/combined.py (R3 combined Couette-Poiseuille, C1-C8 gates)",
+    "src/tensorsph/womersley.py (analytic Womersley/parabola reference)",
+    "benchmarks/case_poiseuille/out/result.json (fresh rerun cj7769, all 11 gates pass)",
+    "benchmarks/case_poiseuille/out/combined.json (fresh rerun cj7769, C6 fails at coarse rungs 8/12, passes at rung 16)",
+    "benchmarks/SPH-POISEUILLE-WOMERSLEY/results.json (fresh rerun cj7769, six quantities)",
+    "benchmarks/CASE-POISEUILLE-SPH/verdict.json (fresh rerun cj7769, PASS)",
+    "/tmp/ref_check_m30319.py (independent closed-form reference verification)",
+    "cluster job cj7769 (independent rerun on node n315, rc=0, wall_clock 475.5s)"
+  ],
+  "independence_notes": "Rerun performed on cluster node n315 (different from original n330) via run_compute with stage_dir=/root/tp-agent/work/m30319; all six got values bit-for-bit identical to committed values, confirming deterministic single-threaded WCSPH integration. Reference values computed independently from closed-form expressions (not via the repo womersley module) in /tmp/ref_check_m30319.py.",
+  "checks_not_run": "No independent re-derivation of the G9 CN-FD reference (trusted from prior m30059 audit which verified it via BVP finite-difference + sympy); no Monte-Carlo/perturbation sensitivity study (out of scope for this verification round)."
+}
