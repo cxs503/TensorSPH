@@ -2571,7 +2571,7 @@
           ]
         }
       ],
-      "wall_clock_s": 11.650234460830688,
+      "wall_clock_s": 14.304653406143188,
       "gate": {
         "label": "ladder-r10",
         "n_gated_samples": 4,
@@ -5512,7 +5512,7 @@
           ]
         }
       ],
-      "wall_clock_s": 23.728228330612183,
+      "wall_clock_s": 37.11629605293274,
       "gate": {
         "label": "ladder-r16",
         "n_gated_samples": 4,
@@ -9108,7 +9108,7 @@
           ]
         }
       ],
-      "wall_clock_s": 45.78874373435974,
+      "wall_clock_s": 70.72621536254883,
       "gate": {
         "label": "ladder-r24",
         "n_gated_samples": 4,
@@ -13359,7 +13359,7 @@
           ]
         }
       ],
-      "wall_clock_s": 74.1523904800415,
+      "wall_clock_s": 103.62574434280396,
       "gate": {
         "label": "ladder-r32",
         "n_gated_samples": 4,
@@ -16294,7 +16294,7 @@
             ]
           }
         ],
-        "wall_clock_s": 11.772887706756592,
+        "wall_clock_s": 15.585436820983887,
         "gate": {
           "label": "c0-10",
           "n_gated_samples": 4,
@@ -19235,7 +19235,7 @@
             ]
           }
         ],
-        "wall_clock_s": 47.018568992614746,
+        "wall_clock_s": 74.1418616771698,
         "gate": {
           "label": "c0-40",
           "n_gated_samples": 4,
@@ -22180,7 +22180,7 @@
             ]
           }
         ],
-        "wall_clock_s": 46.888726234436035,
+        "wall_clock_s": 74.99380898475647,
         "gate": {
           "label": "kappa-0.15",
           "n_gated_samples": 4,
@@ -25122,9 +25122,9 @@
         ]
       }
     ],
-    "wall_clock_s": 23.028076648712158
+    "wall_clock_s": 36.01362895965576
   },
-  "wall_clock_s": 284.02785658836365,
+  "wall_clock_s": 426.50764560699463,
   "verdict": {
     "status": "FAIL",
     "reasons": [
