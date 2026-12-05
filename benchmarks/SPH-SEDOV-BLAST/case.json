@@ -1,0 +1,38 @@
+{
+  "code": "SPH-SEDOV-BLAST",
+  "title": "Sedov blast wave (2D point explosion): self-similar blast radius exponent and shock-front density",
+  "physics": "2D point explosion of energy E in a cold ideal gas (gamma=1.4, rho0=1): the blast wave is self-similar with R(t)=C (E/rho0)^(1/4) t^(1/2) (exponent 1/2 in 2D, from dimensional analysis E=rho0 R^4/t^2) and the shock-front density ratio rho_s/rho0=(gamma+1)/(gamma-1)=6 (strong-shock Rankine-Hugoniot); Sedov 1959, 'Similarity and Dimensional Methods in Mechanics'.",
+  "params": {
+    "E": 1.0,
+    "rho0": 1.0,
+    "gamma": 1.4,
+    "t_end": 0.5,
+    "domain": "square periodic box L=2",
+    "beta_av": 2.0,
+    "alpha_av": 1.0,
+    "h_over_dx": 2.5,
+    "n_particles": 40000
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.5,
+      "source": "Self-similar exponent 2/(d+2)=1/2 in 2D, from dimensional analysis E=rho0 R^(d+2)/t^2 (Sedov 1959; Taylor 1950, Proc. R. Soc. A 201:159-174)",
+      "locator": "standard Sedov-Taylor self-similar solution; exponent is independent of the constant C",
+      "quantity": "blast_radius_exponent_dlnR_over_dlnt"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 6.0,
+      "source": "Strong-shock Rankine-Hugoniot rho_s/rho0=(gamma+1)/(gamma-1)=6 for gamma=1.4 (Sedov 1959; standard gas-dynamics result)",
+      "locator": "Rankine-Hugoniot jump conditions at the blast front",
+      "quantity": "shock_front_density_ratio_rho_s_over_rho0"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "blast_radius_exponent_fit_over_t_0.1_to_0.5"
+  },
+  "suggested_command": "PYTHONPATH=src:. python benchmarks/SPH-SEDOV-BLAST/run.py --gamma 1.4 --E 1.0 --t-end 0.5 --n 40000",
+  "compute_estimate": "~20 min CPU (2D compressible SPH, 40000 particles, ~2000 steps; 2D extension of the existing 1D compressible module)"
+}
