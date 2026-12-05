@@ -1,0 +1,99 @@
+{
+  "mission_id": 30260,
+  "verdict": "PASS",
+  "rerun_got": {
+    "u_max_at_t_0.5": 0.5701346902015901,
+    "core_radius_at_t_0.5": 0.1952291312747268,
+    "circulation_within_R0.2_at_t_0.5": 0.7135930631484888,
+    "u_max_at_t_1.0": 0.42729251060019763,
+    "core_radius_at_t_1.0": 0.2345080319352187,
+    "circulation_within_R0.2_at_t_1.0": 0.5239947119909708
+  },
+  "rel_error": {
+    "u_max_at_t_0.5": -2.77458578941343,
+    "core_radius_at_t_0.5": 0.5573772835669936,
+    "circulation_within_R0.2_at_t_0.5": -3.097461989408872,
+    "u_max_at_t_1.0": -5.929742045233411,
+    "core_radius_at_t_1.0": -6.437056863886046,
+    "circulation_within_R0.2_at_t_1.0": -4.844330308573961
+  },
+  "ref_check": "All five design-sheet reference values independently re-derived by the auditor (audit_verify_refs.py: dense log-grid + parabolic peak of (1-e^-s)/sqrt(s); direct r-maximisation of the Oseen profile; trapezoid + Simpson quadrature of the vorticity for the total circulation; doubly-periodic image sum with n_images=6). Worst deviation from the sheet: 4.3e-3 % (core_radius, grid resolution of the audit method; the sheet values are the numerically maximised closed form to 6 dp). Periodic image sum agrees with the previous round's n_images=4 value to 4 dp (0.582803 vs 0.582799 at t=0.5). Sources: Oseen (1912); Lamb, Hydrodynamics 6th ed. (1932) art. 334; peak coefficient 0.6382 and core coefficient 2.2418 reproduced from first principles (0.6381727 / 2.2419065). The circulation gate uses the design sheet's own discrete check Gamma(R,t)=Gamma[1-exp(-R^2/(4 nu (t+t0)))] at the pre-declared R=0.2 m, because the total circulation around the largest inscribed circle is 21 % below Gamma even in the exact periodic solution (periodic return flow); this interpretation is documented in case.json and is not a tolerance change.",
+  "tamper_check": "git diff 1017ebdc..HEAD (GitHub main = cherry-pick base) shows only: (1) the new case directory benchmarks/SPH-LAMB-OSEEN-VORTEX (harness, case, results, verdict, figures, docs); (2) the old benchmarks/lamb_oseen_vortex/run.py reduced to a documented compatibility forwarder (the spec's suggested_command keeps working); (3) tests/test_lamb_oseen_vortex.py EXTENDED with stricter assertions (estimator bias on the exact field, verdict consistency, both arms reported, shifting regression) - no tolerance loosening, no reference change, no hard-coded got; (4) deletion of the m30055 scratch file _proto_metrics.py. Reference values in case.json/verdict.json are byte-identical to the mission spec; rel_tol 0.1 unchanged. The fresh re-run (cluster cj7661, node n315) reproduces every physical quantity of the previous round bit-for-bit (only wall times differ), confirming determinism and that no post-hoc editing of the artefacts occurred.",
+  "rerun": {
+    "cluster_job": "cj7661",
+    "node": "n315",
+    "cmd": "python benchmarks/SPH-LAMB-OSEEN-VORTEX/run_full_r3.py",
+    "config": "unchanged (both arms, dx = 0.05/0.025, shifting = 1.0, t_end = 1.0)",
+    "wall_seconds": 569.1581554412842,
+    "bit_for_bit_reproducible": true
+  },
+  "checks": [
+    {
+      "name": "u_max_at_t_0.5",
+      "got": 0.5701346902015901,
+      "ref": 0.586405,
+      "rel_error_pct": -2.77458578941343,
+      "limit_pct": 10.0,
+      "pass": true
+    },
+    {
+      "name": "core_radius_at_t_0.5",
+      "got": 0.1952291312747268,
+      "ref": 0.194147,
+      "rel_error_pct": 0.5573772835669936,
+      "limit_pct": 10.0,
+      "pass": true
+    },
+    {
+      "name": "circulation_within_R0.2_at_t_0.5",
+      "got": 0.7135930631484888,
+      "ref": 0.7364028618842733,
+      "rel_error_pct": -3.097461989408872,
+      "limit_pct": 10.0,
+      "pass": true
+    },
+    {
+      "name": "u_max_at_t_1.0",
+      "got": 0.42729251060019763,
+      "ref": 0.454227,
+      "rel_error_pct": -5.929742045233411,
+      "limit_pct": 10.0,
+      "pass": true
+    },
+    {
+      "name": "core_radius_at_t_1.0",
+      "got": 0.2345080319352187,
+      "ref": 0.250642,
+      "rel_error_pct": -6.437056863886046,
+      "limit_pct": 10.0,
+      "pass": true
+    },
+    {
+      "name": "circulation_within_R0.2_at_t_1.0",
+      "got": 0.5239947119909708,
+      "ref": 0.5506710358827784,
+      "rel_error_pct": -4.844330308573961,
+      "limit_pct": 10.0,
+      "pass": true
+    }
+  ],
+  "secondary_arm_B": {
+    "verdict": "FAIL",
+    "rel_error": {
+      "u_max_at_t_0.5": -6.804352628196571,
+      "core_radius_at_t_0.5": 19.966969052058214,
+      "circulation_within_R0.2_at_t_0.5": -8.107990144383773,
+      "u_max_at_t_1.0": -16.5724678237174,
+      "core_radius_at_t_1.0": -4.436900180367866,
+      "circulation_within_R0.2_at_t_1.0": -17.06350185882845
+    },
+    "note": "reported, not gating (pre-declared)"
+  },
+  "evidence": [
+    "benchmarks/SPH-LAMB-OSEEN-VORTEX/results.json (fresh re-run cj7661)",
+    "benchmarks/SPH-LAMB-OSEEN-VORTEX/verdict.json (fresh re-run cj7661)",
+    "benchmarks/SPH-LAMB-OSEEN-VORTEX/audit_verify_refs.py + audit_ref_check.json (auditor's independent reference derivation)",
+    "benchmarks/SPH-LAMB-OSEEN-VORTEX/audit_recompute.py + audit_recompute.json (auditor's independent re-measurement from the saved profiles)",
+    "cluster job cj7661 (n315, rc=0, wall 569.2 s)"
+  ]
+}
