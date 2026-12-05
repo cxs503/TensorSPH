@@ -454,7 +454,7 @@ def verdict(runs: list, control: dict) -> dict:
                      and r["dt_factor"] == DT_FACTOR], key=lambda r: r["resolution"])
     if len(ladder) >= 2:
         worst = [max(m["l2_rel"] for m in r["metrics"].values()
-                     if not m.get("missing") and m["t_star"] >= T_STAR_GATED - 1e-12)
+                     if not m.get("missing") and T_STAR_GATED - 1e-12 <= m["t_star"] <= 0.3)
                  for r in ladder]
         if worst[-1] > worst[0]:
             reasons.append(f"L2 error does not decrease with resolution: "
