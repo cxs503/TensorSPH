@@ -1202,7 +1202,7 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
     if nw and cfg.wall_friction > 0.0:
         crossing = torch.logical_xor(i < n, j < n)
         blend = (fluid_pair.to(pos.dtype)
-                 + cfg.wall_friction * crossing.to(pos.dtype))
+                 + 2.0 * cfg.wall_friction * crossing.to(pos.dtype))
         visc_scale = (VISCOUS_LAPLACIAN_FACTOR * visc_nu * blend)[:, None]
     elif nw:
         visc_scale = (VISCOUS_LAPLACIAN_FACTOR * visc_nu
