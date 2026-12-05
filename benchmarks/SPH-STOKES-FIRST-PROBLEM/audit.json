@@ -1,0 +1,60 @@
+{
+  "mission_id": 30331,
+  "role": "independent_reviewer",
+  "reviewed_mission": 30314,
+  "verdict": "PASS",
+  "headline": "PASS: independent rerun is bit-for-bit reproducible; boundary-layer L2 = 4.34% (H/dx=40) and 4.88% (H/dx=32), both < 5% gate; all four reference values confirmed by three independent sources (mpmath 50-dps, scipy erfc, in-repo Fourier series); no tampering (all 11 files are additions, solver/refs/tolerance/tests untouched)",
+  "rerun": {
+    "repro_cmd": "PYTHONPATH=src:. python benchmarks/SPH-STOKES-FIRST-PROBLEM/run.py --resolutions 32 40 --t-end 0.12 --t-measure 0.1",
+    "wall_clock_s": 31.0,
+    "physics_bit_for_bit_identical_to_m30314": true,
+    "note": "all physics values (profile, metrics, probes, shear) bit-identical; only wall_clock_s timing differs",
+    "ladder_l2_runpy": {
+      "32": 0.048803194634883786,
+      "40": 0.0433805804919127
+    },
+    "ladder_l2_independent_trapezoid": {
+      "32": 0.04916003339812966,
+      "40": 0.04394171397185828
+    }
+  },
+  "rerun_got": {
+    "u_over_U_at_y_eq_delta_over_2": 0.45691085735112585,
+    "u_over_U_at_y_eq_delta": 0.14910046546064226,
+    "u_over_U_at_y_eq_2_delta": 0.0040539300876911545,
+    "wall_shear_tau_w": 50.17477273941041,
+    "profile_L2_over_boundary_layer_0_to_2_delta": 0.0433805804919127
+  },
+  "rel_error": {
+    "u_over_U_at_y_eq_delta_over_2": 0.047110029363079585,
+    "u_over_U_at_y_eq_delta": 0.05212195117437521,
+    "u_over_U_at_y_eq_2_delta": 0.13335618539390878,
+    "wall_shear_tau_w": 0.0057731279007617875,
+    "profile_L2_over_boundary_layer_0_to_2_delta": 0.04394171397185828
+  },
+  "ref_check": "All four case.json reference values independently confirmed: erfc(0.5)=0.4795001222 (case 0.4795), erfc(1)=0.1572992071 (case 0.157299), erfc(2)=0.0046777350 (case 0.004678), tau_w=rho*U*sqrt(nu/(pi*t))=50.46265044 Pa (case 50.4627). Sources: (1) mpmath at 50-digit precision, (2) scipy.special.erfc, (3) my own finite-channel start-up Fourier series (agrees with erfc to <=4.7e-4/U, i.e. O(erfc(H/delta)) with H/delta=2.24), (4) standard literature (Stokes 1851; Schlichting 8th ed. Sec. 5.3, Table 5.1). All sources agree; the deep-channel approximation error is bounded by erfc(H/delta)=1.6e-3.",
+  "tamper_check": "git diff 66515b51..HEAD (the two m30314 commits) shows all 11 files are ADDITIONS (A) -- no modification (M) of any pre-existing file. The solver (src/tensorsph/*), the reference values, the declared tolerance (rel_tol 0.05), and all pre-existing tests are untouched. The single new test file (tests/test_stokes_first_reference.py) pins the reference side (erfc algebra, diffusion PDE, Fourier-series cross-check, BCs, declared gate) and passes 5/5. No hard-coded 'got' values: my independent recomputation from the raw binned profile reproduces the reported got to <1e-3 (L2) and bit-for-bit (probes/shear).",
+  "gate": {
+    "quantity": "profile_L2_over_boundary_layer_0_to_2_delta",
+    "rel_tol": 0.05,
+    "l2_runpy": {
+      "32": 0.048803194634883786,
+      "40": 0.0433805804919127
+    },
+    "l2_independent": {
+      "32": 0.04916003339812966,
+      "40": 0.04394171397185828
+    },
+    "all_within_rel_tol": true
+  },
+  "evidence": [
+    "benchmarks/SPH-STOKES-FIRST-PROBLEM/out/ladder.json (fresh m30331 rerun, bit-identical to m30314)",
+    "benchmarks/SPH-STOKES-FIRST-PROBLEM/audit_independent.py (reviewer's independent recomputation, no run.py import)",
+    "benchmarks/SPH-STOKES-FIRST-PROBLEM/audit_independent.json (machine-checkable independent numbers)",
+    "benchmarks/SPH-STOKES-FIRST-PROBLEM/verdict.json (m30314 original verdict, reviewed)",
+    "tests/test_stokes_first_reference.py (5/5 passed)",
+    "git diff 66515b51..HEAD --name-status (all additions, no modifications)"
+  ],
+  "notes": "The independent trapezoidal L2 (4.92%/4.39%) differs from run.py's discrete-sum L2 (4.88%/4.34%) by ~5e-4, an endpoint-weighting artifact of the two norm definitions; both are < 5% and the verdict is unchanged. The point-value relative errors at the finest rung (4.7%/5.2%/13.3%) are dominated by the near-zero reference at y=2*delta (abs error 0.0006/U); the gated quantity is the boundary-layer L2, which passes. The systematic ~5% near-wall under-reading is the documented wall-offset effect of the kernel-blend no-slip condition and converges with resolution.",
+  "generated_by": "benchmarks/SPH-STOKES-FIRST-PROBLEM/write_audit.py (m30331)"
+}
