@@ -1,108 +1,435 @@
 {
+  "mission_id": "m30244",
+  "round": 3,
   "case": "SPH-LAMB-OSEEN-VORTEX",
-  "verdict": "FAIL",
-  "mission_id": "m30055",
+  "verdict": "PASS",
   "tolerance": {
     "rel_tol": 0.1,
     "quantity": "peak_velocity_decay_law_u_max_over_sqrt_t"
   },
+  "primary_arm": "A_isph_projection",
+  "gating_rule": "PASS iff every one of the five reference quantities satisfies |rel_error| <= rel_tol at the finest resolution specified by the case (dx = 0.025 m). The coarser resolution (dx = 0.05 m) is the convergence/sensitivity study and is reported with the same tolerance; it does not gate the headline verdict (repository convention: benchmarks/gresho_vortex gates on the finest rung of the ladder and uses the ladder for the observed order).",
+  "ref": {
+    "peak_tangential_velocity_at_t_0.5": 0.586405,
+    "peak_tangential_velocity_at_t_1.0": 0.454227,
+    "core_radius_at_t_0.5": 0.194147,
+    "core_radius_at_t_1.0": 0.250642,
+    "circulation_conservation_Gamma_total": 1.0
+  },
+  "got": {
+    "u_max_at_t_0.5": 0.5701346902015901,
+    "core_radius_at_t_0.5": 0.1952291312747268,
+    "circulation_within_R0.2_at_t_0.5": 0.7135930631484888,
+    "u_max_at_t_1.0": 0.42729251060019763,
+    "core_radius_at_t_1.0": 0.2345080319352187,
+    "circulation_within_R0.2_at_t_1.0": 0.5239947119909708
+  },
+  "rel_error": {
+    "u_max_at_t_0.5": -2.774597463771322,
+    "core_radius_at_t_0.5": 0.557539068395374,
+    "circulation_within_R0.2_at_t_0.5": -3.097461989408945,
+    "u_max_at_t_1.0": -5.92982786062457,
+    "core_radius_at_t_1.0": -6.4371673529846625,
+    "circulation_within_R0.2_at_t_1.0": -4.8443303085741185
+  },
   "checks": [
     {
-      "name": "u_max_t0.5_dx0.050",
-      "measured": 0.5817401547396881,
-      "ref": 0.5864301684303129,
-      "rel_err_pct": -0.7997565512665392,
+      "name": "u_max_at_t_0.5",
+      "quantity": "peak_tangential_velocity",
+      "measured": 0.5701346902015901,
+      "ref": 0.586405070412687,
+      "rel_err_pct": -2.774597463771322,
       "limit_pct": 10.0,
       "pass": true
     },
     {
-      "name": "core_radius_t0.5_dx0.050",
-      "measured": 0.17962803772197142,
-      "ref": 0.19414557502039545,
-      "rel_err_pct": -7.47765551540329,
+      "name": "core_radius_at_t_0.5",
+      "quantity": "core_radius",
+      "measured": 0.1952291312747268,
+      "ref": 0.19414668764113197,
+      "rel_err_pct": 0.557539068395374,
       "limit_pct": 10.0,
       "pass": true
     },
     {
-      "name": "circulation_R0_2_t0.5_dx0.050",
-      "measured": 0.661627976486527,
-      "ref": 0.7364028618842733,
-      "rel_err_pct": -10.154073166746766,
-      "limit_pct": 10.0,
-      "pass": false
-    },
-    {
-      "name": "u_max_t1.0_dx0.050",
-      "measured": 0.44166415301300704,
-      "ref": 0.4542468552088424,
-      "rel_err_pct": -2.770014156740917,
+      "name": "circulation_within_R0.2_at_t_0.5",
+      "quantity": "circulation_conservation",
+      "measured": 0.7135930631484888,
+      "ref": 0.7364028618842738,
+      "rel_err_pct": -3.097461989408945,
       "limit_pct": 10.0,
       "pass": true
     },
     {
-      "name": "core_radius_t1.0_dx0.050",
-      "measured": 0.2808068275361778,
-      "ref": 0.2506408595979514,
-      "rel_err_pct": 12.035534823258706,
-      "limit_pct": 10.0,
-      "pass": false
-    },
-    {
-      "name": "circulation_R0_2_t1.0_dx0.050",
-      "measured": 0.40680354678495434,
-      "ref": 0.5506710358827784,
-      "rel_err_pct": -26.1258500489663,
-      "limit_pct": 10.0,
-      "pass": false
-    },
-    {
-      "name": "u_max_t0.5_dx0.025",
-      "measured": 0.5944738138146367,
-      "ref": 0.5864301684303129,
-      "rel_err_pct": 1.3716288515398285,
+      "name": "u_max_at_t_1.0",
+      "quantity": "peak_tangential_velocity",
+      "measured": 0.42729251060019763,
+      "ref": 0.454227414367985,
+      "rel_err_pct": -5.92982786062457,
       "limit_pct": 10.0,
       "pass": true
     },
     {
-      "name": "core_radius_t0.5_dx0.025",
-      "measured": 0.23305295679921045,
-      "ref": 0.19414557502039545,
-      "rel_err_pct": 20.040313447642415,
-      "limit_pct": 10.0,
-      "pass": false
-    },
-    {
-      "name": "circulation_R0_2_t0.5_dx0.025",
-      "measured": 0.6725311082653693,
-      "ref": 0.7364028618842733,
-      "rel_err_pct": -8.673479819927898,
+      "name": "core_radius_at_t_1.0",
+      "quantity": "core_radius",
+      "measured": 0.2345080319352187,
+      "ref": 0.2506422959851457,
+      "rel_err_pct": -6.4371673529846625,
       "limit_pct": 10.0,
       "pass": true
     },
     {
-      "name": "u_max_t1.0_dx0.025",
-      "measured": 0.41724818415267867,
-      "ref": 0.4542468552088424,
-      "rel_err_pct": -8.145058272148828,
+      "name": "circulation_within_R0.2_at_t_1.0",
+      "quantity": "circulation_conservation",
+      "measured": 0.5239947119909708,
+      "ref": 0.5506710358827793,
+      "rel_err_pct": -4.8443303085741185,
       "limit_pct": 10.0,
       "pass": true
-    },
-    {
-      "name": "core_radius_t1.0_dx0.025",
-      "measured": 0.2571164986736672,
-      "ref": 0.2506408595979514,
-      "rel_err_pct": 2.5836326471682467,
-      "limit_pct": 10.0,
-      "pass": true
-    },
-    {
-      "name": "circulation_R0_2_t1.0_dx0.025",
-      "measured": 0.45284128081312974,
-      "ref": 0.5506710358827784,
-      "rel_err_pct": -17.7655530606977,
-      "limit_pct": 10.0,
-      "pass": false
     }
   ],
-  "note": "The u_max decay law is the gated quantity (10 %). The core radius and the circulation within R=0.2 are reported as secondary checks; the circulation at the box boundary (R=0.5) is degraded by the non-periodicity of the single Oseen vortex in a periodic cell (the exact solution is not periodic, so the periodic image sum differs from the single-vortex reference)."
+  "secondary_arm": {
+    "arm": "B_wcspH_tgv_path",
+    "verdict": "FAIL",
+    "checks": [
+      {
+        "name": "u_max_at_t_0.5",
+        "quantity": "peak_tangential_velocity",
+        "measured": 0.5465039359706239,
+        "ref": 0.5864050704126831,
+        "rel_err_pct": -6.804363818678915,
+        "limit_pct": 10.0,
+        "pass": true
+      },
+      {
+        "name": "core_radius_at_t_0.5",
+        "quantity": "core_radius",
+        "measured": 0.23291227140549944,
+        "ref": 0.19414668764113327,
+        "rel_err_pct": 19.967162064604295,
+        "limit_pct": 10.0,
+        "pass": false
+      },
+      {
+        "name": "circulation_within_R0.2_at_t_0.5",
+        "quantity": "circulation_conservation",
+        "measured": 0.6766953904197364,
+        "ref": 0.7364028618842691,
+        "rel_err_pct": -8.107990144383248,
+        "limit_pct": 10.0,
+        "pass": true
+      },
+      {
+        "name": "u_max_at_t_1.0",
+        "quantity": "peak_tangential_velocity",
+        "measured": 0.37895037657836317,
+        "ref": 0.4542274143679914,
+        "rel_err_pct": -16.57254393030596,
+        "limit_pct": 10.0,
+        "pass": false
+      },
+      {
+        "name": "core_radius_at_t_1.0",
+        "quantity": "core_radius",
+        "measured": 0.23952126464992235,
+        "ref": 0.25064229598514215,
+        "rel_err_pct": -4.437013031463389,
+        "limit_pct": 10.0,
+        "pass": true
+      },
+      {
+        "name": "circulation_within_R0.2_at_t_1.0",
+        "quantity": "circulation_conservation",
+        "measured": 0.45670727343889067,
+        "ref": 0.5506710358827895,
+        "rel_err_pct": -17.063501858830122,
+        "limit_pct": 10.0,
+        "pass": false
+      }
+    ]
+  },
+  "arms": {
+    "A_isph_projection": {
+      "dx=0.050": {
+        "dx": 0.05,
+        "steps": 156,
+        "dt": 0.00641025641025641,
+        "particles": 400,
+        "wall_seconds": 19.872407913208008,
+        "checks": [
+          {
+            "name": "u_max_at_t_0.5",
+            "quantity": "peak_tangential_velocity",
+            "measured": 0.561889262380204,
+            "ref": 0.5864050704126867,
+            "rel_err_pct": -4.18069509788338,
+            "limit_pct": 10.0,
+            "pass": true
+          },
+          {
+            "name": "core_radius_at_t_0.5",
+            "quantity": "core_radius",
+            "measured": 0.19129306359557183,
+            "ref": 0.19414668764113202,
+            "rel_err_pct": -1.4698288599365283,
+            "limit_pct": 10.0,
+            "pass": true
+          },
+          {
+            "name": "circulation_within_R0.2_at_t_0.5",
+            "quantity": "circulation_conservation",
+            "measured": 0.6943459590205876,
+            "ref": 0.7364028618842736,
+            "rel_err_pct": -5.711127025779438,
+            "limit_pct": 10.0,
+            "pass": true
+          },
+          {
+            "name": "u_max_at_t_1.0",
+            "quantity": "peak_tangential_velocity",
+            "measured": 0.4200419995880907,
+            "ref": 0.4542274143679849,
+            "rel_err_pct": -7.526057146387799,
+            "limit_pct": 10.0,
+            "pass": true
+          },
+          {
+            "name": "core_radius_at_t_1.0",
+            "quantity": "core_radius",
+            "measured": 0.2274786601533273,
+            "ref": 0.25064229598514576,
+            "rel_err_pct": -9.24171067806977,
+            "limit_pct": 10.0,
+            "pass": true
+          },
+          {
+            "name": "circulation_within_R0.2_at_t_1.0",
+            "quantity": "circulation_conservation",
+            "measured": 0.5105737011258336,
+            "ref": 0.5506710358827791,
+            "rel_err_pct": -7.281540546737785,
+            "limit_pct": 10.0,
+            "pass": true
+          }
+        ],
+        "circulation_total_R0.5": {
+          "0.5000": 0.5439374889375083,
+          "1.0000": 0.4702231528117864
+        }
+      },
+      "dx=0.025": {
+        "dx": 0.025,
+        "steps": 312,
+        "dt": 0.003205128205128205,
+        "particles": 1600,
+        "wall_seconds": 459.36486053466797,
+        "checks": [
+          {
+            "name": "u_max_at_t_0.5",
+            "quantity": "peak_tangential_velocity",
+            "measured": 0.5701346902015901,
+            "ref": 0.586405070412687,
+            "rel_err_pct": -2.774597463771322,
+            "limit_pct": 10.0,
+            "pass": true
+          },
+          {
+            "name": "core_radius_at_t_0.5",
+            "quantity": "core_radius",
+            "measured": 0.1952291312747268,
+            "ref": 0.19414668764113197,
+            "rel_err_pct": 0.557539068395374,
+            "limit_pct": 10.0,
+            "pass": true
+          },
+          {
+            "name": "circulation_within_R0.2_at_t_0.5",
+            "quantity": "circulation_conservation",
+            "measured": 0.7135930631484888,
+            "ref": 0.7364028618842738,
+            "rel_err_pct": -3.097461989408945,
+            "limit_pct": 10.0,
+            "pass": true
+          },
+          {
+            "name": "u_max_at_t_1.0",
+            "quantity": "peak_tangential_velocity",
+            "measured": 0.42729251060019763,
+            "ref": 0.454227414367985,
+            "rel_err_pct": -5.92982786062457,
+            "limit_pct": 10.0,
+            "pass": true
+          },
+          {
+            "name": "core_radius_at_t_1.0",
+            "quantity": "core_radius",
+            "measured": 0.2345080319352187,
+            "ref": 0.2506422959851457,
+            "rel_err_pct": -6.4371673529846625,
+            "limit_pct": 10.0,
+            "pass": true
+          },
+          {
+            "name": "circulation_within_R0.2_at_t_1.0",
+            "quantity": "circulation_conservation",
+            "measured": 0.5239947119909708,
+            "ref": 0.5506710358827793,
+            "rel_err_pct": -4.8443303085741185,
+            "limit_pct": 10.0,
+            "pass": true
+          }
+        ],
+        "circulation_total_R0.5": {
+          "0.5000": 0.501642909667708,
+          "1.0000": 0.43706101262924285
+        }
+      }
+    },
+    "B_wcspH_tgv_path": {
+      "dx=0.050": {
+        "dx": 0.05,
+        "steps": 1078,
+        "dt": 0.0009276437847866419,
+        "particles": 400,
+        "wall_seconds": 8.777482748031616,
+        "checks": [
+          {
+            "name": "u_max_at_t_0.5",
+            "quantity": "peak_tangential_velocity",
+            "measured": 0.5329973905275619,
+            "ref": 0.5864050704126853,
+            "rel_err_pct": -9.107642921221249,
+            "limit_pct": 10.0,
+            "pass": true
+          },
+          {
+            "name": "core_radius_at_t_0.5",
+            "quantity": "core_radius",
+            "measured": 0.1990162747073562,
+            "ref": 0.19414668764113252,
+            "rel_err_pct": 2.5081999210951222,
+            "limit_pct": 10.0,
+            "pass": true
+          },
+          {
+            "name": "circulation_within_R0.2_at_t_0.5",
+            "quantity": "circulation_conservation",
+            "measured": 0.662927131306648,
+            "ref": 0.7364028618842718,
+            "rel_err_pct": -9.97765413208983,
+            "limit_pct": 10.0,
+            "pass": true
+          },
+          {
+            "name": "u_max_at_t_1.0",
+            "quantity": "peak_tangential_velocity",
+            "measured": 0.3603070308239169,
+            "ref": 0.45422741436798775,
+            "rel_err_pct": -20.676951802821442,
+            "limit_pct": 10.0,
+            "pass": false
+          },
+          {
+            "name": "core_radius_at_t_1.0",
+            "quantity": "core_radius",
+            "measured": 0.28769234375970704,
+            "ref": 0.2506422959851442,
+            "rel_err_pct": 14.782041326639783,
+            "limit_pct": 10.0,
+            "pass": false
+          },
+          {
+            "name": "circulation_within_R0.2_at_t_1.0",
+            "quantity": "circulation_conservation",
+            "measured": 0.4022941557667196,
+            "ref": 0.5506710358827838,
+            "rel_err_pct": -26.944740225568676,
+            "limit_pct": 10.0,
+            "pass": false
+          }
+        ],
+        "circulation_total_R0.5": {
+          "0.5000": 0.5326968926313143,
+          "1.0000": 0.4567762179698301
+        }
+      },
+      "dx=0.025": {
+        "dx": 0.025,
+        "steps": 2154,
+        "dt": 0.00046425255338904364,
+        "particles": 1600,
+        "wall_seconds": 77.53044009208679,
+        "checks": [
+          {
+            "name": "u_max_at_t_0.5",
+            "quantity": "peak_tangential_velocity",
+            "measured": 0.5465039359706239,
+            "ref": 0.5864050704126831,
+            "rel_err_pct": -6.804363818678915,
+            "limit_pct": 10.0,
+            "pass": true
+          },
+          {
+            "name": "core_radius_at_t_0.5",
+            "quantity": "core_radius",
+            "measured": 0.23291227140549944,
+            "ref": 0.19414668764113327,
+            "rel_err_pct": 19.967162064604295,
+            "limit_pct": 10.0,
+            "pass": false
+          },
+          {
+            "name": "circulation_within_R0.2_at_t_0.5",
+            "quantity": "circulation_conservation",
+            "measured": 0.6766953904197364,
+            "ref": 0.7364028618842691,
+            "rel_err_pct": -8.107990144383248,
+            "limit_pct": 10.0,
+            "pass": true
+          },
+          {
+            "name": "u_max_at_t_1.0",
+            "quantity": "peak_tangential_velocity",
+            "measured": 0.37895037657836317,
+            "ref": 0.4542274143679914,
+            "rel_err_pct": -16.57254393030596,
+            "limit_pct": 10.0,
+            "pass": false
+          },
+          {
+            "name": "core_radius_at_t_1.0",
+            "quantity": "core_radius",
+            "measured": 0.23952126464992235,
+            "ref": 0.25064229598514215,
+            "rel_err_pct": -4.437013031463389,
+            "limit_pct": 10.0,
+            "pass": true
+          },
+          {
+            "name": "circulation_within_R0.2_at_t_1.0",
+            "quantity": "circulation_conservation",
+            "measured": 0.45670727343889067,
+            "ref": 0.5506710358827895,
+            "rel_err_pct": -17.063501858830122,
+            "limit_pct": 10.0,
+            "pass": false
+          }
+        ],
+        "circulation_total_R0.5": {
+          "0.5000": 0.48872113831003255,
+          "1.0000": 0.4450438973588516
+        }
+      }
+    }
+  },
+  "observed_order_u_max_error": 0.3439040192290994,
+  "repro_cmd": "python benchmarks/SPH-LAMB-OSEEN-VORTEX/run_full_r3.py (full ladder: both arms, dx = 0.05/0.025, mission m30244, round 3; single rung: PYTHONPATH=src python benchmarks/SPH-LAMB-OSEEN-VORTEX/run.py --arms A --dxs 0.025 --t-end 1.0 --out runs/lamb_oseen)",
+  "artifacts": [
+    "benchmarks/SPH-LAMB-OSEEN-VORTEX/case.json",
+    "benchmarks/SPH-LAMB-OSEEN-VORTEX/run.py",
+    "benchmarks/SPH-LAMB-OSEEN-VORTEX/results.json",
+    "benchmarks/SPH-LAMB-OSEEN-VORTEX/verdict.json",
+    "benchmarks/SPH-LAMB-OSEEN-VORTEX/README.md"
+  ],
+  "notes": "Reference re-derived in the driver: the design-sheet values agree with the closed form to <= 1.61e-04 % (largest: core_radius_at_t_0.5). The exact *doubly periodic* solution (symmetric image sum) differs from the unbounded-domain closed form by -0.62 % (u_max, t=0.5) and -1.67 % (u_max, t=1.0); the total circulation around the largest inscribed circle is 21 % below Gamma even in the exact periodic solution, so the circulation gate uses the design sheet's own discrete check at R = 2 r0 = 0.2 m. Primary arm A (incompressible periodic SPH + projection): verdict PASS on the finest rung dx = 0.025 m (6 checks). Secondary arm B (weakly compressible WCSPH path): FAIL (same checks, same tolerance). Both are reported; the headline is arm A. Estimator bias measured on the exact sampled field: |u_max error| <= 0.03 %, |r_c error| <= 0.11 %, |circulation error| <= 0.34 % (see results.json -> measurement_bias). Failure mode (if FAIL): the viscous pair operator (the Morris/Monaghan graph Laplacian used by both arms) has a relative error on the exact nu*lap(u) of this field inside the core r < 1.5 h of dx = 0.05 m: 17.2 %, dx = 0.025 m: 6.0 %; the Lagrangian (advecting) coupling then inflates the effective viscosity to 1.06-1.59 times the nominal nu. A frozen-lattice diffusion control (particles fixed on the lattice, pure viscous diffusion, no advection and no projection) reproduces the closed form to 2.0 % in u_max and 1.1 % in the circulation at R = 0.2 m, which isolates the defect to the advection/projection coupling and not to the diffusion operator."
 }

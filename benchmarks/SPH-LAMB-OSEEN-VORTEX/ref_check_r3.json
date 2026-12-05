@@ -1,0 +1,60 @@
+{
+  "derived": {
+    "t=0.5": {
+      "s_star": 1.2564312428946915,
+      "u_max": 0.5864050704126865,
+      "r_c": 0.19414669012589617,
+      "gamma_R0.2": 0.7364028618842733,
+      "gamma_total_quadrature": 1.000000000624921
+    },
+    "t=1.0": {
+      "s_star": 1.2564312428946915,
+      "u_max": 0.4542274143679844,
+      "r_c": 0.2506422991929626,
+      "gamma_R0.2": 0.5506710358827784,
+      "gamma_total_quadrature": 1.000000000374903
+    }
+  },
+  "sheet": {
+    "peak_tangential_velocity_at_t_0.5": 0.586405,
+    "peak_tangential_velocity_at_t_1.0": 0.454227,
+    "core_radius_at_t_0.5": 0.194147,
+    "core_radius_at_t_1.0": 0.250642,
+    "circulation_conservation_Gamma_total": 1.0
+  },
+  "checks": {
+    "peak_tangential_velocity_at_t_0.5": {
+      "sheet": 0.586405,
+      "derived": 0.5864050704126865,
+      "rel_diff_pct": 1.2007518109542857e-05
+    },
+    "peak_tangential_velocity_at_t_1.0": {
+      "sheet": 0.454227,
+      "derived": 0.4542274143679844,
+      "rel_diff_pct": 9.12248687164889e-05
+    },
+    "core_radius_at_t_0.5": {
+      "sheet": 0.194147,
+      "derived": 0.19414669012589617,
+      "rel_diff_pct": -0.0001596079794284718
+    },
+    "core_radius_at_t_1.0": {
+      "sheet": 0.250642,
+      "derived": 0.2506422991929626,
+      "rel_diff_pct": 0.00011937064124418868
+    },
+    "circulation_conservation_Gamma_total": {
+      "sheet": 1.0,
+      "derived": 1.000000000374903,
+      "rel_diff_pct": 3.749029975352869e-08
+    }
+  },
+  "ratios": {
+    "u_max_1.0_over_0.5": 0.7745966692414832,
+    "r_c_1.0_over_0.5": 1.2909944487358056,
+    "sheet_quotes": {
+      "u_max_ratio": 0.7745,
+      "r_c_ratio": 1.291
+    }
+  }
+}
