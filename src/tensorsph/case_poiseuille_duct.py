@@ -88,7 +88,7 @@ class DuctConfig:
     nu: float = 0.01
     g0: float = 9.81
     courant: float = 0.25
-    delta: float = 0.1           # density diffusion strength
+    delta: float = 0.0           # density diffusion strength
     slip: str = "no_slip"
     settle_times: float = 3.0    # t_end in units of tau = H^2 / (nu pi^2)
     average_fraction: float = 0.25
