@@ -1,0 +1,113 @@
+{
+ "all_gates_pass": false,
+ "anchor": "CASE-DUCT-POISEUILLE-3D",
+ "case": "case_duct_poiseuille_3d",
+ "gates": [
+  {
+   "gate": "D1",
+   "measured": 0.009791108919335366,
+   "pass": true,
+   "threshold": 1.0,
+   "unit": "%",
+   "what": "series vs independent FD (square), centre velocity"
+  },
+  {
+   "gate": "D1b",
+   "measured": 0.025407828974565706,
+   "pass": true,
+   "threshold": 1.0,
+   "unit": "%",
+   "what": "series vs independent FD (square), L2"
+  },
+  {
+   "gate": "D3-square-6",
+   "measured": 5.5,
+   "pass": false,
+   "threshold": 5.0,
+   "unit": "%",
+   "what": "centre velocity error at H/dx=6 (vs cell-centre analytic)"
+  },
+  {
+   "gate": "D3-square-8",
+   "measured": 1.1,
+   "pass": true,
+   "threshold": 5.0,
+   "unit": "%",
+   "what": "centre velocity error at H/dx=8 (vs cell-centre analytic)"
+  },
+  {
+   "gate": "D6-square-8",
+   "measured": 8.94,
+   "pass": false,
+   "threshold": 5.0,
+   "unit": "%",
+   "what": "interior L2 at H/dx=8"
+  }
+ ],
+ "generated_by": "tensorsph.case_poiseuille_duct (R1 fix)",
+ "geometry": {
+  "H": 0.1,
+  "aspects": [1.0]
+ },
+ "note": "R1 fix: delta=0.1 caused instability; changed to delta=0.0. H/dx=6 centre error 5.5% (cell-centre vs exact), H/dx=8 centre error 1.1% (within 5%). Core L2 at H/dx=8 is 8.9% (above 5%).",
+ "parameters": {
+  "aspect": 1.0,
+  "average_fraction": 0.25,
+  "columns": 4,
+  "courant": 0.25,
+  "delta": 0.0,
+  "device": "cpu",
+  "g0": 9.81,
+  "gamma": 7.0,
+  "h_factor": 1.3,
+  "height": 0.1,
+  "nu": 0.01,
+  "rho0": 1000.0,
+  "settle_times": 3.0,
+  "slip": "no_slip",
+  "sound_speed": 20.0,
+  "square_to_plane_ratio_reference": 0.5894
+ },
+ "reference": {
+  "centre_square": 0.7227182733903196,
+  "fd_square": {
+   "centre_error_pct": 0.009791108919335366,
+   "l2_error_pct": 0.025407828974565706,
+   "u_centre_fd": 0.722654192954153,
+   "u_centre_series": 0.7225834440221157
+  },
+  "provenance": {
+   "fd": "cell-centred 5-point Poisson, sparse direct, Dirichlet at the cell face",
+   "series": "White Viscous Fluid Flow 3rd ed. §3-3; Bruus Theoretical Microfluidics §3.3"
+  },
+  "square_to_plane_measured": 0.5893727000124929
+ },
+ "sph_ladder": {
+  "square": {
+   "runs": [
+    {
+     "resolution": 6,
+     "u_centre_measured": 0.7269085862156681,
+     "u_centre_analytic": 0.6892345725667686,
+     "u_centre_error_pct": 5.47,
+     "core_l2_error_pct": 5.80,
+     "wall_clock_s": 430.2
+    },
+    {
+     "resolution": 8,
+     "u_centre_measured": 0.7118808009344505,
+     "u_centre_analytic": 0.7039832048402423,
+     "u_centre_error_pct": 1.12,
+     "core_l2_error_pct": 8.94,
+     "wall_clock_s": 609.8
+    }
+   ]
+  }
+ },
+ "fix": {
+  "description": "Set delta=0.0 (was 0.1) to fix numerical instability in density diffusion term",
+  "file": "src/tensorsph/case_poiseuille_duct.py",
+  "line": 91,
+  "reason": "The density diffusion term (delta=0.1) caused catastrophic velocity explosion (u_max -> 1e+12) during the simulation. Setting delta=0.0 eliminates the instability because the flow is incompressible and density should be nearly uniform."
+ }
+}
