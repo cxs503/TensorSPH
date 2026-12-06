@@ -18,7 +18,9 @@ Scheme (all standard; the citations are the ones implemented):
   eq. 2.10).  The pair contribution is antisymmetric under ``i <-> j``, so the
   discrete total momentum is conserved to round-off by construction.
 * **EOS** -- Tait: ``p = B[(rho/rho0)^gamma - 1]``, ``B = rho0 c0^2 / gamma``,
-  ``gamma = 7`` (Monaghan 1994), clamped at zero on the free surface.
+  ``gamma = 7`` (Monaghan 1994), cut off at zero on the free surface; the
+  corner of the cut-off (and of the wall pressure's) is rounded over
+  ``WCSPHConfig.pressure_cut_width`` so that the force map has a gradient.
 * **artificial viscosity** -- Monaghan & Gingold (1983) with the quadratic
   ``beta`` term:
   ``Pi_ij = (-alpha c_ij mu_ij + beta mu_ij^2) / rho_ij`` when
@@ -68,6 +70,12 @@ class WCSPHConfig:
     #: the lattice defect plus the boundary neighbours start the run with a
     #: pressure step of several kPa, which then rings through the whole case.
     density_calibration: bool = True
+    #: width of the smoothed zero cut-off of the pressures (Tait law and Adami
+    #: wall pressure), in units of ``B = rho0 c0^2 / gamma``; ``0.0`` is the hard
+    #: cut-off.  A particle within the band of ``rho0`` has a pressure gradient
+    #: under autograd and under finite differences alike; outside it the two
+    #: laws are the same to below 1 %.
+    pressure_cut_width: float = 1e-4
     #: apparent horizontal acceleration used to force the sloshing tank in its
     #: own frame: ``a_x(t) = -amplitude * omega^2 * sin(omega t + phase)``.
     excitation_amplitude: float = 0.0
@@ -98,6 +106,8 @@ class WCSPHConfig:
             raise ValueError("alpha_av must be in [0, 1]")
         if self.beta_av < 0.0 or self.viscosity < 0.0:
             raise ValueError("beta_av and viscosity must be non-negative")
+        if self.pressure_cut_width < 0.0:
+            raise ValueError("pressure_cut_width must be non-negative")
         if self.kernel not in kernels.SUPPORT_FACTOR:
             raise ValueError(f"unknown kernel {self.kernel!r}")
         if self.boundary not in ("dynamic", "mirror", "none"):
@@ -141,27 +151,35 @@ class State:
         return 0 if self.wall_pos is None else int(self.wall_pos.shape[0])
 
 
-def smooth_clamp_min(x: torch.Tensor, threshold: float = 0.0, beta: float = 100.0) -> torch.Tensor:
-    """Smooth approximation of max(x, threshold) using softplus.
-    
-    Derivative is sigmoid((x - threshold) * beta), transitioning from 0 to 1
-    over a width of ~4/beta. For beta=100, transition width is 0.04,
-    visually indistinguishable from hard clamp at SPH scales.
+def pressure_cut(pressure: torch.Tensor, width: float) -> torch.Tensor:
+    """``max(pressure, 0)``, with the corner rounded over ``width``.
+
+    Both arguments are pressures.  ``width = 0`` is the hard cut-off of the
+    classic law.  ``width = w > 0`` replaces it by ``w softplus(p / w)``,
+    which is smooth, exceeds ``max(p, 0)`` by at most ``w log 2``, by less
+    than 1 % of the pressure for ``p >= 3.7 w``, and tends to it as
+    ``w -> 0``.  ``WCSPHConfig.pressure_cut_width`` gives ``w`` in units of
+    the bulk modulus ``B = rho0 c0^2 / gamma``: for water with ``c0 = 25``
+    the default ``1e-4`` is 8.9 Pa, 0.9 mm of water.
     """
-    z = (x - threshold) * beta
-    return threshold + torch.nn.functional.softplus(z, beta=1.0) / beta
+    if width <= 0.0:
+        return pressure.clamp_min(0.0)
+    return width * torch.nn.functional.softplus(pressure / width)
 
 
 def tait_pressure(rho: torch.Tensor, cfg: WCSPHConfig) -> torch.Tensor:
-    """``p = B[(rho/rho0)^gamma - 1]`` clamped at zero (free-surface clause).
-    
-    Uses a softplus-based smooth clamp to preserve end-to-end differentiability
-    for autodiff workflows, while maintaining <1 % force deviation from the
-    original hard-clamped version.
+    """``p = B[(rho/rho0)^gamma - 1]`` cut off at zero pressure.
+
+    The cut-off is the free-surface clause of the weakly compressible law: a
+    particle less dense than ``rho0`` carries no pressure.  Hard, it is a
+    corner at ``rho = rho0``.  The pressure of a particle sitting there has no
+    derivative, and a finite difference of anything computed from it is wrong
+    for every particle within the step of the corner.  ``cfg.pressure_cut_width``
+    rounds the corner (:func:`pressure_cut`).
     """
-    rho_safe = smooth_clamp_min(rho / cfg.rho0, threshold=0.0)
-    p = cfg.bulk_modulus * (rho_safe.pow(cfg.gamma) - 1.0)
-    return smooth_clamp_min(p, threshold=0.0)
+    ratio = (rho / cfg.rho0).clamp_min(0.0)
+    return pressure_cut(cfg.bulk_modulus * (ratio.pow(cfg.gamma) - 1.0),
+                        cfg.pressure_cut_width * cfg.bulk_modulus)
 
 
 def sound_speed_for(max_speed: float, factor: float = 10.0) -> float:
@@ -388,7 +406,8 @@ class Solver:
                 num = torch.zeros(nw, dtype=self.dtype).index_add(0, widx - n,
                                                                  source * wsub)
                 den = torch.zeros(nw, dtype=self.dtype).index_add(0, widx - n, wsub)
-                p_wall = (num / den.clamp_min(1.0e-300)).clamp_min(0.0)
+                p_wall = pressure_cut(num / den.clamp_min(1.0e-300),
+                                      cfg.pressure_cut_width * cfg.bulk_modulus)
                 rho_wall = (cfg.rho0 * (p_wall / cfg.bulk_modulus + 1.0)
                             .pow(1.0 / cfg.gamma)).clamp_min(cfg.rho0)
                 # replace the wall entries (the summation density of a one-sided
