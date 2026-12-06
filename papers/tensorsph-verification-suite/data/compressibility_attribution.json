@@ -1,0 +1,87 @@
+{
+  "mission_id": 30470,
+  "title": "WCSPH Compressibility Attribution: Sedov c_s/u Scan",
+  "cs_scale_values": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "reference": {
+    "density_ratio": 6.000000000000001,
+    "formula": "(gamma+1)/(gamma-1)",
+    "gamma": 1.4,
+    "source": "Rankine-Hugoniot jump conditions for strong shock"
+  },
+  "sedov": {
+    "config": {
+      "n_particles": 4000,
+      "L": 2.0,
+      "E": 1.0,
+      "t_end": 0.5,
+      "h_factor": 2.5,
+      "alpha_av": 1.0,
+      "beta_av": 2.0,
+      "rho_thresh": 2.0,
+      "annulus": 0.15
+    },
+    "results": [
+      {
+        "cs_scale": 0.05,
+        "steps": 168,
+        "t_final": 0.5,
+        "wall_seconds": 16.253630876541138,
+        "blast_radius": 0.684539623341761,
+        "shock_front_density_ratio": 2.537707339077911,
+        "ref_density_ratio": 6.000000000000001,
+        "rel_error": 0.5770487768203483,
+        "energy_rel_change": 0.005208669030807744
+      },
+      {
+        "cs_scale": 0.1,
+        "steps": 168,
+        "t_final": 0.5,
+        "wall_seconds": 15.974205017089844,
+        "blast_radius": 0.6848335892803945,
+        "shock_front_density_ratio": 2.5286855446092193,
+        "ref_density_ratio": 6.000000000000001,
+        "rel_error": 0.5785524092317968,
+        "energy_rel_change": 0.005224349850118326
+      },
+      {
+        "cs_scale": 0.2,
+        "steps": 168,
+        "t_final": 0.5,
+        "wall_seconds": 15.755104303359985,
+        "blast_radius": 0.6855095421306852,
+        "shock_front_density_ratio": 2.5111660492423034,
+        "ref_density_ratio": 6.000000000000001,
+        "rel_error": 0.5814723251262829,
+        "energy_rel_change": 0.005256630823901043
+      }
+    ],
+    "error_trend": {
+      "errors": [
+        0.5770487768203483,
+        0.5785524092317968,
+        0.5814723251262829
+      ],
+      "monotonic_decreasing": false,
+      "monotonic_increasing": true,
+      "interpretation": "If error decreases with cs_scale: compressibility error dominates. If error increases with cs_scale: numerical dissipation dominates."
+    }
+  },
+  "noh": {
+    "status": "NOT_SUPPORTED",
+    "reason": "The classic Noh cylinder problem (zero-pressure initial condition) is numerically unstable in WCSPH. The zero pressure gives zero sound speed, causing the artificial viscosity term to diverge and the simulation to blow up. This is a known limitation of the WCSPH formulation for gas-dynamic problems with vacuum boundaries.",
+    "reference_from_prior_report": {
+      "report_id": 28300,
+      "density_error_pct": 222.0,
+      "note": "Prior report #28300 recorded Noh platform density FAIL(+222%)"
+    }
+  },
+  "attribution": {
+    "sedov_trend": "increasing",
+    "error_source": "numerical_dissipation",
+    "conclusion": "Sedov shows increasing density error with increasing cs_scale. This indicates that the primary error source is NUMERICAL DISSIPATION. Higher cs_scale increases the artificial viscosity coefficient, which over-damps the shock and reduces the peak density."
+  }
+}

@@ -84,6 +84,7 @@ class Sedov2DConfig:
     annulus: float = 0.15           # shock-front density measured in r in [(1-annulus)R, R]
     max_steps: int = 400000
     output_times: Optional[List[float]] = None
+    cs_scale: float = 1.0          # sound speed scaling factor for AV
 
     @property
     def dx(self) -> float:
@@ -213,7 +214,7 @@ def _derivs(x, rho, v, e, m, cfg: Sedov2DConfig):
 
     # Monaghan artificial viscosity
     rho_bar = 0.5 * (rho_i + rho_j)
-    c_bar = 0.5 * (cs[i] + cs[j])
+    c_bar = 0.5 * (cs[i] + cs[j]) * cfg.cs_scale
     drij = d  # x_i - x_j
     vdotr = uijx * drij[:, 0] + uijy * drij[:, 1]
     mu = h * vdotr / (r * r + eta2)
