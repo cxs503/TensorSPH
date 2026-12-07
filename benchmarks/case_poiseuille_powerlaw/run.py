@@ -488,6 +488,8 @@ def main(argv=None) -> int:
                          "(bounds mu for n < 1)")
     ap.add_argument("--device", default="auto")
     ap.add_argument("--threads", type=int, default=1)
+    ap.add_argument("--require-all-gates", action="store_true",
+                    help="Return exit status 1 when any graded check fails.")
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--out", default=str(REPO / "benchmarks"
                                          / "case_poiseuille_powerlaw" / "out"))
@@ -623,7 +625,7 @@ def main(argv=None) -> int:
     path.write_text(json.dumps(payload, indent=1))
     print(f"[poiseuille-powerlaw] wrote {path}")
     print(f"[poiseuille-powerlaw] all gates pass: {payload['all_gates_pass']}")
-    return 0
+    return int(args.require_all_gates and not payload["all_gates_pass"])
 
 
 if __name__ == "__main__":
