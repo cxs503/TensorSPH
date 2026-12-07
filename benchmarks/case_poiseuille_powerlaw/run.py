@@ -416,6 +416,22 @@ def evaluate(case: dict, height: float, G: float, K: float, n: float,
     }
 
 
+def control_reference_rms_pct(n: float, resolution: int) -> float:
+    """Interior row RMS of the exact frozen-wall-viscosity control vs power law."""
+    if not math.isfinite(n) or n <= 0 or resolution < 1:
+        raise ValueError("positive power-law index and resolution required")
+    exponent = 1.0 + 1.0 / n
+    errors = []
+    for row in range(resolution):
+        y_over_h = (row + 0.5) / resolution
+        if 0.1 <= y_over_h <= 0.9:
+            z = abs(1.0 - 2.0 * y_over_h)
+            power_law = 1.0 - z ** exponent
+            frozen = exponent * (1.0 - z * z) / 2.0
+            errors.append(frozen - power_law)
+    return 100.0 * math.sqrt(sum(e * e for e in errors) / len(errors))
+
+
 def gates(results: list, control: dict | None) -> dict:
     """Evaluate the predeclared gates over a finished ladder."""
     fine = results[-1]
@@ -596,6 +612,8 @@ def main(argv=None) -> int:
                         args.t_average, K, n, device, closure=False,
                         nu_const=regime["nu_wall"])
         control = evaluate(case, height, G, K, n, rho0, args.resolutions[-1])
+        control["analytical_profile_rms_interior_pct"] = control_reference_rms_pct(
+            n, args.resolutions[-1])
         control["note"] = ("same geometry and driving force as n<1, viscosity "
                            "frozen at its wall value -- a Newtonian solver")
         print("[poiseuille-powerlaw]   control rms "
