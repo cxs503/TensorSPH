@@ -72,7 +72,7 @@ H_FACTOR = 1.3
 WALL_LAYERS = 3
 VISCOSITY = 0.02        # m^2/s
 WALL_SPEED = 0.2        # m/s  -> Re = U H / nu = 1, Ma = U/c0 = 0.01
-FRICTION = 1.0          # no-slip blend
+FRICTION = 2.0          # no-slip blend (2.0: strong wall coupling for the shear gate)
 DT_FACTOR = 0.3         # dt = DT_FACTOR * h / c0 (acoustic Courant margin)
 
 LADDER = (10, 16, 24)

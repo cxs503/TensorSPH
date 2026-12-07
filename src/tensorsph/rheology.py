@@ -20,10 +20,12 @@ This module supplies the missing half:
   strain-rate magnitude that feeds that closure.  With mirror/ghost wall
   particles (:mod:`tensorsph.wall_mirror`) the ghost cloud is the *odd
   extension* of a near-wall velocity field, so the estimate stays first-order
-  consistent up to the wall row instead of being truncated there.  It carries
-  the discrete kernel-sum bias of the estimator (measured <= 2 % in the bulk on
-  a linear field; ``tests/test_case_poiseuille_powerlaw.py`` pins the
-  proportionality and the row uniformity rather than exactness);
+  consistent up to the wall row instead of being truncated there.  The raw
+  kernel sum carries a -46 % systematic bias on the benchmark's cubic-spline
+  lattice (``M_yy ~ 0.54``), so :func:`velocity_gradient` applies the
+  first-moment renormalisation by default, which makes the estimate *exact* on
+  a linear field (``tests/test_case_poiseuille_powerlaw.py`` pins the
+  proportionality, the row uniformity and the post-renormalisation bias);
 * the closed-form plane-channel solution
   (:func:`power_law_channel_profile`) and its invariants, which are the
   reference this closure is graded against.
@@ -148,7 +150,9 @@ def power_law_viscosity(gamma_dot, K: float, n: float,
 
 def velocity_gradient(pos: torch.Tensor, vel: torch.Tensor, mass: torch.Tensor,
                       h: float, pairs=None, rho: torch.Tensor | None = None,
-                      neumann: torch.Tensor | None = None):
+                      neumann: torch.Tensor | None = None,
+                      renormalize: bool = True,
+                      eigenvalue_floor: float = 0.1):
     """SPH estimate of ``grad v`` at every particle, shape ``(N, D, D)``.
 
     Standard symmetric-support form
@@ -159,6 +163,23 @@ def velocity_gradient(pos: torch.Tensor, vel: torch.Tensor, mass: torch.Tensor,
     ``tests/test_case_poiseuille_powerlaw.py`` on an exactly linear field
     (``grad v[i, 0, 1] = du/dy``).  ``rho`` defaults to a density summation over
     the same pairs; ``pairs`` defaults to a linked-cell search at ``2h``.
+
+    ``renormalize=True`` (default) applies the *first-moment* gradient
+    correction: the raw kernel sum ``M_i = -sum_j V_j delta_ij (x) grad_i W_ij``
+    is not the identity on a finite lattice (measured ``M_yy ~ 0.54`` on the
+    benchmark's cubic-spline lattice, i.e. a -46 % systematic underestimate of
+    ``du/dy``), so the raw estimate is divided by it,
+
+        <grad v>_i = M_i^{-1} . grad v_i,
+
+    which makes the estimate *exact* on a linear field (the property the
+    power-law closure relies on: for ``n < 1`` a -46 % shear-rate bias becomes
+    a +36 % viscosity bias and a ~15 % centre-line error).  The correction is
+    the same first-moment renormalisation used by
+    :func:`tensorsph.density_diffusion.renormalized_density_gradient`; the
+    eigenvalue floor keeps the inverse bounded where the support is
+    one-sided (wall/ghost rows), and particles with no neighbours keep a zero
+    gradient.
     """
     if pos.ndim != 2 or vel.shape != pos.shape or mass.shape != (pos.shape[0],):
         raise ValueError("pos and vel must be (N, D), mass must be (N,)")
@@ -174,9 +195,37 @@ def velocity_gradient(pos: torch.Tensor, vel: torch.Tensor, mass: torch.Tensor,
     delta = pos[i] - pos[j]
     grad_w = cubic_spline_gradient(delta, h)
     dv = vel[j] - vel[i]
-    contribution = ((mass[j] / rho[j])[:, None, None]
-                    * dv[:, :, None] * grad_w[:, None, :])
-    return grad.index_add(0, i, contribution)
+    Vj = mass[j] / rho[j]
+    contribution = (Vj[:, None, None] * dv[:, :, None] * grad_w[:, None, :])
+    grad = grad.index_add(0, i, contribution)
+    if not renormalize:
+        return grad
+
+    # First-moment matrix: M[alpha, gamma] = -sum_j V_j delta[alpha] grad_w[gamma]
+    outer = -(delta.unsqueeze(-1) * grad_w.unsqueeze(1))
+    moment = torch.zeros((n, dim, dim), dtype=pos.dtype, device=pos.device)
+    moment = moment.index_add(0, i, Vj.reshape(-1, 1, 1) * outer)
+
+    values, vectors = torch.linalg.eigh(moment)
+    trace = values.sum(dim=-1)
+    mean = (trace / dim).clamp_min(1.0e-30)
+    floor = (eigenvalue_floor * mean).unsqueeze(-1)
+    clamped = values.clamp_min(floor)
+
+    # Project the gradient (contracted over the gradient-direction axis, the
+    # last index of ``grad``) onto the eigenbasis, divide by the eigenvalues,
+    # and project back:  <grad v> = V diag(1/lambda) V^T . grad.
+    projected = torch.einsum("pba,pak->pbk", grad, vectors)
+    corrected = torch.einsum("pbk,pak->pba",
+                             projected / clamped.unsqueeze(1), vectors)
+
+    # A particle with no neighbours has M = 0 and G = 0: report the raw zero.
+    empty = trace <= 0.0
+    if bool(empty.any()):
+        corrected = torch.where(
+            empty.unsqueeze(-1).unsqueeze(-1), torch.zeros_like(corrected),
+            corrected)
+    return corrected
 
 
 def strain_rate_magnitude(grad: torch.Tensor) -> torch.Tensor:
