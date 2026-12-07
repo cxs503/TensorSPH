@@ -46,6 +46,8 @@ from tensorsph.rheology import (  # noqa: E402
     power_law_wall_shear_rate,
     power_law_wall_shear_stress,
     shear_rate,
+    strain_rate_magnitude,
+    velocity_gradient,
 )
 from tensorsph.wall_mirror import plane_walls  # noqa: E402
 
@@ -261,6 +263,38 @@ def test_shear_rate_is_linear_in_the_shear_and_row_uniform():
     assert abs(ratio - 2.0) < 0.10
     assert spread < 0.75
     assert abs(bias) < 0.60
+
+
+def test_shear_rate_is_renormalized_to_unbiased_on_a_linear_field():
+    """Regression: the first-moment renormalisation removes the kernel-sum bias.
+
+    The raw SPH gradient on this cubic-spline lattice measures ``M_yy ~ 0.54``
+    (a -46 % systematic underestimate of ``du/dy``); for a shear-thinning
+    fluid ``n < 1`` that bias becomes a ``+36 %`` viscosity bias and a
+    ``~15 %`` centre-line error, which is what the power-law arm of
+    CASE-POISEUILLE-SPH failed on before this fix.  The renormalised estimate
+    must be within 1 % of the true shear rate in the interior (it is exact on
+    a linear field by construction), and the raw estimate must still show the
+    old bias -- so the gate cannot pass by accident if the correction is
+    removed.
+    """
+    gd1, interior = _linear_shear_rate(20.0)
+    bias = float((gd1[interior] / 20.0 - 1.0).mean())
+    assert abs(bias) < 0.01, f"renormalised shear-rate bias {bias:+.4f}"
+
+    # The raw (un-renormalised) estimate must still carry the old bias: this
+    # pins that the test above is actually exercising the correction.
+    c = _channel(h_res=8, columns=8, a=20.0)
+    all_pos = torch.cat((c["pos_ext"], c["gp"]), dim=0)
+    all_vel = torch.cat((c["vel_ext"], c["gv"]), dim=0)
+    all_mass = torch.cat((c["mass_ext"], c["gm"]), dim=0)
+    gd_raw = strain_rate_magnitude(velocity_gradient(
+        all_pos, all_vel, all_mass, c["h"], renormalize=False))[: c["n"]]
+    rows = torch.round((c["pos"][:, 1] - c["dx"] / 2) / c["dx"]).long()
+    n_rows = int(round(H / c["dx"]))
+    interior = (rows >= 2) & (rows <= n_rows - 3)
+    raw_bias = float((gd_raw[interior] / 20.0 - 1.0).mean())
+    assert abs(raw_bias) > 0.20, f"raw bias {raw_bias:+.4f} should be ~-0.46"
 
 
 def test_shear_rate_is_zero_on_rigid_body_translation():

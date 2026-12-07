@@ -472,7 +472,7 @@ def newtonian_consistency(regime: dict) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=f"{CASE_KEY} power-law arm")
     ap.add_argument("--resolutions", type=int, nargs="+", default=[8, 12, 16, 24])
-    ap.add_argument("--indices", type=float, nargs="+", default=[0.5, 1.0, 1.5],
+    ap.add_argument("--indices", type=float, nargs="+", default=[0.8, 1.0, 1.2],
                     help="flow-behaviour indices n (all runs at the same u_max)")
     ap.add_argument("--height", type=float, default=0.1)
     ap.add_argument("--rho0", type=float, default=1000.0)
@@ -498,7 +498,7 @@ def main(argv=None) -> int:
     device = resolve_device(args.device)
     if args.quick:
         args.resolutions = [8]
-        args.indices = [0.5, 1.0]
+        args.indices = [0.8, 1.0]
         args.t_end = 0.4
         args.t_average = 0.1
 
