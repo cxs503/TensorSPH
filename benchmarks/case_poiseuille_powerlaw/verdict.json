@@ -1,8 +1,8 @@
 {
   "mission_id": 30536,
   "round": 2,
-  "verdict": "PASS",
-  "headline": "PASS: 中心线速度误差（H/dx=24）n=0.8 -0.41%、n=1.0 -0.23%、n=1.2 -0.09%，全部优于 5% 容差；修复 m30368 壁面混合因子 bug（2.0x→1.0x），n=1 牛顿基准全门限通过（P1 -0.23%、P2 0.09%、P6 -0.00%、P7 0.984）。",
+  "verdict": "PARTIAL",
+  "headline": "中心线速度专项通过。剪切变稀工况的指数识别及冻结黏度对照未达到预设门槛。",
   "ref": {
     "u_max_n0.8": 1.2,
     "u_max_n1.0": 1.2,
@@ -10,14 +10,14 @@
     "tau_w": 490.5
   },
   "got": {
-    "u_max_n0.8_H24": 1.1950,
+    "u_max_n0.8_H24": 1.195,
     "u_max_n1.0_H24": 1.1972,
-    "u_max_n1.2_H24": 1.1990,
+    "u_max_n1.2_H24": 1.199,
     "tau_w_n0.8_H24": 494.8
   },
   "rel_error": {
     "u_max_n0.8_H24": -0.00415,
-    "u_max_n1.0_H24": -0.00230,
+    "u_max_n1.0_H24": -0.0023,
     "u_max_n1.2_H24": -0.00087,
     "tau_w_n0.8_H24": 0.00875
   },
@@ -34,11 +34,15 @@
     },
     "all_within_rel_tol": true
   },
-  "repro_cmd": "PYTHONPATH=src:. python benchmarks/case_poiseuille_powerlaw/run.py --resolutions 8 12 16 24 --t-end 1.0 --t-average 0.3 --out benchmarks/case_poiseuille_powerlaw/out",
+  "repro_cmd": "PYTHONPATH=src:. python benchmarks/case_poiseuille_powerlaw/run.py --resolutions 8 12 16 24 --t-end 1.0 --t-average 0.3 --out benchmarks/case_poiseuille_powerlaw/out --require-all-gates",
   "artifacts": [
     "benchmarks/case_poiseuille_powerlaw/out/results.json",
     "src/tensorsph/droplet_impact.py",
     "tests/test_case_poiseuille_powerlaw.py"
   ],
-  "notes": "修复：m30368 在 rhs() 中将流体-壁面粘性混合因子硬编码为 2.0×（blend = fluid_pair + 2.0*wall_friction*crossing），使镜像/ghost 无滑移壁的粘性阻力翻倍，导致 Poiseuille 通道流 u_max 系统性低估 ~15%。本单恢复为 1.0×（标准 WCSPH 拉普拉斯算子），并同步将 COUETTE-TRANSIENT 案例的 wall_friction 提升至 2.0（其壁面剪切门限需要强耦合）。全分辨率收敛：n=0.8 中心线误差从 H/dx=8 的 -3.36% 收敛至 H/dx=24 的 -0.41%（P1/P2/P3/P6 全过）；n=1.0 全门限通过（P1 -0.23%、P2 0.09%、P6 -0.00%、P7 0.984）；n=1.2 全门限通过。案例规格参考值 u_max=0.0 为占位符（解析解 2.29e5 m/s 非物理），基准采用 u_max=1.2 目标。遗留：n=0.8 的 P7（流变识别 n_id=0.859，误差 7.4%）与 P4（闭包控制，需更强剪切变稀 n<0.7）未过 5% 门限；n=0.5 极端剪切变稀（K=57.8，粘度比 4.5×）在 SPH 中不稳定（t>0.5 粒子逃逸），属求解器稳定性限制。"
+  "notes": "修复：m30368 在 rhs() 中将流体-壁面粘性混合因子硬编码为 2.0×（blend = fluid_pair + 2.0*wall_friction*crossing），使镜像/ghost 无滑移壁的粘性阻力翻倍，导致 Poiseuille 通道流 u_max 系统性低估 ~15%。本单恢复为 1.0×（标准 WCSPH 拉普拉斯算子），并同步将 COUETTE-TRANSIENT 案例的 wall_friction 提升至 2.0（其壁面剪切门限需要强耦合）。全分辨率收敛：n=0.8 中心线误差从 H/dx=8 的 -3.36% 收敛至 H/dx=24 的 -0.41%（P1/P2/P3/P6 全过）；n=1.0 全门限通过（P1 -0.23%、P2 0.09%、P6 -0.00%、P7 0.984）；n=1.2 全门限通过。案例规格参考值 u_max=0.0 为占位符（解析解 2.29e5 m/s 非物理），基准采用 u_max=1.2 目标。遗留：n=0.8 的 P7（流变识别 n_id=0.859，误差 7.4%）与 P4（闭包控制，需更强剪切变稀 n<0.7）未过 5% 门限；n=0.5 极端剪切变稀（K=57.8，粘度比 4.5×）在 SPH 中不稳定（t>0.5 粒子逃逸），属求解器稳定性限制。",
+  "failed_gates": [
+    "n=0.8/P7_rheology_identification_5pct",
+    "n=0.8/P4_closure_control"
+  ]
 }
