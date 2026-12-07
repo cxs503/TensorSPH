@@ -326,6 +326,37 @@ def run_case(cfg: Config, height: float, length: float, body_force: float,
 # --------------------------------------------------------------------------- #
 
 
+def identify_index(rows, height, velocity_key):
+    """Estimate the index from the same interior rows for either velocity field."""
+    # -- rheology identification: fit log gamma_dot vs log |1-2y/H| ----------
+    band = [r for r in rows if 0.15 <= r["y_over_H"] <= 0.85]
+    ident = float("nan")
+    ident_r2 = float("nan")
+    if len(band) >= 4:
+        ys = [r["y"] for r in band]
+        us = [r[velocity_key] for r in band]
+        xs_log, gd_log = [], []
+        for k in range(1, len(band) - 1):
+            dudy = abs((us[k + 1] - us[k - 1]) / (ys[k + 1] - ys[k - 1]))
+            s = abs(1.0 - 2.0 * ys[k] / height)
+            if dudy > 0 and s > 0:
+                xs_log.append(math.log(s))
+                gd_log.append(math.log(dudy))
+        if len(xs_log) >= 3:
+            xm = sum(xs_log) / len(xs_log)
+            ym = sum(gd_log) / len(gd_log)
+            sxx = sum((x - xm) ** 2 for x in xs_log)
+            sxy = sum((x - xm) * (y - ym) for x, y in zip(xs_log, gd_log))
+            slope = sxy / sxx
+            if abs(slope) > 1e-12:
+                ident = 1.0 / slope
+            syy = sum((y - ym) ** 2 for y in gd_log)
+            r2 = (sxy * sxy) / (sxx * syy) if syy > 0 else float("nan")
+            ident_r2 = r2
+
+    return ident, ident_r2
+
+
 def evaluate(case: dict, height: float, G: float, K: float, n: float,
              rho0: float, resolution: int) -> dict:
     """Turn the binned profile into the graded quantities P1..P7."""
@@ -359,31 +390,8 @@ def evaluate(case: dict, height: float, G: float, K: float, n: float,
     tau_w_meas = K * abs(du_wall) ** n
     tau_w_exact = power_law_wall_shear_stress(height, G)
 
-    # -- rheology identification: fit log gamma_dot vs log |1-2y/H| ----------
-    band = [r for r in rows if 0.15 <= r["y_over_H"] <= 0.85]
-    ident = float("nan")
-    ident_r2 = float("nan")
-    if len(band) >= 4:
-        ys = [r["y"] for r in band]
-        us = [r["u_mean"] for r in band]
-        xs_log, gd_log = [], []
-        for k in range(1, len(band) - 1):
-            dudy = abs((us[k + 1] - us[k - 1]) / (ys[k + 1] - ys[k - 1]))
-            s = abs(1.0 - 2.0 * ys[k] / height)
-            if dudy > 0 and s > 0:
-                xs_log.append(math.log(s))
-                gd_log.append(math.log(dudy))
-        if len(xs_log) >= 3:
-            xm = sum(xs_log) / len(xs_log)
-            ym = sum(gd_log) / len(gd_log)
-            sxx = sum((x - xm) ** 2 for x in xs_log)
-            sxy = sum((x - xm) * (y - ym) for x, y in zip(xs_log, gd_log))
-            slope = sxy / sxx
-            if abs(slope) > 1e-12:
-                ident = 1.0 / slope
-            syy = sum((y - ym) ** 2 for y in gd_log)
-            r2 = (sxy * sxy) / (sxx * syy) if syy > 0 else float("nan")
-            ident_r2 = r2
+    ident, ident_r2 = identify_index(rows, height, "u_mean")
+    exact_sample_index, _ = identify_index(rows, height, "u_analytic")
 
     return {
         "resolution_H_over_dx": int(resolution),
@@ -406,6 +414,8 @@ def evaluate(case: dict, height: float, G: float, K: float, n: float,
         "tau_w_ratio": tau_w_meas / tau_w_exact,
         "tau_w_error_pct": 100.0 * (tau_w_meas / tau_w_exact - 1.0),
         "n_identified": ident,
+        "exact_sample_index": exact_sample_index,
+        "exact_sample_index_error_pct": 100.0 * (exact_sample_index / n - 1.0),
         "n_identified_error_pct": (100.0 * (ident / n - 1.0)
                                    if ident == ident else float("nan")),
         "n_identified_r2": ident_r2,
