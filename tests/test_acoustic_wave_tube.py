@@ -124,3 +124,71 @@ def test_deterministic():
     x1 = np.array([s["x"] for s in run1["snapshots"]])
     x2 = np.array([s["x"] for s in run2["snapshots"]])
     assert np.array_equal(x1, x2)
+
+
+def test_modified_wavenumber_consistent_with_wave_speed():
+    """First-principles check: the measured wave-speed error is explained by
+    the discrete SPH gradient's modified wavenumber (independent of the time
+    integration).  For a smooth kernel the discrete gradient is slightly weaker
+    than the analytic one (``k_eff/k < 1``), which is exactly the sign and
+    magnitude of the measured ``c < c0`` error -- so the benchmark result is a
+    genuine numerical-dispersion effect, not an artifact of the measurement.
+    """
+    from tensorsph.acoustics.wave_tube import _forces
+    for res in [40, 80]:
+        cfg = WaveTubeConfig(n_particles=res, L=L, rho0=RHO0, c0=C0,
+                             gamma=GAMMA, Ma=MA)
+        x = np.arange(res, dtype=np.float64) * cfg.dx
+        rho = RHO0 + cfg.density_amplitude * np.cos(cfg.k * x)
+        v = np.zeros(res)
+        a, _ = _forces(x, rho, v, cfg)
+        # analytic acceleration for the linearised Tait EOS:
+        #   p' = rho0 c0^2 (drho/rho0),  a = -(1/rho0) dp'/dx = c0^2 Ma k sin(kx)
+        a_analytic = C0**2 * MA * cfg.k * np.sin(cfg.k * x)
+        k_eff_over_k = np.sum(a * np.sin(cfg.k * x)) / np.sum(
+            a_analytic * np.sin(cfg.k * x))
+        # smooth kernel -> discrete gradient slightly weaker than analytic
+        assert k_eff_over_k < 1.0
+        assert abs(k_eff_over_k - 1.0) < 0.02
+        # predicted wave-speed error from the modified wavenumber
+        pred_err = k_eff_over_k - 1.0
+        # measured error from the actual SPH run
+        _, _, meas = _run(res)
+        meas_err = (meas["c_measured"] - C0) / C0
+        # the two agree in sign and magnitude (within 0.2 percentage points;
+        # the residual is the RK2 time-integration + Lagrangian phase error)
+        assert abs(pred_err - meas_err) < 0.002
+
+
+def test_modified_wavenumber_consistent_with_wave_speed():
+    """First-principles check: the measured wave-speed error is explained by
+    the discrete SPH gradient's modified wavenumber (independent of the time
+    integration).  For a smooth kernel the discrete gradient is slightly weaker
+    than the analytic one (``k_eff/k < 1``), which is exactly the sign and
+    magnitude of the measured ``c < c0`` error -- so the benchmark result is a
+    genuine numerical-dispersion effect, not an artifact of the measurement.
+    """
+    from tensorsph.acoustics.wave_tube import _forces
+    for res in [40, 80]:
+        cfg = WaveTubeConfig(n_particles=res, L=L, rho0=RHO0, c0=C0,
+                             gamma=GAMMA, Ma=MA)
+        x = np.arange(res, dtype=np.float64) * cfg.dx
+        rho = RHO0 + cfg.density_amplitude * np.cos(cfg.k * x)
+        v = np.zeros(res)
+        a, _ = _forces(x, rho, v, cfg)
+        # analytic acceleration for the linearised Tait EOS:
+        #   p' = rho0 c0^2 (drho/rho0),  a = -(1/rho0) dp'/dx = c0^2 Ma k sin(kx)
+        a_analytic = C0**2 * MA * cfg.k * np.sin(cfg.k * x)
+        k_eff_over_k = np.sum(a * np.sin(cfg.k * x)) / np.sum(
+            a_analytic * np.sin(cfg.k * x))
+        # smooth kernel -> discrete gradient slightly weaker than analytic
+        assert k_eff_over_k < 1.0
+        assert abs(k_eff_over_k - 1.0) < 0.02
+        # predicted wave-speed error from the modified wavenumber
+        pred_err = k_eff_over_k - 1.0
+        # measured error from the actual SPH run
+        _, _, meas = _run(res)
+        meas_err = (meas["c_measured"] - C0) / C0
+        # the two agree in sign and magnitude (within 0.2 percentage points;
+        # the residual is the RK2 time-integration + Lagrangian phase error)
+        assert abs(pred_err - meas_err) < 0.002

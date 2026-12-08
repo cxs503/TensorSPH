@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-shot reproduction of the SPH-ACOUSTIC-WAVE-TUBE benchmark.
+"""One-shot reproduction of the SPH-ACOUSTIC-WAVE-TUBE benchmark (R3).
 
 Runs the 1-D periodic SPH linear acoustic wave tube
 (:mod:`tensorsph.acoustics.wave_tube`): a small-amplitude (Ma ~ 5e-4)
@@ -39,8 +39,8 @@ from tensorsph.acoustics.wave_tube import (  # noqa: E402
     measure_wave_speed,
 )
 
-MISSION_ID = 30810
-ROUND = 1
+MISSION_ID = 30866
+ROUND = 3
 REL_TOL = 0.02
 
 
@@ -84,8 +84,8 @@ def main() -> int:
         "runs": {},
     }
 
-    t0 = time.time()
     for res in args.resolutions:
+        t_res = time.time()
         cfg = WaveTubeConfig(
             n_particles=res, L=args.L, rho0=args.rho0, c0=args.c0,
             gamma=args.gamma, Ma=Ma, t_end=args.t_end,
@@ -110,13 +110,10 @@ def main() -> int:
             "fourier_amplitude_max": meas["fourier_amplitude_max"],
             "density_mean_drift_rel": diag["density_mean_drift_rel"],
             "velocity_mean_drift_rel": diag["velocity_mean_drift_rel"],
-            "wall_seconds": None,
+            "wall_seconds": time.time() - t_res,
         }
         print(f"[res {res}] c_measured={meas['c_measured']:.6f} m/s "
               f"rel_err={rel_err * 100:+.4f}%  (ref {args.c0} m/s, tol 2%)")
-    wall = time.time() - t0
-    for r in results["runs"].values():
-        r["wall_seconds"] = wall
 
     # ---- verdict: PASS iff every resolution is within rel_tol of c0 ----
     rel_errors = [r["rel_error_vs_c0"] for r in results["runs"].values()]
