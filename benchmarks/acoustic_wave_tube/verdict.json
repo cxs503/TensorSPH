@@ -1,6 +1,6 @@
 {
-  "mission_id": 30810,
-  "round": 1,
+  "mission_id": 30866,
+  "round": 3,
   "verdict": "PASS",
   "ref": {
     "acoustic_wave_speed_c_measured": 20.0,

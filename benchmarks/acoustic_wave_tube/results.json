@@ -1,6 +1,6 @@
 {
-  "mission_id": 30810,
-  "round": 1,
+  "mission_id": 30866,
+  "round": 3,
   "physics": "1D linear acoustic wave in a periodic tube (Tait EOS)",
   "params": {
     "c0": 20.0,
@@ -38,7 +38,7 @@
       "fourier_amplitude_max": 10.000399683565947,
       "density_mean_drift_rel": 1.4989433338996604e-09,
       "velocity_mean_drift_rel": -3.794707603699265e-20,
-      "wall_seconds": 0.981447696685791
+      "wall_seconds": 0.17967534065246582
     },
     "80": {
       "lambda_over_dx": 80,
@@ -54,7 +54,7 @@
       "fourier_amplitude_max": 20.000022697644923,
       "density_mean_drift_rel": 4.061803338117897e-11,
       "velocity_mean_drift_rel": -2.49366499671666e-20,
-      "wall_seconds": 0.981447696685791
+      "wall_seconds": 0.6836442947387695
     }
   }
 }
