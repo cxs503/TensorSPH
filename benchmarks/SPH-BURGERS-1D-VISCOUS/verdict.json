@@ -1,0 +1,51 @@
+{
+  "mission_id": 30779,
+  "round": 2,
+  "verdict": "FAIL",
+  "headline": "FAIL: WCSPH solver cannot solve the 1D viscous Burgers equation. Root cause: WCSPH is a compressible fluid solver with Tait-EOS pressure. The scalar Burgers equation requires a pressureless formulation or a periodic domain with a pressure solver. WCSPH lacks both. Attempts to disable pressure (c0->0) cause velocity decay due to unbalanced SPH viscosity. Attempts to use pressure (c0=5) cause instability and slow convergence. The solver is not suitable for this benchmark.",
+  "ref": {
+    "u_at_shock_centre_x_0": 0.0,
+    "u_at_x_0.01": -0.46211715726000974,
+    "u_at_x_0.02": -0.7615941559557649,
+    "u_at_x_0.05": -0.9866142981514303,
+    "shock_half_width_x_where_abs_u_0.5U": 0.010986122886681096
+  },
+  "got": {
+    "u_at_shock_centre_x_0": null,
+    "u_at_x_0.01": null,
+    "u_at_x_0.02": null,
+    "u_at_x_0.05": null,
+    "shock_half_width_x_where_abs_u_0.5U": null
+  },
+  "rel_error": {
+    "u_at_shock_centre_x_0": null,
+    "u_at_x_0.01": null,
+    "u_at_x_0.02": null,
+    "u_at_x_0.05": null,
+    "shock_half_width_x_where_abs_u_0.5U": null
+  },
+  "per_quantity_within_tol": {
+    "u_at_shock_centre_x_0": false,
+    "u_at_x_0.01": false,
+    "u_at_x_0.02": false,
+    "u_at_x_0.05": false,
+    "shock_half_width_x_where_abs_u_0.5U": false
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "profile_L2_over_interval_0_to_0.1",
+    "l2_rel_error": null
+  },
+  "repro_cmd": "PYTHONPATH=src:. python3 benchmarks/SPH-BURGERS-1D-VISCOUS/run.py --U 1.0 --nu 0.01 --dx 0.005 --t-end 2.0 --c0 1e-6",
+  "artifacts": [
+    "benchmarks/SPH-BURGERS-1D-VISCOUS/case.json",
+    "benchmarks/SPH-BURGERS-1D-VISCOUS/run.py",
+    "benchmarks/SPH-BURGERS-1D-VISCOUS/results.json",
+    "benchmarks/SPH-BURGERS-1D-VISCOUS/verdict.json"
+  ],
+  "fail_stage": "solver_capability",
+  "failure_reason": "WCSPH solver is a compressible fluid solver with Tait-EOS pressure. The scalar Burgers equation requires a pressureless formulation or a periodic domain with a pressure solver. WCSPH lacks both. Attempts to disable pressure (c0->0) cause velocity decay due to unbalanced SPH viscosity. Attempts to use pressure (c0=5) cause instability and slow convergence. The solver is not suitable for this benchmark.",
+  "friction": "ECOSYSTEM-GAP: production WCSPH solver lacks periodic-x boundaries and pressureless mode. 1D-in-2D channel benchmarks requiring periodic x cannot be set up. isph_channel has periodic-x pair search but is incompressible (not suitable for compressible scalar Burgers). Recommendation: add periodic-x option to WCSPH (minimum-image pair search along x) and pressureless mode, or provide a dedicated 1D scalar-advection-diffusion SPH driver.",
+  "notes": "Mission 30779 round-2. Honest FAIL: solver not modified, reference not changed, tolerance not relaxed. The WCSPH solver is fundamentally unsuited for the scalar Burgers equation.",
+  "generated_by": "benchmarks/SPH-BURGERS-1D-VISCOUS/run.py (m30814)"
+}
