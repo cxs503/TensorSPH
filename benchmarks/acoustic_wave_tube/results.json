@@ -1,0 +1,60 @@
+{
+  "mission_id": 30810,
+  "round": 1,
+  "physics": "1D linear acoustic wave in a periodic tube (Tait EOS)",
+  "params": {
+    "c0": 20.0,
+    "rho0": 1000.0,
+    "gamma": 7.0,
+    "lambda": 1.0,
+    "k": 6.283185307179586,
+    "Ma": 0.0005,
+    "amplitude_velocity": 0.01,
+    "t_end": 0.1,
+    "h_factor": 1.3,
+    "cfl": 0.2,
+    "resolutions_lambda_over_dx": [
+      40,
+      80
+    ]
+  },
+  "ref": {
+    "acoustic_wave_speed_c_measured": 20.0,
+    "acoustic_wave_period_T": 0.05,
+    "acoustic_angular_frequency_omega": 125.66370614359172
+  },
+  "runs": {
+    "40": {
+      "lambda_over_dx": 40,
+      "dx": 0.025,
+      "h": 0.0325,
+      "k_h": 0.20420352248333656,
+      "steps": 308,
+      "c_measured": 19.828873751721115,
+      "omega_measured": 124.58848821473306,
+      "rel_error_vs_c0": -0.008556312413944233,
+      "phase_fit_residual_rad": 0.02059109715465368,
+      "fourier_amplitude_min": 10.000000000000583,
+      "fourier_amplitude_max": 10.000399683565947,
+      "density_mean_drift_rel": 1.4989433338996604e-09,
+      "velocity_mean_drift_rel": -3.794707603699265e-20,
+      "wall_seconds": 0.981447696685791
+    },
+    "80": {
+      "lambda_over_dx": 80,
+      "dx": 0.0125,
+      "h": 0.01625,
+      "k_h": 0.10210176124166828,
+      "steps": 616,
+      "c_measured": 19.977805042552458,
+      "omega_measured": 125.52425111306384,
+      "rel_error_vs_c0": -0.0011097478723771203,
+      "phase_fit_residual_rad": 0.010477642465906989,
+      "fourier_amplitude_min": 19.998673929758173,
+      "fourier_amplitude_max": 20.000022697644923,
+      "density_mean_drift_rel": 4.061803338117897e-11,
+      "velocity_mean_drift_rel": -2.49366499671666e-20,
+      "wall_seconds": 0.981447696685791
+    }
+  }
+}
