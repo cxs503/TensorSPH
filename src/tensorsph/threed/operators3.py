@@ -30,6 +30,18 @@ from ..density_diffusion import rate_from_positions
 from .kernel3 import cubic_spline_kernel, pair_kernels
 from .neighbors3 import minimum_image
 
+def pressure_cut(pressure: torch.Tensor, width: float = 1e-4) -> torch.Tensor:
+    """Smooth approximation of ``max(pressure, 0)``.
+    
+    Uses ``width * softplus(pressure / width)``. At ``width=0`` falls back to
+    ``clamp_min(0.0)``. The transition region has width ``~3.7 * width`` where
+    the deviation from the hard clamp is < 1 %.
+    """
+    if width <= 0.0:
+        return pressure.clamp_min(0.0)
+    return width * torch.nn.functional.softplus(pressure / width)
+
+
 __all__ = [
     "pair_geometry",
     "summation_density",
@@ -80,17 +92,17 @@ def summation_density(pos: torch.Tensor, mass: torch.Tensor, h: float,
 
 
 def tait_pressure(rho: torch.Tensor, rho0: float, sound_speed: float,
-                  gamma: float) -> torch.Tensor:
+                  gamma: float, width: float = 1e-4) -> torch.Tensor:
     """Tait equation of state, clamped at ``p = 0`` (no tensile stress)."""
     stiffness = rho0 * sound_speed ** 2 / gamma
-    return (stiffness * ((rho / rho0).pow(gamma) - 1.0)).clamp_min(0.0)
+    return pressure_cut(stiffness * ((rho / rho0).pow(gamma) - 1.0), width * stiffness)
 
 
 def tait_density(pressure: torch.Tensor, rho0: float, sound_speed: float,
-                 gamma: float) -> torch.Tensor:
+                 gamma: float, width: float = 1e-4) -> torch.Tensor:
     """Inverse of :func:`tait_pressure` (used for Tait-consistent wall density)."""
     stiffness = rho0 * sound_speed ** 2 / gamma
-    return rho0 * (1.0 + pressure.clamp_min(0.0) / stiffness).pow(1.0 / gamma)
+    return rho0 * (1.0 + pressure_cut(pressure, width * stiffness) / stiffness).pow(1.0 / gamma)
 
 
 def pressure_acceleration(pos: torch.Tensor, mass: torch.Tensor,
@@ -172,7 +184,8 @@ def _pair_laplacian(field: torch.Tensor, i: torch.Tensor, j: torch.Tensor,
 
 def wall_pressure_adami(pos: torch.Tensor, mass: torch.Tensor, rho: torch.Tensor,
                         pressure: torch.Tensor, h: float, pairs: torch.Tensor,
-                        n_fluid: int, gravity_vec=None, box=None) -> torch.Tensor:
+                        n_fluid: int, gravity_vec=None, box=None,
+                        width: float = 1e-4, stiffness: float = 1e6) -> torch.Tensor:
     """Adami et al. (2012) eq. (11) pressure for the static wall particles.
 
     ``p_w = sum_{f in fluid} (p_f + rho_f g . (r_w - r_f)) W_wf / sum W_wf``,
@@ -206,7 +219,7 @@ def wall_pressure_adami(pos: torch.Tensor, mass: torch.Tensor, rho: torch.Tensor
                       torch.zeros_like(numerator))
     # Returned for the *wall* particles only: a wall particle with no fluid
     # neighbour in support gets p = 0, which is the correct "nothing to hold up".
-    return out[n_fluid:].clamp_min(0.0)
+    return pressure_cut(out[n_fluid:], width * stiffness)
 
 
 def accelerations(pos: torch.Tensor, vel: torch.Tensor, mass: torch.Tensor,
@@ -217,7 +230,8 @@ def accelerations(pos: torch.Tensor, vel: torch.Tensor, mass: torch.Tensor,
                   viscous_order: int = 2, density_diffusion: float = 0.0,
                   dt: float | None = None,
                   density_diffusion_form: str = "antuono",
-                  density_diffusion_eigenvalue_floor: float = 0.1):
+                  density_diffusion_eigenvalue_floor: float = 0.1,
+                  width: float = 1e-4):
     """Full right-hand side for a fluid (+ optional static wall) particle set.
 
     Returns ``(acc, rho, pressure)``; ``acc`` rows for wall particles are the
@@ -236,13 +250,14 @@ def accelerations(pos: torch.Tensor, vel: torch.Tensor, mass: torch.Tensor,
             eigenvalue_floor=density_diffusion_eigenvalue_floor,
             n_fluid=n_fluid, box=box)
         rho = (rho + dt * rate).clamp_min(0.1 * rho0)
-    pressure = tait_pressure(rho, rho0, sound_speed, gamma)
+    pressure = tait_pressure(rho, rho0, sound_speed, gamma, width=width)
     rho_used = rho
     if n_fluid < n and wall_model == "adami":
         p_wall = wall_pressure_adami(pos, mass, rho, pressure, h, pairs,
-                                     n_fluid, gravity, box)
+                                     n_fluid, gravity, box,
+                                     width=width, stiffness=stiffness)
         pressure = torch.cat((pressure[:n_fluid], p_wall))
-        rho_wall = tait_density(p_wall, rho0, sound_speed, gamma)
+        rho_wall = tait_density(p_wall, rho0, sound_speed, gamma, width=width)
         rho_used = torch.cat((rho[:n_fluid], rho_wall))
     elif n_fluid < n and wall_model != "tait":
         raise ValueError(f"unknown wall_model {wall_model!r}")
