@@ -1,0 +1,62 @@
+{
+  "code": "SPH-BURGERS-1D-VISCOUS",
+  "mission_id": 30779,
+  "round": 1,
+  "title": "1D viscous Burgers equation: steady shock profile vs the exact tanh solution (Cole-Hopf)",
+  "physics": "1D viscous Burgers equation u_t + u u_x = nu u_xx on a periodic/reflecting interval with the exact steady viscous-shock solution u(x) = -U tanh(U x/(2 nu)) (Burgers 1948; Cole-Hopf 1950/1951; Whitham, Linear and Nonlinear Waves 1974, Sec. 4.3): the shock centre u(0)=0, the half-width x_{1/2}=2 nu artanh(0.5)/U and the full profile are the reference, testing the advection+viscosity operator balance and its convergence with resolution.",
+  "params": {
+    "U": 1.0,
+    "c0": 20,
+    "nu": 0.01,
+    "rho0": 1000,
+    "t_end": "steady state (profile L2 plateau)",
+    "domain_x": [-0.2, 0.2],
+    "resolutions_dx": [0.005, 0.0025, 0.00125],
+    "shock_half_width": 0.010986,
+    "H_channel": 0.05,
+    "L_domain": 0.4
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 0.0,
+      "source": "Exact steady solution u(x)=-U tanh(U x/(2 nu)) at x=0 (Burgers 1948; Whitham 1974 Sec. 4.3)",
+      "locator": "closed form, evaluated in this proposal (m30740)",
+      "quantity": "u_at_shock_centre_x_0"
+    },
+    {
+      "unit": "m/s",
+      "value": -0.462117,
+      "source": "u(0.01)=-tanh(50*0.01)=-tanh(0.5) for U=1, nu=0.01 (exact tanh profile)",
+      "locator": "closed form, evaluated in this proposal (m30740)",
+      "quantity": "u_at_x_0.01"
+    },
+    {
+      "unit": "m/s",
+      "value": -0.761594,
+      "source": "u(0.02)=-tanh(1.0) (exact tanh profile)",
+      "locator": "closed form, evaluated in this proposal (m30740)",
+      "quantity": "u_at_x_0.02"
+    },
+    {
+      "unit": "m/s",
+      "value": -0.986614,
+      "source": "u(0.05)=-tanh(2.5) (exact tanh profile; confirms the far-field limit u->-U)",
+      "locator": "closed form, evaluated in this proposal (m30740)",
+      "quantity": "u_at_x_0.05"
+    },
+    {
+      "unit": "m",
+      "value": 0.010986,
+      "source": "x_{1/2}=2 nu artanh(0.5)/U = 0.02*0.549306/1.0 (exact; the width over which the profile drops from -0.5U to +0.5U)",
+      "locator": "closed form, evaluated in this proposal (m30740)",
+      "quantity": "shock_half_width_x_where_abs_u_0.5U"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "profile_L2_over_interval_0_to_0.1"
+  },
+  "suggested_command": "PYTHONPATH=src:. python benchmarks/SPH-BURGERS-1D-VISCOUS/run.py --U 1.0 --nu 0.01 --resolutions 0.005 0.0025 0.00125 --t-end 2.0",
+  "compute_estimate": "~10 min CPU (1D-in-2D thin channel, ~400-1600 particles, ~2000 steps to steady state; tanh reference is O(1) to evaluate)"
+}

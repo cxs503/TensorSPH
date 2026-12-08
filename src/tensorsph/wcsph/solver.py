@@ -220,6 +220,7 @@ class Solver:
                  box: tuple[float, float, float, float] | None = None,
                  box3: tuple[float, float, float, float, float, float] | None = None,
                  mirror_planes: list[tuple[int, float]] | None = None,
+                 periodic_box: tuple[float, float, float, float] | None = None,
                  dtype=torch.float64):
         cfg.validate()
         self.cfg = cfg
@@ -251,7 +252,11 @@ class Solver:
             self.state.has_wall = True
         if cfg.density_calibration:
             self.calibrate_mass()
+        self.periodic_box = periodic_box
         cutoff = cfg.support * (1.25 if cfg.h_adaptive else 1.0)
+        if self.periodic_box is not None:
+            # Expand cutoff to account for wrapping (h/2 is sufficient for minimum image)
+            cutoff += cfg.h0 / 2.0
         self.cache = PairListCache(cutoff, 0.25 * cfg.h0,
                                    fluid_count=self.state.n_fluid)
         self.state.acc = None
@@ -509,8 +514,16 @@ class Solver:
         return dt
 
     def _apply_box(self) -> None:
-        """Clamp to the tank and zero the normal velocity (safety net only)."""
+        """Clamp to the tank, wrap periodic boundaries, and zero normal velocity."""
         st, cfg = self.state, self.cfg
+        if self.periodic_box is not None:
+            # Periodic wrapping in x (and y/z if specified)
+            x0, x1, y0, y1 = self.periodic_box
+            Lx = x1 - x0
+            Ly = y1 - y0
+            st.pos[:, 0] = ((st.pos[:, 0] - x0) % Lx) + x0
+            if cfg.dim == 2:
+                st.pos[:, 1] = ((st.pos[:, 1] - y0) % Ly) + y0
         if cfg.dim == 2 and self.box is not None:
             x0, x1, y0, y1 = self.box
             lower = torch.tensor([x0, y0], dtype=self.dtype)
