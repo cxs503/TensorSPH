@@ -1,0 +1,38 @@
+{
+  "code": "SPH-2D-ENERGY-CONSERVATION-DAM-BREAK",
+  "mission_id": 30924,
+  "physics": "A 2D water column of width a=0.2 m and height 2a=0.4 m (B2 dam break) is released on a dry bed under gravity; the total mechanical energy E(t)=E_k(t)+E_p(t) must never exceed the exact initial value E(0)=2 rho g a^3=156.96 J/m (conservation of energy in a closed system; SPH must not create energy spuriously). The gate is E(t)/E(0)<=1.05 at all times and a bounded physical loss E(t_end)/E(0)>0.7.",
+  "params": {
+    "a": 0.2,
+    "g": 9.81,
+    "c0": 20,
+    "nu": 1e-06,
+    "rho0": 1000,
+    "t_end": 0.8,
+    "H_over_a": 2.0,
+    "tank_width_over_a": 10.0,
+    "energy_meter": "E_k=0.5*sum m v^2, E_p=sum m g y",
+    "resolutions_H_over_dx": [16, 24]
+  },
+  "ref": [
+    {
+      "unit": "J/m",
+      "value": 156.96,
+      "source": "Exact initial potential energy of the water column E_p=rho g integral y dA = rho g * a * (2a)^2/2 = 2 rho g a^3 = 2*1000*9.81*0.008 = 156.96 J/m (column at rest at t=0, so E(0)=E_p(0); conservation of mechanical energy)",
+      "locator": "E_p = rho g integral y dA over the initial column (x in [0,a], y in [0,2a]); exact from geometry",
+      "quantity": "initial_total_mechanical_energy_E0"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Conservation of mechanical energy in a closed system (no external work; the column is released under gravity only). SPH must not create energy: E(t)/E(0)<=1.05 is the conservation gate.",
+      "locator": "conservation law; gate on the upper bound (spurious growth), not on the exact value",
+      "quantity": "energy_conservation_ratio_E_over_E0"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "E_over_E0_upper_bound_no_spurious_growth"
+  },
+  "suggested_command": "PYTHONPATH=src:. python benchmarks/SPH-2D-ENERGY-CONSERVATION-DAM-BREAK/run.py --a 0.2 --t-end 0.8 --resolutions 16 24"
+}
