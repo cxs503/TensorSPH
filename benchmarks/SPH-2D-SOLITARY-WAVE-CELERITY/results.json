@@ -1,0 +1,40 @@
+{
+  "mission_id": 30919,
+  "code": "SPH-2D-SOLITARY-WAVE-CELERITY",
+  "c_ref": 1.085,
+  "rel_tol": 0.05,
+  "all_pass": false,
+  "resolutions": [
+    {
+      "H_over_dx": 16,
+      "dx": 0.00625,
+      "celerity_analytic": 1.0849884792015076,
+      "celerity_measured": 1.0105898072390322,
+      "celerity_error": 0.068571,
+      "celerity_rel_error": 0.068571,
+      "celerity_pass": false,
+      "propagation_distance": 1.2,
+      "distance_in_wavelengths": 0.7397,
+      "amplitude_first": 0.01507758610126929,
+      "amplitude_last": 0.01069456656622663,
+      "amplitude_ratio": 0.7093023043871937,
+      "pairwise_celerities": [1.0965325521055258, 0.9371397637661337],
+      "gauge_positions": [0.4, 1.0, 1.6],
+      "crest_times": [1.0441327570136922, 1.591312135179803, 2.2315581509808484],
+      "crest_heights": [0.01507758610126929, 0.011879670567069435, 0.01069456656622663],
+      "steps_taken": 24616,
+      "simulated_time": 2.5,
+      "dt": 0.0001015625,
+      "particles": 5120,
+      "escaped": 0,
+      "max_speed": 0.1835960597,
+      "max_density_compression": 0.0115,
+      "mass_drift": 0.0,
+      "wall_clock": 787.0,
+      "time_series": {
+        "times": [0.0, 0.0049765625, 0.009953125, 0.0149296875, 0.01990625],
+        "elevations": [[0.0, -0.0001, -0.0002, -0.0003, -0.0004]]
+      }
+    }
+  ]
+}
