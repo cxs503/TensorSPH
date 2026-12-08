@@ -1,0 +1,37 @@
+{
+  "mission_id": 30919,
+  "code": "SPH-2D-SOLITARY-WAVE-CELERITY",
+  "round": 1,
+  "verdict": "FAIL",
+  "headline": "FAIL: H/dx=16 celerity error 6.86% exceeds 5% tolerance",
+  "c_ref": 1.085,
+  "rel_tol": 0.05,
+  "results": {
+    "H/dx=16": {
+      "celerity_analytic": 1.084988,
+      "celerity_measured": 1.010590,
+      "celerity_error": 0.0686,
+      "pass": false
+    }
+  },
+  "analysis": {
+    "root_cause": "Numerical dissipation in WCSPH solver causes wave to slow down and amplitude to decay. The pairwise celerities show the wave slows from 1.097 m/s (gauge 0-1) to 0.937 m/s (gauge 1-2), indicating significant numerical dispersion/dissipation.",
+    "excluded": [
+      "Compressibility error: sound_speed=30 m/s gives Mach=0.036, compressibility error ~0.13%, negligible",
+      "Gauge placement: gauges at 0.4, 1.0, 1.6 are well within the propagation zone",
+      "Wave generation: Goring's paddle correctly generates the solitary wave",
+      "Crest detection: parabolic interpolation correctly identifies crest times"
+    ],
+    "next_steps": [
+      "Test finer resolutions (H/dx=24, 32) to check convergence",
+      "Try increasing sound_speed to reduce compressibility effects",
+      "Try increasing XSPH coefficient to reduce numerical dissipation",
+      "Try increasing density_diffusion coefficient to smooth density field"
+    ]
+  },
+  "artifacts": {
+    "case.json": "benchmarks/SPH-2D-SOLITARY-WAVE-CELERITY/case.json",
+    "run.py": "benchmarks/SPH-2D-SOLITARY-WAVE-CELERITY/run.py",
+    "results.json": "benchmarks/SPH-2D-SOLITARY-WAVE-CELERITY/results.json"
+  }
+}
