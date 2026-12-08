@@ -1,0 +1,45 @@
+{
+  "code": "SPH-ACOUSTIC-WAVE-TUBE",
+  "title": "1D linear acoustic wave in a periodic tube: propagation speed vs the EOS sound speed c0",
+  "physics": "Small-amplitude (Ma~5e-4) sinusoidal pressure/density perturbation in a quiescent fluid (rho0=1000, Tait EOS with c0=20 m/s) in a periodic 1D/2D tube: the linear acoustic wave p(x,t)=p0 cos(kx-omega t) with omega=c0 k propagates at the EOS sound speed c0 (Lighthill, Waves in Fluids 1978, Sec. 1; Kinsler et al., Fundamentals of Acoustics 2000, Sec. 5), verifying that the discrete pressure-gradient + EOS + particle-motion operators reproduce the acoustic dispersion relation without numerical phase error.",
+  "params": {
+    "k": 6.283185,
+    "Ma": 0.0005,
+    "c0": 20,
+    "rho0": 1000,
+    "t_end": "2 periods (0.1 s)",
+    "lambda": 1.0,
+    "gamma_eos": 7,
+    "amplitude_velocity": 0.01,
+    "resolutions_lambda_over_dx": [40, 80]
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 20.0,
+      "source": "Linear acoustic wave speed c=omega/k=c0=sqrt(d p/d rho)|_rho0 for the Tait EOS p=B[(rho/rho0)^gamma-1], B=rho0 c0^2/gamma (Lighthill 1978 Sec. 1; Kinsler et al. 2000 Sec. 5); the reference is the EOS sound speed, the test is that the discrete SPH operator propagates the wave at this speed without numerical dispersion",
+      "locator": "src/tensorsph EOS (Tait); linear acoustics closed form",
+      "quantity": "acoustic_wave_speed_c_measured"
+    },
+    {
+      "unit": "s",
+      "value": 0.05,
+      "source": "T=lambda/c0=1.0/20.0 for lambda=1.0 m (linear acoustics)",
+      "locator": "closed form, evaluated in this proposal (m30740)",
+      "quantity": "acoustic_wave_period_T"
+    },
+    {
+      "unit": "rad/s",
+      "value": 125.6637,
+      "source": "omega=c0 k=20*2*pi/1.0 (linear acoustics dispersion relation)",
+      "locator": "closed form, evaluated in this proposal (m30740)",
+      "quantity": "acoustic_angular_frequency_omega"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "measured_wave_speed_rel_error_vs_c0"
+  },
+  "suggested_command": "PYTHONPATH=src:. python benchmarks/acoustic_wave_tube/run.py --c0 20 --lambda 1.0 --amplitude 0.01 --resolutions 40 80 --t-end 0.1",
+  "compute_estimate": "<1 min CPU (1D periodic SPH, 40/80 particles, ~300/600 steps; N^2 pair loop vectorised with numpy)"
+}

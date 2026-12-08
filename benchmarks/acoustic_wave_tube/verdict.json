@@ -1,0 +1,42 @@
+{
+  "mission_id": 30810,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "acoustic_wave_speed_c_measured": 20.0,
+    "acoustic_wave_period_T": 0.05,
+    "acoustic_angular_frequency_omega": 125.66370614359172
+  },
+  "got": {
+    "acoustic_wave_speed_c_measured": {
+      "40": 19.828873751721115,
+      "80": 19.977805042552458
+    },
+    "acoustic_wave_period_T": {
+      "40": 0.05043150773569284,
+      "80": 0.05005554903904676
+    },
+    "acoustic_angular_frequency_omega": {
+      "40": 124.58848821473306,
+      "80": 125.52425111306384
+    }
+  },
+  "rel_error": {
+    "measured_wave_speed_rel_error_vs_c0": {
+      "40": -0.008556312413944233,
+      "80": -0.0011097478723771203
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "measured_wave_speed_rel_error_vs_c0"
+  },
+  "repro_cmd": "PYTHONPATH=src:. python benchmarks/acoustic_wave_tube/run.py --c0 20.0 --lambda 1.0 --amplitude 0.01 --resolutions 40 80 --t-end 0.1",
+  "artifacts": [
+    "benchmarks/acoustic_wave_tube/results.json",
+    "benchmarks/acoustic_wave_tube/verdict.json",
+    "src/tensorsph/acoustics/wave_tube.py",
+    "tests/test_acoustic_wave_tube.py"
+  ],
+  "notes": "1D periodic SPH (tensorsph.acoustics.wave_tube), Tait EOS B=rho0*c0^2/gamma=57142.9 Pa, gamma=7, Ma=5.00e-04, quintic kernel h=1.3*dx, RK2 midpoint, cfl=0.2. Wave speed from the phase of the k-mode of rho-rho0 over 2 periods (t_end=0.1 s = 2.0 T). max |rel_err| = 0.8556% vs c0=20.0 m/s (tolerance 2%). Convergence: |rel_err| decreases with lambda/dx (-0.8556%, -0.1110%). Fourier amplitude preserved (no numerical damping), mean-density/velocity drift ~1e-9/1e-20 (zero-mean wave)."
+}
