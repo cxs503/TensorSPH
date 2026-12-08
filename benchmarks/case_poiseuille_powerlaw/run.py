@@ -284,7 +284,7 @@ def run_case(cfg: Config, height: float, length: float, body_force: float,
         if step % max(1, steps // 10) == 0 or step == steps - 1:
             ux = vel[:, 0]
             trace.append({
-                "t": t,
+                "t": (step + 1) * dt,
                 "u_max": float(ux.max()),
                 "max_mach": float(ux.abs().max()) / cfg.sound_speed,
                 "wall_clock_s": time.time() - wall_clock,
@@ -590,6 +590,17 @@ def main(argv=None) -> int:
                             gamma_dot_floor=regime["gamma_dot_floor"],
                             mu_max=regime["mu_max"])
             res = evaluate(case, height, G, K, n, rho0, r)
+            res["profile"] = case["profile"]
+            samples = case["n_averaged_samples"]
+            steps = case["steps"]
+            dt = case["dt"]
+            res["sampling"] = {
+                "position_time_s": steps * dt,
+                "velocity_first_time_s": (steps - samples) * dt if samples else None,
+                "velocity_last_time_s": (steps - 1) * dt if samples else None,
+                "velocity_sample_count": samples,
+                "binning": "final particle position, time-averaged particle velocity",
+            }
             res["field"] = case["field"]
             res["gamma_dot_mean"] = case["gamma_dot_mean"]
             res["n_ghost"] = case["n_ghost"]
