@@ -89,6 +89,15 @@ from .solver import (
     run_shear_wave,
     wall_shell,
 )
+from .taylor_green import (
+    TGV3DResult,
+    mode_amplitude,
+    rms_fluctuation,
+    run_taylor_green_3d,
+    taylor_green_decay_rate,
+    taylor_green_shape,
+    taylor_green_velocity,
+)
 
 __all__ = [
     "SUPPORT_FACTOR", "calibrated_particle_mass", "cubic_spline_gradient",
@@ -105,6 +114,9 @@ __all__ = [
     "wall_pressure_adami", "HydrostaticResult", "ShearWaveResult",
     "acoustic_dt", "cubic_lattice", "fit_decay_rate", "hydrostatic_density",
     "run_hydrostatic", "run_shear_wave", "wall_shell", "angular_momentum",
+    "TGV3DResult", "run_taylor_green_3d", "taylor_green_decay_rate",
+    "taylor_green_shape", "taylor_green_velocity", "rms_fluctuation",
+    "mode_amplitude",
     "centre_of_mass",
     "diagnostics", "internal_energy", "kinetic_energy", "mass_total", "momentum",
     "relative_drift", "total_energy",
