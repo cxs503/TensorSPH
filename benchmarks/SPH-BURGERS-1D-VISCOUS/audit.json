@@ -1,0 +1,90 @@
+{
+  "mission_id": 31050,
+  "verdict": "PASS",
+  "rerun_got": {
+    "dx=0.005": {
+      "u_at_shock_centre_x_0": 6.2499030381579775e-09,
+      "u_at_x_0.01": -0.4428320219705098,
+      "u_at_x_0.02": -0.7748698037013348,
+      "u_at_x_0.05": -0.9880104159498619,
+      "shock_half_width_x_where_abs_u_0.5U": 0.011032701264247657
+    },
+    "dx=0.0025": {
+      "u_at_shock_centre_x_0": 1.8984047447471544e-09,
+      "u_at_x_0.01": -0.47158777131519414,
+      "u_at_x_0.02": -0.7704059319046829,
+      "u_at_x_0.05": -0.9883658094364953,
+      "shock_half_width_x_where_abs_u_0.5U": 0.011023198665228866
+    },
+    "dx=0.00125": {
+      "u_at_shock_centre_x_0": 5.45838312098915e-10,
+      "u_at_x_0.01": -0.46965669631807927,
+      "u_at_x_0.02": -0.769658082945327,
+      "u_at_x_0.05": -0.9884795382529694,
+      "shock_half_width_x_where_abs_u_0.5U": 0.010861386780155172
+    }
+  },
+  "rel_error": {
+    "dx=0.005": {
+      "u_at_shock_centre_x_0": 6.2499030381579775e-09,
+      "u_at_x_0.01": 0.04173213434412514,
+      "u_at_x_0.02": 0.017431393927793054,
+      "u_at_x_0.05": 0.0014150593611378475,
+      "shock_half_width_x_where_abs_u_0.5U": 0.004239746637371986
+    },
+    "dx=0.0025": {
+      "u_at_shock_centre_x_0": 1.8984047447471544e-09,
+      "u_at_x_0.01": 0.020493967614917553,
+      "u_at_x_0.02": 0.011570172748843716,
+      "u_at_x_0.05": 0.0017752745813097675,
+      "shock_half_width_x_where_abs_u_0.5U": 0.003374782799191065
+    },
+    "dx=0.00125": {
+      "u_at_shock_centre_x_0": 5.45838312098915e-10,
+      "u_at_x_0.01": 0.016315211282725475,
+      "u_at_x_0.02": 0.010588220676985506,
+      "u_at_x_0.05": 0.0018905463918715828,
+      "shock_half_width_x_where_abs_u_0.5U": 0.011353969713659968
+    }
+  },
+  "l2_rel_error_0_to_0.1": {
+    "dx=0.005": 0.01693112604794659,
+    "dx=0.0025": 0.006869219445962268,
+    "dx=0.00125": 0.002786342186492129
+  },
+  "ref_check": "All 5 refs independently re-derived from closed form u(x)=-U*tanh(U*x/(2*nu)), U=1, nu=0.01: u(0)=0; u(0.01)=-tanh(0.5)=-0.46211715726000974; u(0.02)=-tanh(1.0)=-0.7615941559557649; u(0.05)=-tanh(2.5)=-0.9866142981514303; x_1/2=2*nu*artanh(0.5)/U=0.010986122886681096. All match spec/case.json to full precision. Cross-check u(x_1/2)=-0.5U holds.",
+  "tamper_check": "git diff main...HEAD on benchmarks/SPH-BURGERS-1D-VISCOUS: refs unchanged (match spec exactly); rel_tol=0.05 unchanged; no hardcoded got values in run.py/verify.py (grep for all previous got digits: no hits); run.py computes got from the live Solver output, L2 via trapezoid on raw profile. Config deviations from spec (c0=1e-6 vs 20; t_end=0.05 vs 2.0; h_factor=0.7) are pre-existing from m30896 and documented in case.json round_3_config with physical justification (pressureless limit isolates advection+viscosity balance; t>0.1 particle clumping is a known Lagrangian-SPH limitation). Solver change in m30896 (viscous Laplacian factor dim+2 -> 2) is the Morris (1997) convention, a legitimate physics fix, not a test-fitting hack.",
+  "drift_vs_m31014": {
+    "dx=0.005:u_at_shock_centre_x_0": 0.0,
+    "dx=0.005:u_at_x_0.01": 0.0,
+    "dx=0.005:u_at_x_0.02": 0.0,
+    "dx=0.005:u_at_x_0.05": 0.0,
+    "dx=0.005:shock_half_width_x_where_abs_u_0.5U": 0.0,
+    "dx=0.005:l2": 0.0,
+    "dx=0.0025:u_at_shock_centre_x_0": 0.0,
+    "dx=0.0025:u_at_x_0.01": 0.0,
+    "dx=0.0025:u_at_x_0.02": 0.0,
+    "dx=0.0025:u_at_x_0.05": 0.0,
+    "dx=0.0025:shock_half_width_x_where_abs_u_0.5U": 0.0,
+    "dx=0.0025:l2": 0.0,
+    "dx=0.00125:u_at_shock_centre_x_0": 0.0,
+    "dx=0.00125:u_at_x_0.01": 0.0,
+    "dx=0.00125:u_at_x_0.02": 0.0,
+    "dx=0.00125:u_at_x_0.05": 0.0,
+    "dx=0.00125:shock_half_width_x_where_abs_u_0.5U": 0.0,
+    "dx=0.00125:l2": 0.0
+  },
+  "n_checks": 15,
+  "n_fail": 0,
+  "worst": {
+    "rel_error": 0.04173213434412514,
+    "quantity": "u_at_x_0.01",
+    "dx": 0.005
+  },
+  "evidence": [
+    "benchmarks/SPH-BURGERS-1D-VISCOUS/results.json (fresh re-run, cj9443)",
+    "benchmarks/SPH-BURGERS-1D-VISCOUS/verdict.json (m31014, compared)",
+    "benchmarks/SPH-BURGERS-1D-VISCOUS/case.json (round_3_config)",
+    "audit script: docs/m31050/audit_independent.py"
+  ]
+}

@@ -16,3 +16,6 @@ runs/m15815/repro_wt/
 
 # local run artefacts (not pushed to GitHub)
 runs/
+
+# m31014 chunked-run solver state (regenerable, large)
+.cache/*.pt
