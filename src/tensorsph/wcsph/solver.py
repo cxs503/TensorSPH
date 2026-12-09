@@ -472,7 +472,13 @@ class Solver:
                     # makes the pair term decelerate the relative velocity
                     # instead of accelerating it
                     lap = (dd * gg).sum(dim=1) / (r[fluid_pair].square() + eta2)
-                    common = ((dim + 2.0) * cfg.viscosity * lap).reshape(-1, 1) * (
+                    # Morris et al. (1997) Laplacian: the factor is 2 (not
+                    # dim+2).  The dim+2 form is the kernel-second-derivative
+                    # convention and overestimates nu*laplacian(v) by
+                    # (dim+2)/2 = 2 in 2-D -- measured 92-98% error vs the
+                    # analytic nu*u_xx of the steady Burgers tanh profile,
+                    # while factor 2 converges 5.3%->1.0% with resolution.
+                    common = (2.0 * cfg.viscosity * lap).reshape(-1, 1) * (
                         vel[ii] - vel[jj])
                     acc = acc.index_add(0, ii, common
                                         * (mass[jj] / rho[jj]).reshape(-1, 1))

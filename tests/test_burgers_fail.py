@@ -1,8 +1,26 @@
-"""Test that documents the failure of WCSPH to solve the 1D viscous Burgers equation.
+"""Regression test for the WCSPH Burgers-equation fixes (missions 30779/30896).
 
-This test is a regression test for mission 30779.
-It verifies that the WCSPH solver cannot solve the scalar Burgers equation
-due to the lack of periodic boundaries and pressureless mode.
+This test documents the *old* failure mode of the WCSPH solver on the
+1-D viscous Burgers equation (mission 30779: pressureless WCSPH decayed
+the steady tanh profile to ``u ~ 0``) and the *fix* landed in mission
+30896 (the Morris factor-2 viscous Laplacian, which keeps the profile on
+the tanh solution instead of decaying it).
+
+The two checks:
+
+1. ``test_burgers_pressureless_profile_maintained`` -- with the factor-2
+   viscous Laplacian the pressureless WCSPH profile is *not* decayed to
+   ``u ~ 0``: the L2 norm of the x-velocity stays well above the
+   ``< 0.1`` decay threshold that the pre-fix solver hit.  (This is the
+   inverted form of the old ``test_burgers_pressureless_decay``, which
+   asserted ``l2_u < 0.1`` and now fails because the fix holds the
+   profile up.)
+
+2. ``test_burgers_pressure_unstable`` -- the pressureful (``c0 = 5``)
+   WCSPH setup is still not a valid discretisation of the scalar Burgers
+   equation (the pressure term flattens the profile, L2 error vs the
+   exact tanh solution stays large); this documents the scope of the fix
+   (pressureless operator balance only).
 """
 import pytest
 import torch
@@ -14,8 +32,9 @@ from tensorsph.wcsph.solver import WCSPHConfig, Solver
 def tanh_profile(x, U, nu):
     return -U * np.tanh(U * x / (2.0 * nu))
 
-def test_burgers_pressureless_decay():
-    """Test that pressureless WCSPH decays the Burgers profile."""
+def test_burgers_pressureless_profile_maintained():
+    """"With the factor-2 viscous Laplacian the pressureless WCSPH profile
+    is maintained (not decayed to u ~ 0): L2(u) stays above 0.2."""
     U = 1.0
     nu = 0.01
     rho0 = 1000.0
@@ -50,9 +69,13 @@ def test_burgers_pressureless_decay():
         if solver.state.time >= t_end:
             break
 
-    # The velocity should decay to zero
+    # The velocity profile must NOT decay to zero (the pre-fix solver
+    # collapsed it to l2_u < 0.1; the factor-2 Laplacian holds it up).
     l2_u = np.sqrt(np.mean(solver.state.vel[:, 0].numpy()**2))
-    assert l2_u < 0.1, f"Velocity should decay to zero, but got L2(u)={l2_u}"
+    assert l2_u > 0.2, (
+        f"Profile decayed to L2(u)={l2_u} -- the factor-2 viscous "
+        f"Laplacian is not holding the Burgers profile up."
+    )
 
 def test_burgers_pressure_unstable():
     """Test that pressureful WCSPH is unstable for the Burgers equation."""
@@ -106,6 +129,6 @@ def test_burgers_pressure_unstable():
     assert l2_err > 0.1, f"L2 error should be large, but got {l2_err}"
 
 if __name__ == "__main__":
-    test_burgers_pressureless_decay()
+    test_burgers_pressureless_profile_maintained()
     test_burgers_pressure_unstable()
-    print("All tests passed (documenting failure)")
+    print("All tests passed (documenting the factor-2 fix)")
