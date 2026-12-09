@@ -333,6 +333,19 @@ def main(argv=None) -> int:
             print(f"MISSING: {args.out}")
             return 1
         data = json.loads(args.out.read_text())
+        expected_tau = cr.RHO0 * cr.VISCOSITY * cr.WALL_SPEED / cr.HEIGHT
+        for arm in data["arms"]:
+            if not math.isclose(arm["tau_exact_pa"], expected_tau, rel_tol=1e-12):
+                print("STALE: analytical wall shear differs from the fixed Couette case")
+                return 1
+            for side in ("top", "bottom"):
+                measured = arm[f"tau_{side}_force_pa"]
+                actual_error = 100.0 * (measured / expected_tau - 1.0)
+                if not math.isfinite(actual_error) or not math.isclose(
+                    actual_error, arm[f"err_{side}_force_pct"], rel_tol=1e-10, abs_tol=1e-10
+                ):
+                    print(f"STALE: {side} wall shear and archived percentage disagree")
+                    return 1
         current = verdict(data["arms"])
         if current != data["verdict"]:
             print("STALE: stored verdict differs from the per-arm checks")
