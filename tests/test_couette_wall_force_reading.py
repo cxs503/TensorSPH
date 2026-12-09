@@ -158,3 +158,19 @@ def test_check_rejects_stale_positive_summary(art, tmp_path):
                             capture_output=True, text=True)
     assert result.returncode == 1
     assert "STALE" in result.stdout
+
+
+@pytest.mark.parametrize("field", ["tau_top_force_pa", "tau_bottom_force_pa", "tau_exact_pa"])
+def test_check_rederives_percentages_from_wall_readings(art, tmp_path, field):
+    import subprocess
+    import sys
+
+    changed = json.loads(json.dumps(art))
+    changed["arms"][0][field] *= 1.1
+    archive = tmp_path / "changed-reading.json"
+    archive.write_text(json.dumps(changed))
+    script = ART.parents[1] / "wall_force_reading.py"
+    result = subprocess.run([sys.executable, str(script), "--check", "--out", str(archive)],
+                            capture_output=True, text=True)
+    assert result.returncode == 1
+    assert "STALE:" in result.stdout
