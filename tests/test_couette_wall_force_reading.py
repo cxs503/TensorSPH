@@ -143,3 +143,18 @@ def test_net_fluid_force_uses_opposing_wall_tractions(art):
     for arm in art["arms"]:
         expected = arm["tau_top_force_pa"] - arm["tau_bottom_force_pa"]
         assert arm["net_force_on_fluid_measured_pa"] == pytest.approx(expected, abs=1e-5)
+
+
+def test_check_rejects_stale_positive_summary(art, tmp_path):
+    import subprocess
+    import sys
+
+    art = dict(art, verdict=dict(art["verdict"], all_bookkeeping_ok=True,
+                                 all_under_owner_standard=True))
+    stale = tmp_path / "stale.json"
+    stale.write_text(json.dumps(art))
+    script = ART.parents[1] / "wall_force_reading.py"
+    result = subprocess.run([sys.executable, str(script), "--check", "--out", str(stale)],
+                            capture_output=True, text=True)
+    assert result.returncode == 1
+    assert "STALE" in result.stdout
