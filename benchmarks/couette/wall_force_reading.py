@@ -333,8 +333,11 @@ def main(argv=None) -> int:
             print(f"MISSING: {args.out}")
             return 1
         data = json.loads(args.out.read_text())
-        ok = data["verdict"]["all_bookkeeping_ok"] and \
-            data["verdict"]["all_under_owner_standard"]
+        current = verdict(data["arms"])
+        if current != data["verdict"]:
+            print("STALE: stored verdict differs from the per-arm checks")
+            return 1
+        ok = current["all_bookkeeping_ok"] and current["all_under_owner_standard"]
         print("OK: artifact present, bookkeeping and 15 % standard",
               "hold" if ok else "DO NOT hold")
         return 0 if ok else 1
