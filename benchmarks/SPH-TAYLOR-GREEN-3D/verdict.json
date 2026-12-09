@@ -1,0 +1,95 @@
+{
+  "mission_id": 31035,
+  "round": 1,
+  "verdict": "FAIL",
+  "case_code": "SPH-TAYLOR-GREEN-3D",
+  "ref": {
+    "velocity_decay_rate": {
+      "value": 0.03,
+      "unit": "1/s",
+      "source": "exact 3-D Taylor-Green solution u = sin(x)cos(y)cos(z) exp(-3 nu t): the Laplacian eigenvalue for wavenumber (1,1,1) is -3, so the decay rate is 3 nu = 0.03 1/s (Taylor & Green 1937, Proc. R. Soc. A 157:336-353)"
+    },
+    "u_at_centre_t1": {
+      "value": 0.9704455335485082,
+      "unit": "m/s (normalised by u0 amplitude = 1)",
+      "source": "u(pi/2, 0, 0, t=1) = exp(-3 nu) = 0.970446 (Taylor & Green 1937)"
+    },
+    "velocity_decay_rate_checked": {
+      "value": 0.03077625452074209,
+      "unit": "1/s",
+      "source": "independent pseudo-spectral Navier-Stokes solution of the same initial-value problem (spectral_reference.py); the value 3 nu itself is the leading-order (linearised) solution"
+    }
+  },
+  "got": {
+    "velocity_decay_rate": {
+      "value": 0.11677280525558897,
+      "unit": "1/s",
+      "case": "ladder-n32",
+      "n": 32,
+      "particles": 32768,
+      "kh": 0.2552544031041707,
+      "dt": 0.003190680038802134,
+      "steps": 314,
+      "source": "tensorsph.threed.run_taylor_green_3d, decay rate of sqrt(<|u - <u>|^2>) fitted as the least-squares slope of ln a against t"
+    },
+    "u_at_centre_t1": {
+      "value": 0.7984697449150715,
+      "unit": "m/s (normalised by u0 amplitude = 1)",
+      "source": "value of the (1,1,1) mode amplitude at t_end; for the exact solution the mode amplitude equals u at the velocity antinode (pi/2, 0, 0), whose initial value is 1"
+    },
+    "ladder": [
+      {
+        "case": "ladder-n16",
+        "n": 16,
+        "kh": 0.5105088062083414,
+        "measured_decay_rate": 0.10801912206631727,
+        "rel_error": 2.600637402210576,
+        "momentum_final_over_scale": 1.5742813893073866e-17
+      },
+      {
+        "case": "ladder-n32",
+        "n": 32,
+        "kh": 0.2552544031041707,
+        "measured_decay_rate": 0.11677280525558897,
+        "rel_error": 2.892426841852966,
+        "momentum_final_over_scale": 1.4184546148512117e-07
+      }
+    ],
+    "control_viscous_off": {
+      "measured_decay_rate": 0.08305285488617617,
+      "note": "nu = 0: the reference answer is a constant amplitude, so this rate is entirely spurious"
+    }
+  },
+  "rel_error": {
+    "velocity_decay_rate": 2.892426841852966,
+    "u_at_centre_t1": -0.1772132311275565,
+    "sph_vs_spectral_ns": 2.7942500500471326,
+    "physics_nonlinearity_correction": 0.02587515069140308
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "velocity_decay_rate_vs_exact_3nu"
+  },
+  "criteria": {
+    "ladder_complete": false,
+    "decay_rate_within_5pct_at_finest": false,
+    "u_at_antinode_within_5pct_at_finest": false,
+    "momentum_conserved_to_1e-12": false,
+    "mass_exactly_conserved": true
+  },
+  "repro_cmd": "cd <worktree> && PYTHONPATH=src python3 benchmarks/SPH-TAYLOR-GREEN-3D/run.py --merge --figure --out benchmarks/SPH-TAYLOR-GREEN-3D",
+  "artifacts": [
+    "benchmarks/SPH-TAYLOR-GREEN-3D/case.json",
+    "benchmarks/SPH-TAYLOR-GREEN-3D/run.py",
+    "benchmarks/SPH-TAYLOR-GREEN-3D/results.json",
+    "benchmarks/SPH-TAYLOR-GREEN-3D/verdict.json",
+    "benchmarks/SPH-TAYLOR-GREEN-3D/spectral_reference.py",
+    "benchmarks/SPH-TAYLOR-GREEN-3D/spectral_reference.json",
+    "benchmarks/SPH-TAYLOR-GREEN-3D/cases/*.json",
+    "benchmarks/SPH-TAYLOR-GREEN-3D/figures/sph_taylor_green_3d.png",
+    "benchmarks/SPH-TAYLOR-GREEN-3D/report.md",
+    "src/tensorsph/threed/taylor_green.py",
+    "tests/test_threed_taylor_green.py"
+  ],
+  "notes": "Reference check (step 0): the design value 3 nu = 0.03 1/s is CONFIRMED, not corrected.  It is re-derived from the eigenvalue argument (laplacian eigenvalue -3 of the (1,1,1) mode) and confirmed numerically by an independent numpy-only pseudo-spectral Navier-Stokes solver (benchmarks/SPH-TAYLOR-GREEN-3D/spectral_reference.json), which returns 0.030776 1/s (+2.588 % away from 3 nu): in three dimensions the convective term is not a pure gradient, so exp(-3 nu t) is the leading-order solution, and the leading-order correction is well inside the 5 % tolerance. Citation note: the design note cites Taylor & Green 1937, Proc. R. Soc. A 157:336-353; the repository's own reference note (docs/references/taylor-green-reference.md) cites Proc. R. Soc. Lond. A 158:499-521 for the same authors and the same vortex family.  The value 3 nu is not taken from either page range -- it is re-derived and re-verified numerically, so the citation difference does not change the number. Failure mode: the measured decay rate is 0.116773 1/s against the reference 0.030000 1/s (+289.2 %), i.e. 58 times the 5 % tolerance.  Root cause (measured, not guessed): the nu = 0 control, whose reference answer is a constant amplitude, still decays at 0.083053 1/s, so the excess decay is not viscous -- it is the Lagrangian density noise of the particle distribution turning into a spurious pressure gradient (the summation density of the strained cloud drifts from rho0 by ~1 % over t_end, and the convective term here is ~30x larger than the viscous one).  The same mechanism is documented for the two-dimensional Taylor-Green case of this repository (src/tensorsph/taylor_green.py: 'the SPH particle disorder produces a spurious late-time energy collapse'), whose validity window is Re <= 5; this case sits at Re = 628. fail_stage=measurement; failure_reason=solver_error_not_reference_error: the independent spectral solution confirms the reference to 2.59 %, so the SPH-vs-spectral discretisation error is +279.4 %. Conservation observation: the linear momentum of the finest finished rung (ladder-n32) drifts by 1.42e-07 of sum m|v|, which is far above the round-off level of the other rungs (1e-17).  The candidate cause is the Verlet skin of the neighbour list: the pair list is built with a cutoff of 2.5 h but rebuilt only when a particle has moved by a quarter of h, so pairs that *enter* the support between two rebuilds are missed and the pair force is not exactly antisymmetric.  The diagnostic case skin1.0-n32 (a four times larger skin) measures whether the drift follows the skin.  The mass is conserved exactly in every rung. Ladder completeness: the resolution ladder of the case specification is 16/32/64; the rungs that finished are [16, 32].  The 64^3 rung (262144 particles, 627 steps) was submitted to the cluster (job cj9433, cores=16, a 7000 s wall-clock limit) and did not finish inside that limit.  The measured cost of the 3-D driver is 2.39 s per step at 32^3 with eight threads on the control plane (measured, not guessed), i.e. 12.5 min for the 32^3 rung and of the order of 3.3 h for the 64^3 rung (eight times the particles, twice the steps) -- against a 1.9 h wall-clock limit of the queue, and against a local policy that allows <8 cores and <10 min, so the rung cannot be run on the control plane either.  That is a compute-limit friction of the ecosystem, recorded rather than hidden.  The verdict does not depend on that rung: the error does not shrink with refinement (16 -> 32 it grows), and the sensitivity study identifies the mechanism. Next steps (not this mission's job -- the solver was not modified): (a) an incompressible projection path in which the pressure is solved rather than inferred from the density (the repository's periodic ISPH operators exist but are 2-D only); (b) particle shifting or density diffusion to suppress the summation noise; (c) re-specify the case at a Reynolds number where the physical decay dominates the spurious one."
+}
