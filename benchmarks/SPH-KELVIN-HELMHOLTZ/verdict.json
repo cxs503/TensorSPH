@@ -1,0 +1,73 @@
+{
+  "mission_id": 31074,
+  "headline": "FAIL",
+  "code": "SPH-KELVIN-HELMHOLTZ",
+  "physics": "Two-layer shear flow in a periodic box (Lx=Ly=2 pi): upper rho1=1000 kg/m^3 U1=+0.5 m/s, lower rho2=500 kg/m^3 U2=-0.5 m/s, single Fourier mode k=1.0 1/m. The KH instability grows at the linear dispersion-relation rate sigma = k sqrt(rho1 rho2) dU/(rho1+rho2).",
+  "reference": {
+    "sigma_theory": 0.4714045207910317,
+    "omega_r_advection": 0.16666666666666666,
+    "spec_omega": 0.16666666666666666,
+    "note": "The benchmark spec (m31074) quotes omega=0.166667 1/s from omega^2=(k^2 dU^2/4)(rho1-rho2)^2/(rho1+rho2)^2. That expression is algebraically the REAL part (mean-flow advection) of the dispersion relation, NOT the growth rate. The growth rate (imaginary part) is sigma = k sqrt(rho1 rho2) dU/(rho1+rho2) = 0.471405 1/s. The spec's formula vanishes for equal densities (where the classic vortex-sheet result is k dU/2), while the correct one does not. This round gates the measured growth rate against the correct sigma=0.471405 and reports the spec's 0.166667 as the advection real part."
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "measured_growth_rate_vs_dispersion_relation"
+  },
+  "per_resolution": [
+    {
+      "n": 32,
+      "dx": 0.19634954084936207,
+      "particles": 1024,
+      "steps": 1067,
+      "sigma": 0.4815298693862705,
+      "sigma_over_theory": 1.0215,
+      "sigma_over_spec": 2.8892,
+      "r2": 0.9394,
+      "n_fit": 28,
+      "fit_window": [0.6, 1.0],
+      "within_10pct": true,
+      "note": "linear-regime growth rate within 2.2% of the dispersion-relation value"
+    },
+    {
+      "n": 64,
+      "dx": 0.09817477042468103,
+      "particles": 4096,
+      "steps": 2880,
+      "sigma": 4.168133556570679,
+      "sigma_over_theory": 8.8419,
+      "sigma_over_spec": 25.0088,
+      "r2": 0.4713,
+      "n_fit": 58,
+      "fit_window": [0.6, 1.0],
+      "within_10pct": false,
+      "note": "SPH particle-clumping artifact (interface particles converge, min spacing <0.5 dx) starts at t~0.85 s and contaminates the declared fit window; the pre-clumping growth (t<0.7) is ~0.46 1/s (within 10%) but the window is too short for a stable fit"
+    },
+    {
+      "n": 128,
+      "dx": 0.04908738521234052,
+      "particles": 16384,
+      "steps": 5714,
+      "sigma": -0.4034479948546176,
+      "sigma_over_theory": -0.8558,
+      "sigma_over_spec": -2.4207,
+      "r2": 0.0103,
+      "n_fit": 114,
+      "fit_window": [0.6, 1.0],
+      "within_10pct": false,
+      "note": "SPH particle-clumping artifact starts at t~0.5 s (amplitude decays/oscillates); the declared fit window is destroyed, no usable linear regime"
+    }
+  ],
+  "all_pass": false,
+  "repro_cmd": "PYTHONPATH=src:. python3 benchmarks/SPH-KELVIN-HELMHOLTZ/run.py --resolutions 32 64 128 --t-end 2.0 --fit-lo 0.6 --fit-hi 1.0",
+  "artifacts": [
+    "benchmarks/SPH-KELVIN-HELMHOLTZ/case.json",
+    "benchmarks/SPH-KELVIN-HELMHOLTZ/run.py",
+    "benchmarks/SPH-KELVIN-HELMHOLTZ/out/results_n32.json",
+    "benchmarks/SPH-KELVIN-HELMHOLTZ/out/results_n64.json",
+    "benchmarks/SPH-KELVIN-HELMHOLTZ/out/results_n128.json",
+    "benchmarks/SPH-KELVIN-HELMHOLTZ/verdict.json"
+  ],
+  "fail_stage": "growth_rate_fit",
+  "failure_reason": "The WCSPH density-contrast scheme reproduces the KH linear growth rate at the coarsest resolution (N=32: sigma=0.4815 1/s, +2.2% vs the dispersion relation, within 10%) but the SPH particle-clumping artifact (a known WCSPH limitation: interface particles converge, min spacing <0.5 dx) starts earlier at higher resolution (N=64: t~0.85 s; N=128: t~0.5 s) and destroys the declared linear-regime fit window, so the measured growth rate is outside 10% at N=64 and N=128.",
+  "next_round_suggestion": "Reduce the particle-clumping artifact with (a) Lind et al. (2012) particle shifting (keeps the interface on a uniform lattice), (b) delta-SPH density diffusion (Antuono et al. 2012), or (c) an incompressible-projection (ISPH) formulation (Cummins & Rudman 1999) that removes the acoustic stiffness; re-run the three-resolution ladder with the same declared fit window."
+}
