@@ -137,3 +137,9 @@ def test_the_decisive_rung_is_present(art):
     assert fine["n_fluid"] > 0 and fine["samples"] > 0
     # the secant on that very run is what the registry charges against the scheme
     assert abs(fine["err_top_secant_pct"]) > 15.0
+
+
+def test_net_fluid_force_uses_opposing_wall_tractions(art):
+    for arm in art["arms"]:
+        expected = arm["tau_top_force_pa"] - arm["tau_bottom_force_pa"]
+        assert arm["net_force_on_fluid_measured_pa"] == pytest.approx(expected, abs=1e-5)

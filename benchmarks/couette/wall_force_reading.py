@@ -226,7 +226,7 @@ def run_arm(res: int, viscous_times: float = cr.VISCOUS_TIMES,
         ) / tau_ex,
         "tau_top_all_pa": -fx_all_top / 3.0 / samples / length,
         "tau_bottom_all_pa": fx_all_bot / 3.0 / samples / length,
-        "net_force_on_fluid_measured_pa": -(tau_top + tau_bot),
+        "net_force_on_fluid_measured_pa": -fx_copy_all / samples / length,
         # the banked (secant) estimator on the very same run, for contrast
         "err_top_secant_pct": 100.0 * (m["wall_shear_ratio_top"] - 1.0),
         "err_bottom_secant_pct": 100.0 * (m["wall_shear_ratio"] - 1.0),
