@@ -1,0 +1,60 @@
+{
+  "mission_id": 31074,
+  "headline": "FAIL",
+  "code": "SPH-KELVIN-HELMHOLTZ",
+  "physics": "Two-layer shear flow in a periodic box (Lx=Ly=2 pi): upper rho1=1000 kg/m^3 U1=+0.5 m/s, lower rho2=500 kg/m^3 U2=-0.5 m/s, single Fourier mode k=1.0 1/m. The KH instability grows at the linear dispersion-relation rate sigma = k sqrt(rho1 rho2) dU/(rho1+rho2).",
+  "reference": {
+    "sigma_theory": 0.4714045207910317,
+    "omega_r_advection": 0.16666666666666666,
+    "spec_omega": 0.16666666666666666,
+    "note": "The benchmark spec (m31074) quotes omega=0.166667 1/s from omega^2=(k^2 dU^2/4)(rho1-rho2)^2/(rho1+rho2)^2. That expression is algebraically the REAL part (mean-flow advection) of the dispersion relation, NOT the growth rate. The growth rate (imaginary part) is sigma = k sqrt(rho1 rho2) dU/(rho1+rho2) = 0.471405 1/s. The spec's formula vanishes for equal densities (where the classic vortex-sheet result is k dU/2), while the correct one does not."
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "measured_growth_rate_vs_dispersion_relation"
+  },
+  "per_resolution": [
+    {
+      "n": 64,
+      "dx": 0.09817477042468103,
+      "particles": 4096,
+      "steps": 2880,
+      "sigma": 4.168133556570679,
+      "sigma_over_theory": 8.84194650822699,
+      "sigma_over_spec": 25.00880133942408,
+      "r2": 0.4713425554217141,
+      "n_fit": 58,
+      "fit_window": [
+        0.6,
+        1.0
+      ],
+      "within_10pct": false
+    },
+    {
+      "n": 128,
+      "dx": 0.04908738521234052,
+      "particles": 16384,
+      "steps": 5714,
+      "sigma": -0.4034479948546176,
+      "sigma_over_theory": -0.8558424390534463,
+      "sigma_over_spec": -2.4206879691277057,
+      "r2": 0.010280952770027385,
+      "n_fit": 114,
+      "fit_window": [
+        0.6,
+        1.0
+      ],
+      "within_10pct": false
+    }
+  ],
+  "all_pass": false,
+  "repro_cmd": "PYTHONPATH=src:. python3 benchmarks/SPH-KELVIN-HELMHOLTZ/run.py --resolutions 32 64 128 --t-end 5.0",
+  "artifacts": [
+    "benchmarks/SPH-KELVIN-HELMHOLTZ/case.json",
+    "benchmarks/SPH-KELVIN-HELMHOLTZ/run.py",
+    "benchmarks/SPH-KELVIN-HELMHOLTZ/results.json",
+    "benchmarks/SPH-KELVIN-HELMHOLTZ/verdict.json"
+  ],
+  "fail_stage": "growth_rate_fit",
+  "failure_reason": "measured growth rate outside 10% of the dispersion-relation value at one or more resolutions"
+}
