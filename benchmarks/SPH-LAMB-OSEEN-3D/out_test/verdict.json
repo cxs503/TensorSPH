@@ -1,0 +1,47 @@
+{
+  "mission_id": "m31041",
+  "round": 1,
+  "verdict": "FAIL",
+  "primary_arm": "A_isph_projection_3d",
+  "ref": {
+    "peak_tangential_velocity_at_t1": 1.400283691998074,
+    "circulation_conservation": 1.0
+  },
+  "got": {
+    "u_max_at_t_0.1_dx_0.125": 237732.9938929537,
+    "circulation_R0.2_at_t_0.1_dx_0.125": -2214.1283744807074
+  },
+  "rel_error": {
+    "u_max_t0.1_dx0.125": 169773.8786560036,
+    "circ_R0.2_t0.1_dx0.125": 2215.22890031726
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "peak_tangential_velocity_vs_exact_Oseen"
+  },
+  "checks": [
+    {
+      "name": "u_max_at_t_0.1_dx_0.125",
+      "quantity": "peak_tangential_velocity",
+      "measured": 237732.9938929537,
+      "ref": 1.400283691998074,
+      "rel_err": 169773.8786560036,
+      "rel_err_pct": 16977387.86560036,
+      "limit": 0.05,
+      "limit_pct": 5.0,
+      "pass": false
+    },
+    {
+      "name": "circulation_R0.2_at_t_0.1_dx_0.125",
+      "quantity": "circulation_conservation",
+      "measured": -2214.1283744807074,
+      "ref": 0.9999546000702375,
+      "rel_err": 2215.22890031726,
+      "rel_err_pct": 221522.890031726,
+      "limit": 0.05,
+      "limit_pct": 5.0,
+      "pass": false
+    }
+  ],
+  "notes": "2 check(s) failed tolerance 5%   u_max_at_t_0.1_dx_0.125: rel_err=16977387.87%   circulation_R0.2_at_t_0.1_dx_0.125: rel_err=221522.89%"
+}

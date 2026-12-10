@@ -1,0 +1,22 @@
+{
+  "mission_id": "m31119",
+  "round": 2,
+  "verdict": "FAIL",
+  "primary_arm": "A_isph_projection_3d",
+  "ref": {
+    "peak_tangential_velocity_at_t1": 0.442809,
+    "circulation_conservation": 1.0
+  },
+  "got": {
+    "u_max_t1.0_dx0.0625": "N/A - cluster job cj9752 completed but output directory empty"
+  },
+  "rel_error": {
+    "u_max_t1.0_dx0.0625": "N/A"
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "peak_tangential_velocity_vs_exact_Oseen"
+  },
+  "checks": [],
+  "notes": "Round 2: Applied fixes (CG tol 1e-6->1e-8, max_iter 4000->10000, courant 0.1->0.05, shifting 1.0->0.3). Cluster job cj9752 succeeded but output directory benchmarks/SPH-LAMB-OSEEN-3D/out_n64/ was empty - no results.json or verdict.json produced. Root cause: cluster stage_dir mechanism may not preserve output files, or solver still crashes silently. Next round: (1) verify stage_dir works by writing a test file, (2) add error handling to run.py to catch and report solver failures, (3) consider reducing resolution to N=32 for faster debugging."
+}
