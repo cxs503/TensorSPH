@@ -305,7 +305,7 @@ def wall_lattice_3d(cfg: DamBreak3DConfig, device: torch.device,
 
 def rhs_3d(pos, vel, mass, cfg: DamBreak3DConfig, pairs=None, wall=None,
            dt=None, *, return_wall_force=False, periodic_box=None,
-           artificial_viscosity_alpha=None):
+           artificial_viscosity_alpha=None, wall_velocity=None):
     """Compute density, pressure, and acceleration for a 3-D particle set.
 
     Set ``return_wall_force`` to append the force exerted by the fluid on each
@@ -315,10 +315,14 @@ def rhs_3d(pos, vel, mass, cfg: DamBreak3DConfig, pairs=None, wall=None,
     Set open axes to zero. Supplied pair lists must include cross-seam pairs.
     Gravity and free-surface extrapolation require an open vertical axis.
     Positive artificial_viscosity_alpha adds linear Monaghan dissipation on
-    approaching fluid pairs. Slip-wall tangential velocity is unspecified.
+    approaching fluid pairs. Supply prescribed wall_velocity (nw, 3) to
+    include approaching fluid/wall pairs and use relative wall friction.
     """
     n = pos.shape[0]
     nw = wall.shape[0] if wall is not None else 0
+    if wall_velocity is not None and (wall is None or wall_velocity.shape != wall.shape
+            or wall_velocity.device != pos.device or wall_velocity.dtype != pos.dtype):
+        raise ValueError("wall_velocity must match wall shape and fluid device and dtype")
     h = cfg.h_factor * cfg.dx
     step_dt = dt if dt is not None else cfg.dt
     gravity = torch.tensor([0.0, -cfg.gravity, 0.0], dtype=pos.dtype,
@@ -420,8 +424,8 @@ def rhs_3d(pos, vel, mass, cfg: DamBreak3DConfig, pairs=None, wall=None,
         pressure_all, density_all = pressure, rho
 
     if nw:
-        all_vel = torch.cat((vel, torch.zeros((nw, pos.shape[1]),
-                                              dtype=pos.dtype, device=pos.device)))
+        prescribed = wall_velocity if wall_velocity is not None else torch.zeros_like(wall)
+        all_vel = torch.cat((vel, prescribed))
     else:
         all_vel = vel
 
@@ -432,12 +436,12 @@ def rhs_3d(pos, vel, mass, cfg: DamBreak3DConfig, pairs=None, wall=None,
     if artificial_viscosity_alpha:
         if not math.isfinite(artificial_viscosity_alpha) or artificial_viscosity_alpha < 0:
             raise ValueError("artificial_viscosity_alpha must be finite and nonnegative")
-        # Monaghan linear acoustic dissipation on approaching fluid pairs.
-        # Static wall tangential motion is unspecified for the slip-wall model.
+        # Apply acoustic damping to approaching pairs with known velocities.
         approaching = ((all_vel[i] - all_vel[j]) * delta).sum(dim=1).clamp_max(0)
         mu = h * approaching / (distance.square() + 0.01 * h * h)
         pi_ij = -artificial_viscosity_alpha * cfg.sound_speed * mu / ((density_all[i] + density_all[j]) * 0.5)
-        pressure_term = pressure_term + torch.where((i < n) & (j < n), pi_ij, 0)
+        damped = ((i < n) | (j < n)) if wall_velocity is not None else ((i < n) & (j < n))
+        pressure_term = pressure_term + torch.where(damped, pi_ij, 0)
     pair_pressure = pressure_term[:, None] * grad_w
 
     acc = torch.zeros((n + nw, pos.shape[1]), dtype=pos.dtype, device=pos.device)
