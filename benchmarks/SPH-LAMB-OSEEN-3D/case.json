@@ -1,0 +1,40 @@
+{
+  "code": "SPH-LAMB-OSEEN-3D",
+  "title": "3D Lamb-Oseen vortex in a periodic box: peak tangential velocity and circulation vs the exact Oseen solution",
+  "physics": "3D Lamb-Oseen vortex (axisymmetric) in a periodic box: initial point vortex of circulation Gamma=1.0 m2/s diffuses viscously. The exact solution is u_theta(r,t)=(Gamma/2*pi*r)(1-exp(-r^2/4*nu*t)). The peak tangential velocity occurs at r_peak=sqrt(2*nu*t) and the circulation is conserved (Gamma=2*pi*int(r*u_theta dr)=Gamma exactly). This is a new geometry (3D axisymmetric) that extends the existing 2D SPH-LAMB-OSEEN-VORTEX to three dimensions.",
+  "params": {
+    "c0": 20,
+    "nu": 0.01,
+    "rho0": 1000,
+    "Gamma": 1.0,
+    "t_end": 1.0,
+    "domain": "periodic box, L=4.0 m (axisymmetric, 3D)",
+    "resolutions": [
+      32,
+      64,
+      128
+    ]
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 0.442809,
+      "source": "Exact Lamb-Oseen solution u_theta(r,t)=(Gamma/2*pi*r)(1-exp(-r^2/4*nu*t)) at t=1.0, nu=0.01, Gamma=1.0: peak at r_peak=sqrt(2*nu*t)=0.141421 m, u_peak=(1/(2*pi*0.141421))*(1-exp(-0.5))=0.442809 m/s (Lamb 1916, Phil. Mag. 32:473-479; Oseen 1911, Z. Angew. Math. Mech. 1:236-244; the classical viscous vortex decay result)",
+      "locator": "u_peak = (Gamma/(2*pi*r_peak))*(1-exp(-r_peak^2/(4*nu*t))) = (1/(2*pi*0.141421))*(1-exp(-0.5)) = 0.442809 m/s",
+      "quantity": "peak_tangential_velocity_at_t1"
+    },
+    {
+      "unit": "m2/s",
+      "value": 1.0,
+      "source": "Circulation Gamma=2*pi*int_0^inf(r*u_theta dr)=Gamma exactly (conserved by the Lamb-Oseen solution); the SPH run must conserve circulation to within the tolerance (Lamb 1916; Oseen 1911)",
+      "locator": "Gamma = 2*pi*int(r*u_theta dr) = 1.0 m2/s (exact, conserved)",
+      "quantity": "circulation_conservation"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "peak_tangential_velocity_vs_exact_Oseen"
+  },
+  "suggested_command": "PYTHONPATH=src python3 benchmarks/lamb_oseen_3d/run.py --resolutions 32 64 128 --t-end 1.0 --out benchmarks/lamb_oseen_3d/out",
+  "compute_estimate": "~22 min CPU (ladder 32/64/128, t_end=1.0, 3D axisymmetric periodic; cluster_queue recommended for the 128-rung)"
+}
