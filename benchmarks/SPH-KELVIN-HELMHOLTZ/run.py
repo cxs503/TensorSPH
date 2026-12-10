@@ -49,7 +49,7 @@ REL_TOL = 0.10
 def run_one(n: int, t_end: float, fit_lo: float, fit_hi: float,
             out_dir: Path) -> dict:
     t0 = time.time()
-    cfg = KHConfig(n=n, t_end=t_end, fit_lo=fit_lo, fit_hi=fit_hi)
+    cfg = KHConfig(n=n, t_end=t_end, fit_lo=fit_lo, fit_hi=fit_hi, delta_sph=0.5)
     print(f"[N={n}] dx={cfg.dx:.4f} h={cfg.h:.4f} t_end={t_end} "
           f"fit=[{fit_lo},{fit_hi}]", flush=True)
     res = run_case(cfg, snapshot=False,
