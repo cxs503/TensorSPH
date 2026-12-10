@@ -136,6 +136,10 @@ class DamBreak3DConfig(Config):
     #: units as ``DamBreakConfig.tvc_max_shift`` in the 2-D case).
     tvc_max_shift: float | None = None
 
+    #: Density quadrature and all interparticle pressure/viscosity gradients.
+    kernel_3d: str = "cubic"
+    artificial_viscosity_alpha: float = 0.0
+
     def tank_top(self) -> float:
         return float(self.tank_height)
 
@@ -148,6 +152,10 @@ def validate_case(cfg: DamBreak3DConfig) -> None:
         raise ValueError(
             "the 3-D dam-break case integrates static wall particles only; "
             f"boundary={cfg.boundary!r} would be silently ignored")
+    if not math.isfinite(cfg.artificial_viscosity_alpha) or cfg.artificial_viscosity_alpha < 0:
+        raise ValueError("artificial_viscosity_alpha must be finite and nonnegative")
+    if cfg.kernel_3d not in ("cubic", "wendland_c2"):
+        raise ValueError(f"unsupported 3-D kernel {cfg.kernel_3d!r}")
     if cfg.dx <= 0 or cfg.h_factor <= 0:
         raise ValueError("dx and h_factor must be positive")
     if cfg.column_width <= 0 or cfg.column_height <= 0 or cfg.column_depth <= 0:
@@ -174,8 +182,16 @@ def validate_case(cfg: DamBreak3DConfig) -> None:
 # --------------------------------------------------------------------------- #
 
 @lru_cache(maxsize=64)
-def _mass_3d(dx: float, h_factor: float, rho0: float, calibrated: bool) -> float:
+def _mass_3d(dx: float, h_factor: float, rho0: float, calibrated: bool, kernel: str = "cubic") -> float:
     """Reference mass shared by the 3-D fluid lattice and fixed wall quadrature."""
+    if kernel not in ("cubic", "wendland_c2"):
+        raise ValueError(f"unsupported 3-D kernel {kernel}")
+    if calibrated and kernel == "wendland_c2":
+        from .threed.kernel3 import wendland_c2_kernel
+        extent = math.ceil(2 * h_factor)
+        x = torch.arange(-extent, extent + 1, dtype=torch.float64) * dx
+        r = torch.linalg.vector_norm(torch.cartesian_prod(x, x, x), dim=1)
+        return rho0 / float(wendland_c2_kernel(r, h_factor * dx).sum())
     if calibrated:
         from .threed.kernel3 import calibrated_particle_mass
         return calibrated_particle_mass(dx, h_factor * dx, rho0)
@@ -207,7 +223,7 @@ def make_column_3d(cfg: DamBreak3DConfig, device: torch.device,
     # Calibrated 3-D lattice mass (tensorsph.threed.kernel3): the 3-D cubic
     # lattice needs the 3-D-normalised kernel for this, so it cannot reuse the
     # 2-D helper.  ``density_calibration`` on Config used to be ignored here.
-    mass_unit = _mass_3d(dx, cfg.h_factor, cfg.rho0, cfg.density_calibration)
+    mass_unit = _mass_3d(dx, cfg.h_factor, cfg.rho0, cfg.density_calibration, cfg.kernel_3d)
     if cfg.hydrostatic_init:
         mass = hydrostatic_density(positions[:, 1], cfg,
                                    surface=cfg.column_height) * (mass_unit / cfg.rho0)
@@ -288,12 +304,18 @@ def wall_lattice_3d(cfg: DamBreak3DConfig, device: torch.device,
 # --------------------------------------------------------------------------- #
 
 def rhs_3d(pos, vel, mass, cfg: DamBreak3DConfig, pairs=None, wall=None,
-           dt=None, *, return_wall_force=False):
+           dt=None, *, return_wall_force=False, periodic_box=None,
+           artificial_viscosity_alpha=None):
     """Compute density, pressure, and acceleration for a 3-D particle set.
 
     Set ``return_wall_force`` to append the force exerted by the fluid on each
     wall particle in N (pressure plus configured wall friction, before any
     position/velocity clamp). The default returns the original three tensors.
+    Optional periodic_box=(Lx, Ly, Lz) applies minimum-image separations.
+    Set open axes to zero. Supplied pair lists must include cross-seam pairs.
+    Gravity and free-surface extrapolation require an open vertical axis.
+    Positive artificial_viscosity_alpha adds linear Monaghan dissipation on
+    approaching fluid pairs. Slip-wall tangential velocity is unspecified.
     """
     n = pos.shape[0]
     nw = wall.shape[0] if wall is not None else 0
@@ -304,12 +326,31 @@ def rhs_3d(pos, vel, mass, cfg: DamBreak3DConfig, pairs=None, wall=None,
 
     if wall is not None:
         all_pos = torch.cat((pos, wall), dim=0)
-        wall_mass = _mass_3d(cfg.dx, cfg.h_factor, cfg.rho0, cfg.density_calibration)
+        wall_mass = _mass_3d(cfg.dx, cfg.h_factor, cfg.rho0, cfg.density_calibration, cfg.kernel_3d)
         all_mass = torch.cat((mass, mass.new_full((nw,), wall_mass)))
     else:
         all_pos = pos
         all_mass = mass
 
+    # A positive edge is periodic; zero leaves that coordinate open.  Build
+    # the same minimum-image geometry for fluid/fluid and fluid/wall links.
+    if periodic_box is not None:
+        box = torch.as_tensor(periodic_box, dtype=pos.dtype, device=pos.device)
+        if box.shape != (3,) or not bool(torch.isfinite(box).all()) or bool((box < 0).any()):
+            raise ValueError("periodic_box needs three finite nonnegative lengths")
+        if bool(box[1] > 0) and (cfg.gravity != 0 or cfg.surface_pressure_closure):
+            raise ValueError("a gravity or surface-pressure case requires an open vertical axis")
+        periodic = box > 0
+        if bool((periodic & (box <= 4 * h)).any()):
+            raise ValueError("periodic edges must exceed twice the kernel support")
+        safe_box = torch.where(periodic, box, 1.)
+        if pairs is None and len(all_pos) > 1 and bool(periodic.any()):
+            from .threed.neighbors3 import periodic_pairs
+            lo = all_pos.amin(0)
+            span = all_pos.amax(0) - lo
+            search_box = torch.where(periodic, box, span + 8 * h)
+            wrapped = torch.remainder(all_pos - lo, search_box)
+            pairs = periodic_pairs(wrapped, search_box, 2 * h)
     if pairs is not None:
         i, j = pairs[:, 0], pairs[:, 1]
     else:
@@ -317,12 +358,22 @@ def rhs_3d(pos, vel, mass, cfg: DamBreak3DConfig, pairs=None, wall=None,
         i, j = pairs[:, 0], pairs[:, 1]
 
     delta = all_pos[i] - all_pos[j]
+    if periodic_box is not None:
+        delta = delta - box * torch.round(delta / safe_box)
     distance = torch.linalg.vector_norm(delta, dim=1)
-    wij, grad_w = pair_kernels_3d(delta, h)
+    if cfg.kernel_3d == "cubic":
+        wij, grad_w = pair_kernels_3d(delta, h)
+        rho_all = all_mass / (math.pi * h**3)
+    elif cfg.kernel_3d == "wendland_c2":
+        from .threed.kernel3 import wendland_c2_gradient, wendland_c2_kernel
+        wij = wendland_c2_kernel(distance, h)
+        grad_w = wendland_c2_gradient(delta, h)
+        rho_all = all_mass * (21.0 / (16.0 * math.pi * h**3))
+    else:
+        raise ValueError(f"unsupported 3-D kernel {cfg.kernel_3d}")
 
     # Neighbour lists contain distinct pairs only. The lattice calibration
     # includes W(0), which must enter density once per particle.
-    rho_all = all_mass / (math.pi * h**3)
     rho_all = rho_all.index_add(0, i, all_mass[j] * wij)
     rho_all = rho_all.index_add(0, j, all_mass[i] * wij)
     rho = rho_all[:n].clamp_min(0.1 * cfg.rho0)
@@ -376,6 +427,17 @@ def rhs_3d(pos, vel, mass, cfg: DamBreak3DConfig, pairs=None, wall=None,
 
     pressure_term = (pressure_all[i] / density_all[i].square()
                      + pressure_all[j] / density_all[j].square())
+    if artificial_viscosity_alpha is None:
+        artificial_viscosity_alpha = cfg.artificial_viscosity_alpha
+    if artificial_viscosity_alpha:
+        if not math.isfinite(artificial_viscosity_alpha) or artificial_viscosity_alpha < 0:
+            raise ValueError("artificial_viscosity_alpha must be finite and nonnegative")
+        # Monaghan linear acoustic dissipation on approaching fluid pairs.
+        # Static wall tangential motion is unspecified for the slip-wall model.
+        approaching = ((all_vel[i] - all_vel[j]) * delta).sum(dim=1).clamp_max(0)
+        mu = h * approaching / (distance.square() + 0.01 * h * h)
+        pi_ij = -artificial_viscosity_alpha * cfg.sound_speed * mu / ((density_all[i] + density_all[j]) * 0.5)
+        pressure_term = pressure_term + torch.where((i < n) & (j < n), pi_ij, 0)
     pair_pressure = pressure_term[:, None] * grad_w
 
     acc = torch.zeros((n + nw, pos.shape[1]), dtype=pos.dtype, device=pos.device)
@@ -609,7 +671,7 @@ def run_case(cfg: DamBreak3DConfig, pair_skin_factor: float | None = None,
     compression_at_impact = None
     wall_impact_time = None
 
-    wall_unit = _mass_3d(cfg.dx, cfg.h_factor, cfg.rho0, cfg.density_calibration)
+    wall_unit = _mass_3d(cfg.dx, cfg.h_factor, cfg.rho0, cfg.density_calibration, cfg.kernel_3d)
     wall_volume = positions.new_full((wall.shape[0],), wall_unit / cfg.rho0)
     tvc_log: list = []
 

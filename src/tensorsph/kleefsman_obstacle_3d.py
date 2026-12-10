@@ -493,6 +493,11 @@ CHECKPOINT_FINGERPRINT_FIELDS = (
 def checkpoint_fingerprint(cfg) -> dict:
     """The subset of ``cfg`` that decides whether a checkpoint is reusable."""
     fields = {name: getattr(cfg, name) for name in CHECKPOINT_FINGERPRINT_FIELDS}
+    # Historical fingerprints imply the cubic 3-D kernel.
+    if cfg.artificial_viscosity_alpha:
+        fields["artificial_viscosity_alpha"] = cfg.artificial_viscosity_alpha
+    if cfg.kernel_3d != "cubic":
+        fields["kernel_3d"] = cfg.kernel_3d
     if cfg.pressure_disk_diameter:
         fields["pressure_disk_diameter"] = cfg.pressure_disk_diameter
     return fields
