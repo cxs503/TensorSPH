@@ -19,3 +19,6 @@ runs/
 
 # m31014 chunked-run solver state (regenerable, large)
 .cache/*.pt
+
+# SPH-STOKES-SECOND-PROBLEM: chunked-run intermediate checkpoints (not needed for repro)
+benchmarks/SPH-STOKES-SECOND-PROBLEM/out/ckpt_*.pt

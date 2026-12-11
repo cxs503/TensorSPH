@@ -1,0 +1,38 @@
+{
+  "code": "SPH-STOKES-SECOND-PROBLEM",
+  "title": "Stokes second problem (oscillating plate): transient velocity profile vs exact solution",
+  "mission_id": 31527,
+  "round": 1,
+  "physics": "Semi-infinite viscous fluid (y>=0, rho0=1000, nu=0.02 m2/s) above a plate at y=0 oscillating tangentially at u(0,t)=U cos(omega t), U=0.2 m/s, omega=10 rad/s, started at t=0. Exact steady-oscillatory solution u(y,t)=U exp(-y/delta) cos(omega t - y/delta) with delta=sqrt(2 nu/omega)=0.063246 m (Stokes 1851; Schlichting Boundary-Layer Theory 8th ed. Sec. 5.3). A deep channel (H=0.2 m, top wall at rest) approximates the semi-infinite limit; the top-wall correction over 0..2delta is O(exp(-2(H-delta)/delta)) ~ 1.3% at y=2delta.",
+  "params": {
+    "H": 0.2,
+    "U": 0.2,
+    "c0": 20,
+    "nu": 0.02,
+    "rho0": 1000,
+    "delta": 0.063246,
+    "omega": 10.0,
+    "columns": 8,
+    "h_over_dx": 1.3,
+    "t_measure": 1.0,
+    "delta_over_H": 0.316,
+    "wall_friction": 1,
+    "resolutions_H_over_dx": [32, 40]
+  },
+  "ref_spec_as_designed": [
+    {"quantity": "u_over_U_at_y_eq_delta_at_t0", "value": 0.606531, "unit": "dimensionless"},
+    {"quantity": "u_over_U_at_y_eq_2_delta_at_t0", "value": 0.367879, "unit": "dimensionless"},
+    {"quantity": "wall_shear_tau_w_at_t0", "value": 25.2313, "unit": "Pa"}
+  ],
+  "ref_verification": {
+    "note": "The design-spec ref values are inconsistent with their labels and are re-evaluated in code at the measurement time t=1.0 s (see run.py verify_reference and verdict.notes).",
+    "u_over_U_at_y_eq_delta": {"spec": 0.606531, "spec_issue": "0.606531=exp(-0.5) is the envelope at y=delta/2, not u/U at y=delta,t=0 (which is exp(-1)cos(1)=0.19877)", "verified_at_t1": -0.335186},
+    "u_over_U_at_y_eq_2_delta": {"spec": 0.367879, "spec_issue": "0.367879=exp(-1) is the envelope at y=delta, not u/U at y=2delta,t=0 (which is exp(-2)cos(2)=-0.05632)", "verified_at_t1": -0.019691},
+    "wall_shear_tau_w_at_t0": {"spec": 25.2313, "spec_issue": "exact tau_w(t=0)=-rho U sqrt(omega nu/2)=-63.2456 Pa; 25.2313 Pa is not the second-problem value", "verified_at_t1": 18.6606}
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "profile_L2_over_boundary_layer_0_to_2_delta"
+  },
+  "suggested_command": "PYTHONPATH=src:. python benchmarks/SPH-STOKES-SECOND-PROBLEM/run.py --resolutions 32 40 --t-end 1.2 --t-measure 1.0"
+}

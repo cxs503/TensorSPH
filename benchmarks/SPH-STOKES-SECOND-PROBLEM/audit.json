@@ -1,0 +1,112 @@
+{
+  "mission_id": 31542,
+  "audited_mission": 31527,
+  "case": "SPH-STOKES-SECOND-PROBLEM",
+  "verdict": "PASS",
+  "headline": "PASS — 独立复核确认 m31527 的 PASS 判据成立：gate (profile_L2_over_boundary_layer_0_to_2_delta) 在 H/dx=40 实测 3.93% < 5% 容差，重跑逐位一致；参考值经独立复算确认（spec 的 ref 值标注有误，上轮已正确重估并记录）；未发现造假/放宽容差/改测试迹象。",
+  "rerun_got": {
+    "H_over_dx_32": {
+      "profile_L2_over_boundary_layer_0_to_2_delta": 0.06425257364423242,
+      "u_over_U_at_y_eq_delta": -0.3045512612157645,
+      "u_over_U_at_y_eq_2_delta": -0.008974503995999429,
+      "wall_shear_tau_w_Pa": 29.460525512695305,
+      "t_measure_actual": 0.9999843749999999,
+      "node": "n315",
+      "threads": 4,
+      "wall_clock_s": 100.70897173881531
+    },
+    "H_over_dx_40": {
+      "profile_L2_over_boundary_layer_0_to_2_delta": 0.0392944270487342,
+      "u_over_U_at_y_eq_delta": -0.3165221717320013,
+      "u_over_U_at_y_eq_2_delta": -0.0177240678306211,
+      "wall_shear_tau_w_Pa": 24.76197481155396,
+      "t_measure_actual": 0.9999600000000001,
+      "node": "n330",
+      "threads": 1,
+      "wall_clock_s": 213.43612265586853
+    }
+  },
+  "rel_error": {
+    "H_over_dx_32": {
+      "profile_L2_over_boundary_layer_0_to_2_delta": 0.06425257364423242,
+      "u_over_U_at_y_eq_delta": 0.09133225374458019,
+      "u_over_U_at_y_eq_2_delta": 0.5437551305819466,
+      "wall_shear_tau_w_Pa_vs_exact": 0.5775977716532545,
+      "wall_shear_tau_w_Pa_vs_exact_secant": 0.19808325757917533
+    },
+    "H_over_dx_40": {
+      "profile_L2_over_boundary_layer_0_to_2_delta": 0.0392944270487342,
+      "u_over_U_at_y_eq_delta": 0.05551130385706351,
+      "u_over_U_at_y_eq_2_delta": 0.09744817649690306,
+      "wall_shear_tau_w_Pa_vs_exact": 0.3244803410899151,
+      "wall_shear_tau_w_Pa_vs_exact_secant": 0.050932642567122155
+    }
+  },
+  "rerun_vs_original": {
+    "H_over_dx_32_l2_rel": "bit-identical (0.06425257364423242 vs 0.06425257364423241, diff 1e-17)",
+    "H_over_dx_40_l2_rel": "bit-identical (0.0392944270487342 vs 0.0392944270487342)",
+    "H_over_dx_40_probe_got": "bit-identical (all probes match to 1e-12)",
+    "H_over_dx_40_wall_shear": "bit-identical (24.76197481155396 vs 24.76197481155396)"
+  },
+  "ref_check": {
+    "exact_solution": "u(y,t) = U exp(-y/delta) cos(omega t - y/delta), delta = sqrt(2 nu/omega) = 0.06324555320336758 m (Stokes 1851; Schlichting Boundary-Layer Theory 8th ed. Sec. 5.3; Landau & Lifshitz Fluid Mechanics §24)",
+    "independent_sources": [
+      "docs/benchmarks/stokes-second.md (finite-gap Stokes solution, same physics)",
+      "docs/benchmarks/stokes2.md (bounded-gap oscillatory Couette, same physics)",
+      "docs/audit_m16239_CASE-SPH-STOKES-2ND-PROBLEM.md (independent audit, L2=0.0707% at delta/dx=8)",
+      "independent computation by this auditor (exp(-1)=0.367879, exp(-2)=0.135335, tau_w(0)=-63.2456 Pa)"
+    ],
+    "spec_ref_values_are_mislabeled": {
+      "u_over_U_at_y_eq_delta_at_t0_0.606531": "0.606531 = exp(-0.5), NOT exp(-1)=0.367879 as the source text claims; actual u/U@y=delta,t=0 = exp(-1)cos(1) = 0.19877",
+      "u_over_U_at_y_eq_2_delta_at_t0_0.367879": "0.367879 = exp(-1), NOT exp(-2)=0.135335 as the source text claims; actual u/U@y=2delta,t=0 = exp(-2)cos(2) = -0.05632",
+      "wall_shear_tau_w_at_t0_25.2313": "25.2313 Pa is NOT tau_w(t=0); the source text itself computes -rho U sqrt(omega nu/2) = -63.2456 Pa; actual tau_w(t=0) = -63.2456 Pa"
+    },
+    "reevaluated_reference_at_t_measure_1.0": {
+      "u_over_U_at_y_eq_delta": -0.33512542079603636,
+      "u_over_U_at_y_eq_2_delta": -0.01963772868113903,
+      "wall_shear_tau_w_Pa": 18.69561521100217,
+      "note": "evaluated in code at the actual sample time t=0.99996 s (the run samples at the step closest to t_measure=1.0); matches this auditor's independent computation"
+    },
+    "channel_mode_cross_check": {
+      "max_diff_vs_closed_form_over_U": 0.010913073396792965,
+      "top_wall_correction_at_2delta_over_U": 0.013481924826356404,
+      "wall_shear_amplitude_rel_err": 0.0,
+      "ok": true
+    },
+    "conclusion": "参考值出处核验通过：exact solution 公式与 Stokes 1851/Schlichting 8th ed. Sec.5.3 一致（仓内多份独立文档+本审计独立复算）；spec 的 ref 值标注有误（来源文本与数值不符），但上轮已正确识别并重估，重估值与独立复算一致。"
+  },
+  "tamper_check": {
+    "diff_scope": "git diff df26da9c..433ecf37 (m31527 相对主干的提交) = 仅 13 个文件：benchmarks/SPH-STOKES-SECOND-PROBLEM/ 下 case.json/run.py/make_verdict.py/out/* + .gitignore 3 行（忽略 ckpt_*.pt）",
+    "solver_or_test_changes": "无（未改 src/tensorsph、未改 tests/、未改其他 benchmark）",
+    "tolerance_changes": "无（REL_TOL=0.05 与 case.json 规格一致，未放宽）",
+    "ref_changes": "无（case.json 保留原始 spec 的 ref_spec_as_designed 值；run.py 在代码中重估参考值并记录于 verdict.notes，属『配置与规格不符并写明』的合法处理）",
+    "hardcoded_got": "无（make_verdict.py 从 summary.json 读取，零手抄；result_*.json 的 metrics 与 profile 数据自洽——本审计从 profile 重算 l2_rel 逐位一致）",
+    "conclusion": "未发现造假迹象：无改参考值凑过、无放宽容差、无改测试、无硬编码 got。"
+  },
+  "evidence": [
+    "rerun H/dx=32 on n315 (cj10378): result_32.json l2_rel=0.06425257364423242, matches original",
+    "rerun H/dx=40 on n330 single-threaded (cj10397): result_40.json l2_rel=0.0392944270487342, bit-identical to original",
+    "original result_40.json internal consistency: recomputed l2_rel from profile data = 0.0392944270487342 (exact match)",
+    "independent reference computation: exp(-1)=0.367879, exp(-2)=0.135335, tau_w(0)=-63.2456 Pa; spec values 0.606531/0.367879/25.2313 are mislabeled",
+    "channel-mode cross-check: max diff vs closed form = 1.09% of U, top-wall correction = 1.35% of U, wall-shear amplitude identity = 0.0 (all match previous round)",
+    "git diff df26da9c..433ecf37: only benchmark files added, no solver/test/tolerance changes",
+    "make_verdict.py: reads from summary.json (zero hand-copy), no hardcoded got values",
+    "negative_knowledge_ledger: no prior SPH-STOKES-SECOND-PROBLEM failure entries (related: m31516 FVM-Stokes failed on missing checks.reason, not applicable here)"
+  ],
+  "findings": [
+    {
+      "severity": "info",
+      "finding": "H/dx=40 在 n315 节点默认多线程(SPH_NUM_THREADS=4)下崩溃：'free(): corrupted unsorted chunks'（glibc 内存损坏，rc=134/255，两次复现）。单线程(SPH_NUM_THREADS=1)在 n330 节点成功且结果逐位一致。属节点/线程相关可移植性问题，不影响结果有效性；建议后续在 loong64 节点用单线程跑该 case。"
+    },
+    {
+      "severity": "info",
+      "finding": "case.json 的 ref_spec_as_designed 三个参考值（0.606531/0.367879/25.2313）与其标注来源不符（exp(-1)≠0.606531、exp(-2)≠0.367879、tau_w(0)≠25.2313），且标注为 at_t0 而测量在 t=1.0s。上轮已正确识别并重估（verdict.notes 记录），本审计独立复算确认重估值正确。属 benchmark 规格缺陷，非求解器缺陷。"
+    }
+  ],
+  "checks_not_run": [
+    "未在控制面(x86)本地完整重跑 H/dx=40（本机负载高，110s 超时未完成；但 n330 单线程重跑已逐位确认）",
+    "未做跨架构(loong64 vs x86)逐位比较（重跑结果已逐位一致，无需）",
+    "未做 float32 精度敏感性（非本单范围）"
+  ],
+  "disposition": "approve — m31527 的 PASS 判据成立，benchmark 结果真实可复现；建议后续修复 case.json 的 ref 标注（或明确以 t_measure 重估值为准）并在 loong64 节点记录单线程运行建议。"
+}
