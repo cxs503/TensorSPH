@@ -1,0 +1,42 @@
+{
+  "code": "SPH-KARMAN-VORTEX-STREET",
+  "title": "2D Karman vortex street behind a circular cylinder at Re=100: shedding Strouhal number and mean drag vs classic experimental references",
+  "physics": "Incompressible 2D flow past a fixed circular cylinder (diameter D) in a long channel at Re=U D/nu=100: the laminar wake is unstable and sheds a periodic Karman vortex street; the shedding frequency (Strouhal number) and the time-averaged drag are the two canonical correctness targets.",
+  "params": {
+    "D": 1.0,
+    "U": 1.0,
+    "Re": 100,
+    "c0": 10.0,
+    "nu": 0.01,
+    "rho0": 1000,
+    "measure_periods": 8,
+    "domain_Lx_over_D": 24,
+    "domain_Ly_over_D": 8,
+    "cylinder_x_over_D": 4,
+    "settle_flowthrough": 20,
+    "resolutions_D_over_dx": [20, 40]
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.164,
+      "source": "St=f D/U for the Karman street at Re=100; classic experimental value (Roshko & Williams 1954, J. Fluid Mech. 1:29-42; Williamson & Brown 1997, J. Fluid Mech. 358:401-430, Re=100)",
+      "locator": "Roshko & Williams 1954 Fig. 2 (St vs Re); Williamson & Brown 1997 Table 1",
+      "quantity": "strouhal_number_St_at_Re100"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.38,
+      "source": "Time-averaged drag coefficient of a circular cylinder at Re=100 (classic subcritical value; White, Viscous Fluid Flow 3rd ed., Sec. 8.2 cylinder drag table)",
+      "locator": "White 2006 Sec. 8.2 (circular cylinder Cd vs Re)",
+      "quantity": "mean_drag_coefficient_Cd_at_Re100"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "strouhal_number_St_at_Re100"
+  },
+  "suggested_command": "python benchmarks/SPH-KARMAN-VORTEX-STREET/run.py --D-over-dx 20 --settle 20 --measure 8 --out benchmarks/SPH-KARMAN-VORTEX-STREET/out",
+  "solver": "WCSPH (tensorsph.droplet_impact): Tait EOS, summation density, Morris/Brookshaw viscosity, static wall particles (wall_friction=1 no-slip), x-periodic minimum-image cell-linked pairs, calibrated lattice mass",
+  "initial_condition": "uniform free-stream velocity (U, 0); the periodic channel has no body force, so the flow starts at the free stream and the wake develops over the settle window"
+}
