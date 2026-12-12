@@ -45,7 +45,8 @@ def test_no_ad_and_fail_closed(monkeypatch):
     def forbidden(*a, **kw):
         raise AssertionError('AD invoked')
     monkeypatch.setattr(mod, 'jvp', forbidden)
-    op, x, v = case(6); original = x.clone()
+    op, x, v = case(6)
+    original = x.clone()
     for mode in ('analytic', 'fd'):
         op.step(x, v, .01, backend=mode)
     with pytest.raises(RuntimeError, match='Newton failed'):
