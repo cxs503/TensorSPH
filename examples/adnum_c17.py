@@ -63,9 +63,13 @@ def trajectory(op, x, v, steps, final, mode, ref):
 
 def lattice_frequency(op, x):
     """Independent scalar Fourier symbol of the uniform lattice pressure force."""
-    m = float(op.mass[0]); c = op.cfg; rho = float(op.density(x).mean())
-    d = (x[0]-x[1:]).numpy(); d -= c.length*np.rint(d/c.length)
-    r = np.linalg.norm(d, axis=1); t = np.maximum(1-r/(2*c.h), 0.)
+    m = float(op.mass[0])
+    c = op.cfg
+    rho = float(op.density(x).mean())
+    d = (x[0]-x[1:]).numpy()
+    d -= c.length*np.rint(d/c.length)
+    r = np.linalg.norm(d, axis=1)
+    t = np.maximum(1-r/(2*c.h), 0.)
     a = 7/(4*math.pi)
     gx = -5*a/c.h**4*t**3*d[:, 0]
     hxx = -5*a/c.h**4*t**3+7.5*a/c.h**5*t**2*d[:, 0]**2/r
@@ -98,7 +102,8 @@ def main():
             op.action(pos, direction, backend=mode)
             samples = []
             for _ in range(7):
-                t = time.perf_counter(); out = op.action(pos, direction, backend=mode)
+                t = time.perf_counter()
+                out = op.action(pos, direction, backend=mode)
                 samples.append(time.perf_counter()-t)
             err = float(torch.linalg.vector_norm(out-ref)/torch.linalg.vector_norm(ref))
             assert err < 1e-7
@@ -108,18 +113,22 @@ def main():
         err = float(torch.linalg.vector_norm(action+freq**2*v)/torch.linalg.vector_norm(action))
         assert err < 1e-10
         data['lattice'].append(dict(n=n*n, omega=freq, error=err))
-        end = .04; truth = reference(op, x, v, end)
+        end = .04
+        truth = reference(op, x, v, end)
         for mode in MODES:
             trajectory(op, x, v, 4, end, mode, truth)
             rows = []
             for _ in range(5):
-                t = time.perf_counter(); row = trajectory(op, x, v, 4, end, mode, truth)
-                row['seconds'] = time.perf_counter()-t; rows.append(row)
+                t = time.perf_counter()
+                row = trajectory(op, x, v, 4, end, mode, truth)
+                row['seconds'] = time.perf_counter()-t
+                rows.append(row)
             assert max(r['velocity_relative_error'] for r in rows) < .01
             data['trajectories'].append(dict(n=n*n, backend=mode, samples=rows))
             print(n*n, mode, statistics.median(r['seconds'] for r in rows), flush=True)
         Path(a.output).write_text(json.dumps(data, indent=2, allow_nan=False)+'\n')
-    op, x, v = case(6); truth = reference(op, x, v, .08)
+    op, x, v = case(6)
+    truth = reference(op, x, v, .08)
     for steps in (4, 8, 16):
         row = trajectory(op, x, v, steps, .08, 'analytic', truth)
         data['temporal'].append(dict(steps=steps, **row))
