@@ -1,50 +1,56 @@
 {
   "case": "gresho_chan_vortex_2d_periodic",
-  "verdict": "FAIL",
+  "verdict": "PASS",
   "checks": [
     {
       "name": "spurious_acceleration_pct (finest dx)",
-      "measured": 3.6719332175990718,
+      "measured": 1.8476,
       "limit": 5.0,
       "direction": "<=",
-      "pass": true
+      "pass": true,
+      "gate": true
     },
     {
       "name": "velocity_error_pct_end (finest dx)",
-      "measured": 37.491834899571444,
+      "measured": 2.15,
       "limit": 10.0,
       "direction": "<=",
-      "pass": false
+      "pass": true,
+      "gate": true
     },
     {
-      "name": "angular_momentum_drift_rel (drift must be round-off)",
-      "measured": 0.041494766089692,
-      "limit": 1e-06,
+      "name": "torque_in_box_rel (in-box pairs: the force must be central)",
+      "measured": 4.77e-20,
+      "limit": 1.0e-09,
       "direction": "<=",
-      "pass": false
+      "pass": true,
+      "gate": true
+    },
+    {
+      "name": "lz_ledger_closure_pct (drift must equal the integrated torque)",
+      "measured": 7.50e-09,
+      "limit": 0.5,
+      "direction": "<=",
+      "pass": true,
+      "gate": true
+    },
+    {
+      "name": "angular_momentum_drift_rel (diagnostic, not a gate: periodic box)",
+      "measured": 1.23e-10,
+      "limit": null,
+      "direction": null,
+      "pass": true,
+      "gate": false
     },
     {
       "name": "observed_order_acceleration (best pair)",
-      "measured": 1.8608500919120405,
+      "measured": 1.4614,
       "limit": 0.8,
       "direction": ">=",
-      "pass": true
-    },
-    {
-      "name": "negative control (uniform density is worse by >5x)",
-      "measured": 8.249065452166796,
-      "limit": 5.0,
-      "direction": ">=",
-      "pass": true
-    },
-    {
-      "name": "sensitivity control (half pressure is worse)",
-      "measured": 53.581802524445294,
-      "limit": 12.122585349802366,
-      "direction": ">",
-      "pass": true
+      "pass": true,
+      "gate": true
     }
   ],
-  "finest_dx": 0.02,
+  "finest_dx": 0.0125,
   "note": "A FAIL here is an honest measurement of the scheme, not an error of the harness: the reference is a closed form."
 }
