@@ -1,0 +1,441 @@
+{
+  "schema": "adnum-c17/1",
+  "scope": "compact transcription of measured CPU records; timings rounded to ns; full original trajectory arrays in local archive",
+  "environment": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "python": "3.13.5",
+    "torch": "2.10.0+cpu",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "threads": 1,
+    "dtype": "float64"
+  },
+  "source_sha": "9ffa192d54deccc0697b6217fedf4d34093ddee9",
+  "original_json_sha256": "9d8c11846083348190e032bfc686ffdf3e09d2065dc4091161fc466bfeefbfb5",
+  "memory_json_sha256": "d861381b40da0a47ebf58495791924fa65a8775b569c3edfdf504100addf0f90",
+  "tests": {
+    "initial": {
+      "pass": 7,
+      "fail": 1,
+      "reason": "FD rigid translation cancellation, max abs 6.341081506032144e-9 against 1e-10"
+    },
+    "final": {
+      "pass": 10,
+      "fail": 0,
+      "warnings": 18
+    }
+  },
+  "actions": [
+    {
+      "particles": 36,
+      "backend": "analytic",
+      "samples_ns": [
+        479100,
+        445348,
+        466150,
+        436755,
+        473851,
+        468914,
+        424456
+      ],
+      "relative_error": 0
+    },
+    {
+      "particles": 36,
+      "backend": "fd",
+      "samples_ns": [
+        795091,
+        683571,
+        668718,
+        662989,
+        647405,
+        617440,
+        746927
+      ],
+      "relative_error": 4.117741039325693e-10
+    },
+    {
+      "particles": 36,
+      "backend": "ad",
+      "samples_ns": [
+        4675347,
+        4017586,
+        4019759,
+        3889661,
+        4361900,
+        3925856,
+        3888299
+      ],
+      "relative_error": 3.73377555190709e-16
+    },
+    {
+      "particles": 64,
+      "backend": "analytic",
+      "samples_ns": [
+        728049,
+        707026,
+        708429,
+        658923,
+        943276,
+        1919728,
+        817024
+      ],
+      "relative_error": 0
+    },
+    {
+      "particles": 64,
+      "backend": "fd",
+      "samples_ns": [
+        3154682,
+        970247,
+        1053794,
+        983567,
+        934983,
+        927672,
+        933051
+      ],
+      "relative_error": 5.146074712002029e-10
+    },
+    {
+      "particles": 64,
+      "backend": "ad",
+      "samples_ns": [
+        4831014,
+        4232543,
+        4252503,
+        4610168,
+        4554493,
+        4579801,
+        4135144
+      ],
+      "relative_error": 3.083702401300426e-16
+    },
+    {
+      "particles": 144,
+      "backend": "analytic",
+      "samples_ns": [
+        2093147,
+        2074177,
+        2104233,
+        2049640,
+        2077903,
+        2046264,
+        2061328
+      ],
+      "relative_error": 0
+    },
+    {
+      "particles": 144,
+      "backend": "fd",
+      "samples_ns": [
+        5828513,
+        2673761,
+        2656975,
+        2716945,
+        2738048,
+        2713591,
+        2712089
+      ],
+      "relative_error": 7.232572453804528e-10
+    },
+    {
+      "particles": 144,
+      "backend": "ad",
+      "samples_ns": [
+        6102960,
+        5983779,
+        5982658,
+        6139095,
+        5876495,
+        5981515,
+        5918279
+      ],
+      "relative_error": 2.6710992385510953e-16
+    }
+  ],
+  "trajectories": [
+    {
+      "particles": 36,
+      "backend": "analytic",
+      "samples_ns": [
+        16191247,
+        15757467,
+        16210277,
+        16129843,
+        15758058
+      ],
+      "velocity_error": 0.000017975347005103196,
+      "total_energy_relative_drift": 1.6937828917207298e-10,
+      "momentum_abs_error": 8.690139905551778e-19,
+      "min_density": 1.0780129049475629,
+      "max_final_residual": 1.2343262686503572e-15,
+      "corrections": 4,
+      "krylov": 8,
+      "status": "PASS"
+    },
+    {
+      "particles": 36,
+      "backend": "fd",
+      "samples_ns": [
+        19160217,
+        19353711,
+        20330238,
+        18999742,
+        19053935
+      ],
+      "velocity_error": 0.000017975347005103196,
+      "total_energy_relative_drift": 1.6937828917207298e-10,
+      "momentum_abs_error": 8.690139905551778e-19,
+      "min_density": 1.0780129049475629,
+      "max_final_residual": 1.2343262686503572e-15,
+      "corrections": 4,
+      "krylov": 8,
+      "status": "PASS"
+    },
+    {
+      "particles": 36,
+      "backend": "ad",
+      "samples_ns": [
+        72690434,
+        73249705,
+        72558744,
+        73231758,
+        72995237
+      ],
+      "velocity_error": 0.000017975347005103196,
+      "total_energy_relative_drift": 1.6937828917207298e-10,
+      "momentum_abs_error": 8.690139905551778e-19,
+      "min_density": 1.0780129049475629,
+      "max_final_residual": 1.2343262686503572e-15,
+      "corrections": 4,
+      "krylov": 8,
+      "status": "PASS"
+    },
+    {
+      "particles": 64,
+      "backend": "analytic",
+      "samples_ns": [
+        24086105,
+        24670365,
+        25704689,
+        25504524,
+        25839124
+      ],
+      "velocity_error": 0.000027787786012946018,
+      "total_energy_relative_drift": 2.955975464402627e-10,
+      "momentum_abs_error": 7.1326910362281755e-19,
+      "min_density": 1.0777744368398967,
+      "max_final_residual": 4.6534265351312414e-15,
+      "corrections": 4,
+      "krylov": 8,
+      "status": "PASS"
+    },
+    {
+      "particles": 64,
+      "backend": "fd",
+      "samples_ns": [
+        28200539,
+        29673170,
+        30554582,
+        28890669,
+        34514820
+      ],
+      "velocity_error": 0.000027787786012946018,
+      "total_energy_relative_drift": 2.955975464402627e-10,
+      "momentum_abs_error": 7.1326910362281755e-19,
+      "min_density": 1.0777744368398967,
+      "max_final_residual": 4.6534265351312414e-15,
+      "corrections": 4,
+      "krylov": 8,
+      "status": "PASS"
+    },
+    {
+      "particles": 64,
+      "backend": "ad",
+      "samples_ns": [
+        81455687,
+        85237644,
+        82104305,
+        84365582,
+        78364751
+      ],
+      "velocity_error": 0.000027787786012946018,
+      "total_energy_relative_drift": 2.955975464402627e-10,
+      "momentum_abs_error": 7.1326910362281755e-19,
+      "min_density": 1.0777744368398967,
+      "max_final_residual": 4.6534265351312414e-15,
+      "corrections": 4,
+      "krylov": 8,
+      "status": "PASS"
+    },
+    {
+      "particles": 144,
+      "backend": "analytic",
+      "samples_ns": [
+        60294414,
+        90321843,
+        62252445,
+        62959320,
+        65334937
+      ],
+      "velocity_error": 0.00003798788483956477,
+      "total_energy_relative_drift": 4.436551126474342e-10,
+      "momentum_abs_error": 4.901863646282842e-19,
+      "min_density": 1.0775897524455411,
+      "max_final_residual": 1.0669504459844952e-14,
+      "corrections": 4,
+      "krylov": 8,
+      "status": "PASS"
+    },
+    {
+      "particles": 144,
+      "backend": "fd",
+      "samples_ns": [
+        71886601,
+        79088233,
+        81124183,
+        82990163,
+        80250833
+      ],
+      "velocity_error": 0.00003798788483956477,
+      "total_energy_relative_drift": 4.436551126474342e-10,
+      "momentum_abs_error": 4.901863646282842e-19,
+      "min_density": 1.0775897524455411,
+      "max_final_residual": 1.0669504459844952e-14,
+      "corrections": 4,
+      "krylov": 8,
+      "status": "PASS"
+    },
+    {
+      "particles": 144,
+      "backend": "ad",
+      "samples_ns": [
+        147676373,
+        140547811,
+        144153229,
+        134376887,
+        132166655
+      ],
+      "velocity_error": 0.00003798788483956477,
+      "total_energy_relative_drift": 4.436551126474342e-10,
+      "momentum_abs_error": 4.901863646282842e-19,
+      "min_density": 1.0775897524455411,
+      "max_final_residual": 1.0669504459844952e-14,
+      "corrections": 4,
+      "krylov": 8,
+      "status": "PASS"
+    }
+  ],
+  "max_final_state_component_difference": 6.222529930500977e-19,
+  "lattice": [
+    {
+      "particles": 36,
+      "omega": 6.027285245523379,
+      "error": 1.3021556437513101e-15
+    },
+    {
+      "particles": 64,
+      "omega": 6.7097496305644455,
+      "error": 6.580284025007676e-16
+    },
+    {
+      "particles": 144,
+      "omega": 7.242837088190806,
+      "error": 2.9154552029619017e-15
+    }
+  ],
+  "temporal": [
+    {
+      "steps": 4,
+      "velocity_error": 0.00030521619310667,
+      "energy_drift": 2.319765046721045e-9,
+      "momentum_error": 1.0674175972339158e-18
+    },
+    {
+      "steps": 8,
+      "velocity_error": 0.00007646082567766998,
+      "energy_drift": 5.811264802701999e-10,
+      "momentum_error": 1.1693634692741703e-18
+    },
+    {
+      "steps": 16,
+      "velocity_error": 0.000019125032032316717,
+      "energy_drift": 1.4535550540983877e-10,
+      "momentum_error": 7.600590926770947e-19
+    }
+  ],
+  "memory": [
+    {
+      "particles": 36,
+      "mode": "analytic",
+      "baseline_kib": 288400,
+      "peak_kib": 288400,
+      "delta_kib": 0,
+      "output_bytes": 576
+    },
+    {
+      "particles": 36,
+      "mode": "fd",
+      "baseline_kib": 288392,
+      "peak_kib": 288392,
+      "delta_kib": 0,
+      "output_bytes": 576
+    },
+    {
+      "particles": 36,
+      "mode": "ad",
+      "baseline_kib": 351740,
+      "peak_kib": 351740,
+      "delta_kib": 0,
+      "output_bytes": 576
+    },
+    {
+      "particles": 144,
+      "mode": "analytic",
+      "baseline_kib": 289552,
+      "peak_kib": 290320,
+      "delta_kib": 768,
+      "output_bytes": 2304
+    },
+    {
+      "particles": 144,
+      "mode": "fd",
+      "baseline_kib": 289856,
+      "peak_kib": 289856,
+      "delta_kib": 0,
+      "output_bytes": 2304
+    },
+    {
+      "particles": 144,
+      "mode": "ad",
+      "baseline_kib": 351912,
+      "peak_kib": 352680,
+      "delta_kib": 768,
+      "output_bytes": 2304
+    },
+    {
+      "particles": 256,
+      "mode": "analytic",
+      "baseline_kib": 292836,
+      "peak_kib": 294736,
+      "delta_kib": 1900,
+      "output_bytes": 4096
+    },
+    {
+      "particles": 256,
+      "mode": "fd",
+      "baseline_kib": 292752,
+      "peak_kib": 292752,
+      "delta_kib": 0,
+      "output_bytes": 4096
+    },
+    {
+      "particles": 256,
+      "mode": "ad",
+      "baseline_kib": 353976,
+      "peak_kib": 359608,
+      "delta_kib": 5632,
+      "output_bytes": 4096
+    }
+  ]
+}
