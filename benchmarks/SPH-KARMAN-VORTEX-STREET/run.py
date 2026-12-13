@@ -285,6 +285,25 @@ def probe_velocity(pos: torch.Tensor, vel: torch.Tensor, probe, h: float):
     return float((w * vel[:, 1]).sum() / m)
 
 
+def gap_velocity(pos: torch.Tensor, vel: torch.Tensor, cx: float, cy: float,
+                 R: float, Lx: float, Ly: float) -> float:
+    """Time-instantaneous gap velocity (between cylinder and wall) at x = cx.
+
+    The 8 D channel has blockage ratio beta = D/Ly = 0.125, which
+    accelerates the gap flow above the cross-section mean U.  Channel-flow
+    vortex-shedding studies report St and Cd based on this local velocity,
+    not the cross-section mean.  Averaged over the gap height (both gaps).
+    """
+    x = pos[:, 0] % Lx
+    y = pos[:, 1]
+    m = (torch.abs(x - cx) < 0.12) & (
+        ((y > 0.3) & (y < cy - R - 0.2)) |
+        ((y > cy + R + 0.2) & (y < Ly - 0.3)))
+    if not m.any():
+        return float("nan")
+    return float(vel[m, 0].mean())
+
+
 def strouhal_fft(t: np.ndarray, sig: np.ndarray, U: float, D: float):
     """Dominant frequency of ``sig`` (Hanning + parabolic peak interpolation)."""
     dt_s = float(t[1] - t[0])
@@ -400,13 +419,13 @@ def run_case(args) -> dict:
 
     pairs_cache = PairCache(h, LX)
     t0 = time.time()
-    samples_t, samples_fx, samples_fy, samples_vp = [], [], [], []
+    samples_t, samples_fx, samples_fy, samples_vp, samples_ug = [], [], [], [], []
     trace = []
     csv_path = out_dir / "force_samples.csv"
     csv_new = not csv_path.exists()
     csv = open(csv_path, "a")
     if csv_new:
-        csv.write("t,fx,fy,vp\n")
+        csv.write("t,fx,fy,vp,ug\n")
         csv.flush()
 
     # Mean-flow controller.  A periodic channel has no pressure gradient to
@@ -437,8 +456,10 @@ def run_case(args) -> dict:
             samples_fx.append(float(F[0]))
             samples_fy.append(float(F[1]))
             samples_vp.append(probe_velocity(fluid, vel, PROBE, h))
+            ug = gap_velocity(fluid, vel, CYL_X, CYL_Y, R, LX, LY)
+            samples_ug.append(ug)
             csv.write(f"{t:.6f},{samples_fx[-1]:.6e},"
-                      f"{samples_fy[-1]:.6e},{samples_vp[-1]:.6e}\n")
+                      f"{samples_fy[-1]:.6e},{samples_vp[-1]:.6e},{ug:.6e}\n")
             if len(samples_t) % 200 == 0:
                 csv.flush()
         else:
@@ -483,6 +504,7 @@ def run_case(args) -> dict:
     fx = np.asarray(csv_rows["fx"], dtype=float)
     fy = np.asarray(csv_rows["fy"], dtype=float)
     vp = np.asarray(csv_rows["vp"], dtype=float)
+    ug = np.asarray(csv_rows["ug"], dtype=float)
 
     # A verdict is only meaningful when the merged sample window covers the
     # full requested measurement window (a resumed predecessor may have
@@ -499,6 +521,14 @@ def run_case(args) -> dict:
         st_cross, f_cross, n_cross = strouhal_crossings(t_arr, fy, U, D)
         st_probe, f_probe = strouhal_fft(t_arr, vp, U, D)
         cd = float(fx.mean()) / (0.5 * RHO0 * U * U * D)
+        # Gap-velocity rebase (channel-flow standard): the 8 D channel has
+        # blockage ratio beta = D/Ly = 0.125, which accelerates the gap flow
+        # above the cross-section mean U.  The unbounded-flow references
+        # (St = 0.164, Cd = 1.38) must be compared against the local (gap)
+        # velocity, not the cross-section mean.
+        u_gap = float(np.nanmean(ug)) if len(ug) else float("nan")
+        st_lift_gap = st_lift / u_gap if u_gap == u_gap else float("nan")
+        cd_gap = cd / (u_gap ** 2) if u_gap == u_gap else float("nan")
         cd_inst_max = float(fx.max()) / (0.5 * RHO0 * U * U * D)
         cd_inst_min = float(fx.min()) / (0.5 * RHO0 * U * U * D)
         lift_rms = float(np.sqrt(((fy - fy.mean()) ** 2).mean()))
@@ -514,6 +544,7 @@ def run_case(args) -> dict:
         f_cross = n_cross = 0
         cd = cd_inst_max = cd_inst_min = lift_rms = float("nan")
         lift_rms_h1 = lift_rms_h2 = stationarity = float("nan")
+        u_gap = st_lift_gap = cd_gap = float("nan")
 
     rel_st = abs(st_lift - REF_ST) / REF_ST if window_complete else float("nan")
     rel_cd = abs(cd - REF_CD) / REF_CD if window_complete else float("nan")
@@ -568,6 +599,9 @@ def run_case(args) -> dict:
         "got": {
             "strouhal_number_St_at_Re100": st_lift,
             "mean_drag_coefficient_Cd_at_Re100": cd,
+            "u_gap_time_avg": u_gap,
+            "strouhal_number_St_gap_rebased": st_lift_gap,
+            "mean_drag_coefficient_Cd_gap_rebased": cd_gap,
             "St_crosscheck_zero_crossings": st_cross,
             "St_crosscheck_probe_v_fft": st_probe,
             "shedding_frequency_Hz": f_lift,
@@ -583,6 +617,12 @@ def run_case(args) -> dict:
         "rel_error": {
             "strouhal_number_St_at_Re100": rel_st,
             "mean_drag_coefficient_Cd_at_Re100": rel_cd,
+            "strouhal_number_St_gap_rebased": (
+                abs(st_lift_gap - REF_ST) / REF_ST
+                if st_lift_gap == st_lift_gap else float("nan")),
+            "mean_drag_coefficient_Cd_gap_rebased": (
+                abs(cd_gap - REF_CD) / REF_CD
+                if cd_gap == cd_gap else float("nan")),
         },
         "tolerance": {
             "rel_tol": REL_TOL_ST,

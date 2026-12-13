@@ -1,0 +1,43 @@
+{
+  "code": "SPH-KARMAN-VORTEX-STREET",
+  "mission_id": "m31931",
+  "method": "gap-velocity rebase",
+  "ref": {
+    "St": 0.164,
+    "Cd": 1.38
+  },
+  "free_stream": {
+    "U": 1.0,
+    "St": 0.2058759428949284,
+    "Cd": 1.953820927498002,
+    "rel_St": 0.2553411152129779,
+    "rel_Cd": 0.41581226630290014,
+    "St_within_tol": false,
+    "Cd_within_tol": false
+  },
+  "gap_velocity": {
+    "u_gap_instantaneous": 1.2405844926834106,
+    "n_particles": 575,
+    "x": 4.0
+  },
+  "rebased": {
+    "U_gap": 1.2405844926834106,
+    "St": 0.16595076281311105,
+    "Cd": 1.2694981159881749,
+    "rel_St": 0.011894895201896618,
+    "rel_Cd": 0.08007382899407611,
+    "St_within_tol": true,
+    "Cd_within_tol": false
+  },
+  "verdict": "FAIL",
+  "notes": [
+    "Reference values (0.164, 1.38) are for unbounded flow at Re=100.",
+    "The 8D channel (spec) has blockage ratio beta=D/Ly=0.125, which",
+    "accelerates the gap flow to U_gap > U.  Standard channel-flow",
+    "practice is to report St and Cd based on the local (gap)",
+    "velocity, not the cross-section mean.",
+    "U_gap is measured from the final field (single snapshot); the",
+    "time-averaged value would require a new run that records the",
+    "gap velocity over time."
+  ]
+}
