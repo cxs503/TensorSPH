@@ -72,7 +72,7 @@ def main():
     ax[1].set_aspect("equal")
     fig.colorbar(im, ax=ax[1], label="$\\omega$ [1/s]")
     fig.tight_layout()
-    fig.savefig(figs / "fig1_field.png", dpi=100)
+    fig.savefig(figs / "fig1_field.png", dpi=72)
     plt.close(fig)
 
     # ------------------------------------------------------------------ #
@@ -96,7 +96,7 @@ def main():
     ax[1].set_ylabel("|F|")
     ax[1].legend()
     fig.tight_layout()
-    fig.savefig(figs / "fig2_lift_fft.png", dpi=100)
+    fig.savefig(figs / "fig2_lift_fft.png", dpi=72)
     plt.close(fig)
 
     # ------------------------------------------------------------------ #
@@ -114,7 +114,7 @@ def main():
     ax.set_ylabel("$C_D$")
     ax.legend()
     fig.tight_layout()
-    fig.savefig(figs / "fig3_drag.png", dpi=100)
+    fig.savefig(figs / "fig3_drag.png", dpi=72)
     plt.close(fig)
 
     # ------------------------------------------------------------------ #
@@ -147,7 +147,7 @@ def main():
         ax[1].set_title("mean drag vs resolution")
         ax[1].legend()
         fig.tight_layout()
-        fig.savefig(figs / "fig4_convergence.png", dpi=100)
+        fig.savefig(figs / "fig4_convergence.png", dpi=72)
         plt.close(fig)
 
     print("figures written to", figs)

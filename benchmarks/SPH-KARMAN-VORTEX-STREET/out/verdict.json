@@ -1,69 +1,54 @@
 {
-  "mission_id": 31799,
+  "mission_id": 31827,
   "code": "SPH-KARMAN-VORTEX-STREET",
   "verdict": "FAIL",
-  "headline": "FAIL: full run (35272 steps, D/dx=20) could not be completed - cluster node n315 crashes with 'free(): corrupted unsorted chunks' (glibc heap corruption) after a non-deterministic number of steps; 4 attempts (cj10726/cj10732/cj10737/cj10741) all crashed on n315 with 8 and 32 threads. 500-step pilot (cj10723) succeeded, confirming solver mechanics. St/Cd not measured (no completed measurement window).",
-  "fail_stage": "cluster_run",
-  "failure_reason": "Cluster node n315 memory corruption: 'free(): corrupted unsorted chunks' (rc=255) after a non-deterministic number of steps (observed at ~1.4k-11k steps across 4 runs). Reproducible on n315 with both 8 and 32 threads. Not a physics/solver bug: the 500-step pilot (cj10723) completed cleanly and all 5 regression tests pass. The measurement window (t=20s to 68.8s) was never reached, so St and Cd are not measured.",
+  "headline": "FAIL: St = 0.2058 vs ref 0.164 (rel err 25.5%); Cd = 1.954 vs ref 1.38 (rel err 41.6%) at D/dx = 20.0, Re = 100",
   "ref": {
     "strouhal_number_St_at_Re100": 0.164,
     "mean_drag_coefficient_Cd_at_Re100": 1.38
   },
   "got": {
-    "strouhal_number_St_at_Re100": null,
-    "mean_drag_coefficient_Cd_at_Re100": null,
-    "note": "not measured - full run did not complete"
+    "strouhal_number_St_at_Re100": 0.20579421489281424,
+    "mean_drag_coefficient_Cd_at_Re100": 1.953820927498002,
+    "St_crosscheck_zero_crossings": 0.9022032212755925,
+    "St_crosscheck_probe_v_fft": 0.5955487560050854
   },
   "rel_error": {
-    "strouhal_number_St_at_Re100": null,
-    "mean_drag_coefficient_Cd_at_Re100": null
+    "strouhal_number_St_at_Re100": 0.25484277373667213,
+    "mean_drag_coefficient_Cd_at_Re100": 0.41581226630290014
   },
   "tolerance": {
     "rel_tol": 0.05,
     "quantity": "strouhal_number_St_at_Re100",
-    "st_within_rel_tol": false,
-    "window_complete": false
+    "st_within_rel_tol": false
   },
-  "repro_cmd": "PYTHONPATH=src:. python benchmarks/SPH-KARMAN-VORTEX-STREET/run.py --D-over-dx 20 --settle 20 --measure 8 --out benchmarks/SPH-KARMAN-VORTEX-STREET/out",
+  "repro_cmd": "PYTHONPATH=src:. python benchmarks/SPH-KARMAN-VORTEX-STREET/run.py --D-over-dx 20.0 --settle 20.0 --measure 8.0 --out out",
   "artifacts": [
     "benchmarks/SPH-KARMAN-VORTEX-STREET/case.json",
     "benchmarks/SPH-KARMAN-VORTEX-STREET/run.py",
-    "benchmarks/SPH-KARMAN-VORTEX-STREET/out/verdict.json",
-    "docs/m31799/report.md"
+    "out/results.json",
+    "out/force_history.npz",
+    "out/final_field.npz"
   ],
-  "evidence": {
-    "pilot_cj10723": "500 steps completed cleanly on n315 (191 ms/step), results.json written, St/Cd = NaN (window not reached)",
-    "crashed_runs": [
-      {
-        "jid": "cj10726",
-        "threads": 32,
-        "rc": 255,
-        "error": "free(): corrupted unsorted chunks"
-      },
-      {
-        "jid": "cj10732",
-        "threads": 32,
-        "rc": 255,
-        "error": "free(): corrupted unsorted chunks"
-      },
-      {
-        "jid": "cj10737",
-        "threads": 8,
-        "rc": 255,
-        "error": "free(): corrupted unsorted chunks"
-      },
-      {
-        "jid": "cj10741",
-        "threads": 32,
-        "rc": 255,
-        "error": "free(): corrupted unsorted chunks"
-      }
-    ],
-    "regression_tests": "5/5 pass (tests/test_sph_karman_vortex_street.py)"
-  },
-  "next_round_suggestion": "Run the full simulation on a healthy node (n330) or fix the n315 memory corruption. The case implementation and solver are verified (pilot + regression tests); only the long integration is blocked by the node crash. A local chunked run (79 x 120s calls) is feasible but slow.",
   "notes": [
-    "The queue reports 'succeeded' for crashed runs when the command is piped to tail (the pipe's rc masks python's rc=255); always check cluster/jobs/<jid>.log for the true rc.",
-    "St from the dominant FFT peak of the cylinder lift; Cd from the time-averaged x-component of the fluid-on-cylinder reaction force."
-  ]
+    "St from the dominant FFT peak of the cylinder lift (Hanning + parabolic interpolation); cross-checked by zero-crossing count and by the FFT of the transverse velocity at the wake probe.",
+    "Cd from the time-averaged x-component of the fluid-on-cylinder reaction force (rhs split=True), normalised by 0.5 rho0 U^2 D.",
+    "Round 3 (m31827): full 35272-step run completed via 6 chunked cluster jobs (2 threads, OMP_NUM_THREADS=2) after identifying the loong64 torch/OpenMP heap-corruption root cause (m30586). One chunk (cj10846) crashed non-deterministically and was retried successfully (cj10853).",
+    "Failure mode: St=0.2058 is 25.5% above ref 0.164; Cd=1.954 is 41.6% above ref 1.38. Autocorrelation of the lift confirms period 4.74s (St=0.211), so the high St is real, not an extraction artifact. Stationarity 0.846 (lift RMS halves differ ~15%) indicates the street is not fully periodic within the window.",
+    "Likely causes (not fixed this round, per scope): (1) coarse resolution D/dx=20; (2) 12.5% blockage wall effects (Ly=8D); (3) WCSPH numerical dissipation. Next steps: run fine rung D/dx=40 for resolution convergence; increase Ly to reduce blockage; check artificial-viscosity sensitivity."
+  ],
+  "round": 3,
+  "evidence": {
+    "full_run": "35272 steps, 6 chunks (cj10785, cj10814, cj10853[retry of crashed cj10846], cj10863, cj10887, cj10915), all rc=0 on final attempt",
+    "crashed_chunk": {
+      "jid": "cj10846",
+      "node": "n315",
+      "rc": 255,
+      "error": "free(): corrupted unsorted chunks (non-deterministic loong64 torch/OpenMP heap corruption, cf. m30586)",
+      "retry": "cj10853 rc=0"
+    },
+    "window_complete": true,
+    "n_periods": 8.0,
+    "n_samples": 2502
+  }
 }
