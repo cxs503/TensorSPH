@@ -1,0 +1,50 @@
+{
+  "code": "SPH-GRESHO-VORTEX",
+  "anchor": "BENCH-SPH-GRESHO-VORTEX",
+  "mission_id": 31788,
+  "round": 2,
+  "title": "Gresho-Chan steady test vortex in a periodic box: spurious acceleration and profile/pressure preservation vs the analytic rotational equilibrium",
+  "physics": "Gresho-Chan (1990) steady, rotationally balanced 2D vortex (piecewise-linear u_theta, analytic centripetal pressure, no walls, periodic box): the exact inviscid Euler state must produce zero discrete (spurious) acceleration and preserve the velocity/pressure profiles; a kernel-based gradient error shows up as a non-decaying spurious acceleration and profile drift.",
+  "params": {
+    "L": 1.0,
+    "U0": 1.0,
+    "dx": 0.02,
+    "rho0": 1000.0,
+    "gamma": 7.0,
+    "t_end": 1.0,
+    "h_factor": 1.3,
+    "viscosity": 0.0,
+    "r_core_frac": 0.2,
+    "sound_speed": 20.0,
+    "r_outer_frac": 0.4,
+    "resolutions_dx": [0.025, 0.02, 0.0125]
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 1.0,
+      "source": "u_theta(r_c)=U0 for the Gresho-Chan steady vortex (Gresho & Chan 1990, Int. J. Numer. Methods Fluids 11:621-659; tabulated in Gresho & Sani 1990 IJNMF 11:869)",
+      "locator": "src/tensorsph/gresho.py:u_theta (U0=1.0, r_c=0.2 m)",
+      "quantity": "peak_tangential_velocity_at_rc"
+    },
+    {
+      "unit": "Pa",
+      "value": 772.588722,
+      "source": "p(r_o)=int_0^r_o rho u_theta(s)^2/s ds with gauge p(0)=0 (radial momentum balance dp/dr=rho u^2/r); derived in code by cumulative quadrature, radial-balance residual 2.0e-08 (Gresho & Chan 1990)",
+      "locator": "src/tensorsph/gresho.py:analytic_reference (p_ambient, derived in code, never transcribed)",
+      "quantity": "ambient_pressure_at_ro"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "velocity_profile_rms_error_pct_at_t_end_and_spurious_acceleration_L2_over_U2_ro"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/gresho_vortex/run.py --stage matrix --resolutions 0.025,0.02,0.0125 --t-end 1.0 && PYTHONPATH=src python benchmarks/gresho_vortex/run.py --stage accept",
+  "compute_estimate": "~15 min CPU (ladder dx=0.025/0.02/0.0125, t_end=1.0, periodic box, no walls)",
+  "reference_verification": {
+    "method": "step 0 of the R2 protocol: independent closed-form re-derivation, not transcription",
+    "peak_tangential_velocity_at_rc": "u_theta(r_c) = U0*r_c/r_c = U0 = 1.0 m/s by definition of the piecewise-linear profile (src/tensorsph/gresho.py:u_theta). Trivially exact.",
+    "ambient_pressure_at_ro": "closed form for the code's triangular profile (inner u=U0*s/r_c for s<=r_c, middle u=U0*(r_o-s)/(r_o-r_c) for r_c<s<=r_o): p(r_o) = rho0*U0^2*[1/2 + (r_o^2*ln(r_o/r_c) - 1.5*r_o^2 + 2*r_o*r_c - r_c^2/2)/(r_o-r_c)^2] = 1000*(0.5 + 0.27258872) = 772.588722 Pa. Matches the spec value to all 8 digits; the code derives the same number by cumulative trapezoid on 200001 points with radial-balance residual ~2e-8 (self-verified in analytic_reference).",
+    "conclusion": "both spec reference values confirmed; no correction needed"
+  }
+}

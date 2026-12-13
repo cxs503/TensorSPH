@@ -1,0 +1,46 @@
+{
+  "rows": [
+    {
+      "dx": 0.025,
+      "particles": 1600,
+      "steps": 2154,
+      "spurious_acceleration_pct": 5.055435362574704,
+      "velocity_error_pct_end": 56.80050616591311,
+      "profile_error_pct_rms": 31.809677667836688,
+      "wall_seconds": 20.942949533462524
+    },
+    {
+      "dx": 0.02,
+      "particles": 2500,
+      "steps": 2693,
+      "spurious_acceleration_pct": 3.6719332175990718,
+      "velocity_error_pct_end": 52.294809187945454,
+      "profile_error_pct_rms": 71.65799993017524,
+      "wall_seconds": 40.92636275291443
+    },
+    {
+      "dx": 0.0125,
+      "particles": 6400,
+      "steps": 4308,
+      "spurious_acceleration_pct": 1.8475708752396771,
+      "velocity_error_pct_end": 42.58403865468479,
+      "profile_error_pct_rms": 25.030609695317402,
+      "wall_seconds": 277.8069694042206
+    }
+  ],
+  "t_end": 1.0,
+  "resolutions": [
+    0.025,
+    0.02,
+    0.0125
+  ],
+  "environment": {
+    "python": "3.11.6",
+    "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38",
+    "torch": "2.13.0",
+    "torch_threads": 16,
+    "nproc": 128,
+    "cwd": "/data/test002/jobs/cj10719/repo"
+  },
+  "wall_seconds": 340.0986707210541
+}

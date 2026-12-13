@@ -1,0 +1,52 @@
+{
+  "forward": {
+    "a_pct": 5.055435362574704,
+    "a_residual_rms": 0.08238375045221212,
+    "a_exact_rms": 1.6296074332607933,
+    "a_residual_max_pct": 23.322441331328534,
+    "a_ref": 2.5,
+    "p_range_pa": [
+      3.9062503151982804,
+      772.6084328240925
+    ],
+    "init_mode": "analytic",
+    "pressure_scale": 1.0,
+    "init_density_rel_error_max": 3.420227952855015e-06,
+    "particles": 1600,
+    "dx": 0.025
+  },
+  "reverse": {
+    "a_pct": 100.00000000000217,
+    "a_residual_rms": 1.6301048137927938,
+    "a_exact_rms": 1.6301048137927583,
+    "a_residual_max_pct": 197.64235376089067,
+    "a_ref": 2.5,
+    "p_range_pa": [
+      0.0,
+      1.4210854715202004e-09
+    ],
+    "init_mode": "uniform",
+    "pressure_scale": 1.0,
+    "init_density_rel_error_max": 5.323104412868762e-05,
+    "particles": 1600,
+    "dx": 0.025
+  },
+  "half_pressure": {
+    "a_pct": 50.89807752985522,
+    "a_residual_rms": 0.8295647863414322,
+    "a_exact_rms": 1.6298548522875649,
+    "a_residual_max_pct": 110.43831403960249,
+    "a_ref": 2.5,
+    "p_range_pa": [
+      1.953125156958383,
+      386.30421617889306
+    ],
+    "init_mode": "analytic",
+    "pressure_scale": 0.5,
+    "init_density_rel_error_max": 1.7176215338920997e-06,
+    "particles": 1600,
+    "dx": 0.025,
+    "note": "pressure field scaled by 0.5: the balance error must grow, which shows the metric responds to the pressure field and not to lattice noise"
+  },
+  "dx": 0.025
+}
