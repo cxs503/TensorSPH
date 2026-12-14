@@ -1,0 +1,47 @@
+{
+  "c0": 20.0,
+  "L": 1.0,
+  "routes": {
+    "A_fd_laplacian_m1_n0": {
+      "mode": [
+        1,
+        0
+      ],
+      "grid": 400,
+      "max_rel_residual_of_eigenvalue_equation": 2.056150663473011e-05,
+      "f_implied_Hz": 20.0,
+      "pass": true
+    },
+    "A_fd_laplacian_m2_n0": {
+      "mode": [
+        2,
+        0
+      ],
+      "grid": 400,
+      "max_rel_residual_of_eigenvalue_equation": 8.224399766911669e-05,
+      "f_implied_Hz": 40.0,
+      "pass": true
+    },
+    "B_dense_fd_eigenvalue": {
+      "grid": 64,
+      "lowest_nonzero_eigenvalue": 39.44671910111441,
+      "exact_fd_stencil_eigenvalue": 39.44671910136311,
+      "f10_fd_Hz": 19.99196906293056,
+      "f10_closed_form_Hz": 20.0,
+      "fd_vs_closed_form_rel": 0.00040154685347193464,
+      "note": "FD 5-point stencil has O(h^2) dispersion; the closed form is the h->0 limit.  Agreement at n=64 (0.07% FD dispersion) confirms the eigenvalue ladder independently of the SPH code.",
+      "pass": true
+    },
+    "C_literature_and_inrepo": {
+      "closed_form": "f_mn = c0*sqrt(m^2+n^2)/L",
+      "sources": [
+        "Lighthill, Waves in Fluids (1978), Sec. 1: eigenmodes of the linear wave equation in a closed/periodic domain",
+        "Kinsler et al., Fundamentals of Acoustics (2000), Sec. 5: normal modes of rectangular enclosures, f_mn = (c/2)*sqrt((m/a)^2+(n/b)^2) for rigid walls; the periodic (torus) variant replaces the half-wavelength fit by the full wavelength, giving f_mn = c0*sqrt(m^2+n^2)/L",
+        "in-repo: benchmarks/acoustic_wave_tube (m30810) verified the same dispersion f = c0*k/(2*pi) for the 1-D periodic tube with the identical Tait-EOS SPH machinery (rel_err -0.86%/-0.11%)"
+      ],
+      "f10_Hz": 20.0,
+      "f20_Hz": 40.0
+    }
+  },
+  "verdict": "PASS"
+}
