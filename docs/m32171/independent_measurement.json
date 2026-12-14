@@ -1,0 +1,40 @@
+{
+  "cases": [
+    {
+      "f_fft_Hz": 19.90049751243781,
+      "f_zero_cross_Hz": 20.153550863723602,
+      "f_least_squares_Hz": 20.079414548481154,
+      "n_crossings": 8,
+      "dt": 0.0001882989215832298,
+      "n_snapshots": 201,
+      "mode": [
+        1,
+        0
+      ],
+      "f_ref_Hz": 20.0,
+      "rel_error_ls": 0.003970727424057685,
+      "rel_error_fft": 0.004975124378109541,
+      "steps": 616,
+      "wall_s": 62.6,
+      "density_mean_drift_rel": -2.4173914425773546e-11
+    },
+    {
+      "f_fft_Hz": 39.80099502487562,
+      "f_zero_cross_Hz": 39.39745075318655,
+      "f_least_squares_Hz": 39.388113424960764,
+      "n_crossings": 16,
+      "dt": 0.00018834655194932548,
+      "n_snapshots": 201,
+      "mode": [
+        2,
+        0
+      ],
+      "f_ref_Hz": 40.0,
+      "rel_error_ls": 0.015297164375980898,
+      "rel_error_fft": 0.004975124378109541,
+      "steps": 616,
+      "wall_s": 53.6,
+      "density_mean_drift_rel": 1.0548053296588477e-08
+    }
+  ]
+}

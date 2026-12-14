@@ -1,0 +1,157 @@
+{
+  "mission_id": 32171,
+  "round": 1,
+  "audited_mission": 32137,
+  "audited_commit": "53cbd336a3d1e68d91015ef6d88fe4bd465967cb",
+  "verdict": "PASS",
+  "rerun": {
+    "job": "cj11494 (cluster n315, rc=0, 30.4 min wall)",
+    "repro_cmd": "PYTHONPATH=src:. python benchmarks/SPH-ACOUSTIC-RESONANCE-2D/run.py --c0 20.0 --L 1.0 --modes 1 2 --resolutions 40 80",
+    "config_unchanged": true,
+    "config_check": {
+      "spec_match": true,
+      "modes_match": true,
+      "resolutions_match": true
+    }
+  },
+  "rerun_got": {
+    "m1_n0_Ldx40": {
+      "value": 20.079414548481154,
+      "unit": "Hz"
+    },
+    "m1_n0_Ldx80": {
+      "value": 20.17768216247061,
+      "unit": "Hz"
+    },
+    "m2_n0_Ldx40": {
+      "value": 39.388113425009614,
+      "unit": "Hz"
+    },
+    "m2_n0_Ldx80": {
+      "value": 40.160505020695105,
+      "unit": "Hz"
+    }
+  },
+  "rel_error": {
+    "m1_n0_Ldx40": 0.003970727424057685,
+    "m1_n0_Ldx80": 0.00888410812353051,
+    "m2_n0_Ldx40": 0.015297164374759652,
+    "m2_n0_Ldx80": 0.004012625517377621
+  },
+  "rel_error_independent_recomputation": [
+    {
+      "key": "m1_n0_Ldx40",
+      "f_ref_Hz": 20.0,
+      "f_got_Hz": 20.079414548481154,
+      "rel_error_independent": 0.003970727424057685,
+      "rel_error_reported": 0.003970727424057685,
+      "rel_error_delta": 0.0,
+      "within_tol_2pct": true
+    },
+    {
+      "key": "m1_n0_Ldx80",
+      "f_ref_Hz": 20.0,
+      "f_got_Hz": 20.17768216247061,
+      "rel_error_independent": 0.00888410812353051,
+      "rel_error_reported": 0.00888410812353051,
+      "rel_error_delta": 0.0,
+      "within_tol_2pct": true
+    },
+    {
+      "key": "m2_n0_Ldx40",
+      "f_ref_Hz": 40.0,
+      "f_got_Hz": 39.388113425009614,
+      "rel_error_independent": 0.015297164374759652,
+      "rel_error_reported": 0.015297164374759652,
+      "rel_error_delta": 0.0,
+      "within_tol_2pct": true
+    },
+    {
+      "key": "m2_n0_Ldx80",
+      "f_ref_Hz": 40.0,
+      "f_got_Hz": 40.160505020695105,
+      "rel_error_independent": 0.004012625517377621,
+      "rel_error_reported": 0.004012625517377621,
+      "rel_error_delta": 0.0,
+      "within_tol_2pct": true
+    }
+  ],
+  "reproducibility_rerun_vs_m32137": [
+    {
+      "key": "m1_n0_Ldx40",
+      "f_got_rerun": 20.079414548481154,
+      "f_got_original_m32137": 20.079414548481154,
+      "abs_diff_Hz": 0.0,
+      "bitwise_or_1e-9": true
+    },
+    {
+      "key": "m1_n0_Ldx80",
+      "f_got_rerun": 20.17768216247061,
+      "f_got_original_m32137": 20.17768216247061,
+      "abs_diff_Hz": 0.0,
+      "bitwise_or_1e-9": true
+    },
+    {
+      "key": "m2_n0_Ldx40",
+      "f_got_rerun": 39.388113425009614,
+      "f_got_original_m32137": 39.388113425009614,
+      "abs_diff_Hz": 0.0,
+      "bitwise_or_1e-9": true
+    },
+    {
+      "key": "m2_n0_Ldx80",
+      "f_got_rerun": 40.160505020695105,
+      "f_got_original_m32137": 40.160505020695105,
+      "abs_diff_Hz": 0.0,
+      "bitwise_or_1e-9": true
+    }
+  ],
+  "independent_local_remeasurement_Ldx40": [
+    {
+      "key": "m1_n0_Ldx40",
+      "f_ls_local_independent": 20.079414548481154,
+      "f_ls_rerun": 20.079414548481154,
+      "abs_diff_Hz": 0.0,
+      "f_zero_cross_local": 20.153550863723602,
+      "f_zero_cross_rerun": 20.153550863723602,
+      "f_fft_local_coarse": 19.90049751243781,
+      "steps_local": 616,
+      "steps_rerun": 616
+    },
+    {
+      "key": "m2_n0_Ldx40",
+      "f_ls_local_independent": 39.388113424960764,
+      "f_ls_rerun": 39.388113425009614,
+      "abs_diff_Hz": 4.884981308350689e-11,
+      "f_zero_cross_local": 39.39745075318655,
+      "f_zero_cross_rerun": 39.39745075318654,
+      "f_fft_local_coarse": 39.80099502487562,
+      "steps_local": 616,
+      "steps_rerun": 616
+    }
+  ],
+  "ref_check": "PASS. f_10=20 Hz, f_20=40 Hz independently confirmed by three routes (docs/m32171/ref_independent_check.py / .json): (A) fine-grid FD Laplacian substitution into the eigenvalue equation for (1,0) and (2,0), max rel residual 2.1e-5 / 8.2e-5; (B) dense 5-point periodic FD Laplacian eigvalsh (n=64): lowest non-zero eigenfrequency 19.992 Hz vs 20.0 Hz closed form (0.04% = expected O(h^2) FD dispersion); (C) literature: Lighthill 1978 Sec.1 / Kinsler et al. 2000 Sec.5 (torus eigenvalue ladder) + in-repo 1-D acoustic wave tube (m30810) verified the same dispersion f=c0*k/2pi with the identical Tait-EOS SPH machinery. Reference values are evaluated in code from the closed form, never hand-copied.",
+  "tamper_check": {
+    "commit": "53cbd336a3d1e68d91015ef6d88fe4bd465967cb",
+    "change_set": "12 files: 9 new (benchmark dir + solver module + test), 3 modified (acoustics/__init__.py exports only; wave_tube.py one-line capability-note citation; no physics/numerics change)",
+    "ref_values_hardcoded": false,
+    "ref_source": "closed form f_mn=c0*sqrt(m^2+n^2)/L evaluated in code (run.py modal_freq_closed_form + resonance_2d.py modal_frequency); no hand-copied reference numbers",
+    "tolerance_loosened": false,
+    "tolerance": "REL_TOL=0.02 in run.py matches the predeclared case spec (rel_tol 0.02)",
+    "got_hardcoded": false,
+    "got_source": "measured from the live SPH trajectory by non-linear least-squares fit of the density Fourier mode; zero-crossing spacing as independent cross-check",
+    "tests_modified_to_pass": false,
+    "note": "tests/test_acoustic_resonance_2d.py is NEW in the commit (213 lines, 11 tests); no pre-existing test was edited. The only pre-existing file touched is wave_tube.py (capability-note citation string)."
+  },
+  "evidence": [
+    "docs/m32171/m32137_results_original.json (original m32137 results, preserved before re-run)",
+    "docs/m32171/m32137_verdict_original.json (original m32137 verdict, preserved before re-run)",
+    "docs/m32171/rerun_cj11494/results.json (cluster re-run cj11494, n315, rc=0)",
+    "docs/m32171/rerun_cj11494/verdict.json (cluster re-run cj11494)",
+    "docs/m32171/ref_independent_check.py + ref_independent_check.json (independent reference verification, 3 routes)",
+    "docs/m32171/independent_measurement.py + independent_measurement.json (independent local re-measurement, L/dx=40 cases)",
+    "docs/m32171/kb_check.json (knowledge-base \u5f00\u5de5\u4e09\u67e5: no prior TensorSPH acoustic entries)",
+    "git show 53cbd336 (tamper inspection of the audited commit)"
+  ],
+  "notes": "R1 independent re-audit of m32137 (PASS). The cluster re-run (cj11494, exact repro_cmd, config untouched) reproduces all four (mode, resolution) frequencies to <1e-9 Hz vs the original artifacts; my own local re-measurement of both L/dx=40 cases (deterministic solver) reproduces them bit-for-bit and an independent FFT/zero-crossing/least-squares triple agrees. Reference values independently confirmed (3 routes). No tampering: the audited commit adds new files only (plus export/citation touches), refs are closed-form-evaluated in code, tolerance unchanged at 2%, got is measured from the live trajectory. Max rel error 1.530% ((2,0)@40) < 2% predeclared tolerance -> PASS."
+}

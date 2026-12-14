@@ -237,7 +237,8 @@ def _forces(x: np.ndarray, rho: np.ndarray, v: np.ndarray,
                 "measurement gives c=19.829/19.978 m/s (lambda/dx=40/80) vs the "
                 "Tait-EOS sound speed c0=20 m/s (rel_err -0.86%/-0.11%, <2% "
                 "tolerance); independent modified-wavenumber check k_eff/k=0.991/"
-                "0.999 matches; 9 regression tests pass (m30810)",
+                "0.999 matches; 9 regression tests pass (m30810); evidence in "
+                "benchmarks/acoustic_wave_tube/results.json",
     },
 )
 def run_wave_tube(cfg: WaveTubeConfig,
