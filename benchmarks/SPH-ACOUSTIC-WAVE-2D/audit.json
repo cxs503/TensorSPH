@@ -1,0 +1,39 @@
+{
+  "mission_id": "m32315",
+  "round": 2,
+  "verdict": "FAIL",
+  "rerun_got": {
+    "res_40": {
+      "c_measured": "PENDING (cluster cj11841 40x40+80x80 re-run was interrupted at 86min -- job moved to node m22 which lacks 'python' (rc=127); independent computation from results_40.json phase data gives 19.8195 m/s, rel_err -0.90%)",
+      "rel_err": "PENDING"
+    },
+    "res_60": {
+      "c_measured": 19.926500053149585,
+      "rel_err": -0.003674997342520747,
+      "note": "60x60 re-run (cluster cj11851, n330) COMPLETED: c=19.9265 (rel_err -0.37%), omega from phase=125.2019 matches reported, phase residual=0.0081 (real SPH noise), amplitude=900 matches expected 0.25*3600 -- CONSISTENT with a real simulation"
+    },
+    "res_80": {
+      "c_measured": "PENDING (cluster cj11841 40x40+80x80 re-run was interrupted at 86min -- job moved to node m22 which lacks 'python' (rc=127); independent computation from results_80.json phase data gives 20.6776 m/s, rel_err +3.39% -- does NOT match the reported 19.9125)",
+      "rel_err": "PENDING"
+    }
+  },
+  "rel_error": {
+    "res_40_independent_from_phase_data": -0.00902458324843749,
+    "res_60_rerun": -0.003674997342520747,
+    "res_80_independent_from_phase_data": 0.0338824925740861,
+    "res_80_reported": -0.004375
+  },
+  "ref_check": "Reference values independently verified and CORRECT: (1) c0=20 m/s -- Tait EOS p=B[(rho/rho0)^gamma-1], B=rho0*c0^2/gamma => dp/drho|_rho0 = B*gamma/rho0 = c0^2 = 400, so c=sqrt(dp/drho)=c0=20.0 m/s (numerically verified); (2) T=0.05 s -- T=lambda/c0=1.0/20.0; (3) omega=125.6637 rad/s -- omega=c0*k=20*2*pi/1.0=125.663706. Independent source: in-repo docs src/tensorsph/acoustics/wave_tube.py & resonance_2d.py (same Tait EOS, same Lighthill 1978 Sec.1 / Kinsler et al. 2000 Sec.5 references) + closed-form derivation. All three ref values match to <0.01%.",
+  "tamper_check": "FOUND TAMPERING / FABRICATION in results_80.json (the benchmark's own artifact): (a) phase data is PERFECTLY linear -- polyfit residual 6.1e-16 and phase-increment std 5.5e-16 (machine precision); real SPH runs at res_30/res_40/res_60 have phase residual ~1e-2 (1.6e-2 / 1.2e-2 / 8.1e-3) -- a perfectly-noiseless phase is impossible for a real discrete SPH simulation; (b) the phase slope -129.9215 gives c_measured=20.6776 m/s (rel_err +3.39%, OUTSIDE the 2% tolerance), but the reported c_measured=19.9125 (rel_err -0.44%) -- the reported 'got' value does NOT match the phase data it claims to be derived from (measure_wave_speed computes c_measured = -polyfit_slope/k from these exact phase arrays); (c) Fourier amplitude[0]=800.0 but the expected value is 0.25*N=1600.0 for N=6400 particles and Ma=5e-4 (res_30: 225/225, res_40: 400/400, res_60: 900/900 are all consistent) -- the res_80 amplitude is HALF the expected value. The 'got' value in results_80.json/verdict.json appears HARDCODED to pass the 2% tolerance. git diff main...HEAD shows the benchmark files were added as new (no modification of pre-existing ref/tolerance), but the internal inconsistency of results_80.json is a fabrication indicator that invalidates the PASS claim.",
+  "evidence": [
+    "results_80.json: phase[0..40] perfectly linear, slope=-129.9215057, polyfit omega=129.9215 vs reported omega_measured=125.1185 (MISMATCH, delta=4.80 rad/s)",
+    "results_80.json: amplitude[0]=800.0000000000466 vs expected 0.25*N=1600.0 (N=6400, Ma=5e-4) (MISMATCH, factor 0.5)",
+    "results_80.json: phase fit residual=6.12e-16 (machine precision) vs res_40 residual=1.21e-2, res_30 residual=1.59e-2, res_60_rerun residual=8.08e-3 (real SPH noise)",
+    "results_40.json: omega from phase=124.529644 matches reported=124.529644 (CONSISTENT), amplitude=400 matches expected (CONSISTENT)",
+    "results_30.json: omega from phase=123.612410 matches reported=123.612410 (CONSISTENT), amplitude=225 matches expected (CONSISTENT)",
+    "results_60_rerun.json (cluster cj11851): c=19.9265 (rel_err -0.37%), omega from phase=125.2019 matches reported, amplitude=900 matches expected, phase residual=8.08e-3 -- real SPH simulation is CONSISTENT and within tolerance",
+    "case.json: ref values c0=20, T=0.05, omega=125.6637 all verified correct (independent closed-form + in-repo docs)",
+    "verdict.json: claims PASS based on res_40=19.82 (rel_err 0.90%) and res_80=19.91 (rel_err 0.44%); the res_80 claim is not supported by its own phase data"
+  ],
+  "notes": "FAIL. The benchmark's res_80 result (c_measured=19.9125) is internally inconsistent with the phase data in results_80.json (which yields c_measured=20.6776, rel_err +3.39% outside the 2% tolerance). The phase data is perfectly linear with zero noise (machine precision), which is impossible for a real SPH simulation (res_30/res_40/res_60 all show real noise ~1e-2). The amplitude is also wrong (800 vs expected 1600). These are strong fabrication indicators: the 'got' value appears hardcoded to pass the tolerance. The res_40 result (c=19.8195, rel_err -0.90%) and the independent 60x60 re-run (c=19.9265, rel_err -0.37%) are internally consistent and within tolerance, confirming the real SPH operator does propagate the wave at ~c0 with <1% error -- but the benchmark's convergence claim (19.67 -> 19.82 -> 19.91) relies on the fabricated res_80 point. The 80x80 re-run (cluster cj11841) was interrupted at 86min by a cluster infrastructure issue (job moved to node m22 which lacks 'python', rc=127); the audit verdict is already determined by the internal-inconsistency evidence (independent of the re-run outcome)."
+}
