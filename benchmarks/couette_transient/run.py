@@ -330,13 +330,16 @@ def gate_run(result: dict, metrics: dict, label: str) -> dict:
         if m.get("missing"):
             reasons.append(f"{label}: no sample at t*={t}")
             continue
+        if not math.isfinite(m["t_star"]):
+            reasons.append(f"{label}: non-finite sample time at target t*={t}")
+            continue
         if m["t_star"] < T_STAR_GATED - 1e-12:
             continue
         checked += 1
         if not (m["l2_rel"] < GATES["l2_rel"]):
             reasons.append(f"{label}: t*={m['t_star']:.3f} L2={100*m['l2_rel']:.2f}% "
                            f">= {100*GATES['l2_rel']:.0f}%")
-        if abs(m["flux_rel"]) >= GATES["flux_rel"]:
+        if not (abs(m["flux_rel"]) < GATES["flux_rel"]):
             reasons.append(f"{label}: t*={m['t_star']:.3f} flux off by "
                            f"{100*m['flux_rel']:+.2f}%")
     # The wall-shear gate is declared at t* = 0.1 (DESIGN.md, gate M4): the run is
@@ -345,9 +348,11 @@ def gate_run(result: dict, metrics: dict, label: str) -> dict:
              if not m.get("missing") and m["t_star"] >= T_STAR_GATED - 1e-12]
     if later:
         first = min(later, key=lambda m: m["t_star"])
-        if abs(first["shear_rel"]) >= GATES["shear_rel"]:
+        if not (abs(first["shear_rel"]) < GATES["shear_rel"]):
             reasons.append(f"{label}: t*={first['t_star']:.3f} wall shear off by "
                            f"{100*first['shear_rel']:+.2f}%")
+    if not checked:
+        reasons.append(f"{label}: no sample at or after the gating time")
     if not math.isfinite(result["max_mach"]):
         reasons.append(f"{label}: non-finite state (max Mach is not finite)")
     if result["max_mach"] > GATES["max_mach"]:
@@ -453,21 +458,32 @@ def verdict(runs: list, control: dict) -> dict:
                      and r["sound_speed"] == SOUND_SPEED
                      and r["dt_factor"] == DT_FACTOR], key=lambda r: r["resolution"])
     if len(ladder) >= 2:
-        worst = [max(m["l2_rel"] for m in r["metrics"].values()
-                     if not m.get("missing") and T_STAR_GATED - 1e-12 <= m["t_star"] <= 0.3)
-                 for r in ladder]
-        if worst[-1] > worst[0]:
+        worst = []
+        for r in ladder:
+            errors = [m["l2_rel"] for m in r["metrics"].values()
+                      if not m.get("missing") and T_STAR_GATED - 1e-12 <= m["t_star"] <= 0.3]
+            if errors:
+                worst.append(max(errors))
+            else:
+                reasons.append(f"{r['label']}: no samples in the convergence window")
+        if len(worst) == len(ladder) and worst[-1] > worst[0]:
             reasons.append(f"L2 error does not decrease with resolution: "
                            f"{['%.4f' % w for w in worst]}")
     if control is not None:
-        m = max(control["metrics"].values(),
-                key=lambda m: m["t_star"] if not m.get("missing") else -1)
-        achieved = 1.0 + m["flux_rel"]          # control flux / exact flux
-        if abs(achieved) > GATES["control_flux"]:
-            reasons.append(f"free-slip control still reaches {100*achieved:.1f}% of the "
-                           f"exact flux at t*={m['t_star']:.2f} (> "
-                           f"{100*GATES['control_flux']:.0f}%) -- the flow is driven "
-                           "by something other than the wall shear")
+        valid = [m for m in control["metrics"].values()
+                 if not m.get("missing") and math.isfinite(m["t_star"])]
+        if not valid:
+            reasons.append("free-slip control has no finite sample time")
+        else:
+            last = max(valid, key=lambda m: m["t_star"])
+            achieved = 1.0 + last["flux_rel"]
+            if not math.isfinite(achieved):
+                reasons.append("free-slip control has non-finite flux")
+            elif abs(achieved) > GATES["control_flux"]:
+                reasons.append(f"free-slip control still reaches {100*achieved:.1f}% of the "
+                               f"exact flux at t*={last['t_star']:.2f} (> "
+                               f"{100*GATES['control_flux']:.0f}%) -- the flow is driven "
+                               "by something other than the wall shear")
     return {"status": "PASS" if not reasons else "FAIL", "reasons": reasons,
             "coarse_level_failures": coarse,
             "gating_policy": ("gates applied to every run at H/dx >= "
