@@ -63,16 +63,16 @@ def test_mirror_control_keeps_the_reading(audit):
 
 
 def test_secant_is_the_worst_estimator_and_the_lag_decays(audit):
-    """secant1 > fit8 > fit4 at every rung: the one-spacing secant reads row lag."""
+    """secant1 > fit4 > fit8 at every rung: the one-spacing secant reads row lag."""
     for a in audit["arms"]:
-        assert abs(a["secant1_sliding_pct"]) > abs(a["fit8_sliding_pct"])
-        assert abs(a["fit8_sliding_pct"]) > abs(a["fit4_sliding_pct"])
+        assert abs(a["secant1_sliding_pct"]) > abs(a["fit4_sliding_pct"])
+        assert abs(a["fit4_sliding_pct"]) > abs(a["fit8_sliding_pct"])
 
 
 def test_owner_standard_verdict_is_estimator_dependent(audit):
-    """The defensible readings are inside the owner 15 % standard, the secant is not."""
+    """The four near-wall rows exceed 15 % even when the interior fit passes."""
     for a in audit["arms"]:
-        assert abs(a["fit4_sliding_pct"]) < OWNER_TOL
+        assert abs(a["fit4_sliding_pct"]) > OWNER_TOL
         assert abs(a["interior_slope_pct"]) < OWNER_TOL
     plain8 = _arm(audit, 8, False)
     assert abs(plain8["secant1_sliding_pct"]) > OWNER_TOL
@@ -89,3 +89,22 @@ def test_artifact_declares_estimators_and_setup(audit):
     assert audit["owner_tolerance_pct"] == OWNER_TOL
     assert audit["setup"]["wall_friction"] == 1.0
     assert audit["anchor"] == "XVAL-SPH-METHOD-SELECTION-2026-11-12"
+
+
+def test_signed_bias_and_magnitude_match_archived_profiles(audit):
+    from statistics import linear_regression
+
+    for arm in audit["arms"]:
+        profile = arm["profile"]
+        ordered = profile if arm["mirrored"] else profile[::-1]
+        interior = [r for r in profile if 0.15 <= r["y_over_H"] <= 0.85]
+        for name, rows in (("secant1_sliding", ordered[:2]),
+                           ("secant1_fixed", ordered[-2:]),
+                           ("fit4_sliding", ordered[:4]),
+                           ("fit8_sliding", ordered[:8]),
+                           ("interior_slope", interior)):
+            slope = linear_regression([r["y_over_H"] for r in rows],
+                                      [r["u_over_U"] for r in rows]).slope
+            expected = 100 * (abs(slope) - 1)
+            assert arm[f"{name}_signed_pct"] == pytest.approx(expected, abs=1e-6)
+            assert arm[f"{name}_pct"] == pytest.approx(abs(expected), abs=1e-6)

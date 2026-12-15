@@ -1,5 +1,7 @@
 # Couette sliding-wall shear reading: the 17 % record is an estimator artefact (m20907)
 
+**Correction to the four-row sliding-wall fit.** The original row selection took the four most distant of the eight rows adjacent to the moving wall. Regrading the archived profiles at 1.2 viscous times against the exact gradient magnitude U/H gives signed biases of −19.11% (H/dx = 8), −19.11% (mirrored, H/dx = 8), and −17.31% (H/dx = 16). All three exceed the 15% tolerance in magnitude. The earlier four-row results and any conclusion that this estimator qualifies are superseded. The corrected values and raw profiles are in [the audit record](../benchmarks/couette/out_readings/wall_shear_reading_audit.json).
+
 **Anchor**: `XVAL-SPH-METHOD-SELECTION-2026-11-12` — TensorSPH method-selection evidence
 **Type**: verification debt (re-check a banked, merged record against the analytic solution)
 **Artifact**: `benchmarks/couette/out_readings/wall_shear_reading_audit.json`

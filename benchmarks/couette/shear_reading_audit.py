@@ -85,6 +85,40 @@ def row_metrics(entry: dict, height: float, wall_speed: float,
     }
 
 
+def plot_readings(rows, output):
+    # ---- figure -----------------------------------------------------------
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.2))
+    labels = [f"H/dx={r['H_over_dx']}\nt_end={r['t_end']:.2f}s" for r in rows]
+    xs = range(len(rows))
+    ax1.plot(xs, [r["wall_shear_ratio_secant"] for r in rows], "o-",
+             label="1-dx secant (published estimator)")
+    ax1.plot(xs, [r["wall_shear_ratio_fit"] for r in rows], "s--",
+             label="interior least-squares slope")
+    ax1.axhspan(0.95, 1.05, color="0.8", alpha=0.6, label="5 % gate")
+    ax1.axhline(1.0, color="k", lw=0.8)
+    ax1.set_xticks(list(xs))
+    ax1.set_xticklabels(labels, fontsize=8)
+    ax1.set_ylabel(r"$\tau_{meas}/\tau_{ana}$,  $\tau_{ana}=\rho\nu U/H$")
+    ax1.set_title("wall shear ratio: same estimator, design $t_{end}$")
+    ax1.legend(fontsize=8)
+    ax1.grid(alpha=0.3)
+
+    for r in rows:
+        ax2.plot([r["slip_bottom_over_dx"], r["slip_top_over_dx"]],
+                 [r["interior_l2"], r["interior_l2"]], "o-")
+    ax2.set_xlabel("fitted slip length / dx  (bottom, top)")
+    ax2.set_ylabel("interior L2 error [-]", color="C0")
+    ax2.set_title("slip at the two walls vs interior error")
+    ax2.grid(alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(output, dpi=140)
+    plt.close(fig)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--resolutions", type=int, nargs="+", default=[8, 16],
@@ -141,36 +175,7 @@ def main(argv=None) -> int:
     }
     (args.out / "shear_reading.json").write_text(json.dumps(payload, indent=2))
 
-    # ---- figure -----------------------------------------------------------
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.2))
-    labels = [f"H/dx={r['H_over_dx']}\nt_end={r['t_end']:.2f}s" for r in rows]
-    xs = range(len(rows))
-    ax1.plot(xs, [r["wall_shear_ratio_secant"] for r in rows], "o-",
-             label="1-dx secant (published estimator)")
-    ax1.plot(xs, [r["wall_shear_ratio_fit"] for r in rows], "s--",
-             label="interior least-squares slope")
-    ax1.axhspan(0.95, 1.05, color="0.8", alpha=0.6, label="5 % gate")
-    ax1.axhline(1.0, color="k", lw=0.8)
-    ax1.set_xticks(list(xs))
-    ax1.set_xticklabels(labels, fontsize=8)
-    ax1.set_ylabel(r"$\tau_{meas}/\tau_{ana}$,  $\tau_{ana}=\rho\nu U/H$")
-    ax1.set_title("wall shear ratio: same estimator, design $t_{end}$")
-    ax1.legend(fontsize=8)
-    ax1.grid(alpha=0.3)
-
-    for r in rows:
-        ax2.plot([r["slip_bottom_over_dx"], r["slip_top_over_dx"]],
-                 [r["interior_l2"], r["interior_l2"]], "o-")
-    ax2.set_xlabel("fitted slip length / dx  (bottom, top)")
-    ax2.set_ylabel("interior L2 error [-]", color="C0")
-    ax2.set_title("slip at the two walls vs interior error")
-    ax2.grid(alpha=0.3)
-    fig.tight_layout()
-    fig.savefig(args.out / "shear_reading.png", dpi=140)
+    plot_readings(rows, args.out / "shear_reading.png")
 
     # ---- machine-written summary table ------------------------------------
     def fm(v, n=4):

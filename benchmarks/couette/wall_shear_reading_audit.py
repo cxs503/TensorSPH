@@ -72,6 +72,27 @@ def _slope_ratio(rows, slope_ex: float) -> float:
     return abs(slope) / slope_ex
 
 
+def normalize_errors(arm: dict) -> dict:
+    """Keep signed bias alongside its magnitude, including on archived arms."""
+    arm = arm.copy()
+    for name in ("secant1_sliding", "secant1_fixed", "fit4_sliding",
+                 "fit8_sliding", "interior_slope"):
+        signed = arm.setdefault(f"{name}_signed_pct", arm[f"{name}_pct"])
+        arm[f"{name}_pct"] = abs(signed)
+    return arm
+
+
+def restore_archived_errors(arm: dict) -> dict:
+    """Rebuild the near-wall fit for records written with the old row order."""
+    arm = normalize_errors(arm)
+    profile = arm["profile"]
+    nearest = profile[:4] if arm["mirrored"] else profile[-4:]
+    rows = [{"y": r["y_over_H"], "u_mean": r["u_over_U"]} for r in nearest]
+    bias = 100.0 * (_slope_ratio(rows, 1.0) - 1.0)
+    arm.update(fit4_sliding_signed_pct=bias, fit4_sliding_pct=abs(bias))
+    return arm
+
+
 def run_arm(res: int, viscous_times: float, mirrored: bool, threads: int = 1) -> dict:
     torch.set_num_threads(threads)
     dev = torch.device("cpu")
@@ -92,7 +113,7 @@ def run_arm(res: int, viscous_times: float, mirrored: bool, threads: int = 1) ->
     slope_ex = cr.WALL_SPEED / cr.HEIGHT
     U = cr.WALL_SPEED
 
-    near = list(reversed(profile[:8])) if mirrored else list(profile[-8:])
+    near = profile[:8] if mirrored else list(reversed(profile[-8:]))
     interior = [r for r in profile if 0.15 <= r["y_over_H"] <= 0.85]
     secant_slide = abs(m["wall_shear_ratio"] if mirrored else m["wall_shear_ratio_top"])
     secant_fixed = abs(m["wall_shear_ratio_top"] if mirrored else m["wall_shear_ratio"])
@@ -100,7 +121,7 @@ def run_arm(res: int, viscous_times: float, mirrored: bool, threads: int = 1) ->
         float(profile[k + 1]["u_mean"] - profile[k]["u_mean"]) / U * res
         for k in range(len(profile) - 1)
     ]
-    return {
+    return normalize_errors({
         "resolution_H_over_dx": res,
         "mirrored": mirrored,
         "sliding_wall_at": "y=0" if mirrored else "y=H",
@@ -119,7 +140,7 @@ def run_arm(res: int, viscous_times: float, mirrored: bool, threads: int = 1) ->
         "gradient_over_analytic_per_spacing": increments,
         "profile": [{"y_over_H": r["y_over_H"], "u_over_U": r["u_mean"] / U}
                     for r in profile],
-    }
+    })
 
 
 def main() -> int:
@@ -155,7 +176,7 @@ def main() -> int:
     merged = OUT / "wall_shear_reading_audit.json"
     if merged.exists():
         try:
-            existing = [a for a in json.loads(merged.read_text())["arms"]
+            existing = [restore_archived_errors(a) for a in json.loads(merged.read_text())["arms"]
                         if (a["resolution_H_over_dx"], a["mirrored"]) not in
                         {(r["resolution_H_over_dx"], r["mirrored"]) for r in arms}]
         except Exception:
