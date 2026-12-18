@@ -1,0 +1,35 @@
+{
+  "code": "SPH-2D-SOLITARY-WAVE-CELERITY",
+  "mission_id": 30919,
+  "round": 1,
+  "title": "2D Boussinesq solitary wave propagation celerity vs classical c=sqrt(g(H+a))",
+  "physics": "A 2D solitary wave of amplitude a=0.02 m in still water of depth H=0.1 m (a/H=0.2) propagates along a channel; the classical Boussinesq (1871) theory gives the celerity c=sqrt(g(H+a))=1.085 m/s, the reference for the nonlinear (finite-amplitude) wave regime. The wave is initialized with the sech^2 profile and the measured crest speed is compared to c_ref.",
+  "params": {
+    "H": 0.1,
+    "a": 0.02,
+    "g": 9.81,
+    "c0": 20,
+    "nu": 1e-06,
+    "rho0": 1000,
+    "a_over_H": 0.2,
+    "t_measure": 1.0,
+    "channel_length": 2.0,
+    "crest_tracking": "max_eta over x, parabolic fit",
+    "resolutions_H_over_dx": [16, 24, 32]
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 1.085,
+      "source": "Classical Boussinesq solitary wave celerity c=sqrt(g(H+a))=sqrt(9.81*0.12)=1.085 m/s (Boussinesq 1871, Comptes Rendus Acad. Sci. Paris 72:755-759; Dean & Dalrymple 1991, Water Wave Mechanics for Engineers and Scientists, Sec. 4.7)",
+      "locator": "c=sqrt(g(H+a)); standard textbook result, no free parameters",
+      "quantity": "solitary_wave_celerity_c"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "measured_crest_speed_vs_c_ref"
+  },
+  "suggested_command": "PYTHONPATH=src:. python benchmarks/SPH-2D-SOLITARY-WAVE-CELERITY/run.py --H 0.1 --a 0.02 --t-end 1.0 --resolutions 16 24 32",
+  "compute_estimate": "~5-15 min CPU per resolution (2D channel, ~200-500 particles, ~3000-5000 steps)"
+}

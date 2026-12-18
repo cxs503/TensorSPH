@@ -1,0 +1,64 @@
+{
+  "mission_id": 30312,
+  "round": 1,
+  "verdict": "FAIL",
+  "headline": "FAIL: all L2 profile errors at t*>=0.2 within 8% (r16 4.06%); secondary quantities at H/dx=16: centreline_u_over_U_at_tstar_0.1=10.1%; centreline_u_over_U_at_tstar_0.2=2.4%; centreline_u_over_U_at_tstar_0.3=0.7%; centreline_u_over_U_at_tstar_0.5=5.4%; flux_Q_over_UH_over_2_at_tstar_0.2=2.2%; wall_shear_factor_at_tstar_0.2=12.6%",
+  "ref": {
+    "centreline_u_over_U_at_tstar_0.1": 0.262756,
+    "centreline_u_over_U_at_tstar_0.2": 0.411566,
+    "centreline_u_over_U_at_tstar_0.3": 0.46704,
+    "centreline_u_over_U_at_tstar_0.5": 0.495422,
+    "flux_Q_over_UH_over_2_at_tstar_0.2": 0.887403,
+    "wall_shear_factor_at_tstar_0.2": 0.722922
+  },
+  "got": {
+    "centreline_u_over_U_at_tstar_0.1": 0.210312,
+    "centreline_u_over_U_at_tstar_0.2": 0.371734,
+    "centreline_u_over_U_at_tstar_0.3": 0.438857,
+    "centreline_u_over_U_at_tstar_0.5": 0.439035,
+    "flux_Q_over_UH_over_2_at_tstar_0.2": 0.867827,
+    "wall_shear_factor_at_tstar_0.2": 0.631801
+  },
+  "rel_error": {
+    "centreline_u_over_U_at_tstar_0.1": 0.101159,
+    "centreline_u_over_U_at_tstar_0.2": 0.023713,
+    "centreline_u_over_U_at_tstar_0.3": 0.006628,
+    "centreline_u_over_U_at_tstar_0.5": 0.054204,
+    "flux_Q_over_UH_over_2_at_tstar_0.2": 0.02206,
+    "wall_shear_factor_at_tstar_0.2": 0.126045
+  },
+  "rel_error_at_H2_anchor": {
+    "centreline_u_over_U_at_tstar_0.1_at_H2": 0.199593,
+    "centreline_u_over_U_at_tstar_0.2_at_H2": 0.096783,
+    "centreline_u_over_U_at_tstar_0.3_at_H2": 0.060344,
+    "centreline_u_over_U_at_tstar_0.5_at_H2": 0.113816
+  },
+  "tolerance": {
+    "rel_tol": 0.08,
+    "quantity": "profile_L2_over_interior_band_0.10_to_0.90_yH_at_tstar_ge_0.2",
+    "measured": {
+      "H10_t0.2": 0.063533,
+      "H10_t0.3": 0.066046,
+      "H10_t0.5": 0.074302,
+      "H16_t0.2": 0.040621,
+      "H16_t0.3": 0.049772,
+      "H16_t0.5": 0.063303,
+      "H24_t0.2": 0.030154,
+      "H24_t0.3": 0.038797,
+      "H24_t0.5": 0.067756,
+      "H32_t0.2": 0.022446,
+      "H32_t0.3": 0.034241,
+      "H32_t0.5": 0.074135
+    },
+    "all_within_rel_tol": true
+  },
+  "repro_cmd": "PYTHONPATH=src:. python benchmarks/couette_transient/run.py --sweep --resolutions 10 16 24 32 --out benchmarks/couette_transient/out --threads 1",
+  "artifacts": [
+    "benchmarks/couette_transient/out/results.json",
+    "benchmarks/couette_transient/out/couette_transient_profiles.png",
+    "benchmarks/couette_transient/out/couette_transient_scalars.png",
+    "benchmarks/couette_transient/out/couette_transient_convergence_field.png",
+    "benchmarks/couette_transient/case.json"
+  ],
+  "notes": "Reference values verified in code (couette_series/flux_exact/shear_factor_exact) against the case-spec table: all 6 match to 6 dp (0.262756/0.411566/0.467040/0.495422/0.887403/0.722922). Primary L2 tolerance (t*>=0.2) is met at every ladder rung (r16: 4.06% at t*=0.2, 4.98% at t*=0.3, 6.33% at t*=0.5). FAIL is carried by secondary reference quantities at the reference resolution H/dx=16: wall-shear factor at t*=0.2 is 12.6% low (converges to 5.2% at H/dx=32), and the near-centreline u/U at t*=0.1 is 10.1% low (same-y comparison; the H/2-anchored comparison is 20.0% because the centre bin sits at y=0.469H). The centreline at t*=0.5 is non-monotonic across the ladder (5.4%/8.6%/9.6% at r16/r24/r32), suggesting a late-time near-wall/centreline resolution effect rather than a pure convergence failure. Morris et al. (1997) PDF is paywalled in this work tree; the reference is the parameter-free closed form the paper compares against (see DESIGN.md)."
+}

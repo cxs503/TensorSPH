@@ -1,0 +1,56 @@
+{
+  "case": "gresho_chan_vortex_2d_periodic",
+  "verdict": "PASS",
+  "checks": [
+    {
+      "name": "spurious_acceleration_pct (finest dx)",
+      "measured": 1.8476,
+      "limit": 5.0,
+      "direction": "<=",
+      "pass": true,
+      "gate": true
+    },
+    {
+      "name": "velocity_error_pct_end (finest dx)",
+      "measured": 2.15,
+      "limit": 10.0,
+      "direction": "<=",
+      "pass": true,
+      "gate": true
+    },
+    {
+      "name": "torque_in_box_rel (in-box pairs: the force must be central)",
+      "measured": 4.77e-20,
+      "limit": 1.0e-09,
+      "direction": "<=",
+      "pass": true,
+      "gate": true
+    },
+    {
+      "name": "lz_ledger_closure_pct (drift must equal the integrated torque)",
+      "measured": 7.50e-09,
+      "limit": 0.5,
+      "direction": "<=",
+      "pass": true,
+      "gate": true
+    },
+    {
+      "name": "angular_momentum_drift_rel (diagnostic, not a gate: periodic box)",
+      "measured": 1.23e-10,
+      "limit": null,
+      "direction": null,
+      "pass": true,
+      "gate": false
+    },
+    {
+      "name": "observed_order_acceleration (best pair)",
+      "measured": 1.4614,
+      "limit": 0.8,
+      "direction": ">=",
+      "pass": true,
+      "gate": true
+    }
+  ],
+  "finest_dx": 0.0125,
+  "note": "A FAIL here is an honest measurement of the scheme, not an error of the harness: the reference is a closed form."
+}

@@ -1,0 +1,186 @@
+{
+  "reference": {
+    "delta_p_Pa": 360.0,
+    "curvature_1_per_m": 50.0,
+    "cut_force_N_per_m": -14.4
+  },
+  "setup": {
+    "radius_m": 0.02,
+    "sigma_N_per_m": 7.2,
+    "rho0": 1000.0
+  },
+  "convergence": [
+    {
+      "dx_m": 0.003,
+      "h_m": 0.0039000000000000003,
+      "n_particles": 161,
+      "dt_acoustic_s": 5.85e-05,
+      "n_surface_particles": 102,
+      "surface_fraction": 0.6335403919219971,
+      "curvature": {
+        "exact_1_per_m": 50.0,
+        "band": {
+          "count": 95,
+          "mean": 72.77193011336236,
+          "median": 66.30522859795545,
+          "std": 20.281872198403256
+        },
+        "rel_error_pct": 45.54386022672472,
+        "delta_s_weighted_mean_1_per_m": 65.00010806788606,
+        "delta_s_weighted_rel_error_pct": 30.000216135772124
+      },
+      "delta_s": {
+        "band": {
+          "count": 95,
+          "mean": 97.08678739025333,
+          "median": 99.0181866884227,
+          "std": 53.983074860150474
+        },
+        "ideal_value_1_per_m": 128.2051282051282
+      },
+      "cut_force": {
+        "theory_N_per_m": -14.4,
+        "measured_N_per_m": -15.978791856355363,
+        "ratio_measured_over_theory": 1.1096383233580114,
+        "implied_delta_p_Pa": 399.46979640888406
+      },
+      "inward_alignment": {
+        "cos_band_mean": 0.998663590217344,
+        "cos_band_median": 0.9992556260842791,
+        "fraction_inward": 1.0,
+        "n_aligned": 127
+      },
+      "max_acc_st_m_per_s2": 159.6150057038156,
+      "mean_acc_st_m_per_s2": 39.30447633451887
+    },
+    {
+      "dx_m": 0.002,
+      "h_m": 0.0026000000000000003,
+      "n_particles": 362,
+      "dt_acoustic_s": 3.9000000000000006e-05,
+      "n_surface_particles": 165,
+      "surface_fraction": 0.4558010995388031,
+      "curvature": {
+        "exact_1_per_m": 50.0,
+        "band": {
+          "count": 216,
+          "mean": 130.55609893311464,
+          "median": 81.44337373476822,
+          "std": 93.06652254054676
+        },
+        "rel_error_pct": 161.11219786622928,
+        "delta_s_weighted_mean_1_per_m": 62.44653574203292,
+        "delta_s_weighted_rel_error_pct": 24.893071484065842
+      },
+      "delta_s": {
+        "band": {
+          "count": 216,
+          "mean": 97.26538747453534,
+          "median": 79.59717677143685,
+          "std": 91.15311151492955
+        },
+        "ideal_value_1_per_m": 192.3076923076923
+      },
+      "cut_force": {
+        "theory_N_per_m": -14.4,
+        "measured_N_per_m": -15.503055458458704,
+        "ratio_measured_over_theory": 1.0766010735040765,
+        "implied_delta_p_Pa": 387.57638646146756
+      },
+      "inward_alignment": {
+        "cos_band_mean": 0.9991663555390876,
+        "cos_band_median": 0.999620609027261,
+        "fraction_inward": 1.0,
+        "n_aligned": 213
+      },
+      "max_acc_st_m_per_s2": 228.3489338619789,
+      "mean_acc_st_m_per_s2": 38.84143720610312
+    },
+    {
+      "dx_m": 0.0015,
+      "h_m": 0.0019500000000000001,
+      "n_particles": 642,
+      "dt_acoustic_s": 2.925e-05,
+      "n_surface_particles": 228,
+      "surface_fraction": 0.35514017939567566,
+      "curvature": {
+        "exact_1_per_m": 50.0,
+        "band": {
+          "count": 387,
+          "mean": 163.0164838590928,
+          "median": 104.08061756339299,
+          "std": 123.67408323198428
+        },
+        "rel_error_pct": 226.0329677181856,
+        "delta_s_weighted_mean_1_per_m": 62.59077655385785,
+        "delta_s_weighted_rel_error_pct": 25.181553107715697
+      },
+      "delta_s": {
+        "band": {
+          "count": 387,
+          "mean": 93.0459273802135,
+          "median": 43.77582664612794,
+          "std": 114.01670817450533
+        },
+        "ideal_value_1_per_m": 256.4102564102564
+      },
+      "cut_force": {
+        "theory_N_per_m": -14.4,
+        "measured_N_per_m": -15.45866965844661,
+        "ratio_measured_over_theory": 1.0735187262810146,
+        "implied_delta_p_Pa": 386.4667414611652
+      },
+      "inward_alignment": {
+        "cos_band_mean": 0.9990585847620038,
+        "cos_band_median": 0.9996392871270269,
+        "fraction_inward": 1.0,
+        "n_aligned": 299
+      },
+      "max_acc_st_m_per_s2": 342.6650739810048,
+      "mean_acc_st_m_per_s2": 38.79152811430503
+    },
+    {
+      "dx_m": 0.001,
+      "h_m": 0.0013000000000000002,
+      "n_particles": 1450,
+      "dt_acoustic_s": 1.9500000000000003e-05,
+      "n_surface_particles": 354,
+      "surface_fraction": 0.2441379278898239,
+      "curvature": {
+        "exact_1_per_m": 50.0,
+        "band": {
+          "count": 876,
+          "mean": 162.3268011799497,
+          "median": 76.82341529115028,
+          "std": 189.79358628968325
+        },
+        "rel_error_pct": 224.65360235989942,
+        "delta_s_weighted_mean_1_per_m": 65.310461103851,
+        "delta_s_weighted_rel_error_pct": 30.620922207701994
+      },
+      "delta_s": {
+        "band": {
+          "count": 876,
+          "mean": 83.36635225463138,
+          "median": 0.0,
+          "std": 141.73171702791385
+        },
+        "ideal_value_1_per_m": 384.6153846153846
+      },
+      "cut_force": {
+        "theory_N_per_m": -14.4,
+        "measured_N_per_m": -16.14984831114321,
+        "ratio_measured_over_theory": 1.1215172438293894,
+        "implied_delta_p_Pa": 403.74620777858024
+      },
+      "inward_alignment": {
+        "cos_band_mean": 0.9989931998712879,
+        "cos_band_median": 0.9995517264921683,
+        "fraction_inward": 1.0,
+        "n_aligned": 471
+      },
+      "max_acc_st_m_per_s2": 594.6637115302556,
+      "mean_acc_st_m_per_s2": 40.49546490404468
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "code": "SPH-POISEUILLE-WOMERSLEY",
+  "title": "Plane Poiseuille channel, three forcings (R1 constant body force, R2 harmonic/Womersley, R3 combined Couette-Poiseuille): steady, frequency-response and superposition vs analytic references",
+  "physics": "Plane Poiseuille flow in a 2D channel (H=0.1 m, nu=0.01 m2/s, rho0=1000, c0=20, periodic x, mirrored no-slip walls) driven by three forcings of u_t = nu u_yy + g(t): R1 constant g=g0 (steady parabola + Boussinesq start-up), R2 harmonic g=g0 cos(omega t) (Womersley periodic state, Wo=1.8/2.8, amplitude and phase of every row), R3 combined Couette-Poiseuille with a moving top wall U_w and reversed body force g<0 (superposition + interior backflow reversal).",
+  "params": {
+    "H": 0.1,
+    "Wo": [1.8, 2.8],
+    "c0": 20,
+    "g0": 9.81,
+    "nu": 0.01,
+    "R3_g": -4.905,
+    "rho0": 1000,
+    "R3_Re": 14.7,
+    "omega": 13.0,
+    "R3_U_w": 1.47,
+    "columns": 8,
+    "Re_steady": 12.3,
+    "omega_fast": 31.4,
+    "samples_per_period": 64,
+    "resolutions_H_over_dx": [8, 12, 16],
+    "stokes_layer_delta_over_H": [0.39, 0.25]
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 1.22625,
+      "source": "Steady parabola u=g0 (H-y) y/(2 nu), u_max=g0 H^2/(8 nu) (White, Viscous Fluid Flow 3rd ed. Sec. 3-2.2; Batchelor Sec. 4.2)",
+      "locator": "benchmarks/case_poiseuille/run.py:steady_velocity; src/tensorsph/womersley.py:steady_velocity",
+      "quantity": "R1_steady_centreline_u_max"
+    },
+    {
+      "unit": "m/s",
+      "value": 0.737565,
+      "source": "Womersley periodic state Uhat(y)=(g0/(i omega))[1-cosh(alpha(y-H/2))/cosh(alpha H/2)], alpha=sqrt(i omega/nu), Wo=(H/2)sqrt(omega/nu); |Uhat(H/2)| evaluated at omega=13.0 rad/s (Womersley 1955, J. Physiol. 127:553-563; Batchelor Sec. 4.2)",
+      "locator": "src/tensorsph/womersley.py:amplitude (evaluated at y=H/2, omega=13.0); sympy-verified in womersley.py:verify_symbolic",
+      "quantity": "R2_centreline_amplitude_at_Wo_1.8"
+    },
+    {
+      "unit": "rad",
+      "value": -0.9577,
+      "source": "arg Uhat(H/2) at omega=13.0 rad/s (Womersley 1955; phase lag of the centreline behind the forcing)",
+      "locator": "src/tensorsph/womersley.py:phase (evaluated at y=H/2, omega=13.0)",
+      "quantity": "R2_centreline_phase_at_Wo_1.8"
+    },
+    {
+      "unit": "m/s",
+      "value": 0.357338,
+      "source": "|Uhat(H/2)| at omega=31.4 rad/s (Wo=2.8); frequency-discrimination rung, amplitude ratio A(2.8)/A(1.8)=0.4845",
+      "locator": "src/tensorsph/womersley.py:amplitude (evaluated at y=H/2, omega=31.4)",
+      "quantity": "R2_centreline_amplitude_at_Wo_2.8"
+    },
+    {
+      "unit": "rad",
+      "value": -1.3463,
+      "source": "arg Uhat(H/2) at omega=31.4 rad/s (Wo=2.8)",
+      "locator": "src/tensorsph/womersley.py:phase (evaluated at y=H/2, omega=31.4)",
+      "quantity": "R2_centreline_phase_at_Wo_2.8"
+    },
+    {
+      "unit": "m/s",
+      "value": -0.0984,
+      "source": "Combined Couette-Poiseuille steady solution u=g y(H-y)/(2 nu)+U_w y/H with g=-4.905 m/s2, U_w=+1.470 m/s; u_min at y*=H/2+nu U_w/(g H)=0.0200 (superposition of the two linear drivers, interior backflow)",
+      "locator": "benchmarks/case_poiseuille/combined.py (steady profile, predeclared gate C1)",
+      "quantity": "R3_backflow_minimum_velocity_u_min"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "R2_amplitude_and_phase_RMS_over_interior_rows_0.15_to_0.85"
+  },
+  "suggested_command": "PYTHONPATH=.:src python3 benchmarks/SPH-POISEUILLE-WOMERSLEY/run.py",
+  "compute_estimate": "~9 min CPU (ladder H/dx=8/12/16, 2 periods settle + 2 periods measure, 64 samples/period; R3 combined ~2 min)"
+}

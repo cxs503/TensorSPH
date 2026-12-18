@@ -1,0 +1,93 @@
+{
+  "case": "SPH-GRESHO-VORTEX",
+  "anchor": "BENCH-SPH-GRESHO-VORTEX",
+  "rows": [
+    {
+      "dx": 0.025,
+      "particles": 1600,
+      "steps": 2154,
+      "spurious_acceleration_pct": 5.055435362574704,
+      "spurious_acceleration_L2_over_U2_ro_pct": 3.2953500180884845,
+      "velocity_error_pct_end": 56.80050616591311,
+      "profile_error_pct_rms": 31.809677667836688,
+      "peak_tangential_velocity_at_rc": 0.858556336709565,
+      "u_theta_at_rc": 0.7478789054996207,
+      "ambient_pressure_at_ro": 2500.6556227551464,
+      "energy_ratio": 0.8507849443793166,
+      "equivalent_viscosity": 0.0008503342853136801,
+      "equivalent_reynolds": 470.4032365958805,
+      "angular_momentum_drift_rel": 0.14414190467243607,
+      "linear_momentum_drift_rel": 1.0638479745980428e-16,
+      "radial_migration_max_rel_router": 0.2706165103376502,
+      "density_rms_over_rho0_end": 0.008770433996394414,
+      "wall_seconds": 20.942949533462524,
+      "observed_order_acceleration": NaN,
+      "observed_order_profile": NaN
+    },
+    {
+      "dx": 0.02,
+      "particles": 2500,
+      "steps": 2693,
+      "spurious_acceleration_pct": 3.6719332175990718,
+      "spurious_acceleration_L2_over_U2_ro_pct": 2.39474827859882,
+      "velocity_error_pct_end": 52.294809187945454,
+      "profile_error_pct_rms": 71.65799993017524,
+      "peak_tangential_velocity_at_rc": 0.8441131217726682,
+      "u_theta_at_rc": 0.6795174005215913,
+      "ambient_pressure_at_ro": 2600.1723655581654,
+      "energy_ratio": 0.8755340803131202,
+      "equivalent_viscosity": 0.0006854210416760428,
+      "equivalent_reynolds": 583.5829011345933,
+      "angular_momentum_drift_rel": 0.05838944584590764,
+      "linear_momentum_drift_rel": 5.750164678558238e-17,
+      "radial_migration_max_rel_router": 0.23944489232501323,
+      "density_rms_over_rho0_end": 0.008037025797193474,
+      "wall_seconds": 40.92636275291443,
+      "observed_order_acceleration": 1.43291475982453,
+      "observed_order_profile": NaN
+    },
+    {
+      "dx": 0.0125,
+      "particles": 6400,
+      "steps": 4308,
+      "spurious_acceleration_pct": 1.8475708752396771,
+      "spurious_acceleration_L2_over_U2_ro_pct": 1.2050836171270614,
+      "velocity_error_pct_end": 42.58403865468479,
+      "profile_error_pct_rms": 25.030609695317402,
+      "peak_tangential_velocity_at_rc": 0.7593466340189725,
+      "u_theta_at_rc": 0.7593466340189725,
+      "ambient_pressure_at_ro": 2181.8844310445434,
+      "energy_ratio": 0.9072799413720289,
+      "equivalent_viscosity": 0.0004885826758590628,
+      "equivalent_reynolds": 818.6946033170127,
+      "angular_momentum_drift_rel": 0.038974865358802326,
+      "linear_momentum_drift_rel": 5.604913904167003e-17,
+      "radial_migration_max_rel_router": 0.22811791901221623,
+      "density_rms_over_rho0_end": 0.007069157997621636,
+      "wall_seconds": 277.8069694042206,
+      "observed_order_acceleration": 1.4613643534634135,
+      "observed_order_profile": 2.2378664158369515
+    }
+  ],
+  "verdict": "FAIL",
+  "rel_error": {
+    "peak_tangential_velocity_at_rc": 0.2406533659810275,
+    "ambient_pressure_at_ro": 1.824121512735142,
+    "velocity_profile_rms_error_pct_at_t_end": 0.250306096953174,
+    "spurious_acceleration_L2_over_U2_ro": 0.012050836171270613
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "velocity_profile_rms_error_pct_at_t_end_and_spurious_acceleration_L2_over_U2_ro"
+  },
+  "environment": {
+    "python": "3.11.6",
+    "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38",
+    "torch": "2.13.0",
+    "torch_threads": 16,
+    "nproc": 128,
+    "cwd": "/data/test002/jobs/cj10719/repo"
+  },
+  "t_end": 1.0,
+  "wall_seconds": 340.0986707210541
+}

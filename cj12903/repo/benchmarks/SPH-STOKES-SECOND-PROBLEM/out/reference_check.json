@@ -1,0 +1,10 @@
+{
+ "t": 1.0,
+ "delta": 0.06324555320336758,
+ "H_over_delta": 3.1622776601683795,
+ "mode_vs_closedform_max_diff_over_U": 0.010913073396792965,
+ "bc_bottom_rel": 0.0,
+ "top_wall_correction_at_2delta_over_U": 0.013481924826356404,
+ "wall_shear_amplitude_rel_err": 0.0,
+ "ok": true
+}

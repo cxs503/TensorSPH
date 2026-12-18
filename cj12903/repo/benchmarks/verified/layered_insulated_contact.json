@@ -1,0 +1,53 @@
+{
+  "source_commit": "ae167dc0d2c0445f4b763b8c7bac55bb43b1479e",
+  "command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m pytest -q tests/test_conduction_2d.py -o junit_family=legacy --junitxml=/tmp/sph-internal-insulation.xml",
+  "reference": "For one insulating cut in a source-free three-layer slab with fixed end temperatures, each disconnected component is isothermal at its wall temperature. All cut fluxes vanish, the insulating cut carries the full signed end temperature difference and the remaining finite contact has zero drop.",
+  "regression": {
+    "tests": 292,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "measurements": {
+    "test_internal_insulation_at_fixed_wall_temperatures[-1.0-2-torch]": {
+      "max_flux_W_m2": 2.533729080361437e-14,
+      "max_field_error_K": 0.0,
+      "max_jump_error_K": 8.410324701987392e-16
+    },
+    "test_internal_insulation_at_fixed_wall_temperatures[-1.0-2-banded]": {
+      "max_flux_W_m2": 2.533729080361437e-14,
+      "max_field_error_K": 0.0,
+      "max_jump_error_K": 8.410324701987392e-16
+    },
+    "test_internal_insulation_at_fixed_wall_temperatures[-1.0-6-torch]": {
+      "max_flux_W_m2": 3.326898463368756e-14,
+      "max_field_error_K": 0.0,
+      "max_jump_error_K": 0.0
+    },
+    "test_internal_insulation_at_fixed_wall_temperatures[-1.0-6-banded]": {
+      "max_flux_W_m2": 3.326898463368756e-14,
+      "max_field_error_K": 0.0,
+      "max_jump_error_K": 0.0
+    },
+    "test_internal_insulation_at_fixed_wall_temperatures[1.0-2-torch]": {
+      "max_flux_W_m2": 2.533729080361437e-14,
+      "max_field_error_K": 0.0,
+      "max_jump_error_K": 8.410324701987392e-16
+    },
+    "test_internal_insulation_at_fixed_wall_temperatures[1.0-2-banded]": {
+      "max_flux_W_m2": 2.533729080361437e-14,
+      "max_field_error_K": 0.0,
+      "max_jump_error_K": 8.410324701987392e-16
+    },
+    "test_internal_insulation_at_fixed_wall_temperatures[1.0-6-torch]": {
+      "max_flux_W_m2": 3.326898463368756e-14,
+      "max_field_error_K": 0.0,
+      "max_jump_error_K": 0.0
+    },
+    "test_internal_insulation_at_fixed_wall_temperatures[1.0-6-banded]": {
+      "max_flux_W_m2": 3.326898463368756e-14,
+      "max_field_error_K": 0.0,
+      "max_jump_error_K": 0.0
+    }
+  }
+}

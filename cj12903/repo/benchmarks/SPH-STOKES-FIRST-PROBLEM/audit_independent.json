@@ -1,0 +1,107 @@
+{
+  "mission_id": 30331,
+  "role": "independent_reviewer",
+  "reference_check": {
+    "delta_at_t": 0.08944271909999159,
+    "H_over_delta": 2.23606797749979,
+    "erfc_H_over_delta": 0.0015654022580025482,
+    "values": {
+      "u_over_U_at_y_eq_delta_over_2": {
+        "case_json": 0.4795,
+        "independent": 0.4795001221869535,
+        "abs_diff": 1.2218695349952569e-07,
+        "rel_diff": 2.548215922826396e-07,
+        "match": true
+      },
+      "u_over_U_at_y_eq_delta": {
+        "case_json": 0.157299,
+        "independent": 0.15729920705028516,
+        "abs_diff": 2.0705028516698754e-07,
+        "rel_diff": 1.316284815332504e-06,
+        "match": true
+      },
+      "u_over_U_at_y_eq_2_delta": {
+        "case_json": 0.004678,
+        "independent": 0.004677734981047266,
+        "abs_diff": 2.650189527336408e-07,
+        "rel_diff": 5.6652191691671826e-05,
+        "match": true
+      },
+      "wall_shear_tau_w": {
+        "case_json": 50.4627,
+        "independent": 50.4626504404032,
+        "abs_diff": 4.955959679620037e-05,
+        "rel_diff": 9.82103549675312e-07,
+        "match": true
+      }
+    },
+    "all_match": true
+  },
+  "rungs": [
+    {
+      "H_over_dx": 32,
+      "dx": 0.00625,
+      "t": 0.0999984375,
+      "delta": 0.08944202032601903,
+      "l2_rel_independent": 0.04916003339812966,
+      "l2_rel_runpy": 0.048803194634883786,
+      "l2_rel_match": true,
+      "probe_got": {
+        "u_over_U_at_y_eq_delta_over_2": 0.45398299896747085,
+        "u_over_U_at_y_eq_delta": 0.1471290596451453,
+        "u_over_U_at_y_eq_2_delta": 0.006259313868857719
+      },
+      "probe_ref": {
+        "u_over_U_at_y_eq_delta_over_2": 0.4795001221869535,
+        "u_over_U_at_y_eq_delta": 0.15729920705028516,
+        "u_over_U_at_y_eq_2_delta": 0.004677734981047266
+      },
+      "probe_rel_error": {
+        "u_over_U_at_y_eq_delta_over_2": 0.05321609325791516,
+        "u_over_U_at_y_eq_delta": 0.064654791310478,
+        "u_over_U_at_y_eq_2_delta": 0.33810784369326624
+      },
+      "wall_shear_num": 46.38614654541015,
+      "wall_shear_exact": 50.46304468447983,
+      "wall_shear_rel": -0.08078977724313874
+    },
+    {
+      "H_over_dx": 40,
+      "dx": 0.005,
+      "t": 0.09998625000000001,
+      "delta": 0.08943656970166064,
+      "l2_rel_independent": 0.04394171397185828,
+      "l2_rel_runpy": 0.0433805804919127,
+      "l2_rel_match": true,
+      "probe_got": {
+        "u_over_U_at_y_eq_delta_over_2": 0.45691085735112585,
+        "u_over_U_at_y_eq_delta": 0.14910046546064226,
+        "u_over_U_at_y_eq_2_delta": 0.0040539300876911545
+      },
+      "probe_ref": {
+        "u_over_U_at_y_eq_delta_over_2": 0.4795001221869535,
+        "u_over_U_at_y_eq_delta": 0.15729920705028516,
+        "u_over_U_at_y_eq_2_delta": 0.004677734981047266
+      },
+      "probe_rel_error": {
+        "u_over_U_at_y_eq_delta_over_2": 0.047110029363079585,
+        "u_over_U_at_y_eq_delta": 0.05212195117437521,
+        "u_over_U_at_y_eq_2_delta": 0.13335618539390878
+      },
+      "wall_shear_num": 50.17477273941041,
+      "wall_shear_exact": 50.466120105434285,
+      "wall_shear_rel": -0.0057731279007617875
+    }
+  ],
+  "finest_rung": 40,
+  "gate": {
+    "quantity": "profile_L2_over_boundary_layer_0_to_2_delta",
+    "rel_tol": 0.05,
+    "l2_independent": {
+      "32": 0.04916003339812966,
+      "40": 0.04394171397185828
+    },
+    "all_within_rel_tol": true
+  },
+  "verdict": "PASS"
+}

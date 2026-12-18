@@ -1,0 +1,66 @@
+{
+  "mission_id": 31821,
+  "round": 1,
+  "verdict": "FAIL",
+  "headline": "FAIL: centreline u/U same-y errors at H/dx=16 t*=0.1=2.52%; t*=0.2=3.75%; t*=0.3=1.94%; t*=0.5=9.22% (gate 5%)",
+  "ref": {
+    "centreline_u_over_U_at_tstar_0.1": 0.262756,
+    "centreline_u_over_U_at_tstar_0.2": 0.411566,
+    "centreline_u_over_U_at_tstar_0.3": 0.46704,
+    "centreline_u_over_U_at_tstar_0.5": 0.495422
+  },
+  "got": {
+    "centreline_u_over_U_at_tstar_0.1": 0.239876,
+    "centreline_u_over_U_at_tstar_0.2": 0.395057,
+    "centreline_u_over_U_at_tstar_0.3": 0.444416,
+    "centreline_u_over_U_at_tstar_0.5": 0.421418
+  },
+  "rel_error": {
+    "centreline_u_over_U_at_tstar_0.1": 0.025192,
+    "centreline_u_over_U_at_tstar_0.2": 0.037541,
+    "centreline_u_over_U_at_tstar_0.3": 0.019379,
+    "centreline_u_over_U_at_tstar_0.5": 0.092154
+  },
+  "rel_error_at_H2_anchor": {
+    "centreline_u_over_U_at_tstar_0.1": 0.087079,
+    "centreline_u_over_U_at_tstar_0.2": 0.040114,
+    "centreline_u_over_U_at_tstar_0.3": 0.048441,
+    "centreline_u_over_U_at_tstar_0.5": 0.149374
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "centreline_u_over_U_same_y_at_H_dx_16",
+    "measured": {
+      "centreline_u_over_U_at_tstar_0.1": 0.025192,
+      "centreline_u_over_U_at_tstar_0.2": 0.037541,
+      "centreline_u_over_U_at_tstar_0.3": 0.019379,
+      "centreline_u_over_U_at_tstar_0.5": 0.092154
+    },
+    "all_within_rel_tol": false
+  },
+  "l2_context": {
+    "H10_t0.1": 0.019406,
+    "H10_t0.2": 0.029519,
+    "H10_t0.3": 0.027142,
+    "H10_t0.5": 0.040697,
+    "H16_t0.1": 0.016573,
+    "H16_t0.2": 0.023793,
+    "H16_t0.3": 0.01926,
+    "H16_t0.5": 0.065079,
+    "H24_t0.1": 0.012203,
+    "H24_t0.2": 0.018724,
+    "H24_t0.3": 0.016528,
+    "H24_t0.5": 0.072345,
+    "H32_t0.1": 0.010767,
+    "H32_t0.2": 0.017037,
+    "H32_t0.3": 0.016283,
+    "H32_t0.5": 0.079487
+  },
+  "repro_cmd": "PYTHONPATH=src:. python benchmarks/couette_transient/run.py --resolutions 10 16 24 32 --out benchmarks/couette_transient/out_m31821 --threads 1",
+  "artifacts": [
+    "benchmarks/couette_transient/out_m31821/results.json",
+    "benchmarks/couette_transient/case.json",
+    "benchmarks/couette_transient/run.py"
+  ],
+  "notes": "m31821 verification: fresh ladder run (H/dx=10/16/24/32) with current TensorSPH code (FRICTION=2.0). Exact reference evaluated in code (couette_series at y=H/2): t*=0.1=0.262756, t*=0.2=0.411566, t*=0.3=0.467040, t*=0.5=0.495422. Same-y centreline u/U at H/dx=16: t*=0.1=2.52%, t*=0.2=3.75%, t*=0.3=1.94%, t*=0.5=9.22%. t*=0.5 centreline error (9.2% at H/dx=16) exceeds the 5% gate; it is a non-converging S-shaped profile residual (near-wall slip + centre deficit) documented in DELIVERABLE_COUETTE_TRANSIENT.md and does not improve with resolution (r32: 11.4%)."
+}

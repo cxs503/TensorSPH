@@ -1,0 +1,861 @@
+{
+ "case": "CASE-POISEUILLE-SPH",
+ "generated_by": "benchmarks/case_poiseuille/uncertainty.py",
+ "source_artifact": "benchmarks/case_poiseuille/out/result.json",
+ "source_sha256": "740c748b870eef76825fa656557df2dd6e51945da9fc3ee29a41ec39371b5194",
+ "tolerance_percent": 5.0,
+ "safety_factor": 1.25,
+ "conservative_order": 1.0,
+ "interior_band_y_over_H": [
+  0.15,
+  0.85
+ ],
+ "method": "per-rung analytic reference from tensorsph.womersley; common grid + 5-point Lagrange interpolation for the norm functionals; GCI finest pair with Fs=1.25, selected band = max(observed-order, conservative p=1); ASME V&V 20-2009 E vs U_V",
+ "common_grid_points": 41,
+ "interpolation": "5-point Lagrange on the rung rows",
+ "reference_consistency": {
+  "max_relative_deviation": 2.220446049250313e-16,
+  "pass": true,
+  "note": "stored row analytic values vs tensorsph.womersley closed form"
+ },
+ "input_uncertainty": 0.0,
+ "input_uncertainty_normalization": "R1 rows: per cent of the functional scale (scale = 1.0); R2 rows: per cent of the measured amplitude / quarter turn",
+ "quantities": {
+  "amp_centre": {
+   "n_rungs": 3,
+   "spacings": [
+    0.00625,
+    0.008333333333333333,
+    0.0125
+   ],
+   "values": [
+    0.7353529645916362,
+    0.73450795256078,
+    0.7305696702253266
+   ],
+   "labels": [
+    "H/dx=16",
+    "H/dx=12",
+    "H/dx=8"
+   ],
+   "truth": 0.7348080435320031,
+   "truth_per_rung": [
+    0.7348080435320031,
+    0.7326634758426129,
+    0.726533375157222
+   ],
+   "scale": null,
+   "tolerance_percent": 5.0,
+   "order_analysis": {
+    "status": "order_unresolved",
+    "reason": "pair orders disagree by 2.31 order units (1.93..4.24)",
+    "errors": [
+     0.0005449210596331078,
+     0.0018444767181671207,
+     0.004036295068104545
+    ],
+    "abs_errors": [
+     0.0005449210596331078,
+     0.0018444767181671207,
+     0.004036295068104545
+    ],
+    "pair_orders": [
+     {
+      "fine": "H/dx=16",
+      "coarse": "H/dx=12",
+      "r": 1.3333333333333333,
+      "e_fine": 0.0005449210596331078,
+      "e_coarse": 0.0018444767181671207,
+      "p": 4.23839394927472
+     },
+     {
+      "fine": "H/dx=12",
+      "coarse": "H/dx=8",
+      "r": 1.5,
+      "e_fine": 0.0018444767181671207,
+      "e_coarse": 0.004036295068104545,
+      "p": 1.9314401597786877
+     }
+    ],
+    "p_best": 1.9314401597786877,
+    "p_mean": 3.0849170545267035,
+    "order_spread": 2.306953789496032,
+    "monotone_magnitude": true
+   },
+   "order_claim": "no order of accuracy claimed: pair orders disagree by 2.31 order units (1.93..4.24)",
+   "p_used": 1.9314401597786877,
+   "p_identified": false,
+   "gci_fine_pairs": {
+    "observed_order": {
+     "gci_percent": 0.1933101614634086,
+     "order_used": 1.9314401597786877,
+     "order_observed": 1.9314401597786877,
+     "order_convention": "observed p",
+     "safety": 1.25,
+     "r": 1.3333333333333333,
+     "pair_diff_over_scale": 0.001149124395419342,
+     "scale": 0.7353529645916362,
+     "scale_basis": "|fine value|",
+     "fine": 0.7353529645916362,
+     "coarse": 0.73450795256078
+    },
+    "conservative": {
+     "gci_percent": 0.4309216482822534,
+     "order_used": 1.0,
+     "order_observed": 1.0,
+     "order_convention": "observed p",
+     "safety": 1.25,
+     "r": 1.3333333333333333,
+     "pair_diff_over_scale": 0.001149124395419342,
+     "scale": 0.7353529645916362,
+     "scale_basis": "|fine value|",
+     "fine": 0.7353529645916362,
+     "coarse": 0.73450795256078
+    }
+   },
+   "richardson": null,
+   "U_num_percent": 0.4309216482822534,
+   "U_num_basis": "observed p",
+   "U_num_spread_percent": [
+    0.1933101614634086,
+    0.4309216482822534
+   ],
+   "validation": {
+    "comparison": 0.7353529645916362,
+    "truth": 0.7348080435320031,
+    "E_percent": 0.07415828724653513,
+    "U_num_percent": 0.4309216482822534,
+    "U_input_percent": 0.016848369217343458,
+    "U_V_percent": 0.4312508950756833,
+    "E_over_U_V": 0.17196088887773917,
+    "verdict": "validated",
+    "scale_basis": "|truth|",
+    "tolerance_percent": 5.0,
+    "within_tolerance": true,
+    "supports_tolerance": true
+   },
+   "scale_text": "relative, |S-T|/|T|",
+   "error_percent_per_rung": [
+    0.07415828724653513,
+    0.25174951106247606,
+    0.5555553545260175
+   ],
+   "worst_rung_error_percent": 0.5555553545260175,
+   "worst_rung_within_tolerance": true,
+   "repeatability_floor_percent": 0.016848369217343458,
+   "error_over_floor": 4.401511285151426
+  },
+  "amp_profile_l2": {
+   "n_rungs": 3,
+   "spacings": [
+    0.00625,
+    0.008333333333333333,
+    0.0125
+   ],
+   "values": [
+    0.6259823664179024,
+    0.6275486818226752,
+    0.6313235086046012
+   ],
+   "labels": [
+    "H/dx=16",
+    "H/dx=12",
+    "H/dx=8"
+   ],
+   "truth": 0.6248077786590251,
+   "truth_per_rung": [
+    0.6248077786590251,
+    0.6248077786590251,
+    0.6248077786590251
+   ],
+   "scale": null,
+   "tolerance_percent": 5.0,
+   "order_analysis": {
+    "status": "order_unresolved",
+    "reason": "pair orders disagree by 0.81 order units (2.14..2.95)",
+    "errors": [
+     0.0011745877588772435,
+     0.0027409031636500547,
+     0.006515729945576032
+    ],
+    "abs_errors": [
+     0.0011745877588772435,
+     0.0027409031636500547,
+     0.006515729945576032
+    ],
+    "pair_orders": [
+     {
+      "fine": "H/dx=16",
+      "coarse": "H/dx=12",
+      "r": 1.3333333333333333,
+      "e_fine": 0.0011745877588772435,
+      "e_coarse": 0.0027409031636500547,
+      "p": 2.9455093885677233
+     },
+     {
+      "fine": "H/dx=12",
+      "coarse": "H/dx=8",
+      "r": 1.5,
+      "e_fine": 0.0027409031636500547,
+      "e_coarse": 0.006515729945576032,
+      "p": 2.135650490983158
+     }
+    ],
+    "p_best": 2.135650490983158,
+    "p_mean": 2.5405799397754407,
+    "order_spread": 0.8098588975845651,
+    "monotone_magnitude": true
+   },
+   "order_claim": "no order of accuracy claimed: pair orders disagree by 0.81 order units (2.14..2.95)",
+   "p_used": 2.135650490983158,
+   "p_identified": false,
+   "gci_fine_pairs": {
+    "observed_order": {
+     "gci_percent": 0.36860580707890256,
+     "order_used": 2.135650490983158,
+     "order_observed": 2.135650490983158,
+     "order_convention": "observed p",
+     "safety": 1.25,
+     "r": 1.3333333333333333,
+     "pair_diff_over_scale": 0.002502171768409124,
+     "scale": 0.6259823664179024,
+     "scale_basis": "|fine value|",
+     "fine": 0.6259823664179024,
+     "coarse": 0.6275486818226752
+    },
+    "conservative": {
+     "gci_percent": 0.9383144131534217,
+     "order_used": 1.0,
+     "order_observed": 1.0,
+     "order_convention": "observed p",
+     "safety": 1.25,
+     "r": 1.3333333333333333,
+     "pair_diff_over_scale": 0.002502171768409124,
+     "scale": 0.6259823664179024,
+     "scale_basis": "|fine value|",
+     "fine": 0.6259823664179024,
+     "coarse": 0.6275486818226752
+    }
+   },
+   "richardson": null,
+   "U_num_percent": 0.9383144131534217,
+   "U_num_basis": "observed p",
+   "U_num_spread_percent": [
+    0.36860580707890256,
+    0.9383144131534217
+   ],
+   "validation": {
+    "comparison": 0.6259823664179024,
+    "truth": 0.6248077786590251,
+    "E_percent": 0.18799185909595542,
+    "U_num_percent": 0.9383144131534217,
+    "U_input_percent": 0.016848369217343458,
+    "U_V_percent": 0.9384656655822492,
+    "E_over_U_V": 0.20031831316846338,
+    "verdict": "validated",
+    "scale_basis": "|truth|",
+    "tolerance_percent": 5.0,
+    "within_tolerance": true,
+    "supports_tolerance": true
+   },
+   "scale_text": "relative L2 norm of the amplitude profile on the common grid over 0.15<=y/H<=0.85",
+   "error_percent_per_rung": [
+    0.18799185909595542,
+    0.43867942385938846,
+    1.042837520294677
+   ],
+   "worst_rung_error_percent": 1.042837520294677,
+   "worst_rung_within_tolerance": true,
+   "repeatability_floor_percent": 0.016848369217343458,
+   "error_over_floor": 11.157866774574208
+  },
+  "phase_centre": {
+   "n_rungs": 3,
+   "spacings": [
+    0.00625,
+    0.008333333333333333,
+    0.0125
+   ],
+   "values": [
+    -0.6077522451711352,
+    -0.6094020666717359,
+    -0.6165337637385522
+   ],
+   "labels": [
+    "H/dx=16",
+    "H/dx=12",
+    "H/dx=8"
+   ],
+   "truth": -0.6090389728011874,
+   "truth_per_rung": [
+    -0.6090389728011874,
+    -0.6085260942260607,
+    -0.6070610744612086
+   ],
+   "scale": 1.0,
+   "tolerance_percent": 5.0,
+   "order_analysis": {
+    "status": "oscillatory",
+    "reason": "the error changes sign between rungs",
+    "errors": [
+     0.001286727630052109,
+     -0.0008759724456751661,
+     -0.009472689277343571
+    ],
+    "abs_errors": [
+     0.001286727630052109,
+     0.0008759724456751661,
+     0.009472689277343571
+    ],
+    "pair_orders": [
+     {
+      "fine": "H/dx=16",
+      "coarse": "H/dx=12",
+      "r": 1.3333333333333333,
+      "e_fine": 0.001286727630052109,
+      "e_coarse": -0.0008759724456751661,
+      "p": null
+     },
+     {
+      "fine": "H/dx=12",
+      "coarse": "H/dx=8",
+      "r": 1.5,
+      "e_fine": -0.0008759724456751661,
+      "e_coarse": -0.009472689277343571,
+      "p": 5.871857876604037
+     }
+    ],
+    "p_best": 5.871857876604037,
+    "p_mean": 5.871857876604037,
+    "order_spread": 0.0,
+    "monotone_magnitude": false
+   },
+   "order_claim": "no order of accuracy claimed: the error changes sign between rungs",
+   "p_used": 1.0,
+   "p_identified": false,
+   "gci_fine_pairs": {
+    "observed_order": null,
+    "conservative": {
+     "gci_percent": 0.6186830627252506,
+     "order_used": 1.0,
+     "order_observed": 1.0,
+     "order_convention": "observed p",
+     "safety": 1.25,
+     "r": 1.3333333333333333,
+     "pair_diff_over_scale": 0.0016498215006006678,
+     "scale": 1.0,
+     "scale_basis": "declared",
+     "fine": -0.6077522451711352,
+     "coarse": -0.6094020666717359
+    }
+   },
+   "richardson": null,
+   "U_num_percent": 0.6186830627252506,
+   "U_num_basis": "observed p",
+   "U_num_spread_percent": [
+    0.6186830627252506
+   ],
+   "validation": {
+    "comparison": -0.6077522451711352,
+    "truth": -0.6090389728011874,
+    "E_percent": 0.1286727630052109,
+    "U_num_percent": 0.6186830627252506,
+    "U_input_percent": 0.02323225459025524,
+    "U_V_percent": 0.6191191078915614,
+    "E_over_U_V": 0.20783200092694912,
+    "verdict": "validated",
+    "scale_basis": "declared",
+    "tolerance_percent": 5.0,
+    "within_tolerance": true,
+    "supports_tolerance": true
+   },
+   "scale_text": "rad/(pi/2): per cent of a quarter turn",
+   "error_percent_per_rung": [
+    0.1286727630052109,
+    0.08759724456751661,
+    0.9472689277343571
+   ],
+   "worst_rung_error_percent": 0.9472689277343571,
+   "worst_rung_within_tolerance": true,
+   "repeatability_floor_percent": 0.02323225459025524,
+   "error_over_floor": 5.538539641313274
+  },
+  "phase_profile_l2": {
+   "n_rungs": 3,
+   "spacings": [
+    0.00625,
+    0.008333333333333333,
+    0.0125
+   ],
+   "values": [
+    0.5826646507424342,
+    0.5842772383664643,
+    0.5889149025191168
+   ],
+   "labels": [
+    "H/dx=16",
+    "H/dx=12",
+    "H/dx=8"
+   ],
+   "truth": 0.5814884298015419,
+   "truth_per_rung": [
+    0.5814884298015419,
+    0.5814884298015419,
+    0.5814884298015419
+   ],
+   "scale": 1.0,
+   "tolerance_percent": 5.0,
+   "order_analysis": {
+    "status": "order_unresolved",
+    "reason": "pair orders disagree by 0.59 order units (2.42..3.00)",
+    "errors": [
+     0.001176220940892314,
+     0.0027888085649223626,
+     0.007426472717574906
+    ],
+    "abs_errors": [
+     0.001176220940892314,
+     0.0027888085649223626,
+     0.007426472717574906
+    ],
+    "pair_orders": [
+     {
+      "fine": "H/dx=16",
+      "coarse": "H/dx=12",
+      "r": 1.3333333333333333,
+      "e_fine": 0.001176220940892314,
+      "e_coarse": 0.0027888085649223626,
+      "p": 3.0009091385790327
+     },
+     {
+      "fine": "H/dx=12",
+      "coarse": "H/dx=8",
+      "r": 1.5,
+      "e_fine": 0.0027888085649223626,
+      "e_coarse": 0.007426472717574906,
+      "p": 2.4155877392942022
+     }
+    ],
+    "p_best": 2.4155877392942022,
+    "p_mean": 2.7082484389366175,
+    "order_spread": 0.5853213992848305,
+    "monotone_magnitude": true
+   },
+   "order_claim": "no order of accuracy claimed: pair orders disagree by 0.59 order units (2.42..3.00)",
+   "p_used": 2.4155877392942022,
+   "p_identified": false,
+   "gci_fine_pairs": {
+    "observed_order": {
+     "gci_percent": 0.2008601259340712,
+     "order_used": 2.4155877392942022,
+     "order_observed": 2.4155877392942022,
+     "order_convention": "observed p",
+     "safety": 1.25,
+     "r": 1.3333333333333333,
+     "pair_diff_over_scale": 0.0016125876240300485,
+     "scale": 1.0,
+     "scale_basis": "declared",
+     "fine": 0.5826646507424342,
+     "coarse": 0.5842772383664643
+    },
+    "conservative": {
+     "gci_percent": 0.6047203590112684,
+     "order_used": 1.0,
+     "order_observed": 1.0,
+     "order_convention": "observed p",
+     "safety": 1.25,
+     "r": 1.3333333333333333,
+     "pair_diff_over_scale": 0.0016125876240300485,
+     "scale": 1.0,
+     "scale_basis": "declared",
+     "fine": 0.5826646507424342,
+     "coarse": 0.5842772383664643
+    }
+   },
+   "richardson": null,
+   "U_num_percent": 0.6047203590112684,
+   "U_num_basis": "observed p",
+   "U_num_spread_percent": [
+    0.2008601259340712,
+    0.6047203590112684
+   ],
+   "validation": {
+    "comparison": 0.5826646507424342,
+    "truth": 0.5814884298015419,
+    "E_percent": 0.11762209408923141,
+    "U_num_percent": 0.6047203590112684,
+    "U_input_percent": 0.02323225459025524,
+    "U_V_percent": 0.6051664649136334,
+    "E_over_U_V": 0.1943632056776608,
+    "verdict": "validated",
+    "scale_basis": "declared",
+    "tolerance_percent": 5.0,
+    "within_tolerance": true,
+    "supports_tolerance": true
+   },
+   "scale_text": "L2 norm of the phase profile on the common grid, per cent of a quarter turn",
+   "error_percent_per_rung": [
+    0.11762209408923141,
+    0.27888085649223626,
+    0.7426472717574906
+   ],
+   "worst_rung_error_percent": 0.7426472717574906,
+   "worst_rung_within_tolerance": true,
+   "repeatability_floor_percent": 0.02323225459025524,
+   "error_over_floor": 5.062879008676495
+  }
+ },
+ "r1_quantities": {
+  "r1_steady_profile_rms": {
+   "n_rungs": 3,
+   "spacings": [
+    0.00625,
+    0.008333333333333333,
+    0.0125
+   ],
+   "values": [
+    0.004105229685364704,
+    0.009568216625594613,
+    0.026899316473111314
+   ],
+   "labels": [
+    "H/dx=16",
+    "H/dx=12",
+    "H/dx=8"
+   ],
+   "truth": 0.0,
+   "truth_per_rung": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 1.0,
+   "tolerance_percent": 5.0,
+   "order_analysis": {
+    "status": "converging",
+    "reason": "pair orders agree within 0.5 (spread 0.39)",
+    "errors": [
+     0.004105229685364704,
+     0.009568216625594613,
+     0.026899316473111314
+    ],
+    "abs_errors": [
+     0.004105229685364704,
+     0.009568216625594613,
+     0.026899316473111314
+    ],
+    "pair_orders": [
+     {
+      "fine": "H/dx=16",
+      "coarse": "H/dx=12",
+      "r": 1.3333333333333333,
+      "e_fine": 0.004105229685364704,
+      "e_coarse": 0.009568216625594613,
+      "p": 2.941389904662195
+     },
+     {
+      "fine": "H/dx=12",
+      "coarse": "H/dx=8",
+      "r": 1.5,
+      "e_fine": 0.009568216625594613,
+      "e_coarse": 0.026899316473111314,
+      "p": 2.5493045347340475
+     }
+    ],
+    "p_best": 2.5493045347340475,
+    "p_mean": 2.7453472196981212,
+    "order_spread": 0.39208536992814746,
+    "monotone_magnitude": true
+   },
+   "p_used": 2.5493045347340475,
+   "p_identified": true,
+   "gci_fine_pairs": {
+    "observed_order": {
+     "gci_percent": 0.6310482597776815,
+     "order_used": 2.5493045347340475,
+     "order_observed": 2.5493045347340475,
+     "order_convention": "observed p",
+     "safety": 1.25,
+     "r": 1.3333333333333333,
+     "pair_diff_over_scale": 0.005462986940229909,
+     "scale": 1.0,
+     "scale_basis": "declared",
+     "fine": 0.004105229685364704,
+     "coarse": 0.009568216625594613
+    },
+    "conservative": {
+     "gci_percent": 2.0486201025862165,
+     "order_used": 1.0,
+     "order_observed": 1.0,
+     "order_convention": "observed p",
+     "safety": 1.25,
+     "r": 1.3333333333333333,
+     "pair_diff_over_scale": 0.005462986940229909,
+     "scale": 1.0,
+     "scale_basis": "declared",
+     "fine": 0.004105229685364704,
+     "coarse": 0.009568216625594613
+    }
+   },
+   "richardson": -0.0009431563928567468,
+   "U_num_percent": 2.0486201025862165,
+   "U_num_basis": "observed p",
+   "U_num_spread_percent": [
+    0.6310482597776815,
+    2.0486201025862165
+   ],
+   "validation": {
+    "comparison": 0.004105229685364704,
+    "truth": 0.0,
+    "E_percent": 0.4105229685364704,
+    "U_num_percent": 2.0486201025862165,
+    "U_input_percent": 0.21598994517058262,
+    "U_V_percent": 2.0599747525479897,
+    "E_over_U_V": 0.1992854368863954,
+    "verdict": "validated",
+    "scale_basis": "declared",
+    "tolerance_percent": 5.0,
+    "within_tolerance": true,
+    "supports_tolerance": true
+   },
+   "scale_text": "RMS of the relative deviation from the analytic profile (fraction); truth = 0, reported per cent = 100 x value",
+   "error_percent_per_rung": [
+    0.4105229685364704,
+    0.9568216625594613,
+    2.6899316473111314
+   ],
+   "worst_rung_error_percent": 2.6899316473111314,
+   "worst_rung_within_tolerance": true,
+   "repeatability_floor_percent": 0.21598994517058262,
+   "error_over_floor": 1.9006577746582196,
+   "u_input_normalization": "percent of scale"
+  },
+  "r1_startup_profile_rms_at_0.40s": {
+   "n_rungs": 3,
+   "spacings": [
+    0.00625,
+    0.008333333333333333,
+    0.0125
+   ],
+   "values": [
+    0.004794973218066375,
+    0.009164890941063935,
+    0.026454000946609962
+   ],
+   "labels": [
+    "H/dx=16",
+    "H/dx=12",
+    "H/dx=8"
+   ],
+   "truth": 0.0,
+   "truth_per_rung": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 1.0,
+   "tolerance_percent": 5.0,
+   "order_analysis": {
+    "status": "converging",
+    "reason": "pair orders agree within 0.5 (spread 0.36)",
+    "errors": [
+     0.004794973218066375,
+     0.009164890941063935,
+     0.026454000946609962
+    ],
+    "abs_errors": [
+     0.004794973218066375,
+     0.009164890941063935,
+     0.026454000946609962
+    ],
+    "pair_orders": [
+     {
+      "fine": "H/dx=16",
+      "coarse": "H/dx=12",
+      "r": 1.3333333333333333,
+      "e_fine": 0.004794973218066375,
+      "e_coarse": 0.009164890941063935,
+      "p": 2.2518325638634944
+     },
+     {
+      "fine": "H/dx=12",
+      "coarse": "H/dx=8",
+      "r": 1.5,
+      "e_fine": 0.009164890941063935,
+      "e_coarse": 0.026454000946609962,
+      "p": 2.6143493200048114
+     }
+    ],
+    "p_best": 2.2518325638634944,
+    "p_mean": 2.433090941934153,
+    "order_spread": 0.36251675614131695,
+    "monotone_magnitude": true
+   },
+   "p_used": 2.2518325638634944,
+   "p_identified": true,
+   "gci_fine_pairs": {
+    "observed_order": {
+     "gci_percent": 0.5993716522582968,
+     "order_used": 2.2518325638634944,
+     "order_observed": 2.2518325638634944,
+     "order_convention": "observed p",
+     "safety": 1.25,
+     "r": 1.3333333333333333,
+     "pair_diff_over_scale": 0.00436991772299756,
+     "scale": 1.0,
+     "scale_basis": "declared",
+     "fine": 0.004794973218066375,
+     "coarse": 0.009164890941063935
+    },
+    "conservative": {
+     "gci_percent": 1.6387191461240853,
+     "order_used": 1.0,
+     "order_observed": 1.0,
+     "order_convention": "observed p",
+     "safety": 1.25,
+     "r": 1.3333333333333333,
+     "pair_diff_over_scale": 0.00436991772299756,
+     "scale": 1.0,
+     "scale_basis": "declared",
+     "fine": 0.004794973218066375,
+     "coarse": 0.009164890941063935
+    }
+   },
+   "richardson": 0.0,
+   "U_num_percent": 1.6387191461240853,
+   "U_num_basis": "observed p",
+   "U_num_spread_percent": [
+    0.5993716522582968,
+    1.6387191461240853
+   ],
+   "validation": {
+    "comparison": 0.004794973218066375,
+    "truth": 0.0,
+    "E_percent": 0.4794973218066375,
+    "U_num_percent": 1.6387191461240853,
+    "U_input_percent": 0.0,
+    "U_V_percent": 1.6387191461240853,
+    "E_over_U_V": 0.29260494267168924,
+    "verdict": "validated",
+    "scale_basis": "declared",
+    "tolerance_percent": 5.0,
+    "within_tolerance": true,
+    "supports_tolerance": true
+   },
+   "scale_text": "RMS of the relative deviation from the analytic profile (fraction); truth = 0, reported per cent = 100 x value",
+   "error_percent_per_rung": [
+    0.4794973218066375,
+    0.9164890941063936,
+    2.6454000946609963
+   ],
+   "worst_rung_error_percent": 2.6454000946609963,
+   "worst_rung_within_tolerance": true,
+   "repeatability_floor_percent": 0.0,
+   "error_over_floor": null,
+   "u_input_normalization": "0 by declaration (single-instant functional)"
+  }
+ },
+ "r1_input_uncertainty": {
+  "resolution_H_over_dx": 16,
+  "scale": 1.0,
+  "scale_text": "RMS of the relative deviation from the analytic profile (fraction); truth = 0, scale = 1.0, so every percentage here is a percentage point of that scale",
+  "steady_samples": {
+   "n": 11,
+   "mean": 0.48093061684108707,
+   "half_range": 0.21598994517058262,
+   "std": 0.11982335171345854,
+   "half_range_percent_of_mean": 44.910832791074256
+  },
+  "steady_half_range_percent_of_scale": 0.21598994517058262,
+  "normalization": "percent of the declared functional scale (scale = 1.0)",
+  "steady_half_range_percent_of_mean": 44.910832791074256,
+  "legacy_normalization": {
+   "value_percent": 44.910832791074256,
+   "used_for_grading": false,
+   "reason": "halves the range of the samples and divides by their mean, i.e. by the functional that decays to zero under refinement; E is a percent of scale, so the two are not the same unit and the band grows as the solver converges (anti-convergent estimator)"
+  },
+  "rung_table": [
+   {
+    "resolution_H_over_dx": 8,
+    "n": 11,
+    "mean_percent_of_scale": 2.7458615453928377,
+    "half_range_percent_of_scale": 0.16528882363954356,
+    "half_range_percent_of_mean": 6.019561471221101
+   },
+   {
+    "resolution_H_over_dx": 12,
+    "n": 11,
+    "mean_percent_of_scale": 0.9071790640448113,
+    "half_range_percent_of_scale": 0.15434499114640515,
+    "half_range_percent_of_mean": 17.0137294018043
+   },
+   {
+    "resolution_H_over_dx": 16,
+    "n": 11,
+    "mean_percent_of_scale": 0.48093061684108707,
+    "half_range_percent_of_scale": 0.21598994517058262,
+    "half_range_percent_of_mean": 44.910832791074256
+   }
+  ],
+  "anti_convergence_evidence": {
+   "half_range_percent_of_mean_per_rung": [
+    6.019561471221101,
+    17.0137294018043,
+    44.910832791074256
+   ],
+   "half_range_percent_of_scale_per_rung": [
+    0.16528882363954356,
+    0.15434499114640515,
+    0.21598994517058262
+   ],
+   "reading": "the mean-normalised scatter increases with refinement while the scale-normalised scatter stays at the noise floor: the former measures the functional, not its scatter"
+  },
+  "startup": 0.0,
+  "startup_reason": "the start-up functional is read at a single instant (t = 0.40 s): no between-window repeatability exists inside the run, so U_input = 0 and U_V = U_num"
+ },
+ "single_rung": {
+  "steady_profile_rms": {
+   "resolution_H_over_dx": 12,
+   "error_percent": 0.8775166679338824,
+   "within_tolerance": true
+  },
+  "startup_profile_rms_at_0.40s": {
+   "resolution_H_over_dx": 12,
+   "error_percent": 0.8659265872679378,
+   "within_tolerance": true
+  },
+  "status": "ladder",
+  "reason": "R1 is now graded on a resolution ladder, so the steady and start-up anchors carry an observed order, a GCI band and the V&V-20 comparison instead of a tolerance-only check; the H/dx=12 numbers above remain the G7/G8 anchor",
+  "ladder_resolutions_H_over_dx": [
+   8,
+   12,
+   16
+  ]
+ },
+ "order_status": {
+  "amp_centre": "order_unresolved",
+  "amp_profile_l2": "order_unresolved",
+  "phase_centre": "oscillatory",
+  "phase_profile_l2": "order_unresolved"
+ },
+ "gates": {
+  "U0_reference_matches_closed_form": true,
+  "U1_all_rungs_within_5pct": true,
+  "U1b_R1_anchor_within_5pct": true,
+  "U1c_R1_ladder_all_rungs_within_5pct": true,
+  "U2_validation_E_leq_U_V": true,
+  "U3_band_supports_5pct": true,
+  "U2b_R1_validation_E_leq_U_V": true,
+  "U3b_R1_band_supports_5pct": true,
+  "U4_r1_u_input_shares_the_scale_of_E": true
+ },
+ "all_gates_pass": true,
+ "honest_limits": [
+  "three rungs with unequal ratios (H/dx = 8,12,16 -> r = 1.5 and 1.333) leave the observed order only loosely identified: a monotone ladder can still show pair orders 1.9 and 4.2 because each pair samples a different interval of a staircase error, so no order is quoted when they disagree",
+  "the GCI band is a bound on the graded *functional*, not a pointwise field bound; the pointwise profile error is larger near the walls",
+  "the R1 steady band used to FAIL (U3b): U_input was the half range of the in-run samples divided by their MEAN, i.e. by the functional that decays to zero under refinement (6.02 -> 17.01 -> 44.91 % over H/dx = 8,12,16) while the absolute scatter stayed at 0.165 -> 0.154 -> 0.216 pp. That estimator is anti-convergent and mixes units with E (percent of scale), so it is no longer used for grading (kept as steady_half_range_percent_of_mean for audit); the published band now uses the same per-cent-of-scale normalisation as E, and the window's stationarity is verified independently in benchmarks/case_poiseuille/steady_window.py. With the corrected normalisation the mean-normalised value would be the conservative one, so the earlier FAIL is explained, not overwritten: the old number is larger than the new one by construction",
+  "the R1 start-up functional is read at a single instant (t = 0.40 s), so its U_input is 0 by declaration and its band is U_num alone: the start-up row of the V&V table is optimistic relative to the steady row",
+  "U_input is the between-window repeatability of one run, not a run-to-run ensemble: it captures the sampling window, not reproducibility across hardware or thread counts",
+  "the phase functional is oscillatory (the error changes sign between H/dx=12 and 16), so its band uses the conservative p=1 convention and no order of accuracy is claimed for the phase"
+ ]
+}

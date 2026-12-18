@@ -1,0 +1,48 @@
+{
+  "case": "SPH-LAMB-OSEEN-3D",
+  "mission_id": "m31119",
+  "params": {
+    "Gamma": 1.0,
+    "nu": 0.01,
+    "rho0": 1000.0,
+    "t_end": 1.0,
+    "box": 4.0,
+    "resolutions": [64],
+    "sample_times": [1.0],
+    "shifting": 0.3
+  },
+  "reference_verification": {
+    "design_sheet": {
+      "peak_tangential_velocity_at_t1": 0.442809,
+      "circulation_conservation": 1.0
+    },
+    "routes": {
+      "t=1.0": {
+        "numerically_maximised_umax": 0.442809,
+        "r_peak": 0.141421
+      }
+    }
+  },
+  "runs": [],
+  "verdict": {
+    "mission_id": "m31119",
+    "round": 2,
+    "verdict": "FAIL",
+    "primary_arm": "A_isph_projection_3d",
+    "ref": {
+      "peak_tangential_velocity_at_t1": 0.442809,
+      "circulation_conservation": 1.0
+    },
+    "got": {},
+    "rel_error": {},
+    "tolerance": {"rel_tol": 0.05, "quantity": "peak_tangential_velocity_vs_exact_Oseen"},
+    "checks": [],
+    "notes": "Cluster job cj9752 completed but output directory empty - no results produced."
+  },
+  "environment": {
+    "python": "3.11",
+    "torch": "2.0",
+    "threads": 8
+  },
+  "wall_seconds": 0
+}

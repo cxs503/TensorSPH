@@ -1,0 +1,50 @@
+{
+  "mission_id": 30879,
+  "round": 2,
+  "verdict": "FAIL",
+  "headline": "FAIL: SPH-LID-CAVITY-RE400 — the Re=400 lid-driven cavity is not reproduced at 48x48 by either the production WCSPH (vortex ~10x too weak, u_min -0.033 vs -0.327) or the new closed-box ISPH projection (sign bug fixed this round, but the null-mode instability remains: u_max blows up to ~1e7 within ~100 steps).",
+  "ref": {
+    "u_min_on_vertical_centreline": -0.32726,
+    "u_at_geometric_centre_y_0.5": -0.11477,
+    "v_max_on_horizontal_centreline": 0.30203,
+    "v_at_geometric_centre_x_0.5": 0.05186
+  },
+  "got": {
+    "u_min_on_vertical_centreline": -0.03329460322856903,
+    "u_at_geometric_centre_y_0.5": -0.03295748494565487,
+    "v_max_on_horizontal_centreline": 0.013959831558167934,
+    "v_at_geometric_centre_x_0.5": -6.768619005015342e-05
+  },
+  "rel_error": {
+    "u_min_on_vertical_centreline": 0.8982625336779043,
+    "u_at_geometric_centre_y_0.5": 0.7128388520897894,
+    "v_max_on_horizontal_centreline": 0.9537799837805838562,
+    "v_at_geometric_centre_x_0.5": 1.001305171424029
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "centreline_profile_RMS_over_interior_0.1_to_0.9",
+    "all_within_rel_tol": false,
+    "measured": {
+      "u_vertical_centreline_rms": 0.2012,
+      "v_horizontal_centreline_rms": 0.3246
+    }
+  },
+  "repro_cmd": "PYTHONPATH=src:. python benchmarks/SPH-LID-CAVITY-RE400/run.py --grid 48 --re 400 --t-end 1 --threads 8",
+  "artifacts": [
+    "benchmarks/SPH-LID-CAVITY-RE400/case.json",
+    "benchmarks/SPH-LID-CAVITY-RE400/run.py",
+    "benchmarks/SPH-LID-CAVITY-RE400/results.json",
+    "benchmarks/SPH-LID-CAVITY-RE400/ghia1982_re400_tableI.csv",
+    "benchmark/SPH-LID-CAVITY-RE400/ghia1982_re400_tableII.csv",
+    "src/tensorsph/isph_cavity.py",
+    "tests/test_isph_cavity_sign.py"
+  ],
+  "notes": [
+    "Reference values verified (step 0): the four rows match the BOUND OCR transcription of Ghia et al. 1982 Tables I-II (Re=400, 129x129 grid), witness sha256 3637ef9ef72a76bb090f4e31765ed2870d18db67f0f99611730e61927e060f5b.",
+    "Solver A (production WCSPH, tensorsph.droplet_impact, Tait EOS + Morris viscosity, static wall bands): at 48x48 t=1 the primary vortex is ~10x too weak (u_min -0.033 vs -0.327, v_max 0.0139 vs 0.302). The 32x32 near-steady runs (t=4, ke_drift 2.4%) give u_min -0.112, i.e. the deficit persists at steady state: the summation-density + Tait-EOS pressure path acts as numerical diffusion that smears the thin Re=400 boundary layers (thickness ~0.05 = 2.4 dx at 48x48).",
+    "Solver B (new closed-box ISPH projection, src/tensorsph/isph_cavity.py, Cummins-Rudman/Shao-Lo): this round fixed the pressure-Poisson SIGN BUG (L p = -(rho0/dt) div u* instead of +; the + sign doubled the divergence every step, measured div_after/div_before ~1.05-1.7 before the fix). A regression test (tests/test_isph_cavity_sign.py) now pins the corrected sign: the projection reduces the divergence of a sin(2 pi x) test field by ~80% (div_after/div_before = 0.203).",
+    "However the ISPH solver is still not stable enough for the benchmark: the closed-box projection leaves a divergence-free 'null mode' (large-scale/uniform velocity) unconstrained -- the pressure Poisson has no source for it (div=0) and the Morris viscosity does not damp it (Laplacian of a constant = 0) -- so u_max blows up to ~1e7 within ~100 steps and the particles escape the domain (measured at 16x16).",
+    "Required conditions for a PASS (next round): (1) a robust ISPH for the closed box that constrains the null mode (e.g. a wall-friction/velocity-clamp term, or a kernel-moment-normalised operator triple that keeps div(grad p) ~ L p on a disordered cloud) AND a resolution that resolves the Re=400 boundary layer (>= 96x96, ~4.8 dx), or (2) a WCSPH variant with reduced numerical diffusion (e.g. delta-SPH density diffusion tuned for the cavity, or a sharper kernel) at >= 96x96. The 48x48 grid is the primary resolution limitation: the boundary layer is only ~2.4 dx."
+  ]
+}

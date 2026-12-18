@@ -1,0 +1,28 @@
+{
+  "mission_id": 30315,
+  "round": 1,
+  "verdict": "FAIL",
+  "ref": {
+    "blast_radius_exponent_dlnR_over_dlnt": 0.5,
+    "shock_front_density_ratio_rho_s_over_rho0": 6.0
+  },
+  "got": {
+    "blast_radius_exponent_dlnR_over_dlnt": 0.4965294657187901,
+    "shock_front_density_ratio_rho_s_over_rho0": 3.85884945022964
+  },
+  "rel_error": {
+    "blast_radius_exponent_dlnR_over_dlnt": 0.006941068562419828,
+    "shock_front_density_ratio_rho_s_over_rho0": 0.35685842496172676
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "blast_radius_exponent_fit_over_t_0.1_to_0.5"
+  },
+  "repro_cmd": "PYTHONPATH=src:. python benchmarks/SPH-SEDOV-BLAST/run.py --gamma 1.4 --E 1.0 --t-end 0.5 --n 40000",
+  "artifacts": [
+    "benchmarks/SPH-SEDOV-BLAST/results.json",
+    "benchmarks/SPH-SEDOV-BLAST/verdict.json",
+    "src/tensorsph/compressible/sedov2d.py"
+  ],
+  "notes": "2D compressible SPH (tensorsph.compressible.sedov2d), 1308 steps, wall 1720s (cluster job cj7775, node n330). Exponent fit over t in [0.1,0.5] (rho_thresh=3.0): got 0.4965 vs ref 0.5 (rel_err 0.69%, PASS). Shock-front density at t=0.5 in annulus r in [0.551,0.648]: got 3.86 vs ref 6.0 (rel_err 35.7%, FAIL). Energy drift 0.64%. FAILURE MODE: the blast shock is not infinitely strong - the pre-shock gas is warmed by numerical diffusion (Monaghan AV + kernel smoothing), so the Rankine-Hugoniot compression ratio (gamma+1)/(gamma-1)=6 is not reached; the measured peak density behind the front is 3.86. The self-similar exponent (the primary quantity, independent of shock strength) is excellent. NEXT STEPS: (1) reduce artificial viscosity (alpha 1.0->0.3, beta 2.0->0.6) to lower the pre-shock sound speed and strengthen the shock; (2) increase resolution (n 40000->100000) to reduce kernel smoothing; (3) deposit the energy into a tighter region (deposit_radius 1.5h->1.0h) for a more point-like source. None of these were applied (solver tuning is out of scope for this verification round)."
+}
