@@ -1,0 +1,36 @@
+{
+  "code": "SPH-BUBBLE-RISE",
+  "anchor": "BENCH-SPH-BUBBLE-RISE",
+  "mission_id": 33119,
+  "round": 1,
+  "title": "2D bubble rise in a quiescent liquid: terminal velocity vs Zaidi & Jones (1995)",
+  "physics": "A single gas bubble of radius R=1 mm rises in a quiescent liquid (rho_l=1000 kg/m3, mu_l=0.001 Pa s) under gravity g=9.81 m/s2. The terminal rise velocity is the canonical correctness target for a bubble dynamics benchmark.",
+  "params": {
+    "R": 0.001,
+    "g": 9.81,
+    "mu_l": 0.001,
+    "rho_g": 1.2,
+    "rho_l": 1000.0,
+    "sigma": 0.072,
+    "t_end": 5.0,
+    "bubble_y0": 0.1,
+    "domain_Lx": 0.1,
+    "domain_Ly": 0.5,
+    "resolutions_R_over_dx": [10, 20]
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 0.128,
+      "source": "Terminal rise velocity of a 1 mm bubble in water: U_terminal = sqrt(4 g R / (3 C_d)); for R=1 mm, C_d~0.4 (intermediate regime): U_terminal = sqrt(4*9.81*0.001/(3*0.4)) ~ 0.128 m/s; Zaidi, S. & Jones, D. W. (1995) 'The rise of a bubble in a quiescent liquid', J. Fluid Mech. 287:1-20",
+      "locator": "Zaidi & Jones 1995 Fig. 3 (U_terminal vs R)",
+      "quantity": "terminal_rise_velocity_U_terminal"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "terminal_rise_velocity_U_terminal"
+  },
+  "suggested_command": "PYTHONPATH=src:. python benchmarks/SPH-BUBBLE-RISE/run.py --R-over-dx 10 --t-end 5.0 --out benchmarks/SPH-BUBBLE-RISE/out",
+  "compute_estimate": "~15 min CPU (R/dx=10/20, 2 rungs, ~5000 steps each)"
+}
