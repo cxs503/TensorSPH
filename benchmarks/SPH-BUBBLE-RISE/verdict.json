@@ -1,0 +1,25 @@
+{
+  "mission_id": 33208,
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "terminal_rise_velocity_U_terminal": 0.128
+  },
+  "got": {
+    "terminal_rise_velocity_U_terminal": null
+  },
+  "rel_error": {
+    "terminal_rise_velocity_U_terminal": null
+  },
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "terminal_rise_velocity_U_terminal"
+  },
+  "repro_cmd": "PYTHONPATH=src:. python benchmarks/SPH-BUBBLE-RISE/run.py --R-over-dx 10 --t-end 5e-5 --sound-speed 30 --Lx 0.01 --Ly 0.02 --bubble-y0 0.005 --out benchmarks/SPH-BUBBLE-RISE/out",
+  "artifacts": [
+    "benchmarks/SPH-BUBBLE-RISE/case.json",
+    "benchmarks/SPH-BUBBLE-RISE/run.py",
+    "benchmarks/SPH-BUBBLE-RISE/verdict.json"
+  ],
+  "notes": "FAIL at the time-integration stage (round 2). Two solver defects were fixed this round: (1) the symmetric density-contrast pressure form was replaced with the first-order-consistent moment/MLS form (tensorsph.wellbalanced convention), which reduced the interior-liquid hydrostatic residual from max|a-g|~4.8e5 m/s^2 to ~10 m/s^2; (2) corner wall particles were added to build_bubble, closing the 5.4% number-density deficit at the box corners and restoring the bottom-row pressure to the analytic hydrostatic value (194.7/193.7/192.8 Pa vs 195.7/194.7/193.7 Pa). However the run still diverges within ~2 steps: with surface tension disabled, the gas particle at the top of the bubble acquires a spurious downward acceleration of ~1e7 m/s^2 after the first step, because the gas (rho_g=1.2 kg/m^3) accelerates at the buoyancy rate (rho_l/rho_g)*g~8.2e3 m/s^2 and the two-phase WCSPH density/pressure reconstruction cannot track the rapidly deforming interface at R/dx=10. The remaining root cause is a two-phase interface-tracking limitation of the current WCSPH formulation at this resolution, not a pressure-gradient or wall-boundary defect. Next steps: (a) re-verify the spec reference 0.128 m/s against Zaidi & Jones (1995) Fig. 3 (the spec's own formula sqrt(4gR/(3C_d)) at C_d=0.4 gives 0.181 m/s, arithmetically inconsistent with 0.128); (b) run at R/dx>=20 on the cluster tier where the interface is better resolved; (c) consider a diffuse-interface or level-set two-phase formulation that does not rely on per-particle phase labels for the pressure reconstruction."
+}
