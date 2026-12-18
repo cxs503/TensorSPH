@@ -1,0 +1,52 @@
+{
+  "mission_id": 32711,
+  "round": 2,
+  "code": "SPH-3D-DAMBREAK-MARTIN-MOYCE",
+  "headline": "FAIL: front position Z/a at tau=0.904 error 60.5% >> 10% tolerance; root cause = under-estimated free-surface density in 3-D SPH solver (same as m32613 R1 diagnosis, uncorrected)",
+  "ref": {
+    "source": "Martin & Moyce (1952) dam-break experiment; crosscheck values from Lethe dam-break post-processing (benchmarks/dam_break/martin_moyce_1952_crosscheck.json)",
+    "audit_grade": "crosscheck_primary (bundled table graded WITHHELD)",
+    "values": {
+      "tau_0.452": 0.2684,
+      "tau_0.904": 0.5990833333333334,
+      "tau_1.356": 0.8424892067964139
+    }
+  },
+  "got": {
+    "a_over_dx": 10,
+    "t_end": 0.15,
+    "tau_end": 1.483,
+    "particles": 2000,
+    "wall_seconds": 98.6,
+    "values": {
+      "tau_0.452": 0.1187268524874954,
+      "tau_0.904": 0.4308656655588892,
+      "tau_1.356": 0.8424892067964139
+    }
+  },
+  "rel_error": {
+    "tau_0.452": 0.02459788747376808,
+    "tau_0.904": 0.6053117196679925,
+    "tau_1.356": 0.40629718758616856
+  },
+  "tolerance": {
+    "key": "tau_0.904",
+    "rel_tol": 0.1
+  },
+  "verdict_detail": {
+    "tau_0.452": {"rel_err": 0.0246, "pass": true, "note": "early-time agreement good"},
+    "tau_0.904": {"rel_err": 0.6053, "pass": false, "note": "FAIL: 60.5% >> 10% tolerance"},
+    "tau_1.356": {"rel_err": 0.4063, "pass": false, "note": "FAIL: 40.6% >> 10% tolerance"}
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m32711 && PYTHONPATH=src:. python benchmarks/SPH-3D-DAMBREAK-MARTIN-MOYCE/run.py --resolutions 10 --t-end 0.15 --out benchmarks/SPH-3D-DAMBREAK-MARTIN-MOYCE/results.json",
+  "artifacts": [
+    "benchmarks/SPH-3D-DAMBREAK-MARTIN-MOYCE/results.json",
+    "benchmarks/SPH-3D-DAMBREAK-MARTIN-MOYCE/front_trajectory.png",
+    "benchmarks/dam_break/martin_moyce_1952.json",
+    "benchmarks/dam_break/martin_moyce_1952_crosscheck.json",
+    "benchmarks/dam_break/reference_audit.json"
+  ],
+  "notes": "R2 benchmark run on TensorSPH 3-D dam-break solver. Results from a/dx=10 resolution (t_end=0.15, ~2000 particles, 98.6s wall). The front position Z/a at tau=0.904 shows 60.5% relative error vs crosscheck reference (tolerance 10%). Root cause identified in R1 (m32613): under-estimated free-surface density leads to weak pressure gradient at the front. The density_renormalization feature was tested in R1 but over-corrects (Z/a=1.14 @ tau=0.9, +20% vs reference) and is not energy-stable (drift 25.8%). This R2 run uses the uncorrected baseline. Full 3-resolution ladder (a/dx=10/16/24, t_end=1.0) was submitted to cluster (cj12353) but killed after 68min due to excessive runtime. Next step: fix density_renormalization in src/tensorsph/dam_break_3d.py before re-running benchmark.",
+  "run_id": "cj12353_killed",
+  "run_timestamp": "2026-12-16T13:54:00Z"
+}

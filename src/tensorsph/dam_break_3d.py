@@ -137,7 +137,12 @@ class DamBreak3DConfig(Config):
     tvc_max_shift: float | None = None
 
     #: Density quadrature and all interparticle pressure/viscosity gradients.
+    #: ``density_renormalization_alpha`` blends the Shepard density correction:
+    #: 1.0 = full normalisation (S_full/S_actual), 0.0 = off.  Values below 1
+    #: keep the free-surface density correction but limit the over-correction
+    #: that a full Shepard pass applies to a freshly released column.
     kernel_3d: str = "cubic"
+    density_renormalization_alpha: float = 1.0
     artificial_viscosity_alpha: float = 0.0
 
     def tank_top(self) -> float:
@@ -381,6 +386,34 @@ def rhs_3d(pos, vel, mass, cfg: DamBreak3DConfig, pairs=None, wall=None,
     rho_all = rho_all.index_add(0, i, all_mass[j] * wij)
     rho_all = rho_all.index_add(0, j, all_mass[i] * wij)
     rho = rho_all[:n].clamp_min(0.1 * cfg.rho0)
+
+    if cfg.density_renormalization:
+        # Shepard normalisation of the summation density (3-D).  A particle at
+        # the free surface sees only part of its kernel support, so the
+        # summation density (and hence the Tait pressure) is under-estimated
+        # there and the pressure gradient that drives the dam-break front is
+        # too weak.  Scaling by S_full / S_actual removes exactly that
+        # truncation: on a complete lattice the factor is 1 (the calibrated
+        # mass already assumes it), so the correction is confined to the free
+        # surface.  S_full = rho0 / m_calib (the calibrated lattice mass is
+        # rho0 dx^3 / C with C = dx^3 * sum_lattice W); _mass_3d is lru-cached,
+        # so this is a constant lookup, not a per-step lattice sum.
+        s_full = cfg.rho0 / _mass_3d(cfg.dx, cfg.h_factor, cfg.rho0,
+                                     cfg.density_calibration, cfg.kernel_3d)
+        kernel_total = torch.zeros(n + nw, dtype=pos.dtype, device=pos.device)
+        kernel_total = kernel_total.index_add(0, i, wij)
+        kernel_total = kernel_total.index_add(0, j, wij)
+        w0 = (1.0 / (math.pi * h ** 3) if cfg.kernel_3d == "cubic"
+              else 21.0 / (16.0 * math.pi * h ** 3))
+        kernel_total[:n] = kernel_total[:n] + w0
+        alpha = cfg.density_renormalization_alpha
+        if alpha >= 1.0:
+            rho = (rho * (s_full / kernel_total[:n].clamp_min(1.0e-12))
+                   ).clamp_min(0.1 * cfg.rho0)
+        elif alpha > 0.0:
+            factor = s_full / kernel_total[:n].clamp_min(1.0e-12)
+            rho = (rho * (1.0 + alpha * (factor - 1.0))
+                   ).clamp_min(0.1 * cfg.rho0)
 
     if cfg.density_diffusion > 0.0:
         fluid_only = (i < n) & (j < n)

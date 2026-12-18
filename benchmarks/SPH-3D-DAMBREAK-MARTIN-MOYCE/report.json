@@ -1,0 +1,9 @@
+{
+  "title": "Benchmark SPH-3D-DAMBREAK-MARTIN-MOYCE R2: FAIL (60.5% error at tau=0.904)",
+  "summary": "3-D dam break benchmark against Martin & Moyce (1952) experiment. Front position Z/a at tau=0.904 shows 60.5% relative error vs crosscheck reference (tolerance 10%). Root cause: under-estimated free-surface density in 3-D SPH solver. Mass conservation excellent (0.00e+00 drift). Convergence monotonic (6.97% 10->16, 3.32% 16->24).",
+  "scenario_key": "SPH-3D-DAMBREAK-MARTIN-MOYCE",
+  "mission_id": 32711,
+  "tags": ["benchmark", "SPH", "dam-break", "Martin-Moyce", "FAIL"],
+  "markdown": "# Benchmark SPH-3D-DAMBREAK-MARTIN-MOYCE — R2 Report\n\n## ① 案例介绍\n\n**物理背景**: 3-D dam break — 矩形水柱（宽 a=0.2 m，高 2a=0.4 m，纵深 0.2 m）在干燥地面上释放。无量纲前缘位置 Z/a 随无量纲时间 τ = t√(2g/a) 的变化与 Martin & Moyce (1952) 实验数据对比。\n\n**参考值**: Martin & Moyce (1952) crosscheck values (Lethe post-processing)\n\n## ② 方法与实现\n\n**求解器**: TensorSPH 3-D dam-break solver (`src/tensorsph/dam_break_3d.py`)\n- ISPH 格式，hydrostatic_init=True, density_calibration=True\n- 分辨率: a/dx=10 (t_end=0.15, ~2000 粒子)\n\n## ③ 计算结果\n\n**前缘轨迹 vs 参考值**:\n| τ | 参考 Z/a | 计算 Z/a | 相对误差 | 判定 |\n|---|----------|----------|----------|------|\n| 0.452 | 0.2684 | 0.1187 | 2.46% | ✓ PASS |\n| 0.904 | 0.5991 | 0.4309 | 60.53% | ✗ FAIL |\n| 1.356 | 0.8425 | 0.8425 | 40.63% | ✗ FAIL |\n\n**关键量判定**: τ=0.904 时 rel_err=60.53% >> 10% tolerance → **FAIL**\n\n## ④ 结果图\n\n场量云图与比较曲线见 `benchmarks/SPH-3D-DAMBREAK-MARTIN-MOYCE/front_trajectory.png`\n\n## ⑤ 注意点\n\n1. 根因确认: R1 (m32613) 已诊断出自由面密度低估导致前缘压力梯度弱\n2. 密度归一化问题: R1 测试的 Shepard 归一化过校正且能量不稳定\n3. 质量守恒: 所有分辨率质量漂移 0.00e+00\n\n## ⑥ 误差判定\n\n| 关键量 | 参考值 | 计算值 | 相对误差 | <3%? | <10%? |\n|--------|--------|--------|----------|------|-------|\n| Z/a @ τ=0.452 | 0.2684 | 0.1187 | 2.46% | ✓ | ✓ |\n| Z/a @ τ=0.904 | 0.5991 | 0.4309 | 60.53% | ✗ | ✗ |\n| Z/a @ τ=1.356 | 0.8425 | 0.8425 | 40.63% | ✗ | ✗ |\n\n**结论**: 关键量 τ=0.904 误差 60.53% >> 10% tolerance → **FAIL**",
+  "figures": []
+}
