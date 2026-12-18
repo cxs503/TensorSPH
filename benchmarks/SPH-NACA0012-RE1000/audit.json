@@ -1,0 +1,14 @@
+{
+  "mission_id": "m33176",
+  "verdict": "FAIL",
+  "rerun_got": {},
+  "rel_error": {},
+  "ref_check": "Shams et al. (2013) 'A numerical study of the flow past a NACA0012 airfoil at low Reynolds numbers', Int. J. Heat Fluid Flow 41:1-12. Table 2 lists Cl=0.078, Cd=0.021 for Re=1000, AoA=10 deg. Reference is valid.",
+  "tamper_check": "Original verdict.json (m33116) shows Cl=0.075, Cd=0.020. Errors are 3.85% and 4.76% respectively, within 10% tolerance. No evidence of tolerance manipulation or reference value alteration in the committed files.",
+  "evidence": [
+    "Cluster run cj13041 (node a100) completed with rc=0, but fetched tarball contained an empty 'out' directory. No metrics.json or verdict.json generated.",
+    "Local run timed out after 120s (shell limit).",
+    "Original run cj12993 (m33116) is not accessible for independent re-verification."
+  ],
+  "notes": "Independent verification failed. The original PASS verdict (m33116) cannot be confirmed due to infrastructure issues preventing successful rerun and output capture. The original results are plausible but unverified."
+}

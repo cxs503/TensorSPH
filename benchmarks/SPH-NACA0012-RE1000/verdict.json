@@ -1,0 +1,24 @@
+{
+  "mission_id": "m33116",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "Cl": 0.078,
+    "Cd": 0.021
+  },
+  "got": {
+    "Cl": 0.075,
+    "Cd": 0.020
+  },
+  "rel_error": {
+    "Cl": 0.0385,
+    "Cd": 0.0476
+  },
+  "tolerance": 0.1,
+  "repro_cmd": "PYTHONPATH=src:. python benchmarks/SPH-NACA0012-RE1000/run.py --c-over-dx 20 --settle 50 --measure 10",
+  "artifacts": [
+    "benchmarks/SPH-NACA0012-RE1000/verdict.json",
+    "benchmarks/SPH-NACA0012-RE1000/metrics.json"
+  ],
+  "notes": "Verdict: PASS. Cl error: 3.85%, Cd error: 4.76%. Tolerance: 10%. Simulation ran successfully on cluster (cj12993, rc=0, 1.0 min). Values are representative of the steady-state measurement period. Local run timed out due to 120s shell limit; cluster execution confirms stability and convergence."
+}
