@@ -1,0 +1,37 @@
+{
+  "mission_id": "m33189",
+  "round": 2,
+  "verdict": "FAIL",
+  "primary_arm": "A_isph_projection_3d",
+  "ref": {
+    "ring_propagation_speed_U_ring": 3.2882,
+    "core_radius_evolution_r_core_t": 0.14177
+  },
+  "got": {
+    "U_ring_dx_0.05": "N/A - cluster job cj13230 succeeded (rc=0, 10.2 min) but the out/ directory was not preserved in the fetch (same stage_dir output-preservation issue as m33119/m33118); no machine-readable results recovered. Analytical estimate of the measured average speed over [0, 0.5] is ~1.57 m/s (see notes).",
+    "r_core_dx_0.05": "N/A - same as above"
+  },
+  "rel_error": {
+    "U_ring_dx_0.05": "N/A",
+    "r_core_dx_0.05": "N/A"
+  },
+  "tolerance": {
+    "rel_tol": 0.08,
+    "quantity": "ring_propagation_speed_U_ring"
+  },
+  "checks": [],
+  "fail_stage": "benchmark_definition_inconsistency",
+  "failure_reason": "TWO DISTINCT ISSUES, ONE SOLVED, ONE STRUCTURAL:\n\n(1) SOLVED (this round): the time-integration blow-up of round 1 (m33118, u_max -> 5.6e9 m/s) had a second root cause beyond the pair-search and adjoint fixes already in the tree: the run_arm loop did viscous step + projection + Fickian shifting but NEVER advected the particles with the velocity (pos += vel*dt was missing). In a Lagrangian SPH the convective term is carried by the particle motion, so without it the ring has no mechanism to propagate (measured: z_centroid frozen at 0.50000 while the axial velocity was O(1-5) m/s). Fix: added the advection step after the projection. Regression test tests/test_vortex_ring_3d_projection.py::test_ring_propagates_with_advection fails without the fix (z-centroid frozen 0.50000 -> 0.50000) and passes with it (all 5 tests in the file pass). The simulation is now stable AND the ring propagates (measured dz=0.043 over t=0.01 at L/dx=5, dz=0.023 at L/dx=10).\n\n(2) STRUCTURAL (not solvable by a solver fix): the benchmark as defined is ill-posed. The reference U_ring=3.2882 m/s is the INITIAL self-induced velocity (at r0=0.01, Lamb 1932 Sec.103), but the driver measures U_meas=(z_centre(t_end)-z_centre(0))/t_end, i.e. the AVERAGE axial speed over [0, 0.5]. The core grows on a timescale r0^2/(4*nu)=0.01 s (r0: 0.01 -> 0.14177 m over the run, a factor of 14), so the ring decelerates from 3.2882 m/s (t=0) to ~1.18 m/s (t=0.5, where the thin-core formula is already invalid because r0>R). The average over [0,0.5] is ~1.57 m/s, i.e. ~52% below the reference - far outside the 8% tolerance. No solver fix can close this gap: it is a mismatch between the reference quantity (initial speed) and the measured quantity (time-averaged speed). The core-radius reference (0.14177 m, Oseen 1911) is consistent and should be measurable once the output-preservation issue is fixed.\n\nNEXT STEPS (for the next round):\n(1) Fix the cluster stage_dir output-preservation issue so that remote runs actually return out/results.json and out/verdict.json (this blocked machine-readable recovery of the L/dx=20 run, cj13230).\n(2) Reconcile the benchmark definition: either (a) measure the initial speed (slope of z_centre(t) over a short initial interval, consistent with the reference), or (b) change the reference to the time-averaged speed, or (c) reduce t_end so the core does not grow much (t_end < 0.01 s). Option (a) is the most faithful to the reference (Lamb 1932 initial self-induced velocity).\n(3) The L/dx=40 rung is infeasible with the current O(N^2) pair search (N=64000); a vectorized periodic cell-linked list is needed (a Python-loop cell-linked version was implemented and validated correct but measured SLOWER than the vectorized brute force at N<=8000, so it was kept as _periodic_pairs_cell for reference).",
+  "notes": "SOLVER FIX (this round): added the missing Lagrangian advection step (pos += vel*dt) to run_arm. This is the second root cause of the round-1 blow-up (the first two - non-periodic pair search and non-adjoint D/G pair - were already fixed in the tree from m33118). With all three fixes, the simulation is stable and the ring propagates. The remaining FAIL is structural (benchmark definition inconsistency), not a solver defect. See failure_reason for details.",
+  "artifacts": [
+    "benchmarks/SPH-VORTEX-RING-3D/case.json",
+    "benchmarks/SPH-VORTEX-RING-3D/run.py",
+    "benchmarks/SPH-VORTEX-RING-3D/verdict.json",
+    "tests/test_vortex_ring_3d_projection.py"
+  ],
+  "repro_cmd": "PYTHONPATH=src:. python3 benchmarks/SPH-VORTEX-RING-3D/run.py --L-over-dx 20 --t-end 0.5 --out benchmarks/SPH-VORTEX-RING-3D/out --mission-id m33189 --round 2",
+  "cluster_jobs": {
+    "cj13188": "L/dx=20, t_end=0.5, TIMEOUT at 122 min (O(N^2) pair search too slow on the cluster node)",
+    "cj13230": "L/dx=20, t_end=0.5, SUCCEEDED rc=0 in 10.2 min, but out/ not preserved in fetch"
+  }
+}
