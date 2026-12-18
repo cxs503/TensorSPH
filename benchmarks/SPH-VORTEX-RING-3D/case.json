@@ -1,0 +1,38 @@
+{
+  "code": "SPH-VORTEX-RING-3D",
+  "title": "3D Lamb-Oseen vortex ring in a periodic box: ring propagation speed and core radius vs the exact Oseen solution",
+  "physics": "A Lamb-Oseen vortex ring of circulation Gamma=1.0 m2/s and core radius r0=0.01 m is placed in the centre of a triply periodic 1.0 x 1.0 x 1.0 m cube (no walls, no free surface, no gravity) and propagates by its self-induced velocity while decaying by viscosity nu=0.01 m2/s. The ring propagation speed and the core radius evolution are the two canonical correctness targets.",
+  "params": {
+    "L": 1.0,
+    "c0": 10.0,
+    "nu": 0.01,
+    "r0": 0.01,
+    "rho0": 1000,
+    "Gamma": 1.0,
+    "t_end": 0.5,
+    "R_ring": 0.1,
+    "resolutions_L_over_dx": [20, 40]
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 3.2882,
+      "source": "Self-induced (propagation) velocity of a thin-core vortex ring, Lamb (1932) 'Hydrodynamics' 6th ed. Sec. 103: U_ring = Gamma/(4*pi*R) * (ln(8*R/r0) - 1/4). For Gamma=1, R=0.1, r0=0.01: U_ring = 1/(4*pi*0.1) * (ln(80) - 0.25) = 0.79577 * 4.13205 = 3.2882 m/s. NOTE: the design-phase value 0.796 m/s used the formula Gamma/(4*pi*R)*(1-exp(-R^2/r0^2)), which is NOT the self-induced velocity of a vortex ring (it is just Gamma/(4*pi*R) to within exp(-100)); the logarithmic self-induction factor [ln(8R/r0)-1/4] ~ 4.13 was missing. Corrected here per the verification step of the mission.",
+      "locator": "Lamb 1932 Sec. 103 (vortex ring self-induced velocity); Saffman (1992) 'Vortex Dynamics' Ch. 3",
+      "quantity": "ring_propagation_speed_U_ring"
+    },
+    {
+      "unit": "m",
+      "value": 0.14177,
+      "source": "Viscous evolution of the vortex core radius: r_core(t) = r0 * sqrt(1 + 4*nu*t/r0^2); for nu=0.01, r0=0.01, t=0.5: r_core(0.5) = 0.01 * sqrt(1 + 4*0.01*0.5/0.0001) = 0.01 * sqrt(201) = 0.14177 m. Oseen (1911) 'Neue Methoden und Ergebnisse in der Theorie der Wirbel', J. Reine Angew. Math. 137:249-257. (Design-phase value 0.142 m confirmed correct.)",
+      "locator": "Oseen 1911 (viscous vortex decay)",
+      "quantity": "core_radius_evolution_r_core_t"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.08,
+    "quantity": "ring_propagation_speed_U_ring"
+  },
+  "suggested_command": "PYTHONPATH=src:. python3 benchmarks/SPH-VORTEX-RING-3D/run.py --L-over-dx 20 40 --t-end 0.5 --out benchmarks/SPH-VORTEX-RING-3D/out",
+  "compute_estimate": "~20-45 min CPU (L/dx=20/40, 2 rungs, ~2000 steps each); cluster_queue recommended"
+}
