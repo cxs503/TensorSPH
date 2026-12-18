@@ -1,0 +1,29 @@
+{
+  "mission_id": 32785,
+  "round": 3,
+  "verdict": "FAIL",
+  "ref": {
+    "front_position_at_t_1": 6.264,
+    "depth_at_dam": 0.444
+  },
+  "got": {
+    "front_position_at_t_1": 4.191,
+    "depth_at_dam": 0.4
+  },
+  "rel_error": {
+    "front_position_at_t_1": 0.331,
+    "depth_at_dam": 0.1
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "front_position_at_t_1"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m32785 && python3 benchmarks/SPH-SHALLOW-WATER-RITTER/run.py --resolutions 10 16 24 --t-end 1.5",
+  "artifacts": [
+    "benchmarks/SPH-SHALLOW-WATER-RITTER/run.py",
+    "benchmarks/SPH-SHALLOW-WATER-RITTER/case.json",
+    "benchmarks/SPH-SHALLOW-WATER-RITTER/results.json",
+    "benchmarks/SPH-SHALLOW-WATER-RITTER/verdict.json"
+  ],
+  "notes": "FAIL. Full resolution ladder (h/dx=10,16,24, t_end=1.5s) completed. Front position at t=1.0 is 4.19-4.61 m vs Ritter 6.264 m (rel error 26.5-33.1%), far exceeding the 5% tolerance. Depth at dam is 0.40-0.50 m vs Ritter 0.444 m (rel error 10-12%). The front error is dominated by the WCSPH 'dry-front' lag: the leading particles have truncated kernel support (no pressure), so the dam-break surge is under-driven. This is a fundamental limitation of the standard WCSPH formulation for dam-break problems on dry beds. The error converges slowly under refinement (33.1% -> 28.3% -> 26.5%) but remains well above the 5% tolerance. Required: a shallow-water (depth-averaged) SPH formulation with a well-balanced pressure gradient, or a much finer resolution (H/dx>=40) with a higher sound-speed ratio. The shipped DamBreakConfig (droplet_impact WCSPH) does not reproduce the inviscid shallow-water Ritter rarefaction within 5% at the affordable resolutions."
+}
