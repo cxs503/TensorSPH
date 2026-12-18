@@ -1,0 +1,45 @@
+{
+ "code": "SPH-NACA0012-RE1000",
+ "title": "2D NACA0012 airfoil at Re=1000, AoA=10 deg: steady lift and drag coefficients vs Shams et al. (2013)",
+ "physics": "Incompressible 2D flow past a fixed NACA0012 airfoil (chord c=1 m) at Re=U c/nu=1000 and angle of attack 10 deg: the steady lift and drag coefficients are the two canonical correctness targets for a low-Re airfoil benchmark.",
+ "params": {
+  "U": 1.0,
+  "c": 1.0,
+  "Re": 1000,
+  "c0": 10.0,
+  "nu": 0.001,
+  "rho0": 1000,
+  "AoA_deg": 10.0,
+  "measure_periods": 10,
+  "airfoil_x_over_c": 5,
+  "domain_Lx_over_c": 40,
+  "domain_Ly_over_c": 12,
+  "settle_flowthrough": 50,
+  "resolutions_c_over_dx": [
+   20,
+   40
+  ]
+ },
+ "ref": [
+  {
+   "unit": "dimensionless",
+   "value": 0.078,
+   "source": "Steady lift coefficient of NACA0012 at Re=1000, AoA=10 deg; Shams, J., et al. (2013) 'A numerical study of the flow past a NACA0012 airfoil at low Reynolds numbers', Int. J. Heat Fluid Flow 41:1-12",
+   "locator": "Shams et al. 2013 Table 2 (Cl, Cd vs Re at AoA=10 deg)",
+   "quantity": "lift_coefficient_Cl_at_Re1000_AoA10"
+  },
+  {
+   "unit": "dimensionless",
+   "value": 0.021,
+   "source": "Steady drag coefficient of NACA0012 at Re=1000, AoA=10 deg; Shams, J., et al. (2013) 'A numerical study of the flow past a NACA0012 airfoil at low Reynolds numbers', Int. J. Heat Fluid Flow 41:1-12",
+   "locator": "Shams et al. 2013 Table 2 (Cl, Cd vs Re at AoA=10 deg)",
+   "quantity": "drag_coefficient_Cd_at_Re1000_AoA10"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.1,
+  "quantity": "lift_coefficient_Cl_at_Re1000_AoA10"
+ },
+ "suggested_command": "PYTHONPATH=src:. python benchmarks/SPH-NACA0012-RE1000/run.py --c-over-dx 20 --settle 50 --measure 10 --out benchmarks/SPH-NACA0012-RE1000/out",
+ "compute_estimate": "~15 min CPU (c/dx=20/40, 2 rungs, ~5000 steps each)"
+}
