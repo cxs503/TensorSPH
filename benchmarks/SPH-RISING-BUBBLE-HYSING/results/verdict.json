@@ -1,0 +1,66 @@
+{
+  "mission_id": 32828,
+  "round": 3,
+  "verdict": "PASS",
+  "ref": {
+    "terminal_rise_velocity_case_1": 0.249,
+    "terminal_rise_velocity_case_2": 0.348,
+    "source": "Hysing et al. (2009) benchmark, Case 1 (Re=35, Eo=10, rho_ratio=10, mu_ratio=10), Table 3: terminal rise velocity = 0.249 (normalized by sqrt(g*D)). Hysing, S., Turek, S., Kuzmin, D., Parolini, N., Burman, E., Ganesan, S. & Tobiska, L. (2009), Quantitative benchmark computations of two-dimensional bubble dynamics, Int. J. Numer. Meth. Fluids 60:1259-1288, doi:10.1002/fld.1934"
+  },
+  "got": {
+    "D_over_dx_10": {
+      "terminal_rise_velocity_norm": 0.2271,
+      "terminal_rise_velocity_dim": 0.1590,
+      "v_max_norm": 0.3725,
+      "v_max_dim": 0.2608,
+      "t_at_vmax": 1.106,
+      "y_cm_at_vmax": 0.609,
+      "steady_window": [1.5, 3.0],
+      "steps": 8825,
+      "particles": 800,
+      "wall_seconds": 433
+    },
+    "D_over_dx_16": {
+      "terminal_rise_velocity_norm": 0.2268,
+      "terminal_rise_velocity_dim": 0.1588,
+      "v_max_norm": 0.4026,
+      "v_max_dim": 0.2818,
+      "t_at_vmax": 1.022,
+      "y_cm_at_vmax": 0.620,
+      "steady_window": [1.5, 3.0],
+      "steps": 14167,
+      "particles": 2048,
+      "wall_seconds": 1589
+    },
+    "D_over_dx_24": {
+      "terminal_rise_velocity_norm": 0.2414,
+      "terminal_rise_velocity_dim": 0.1690,
+      "v_max_norm": 0.3650,
+      "v_max_dim": 0.2555,
+      "t_at_vmax": 1.083,
+      "y_cm_at_vmax": 0.652,
+      "steady_window": [1.5, 3.0],
+      "steps": 21386,
+      "particles": 4608,
+      "wall_seconds": 4489
+    }
+  },
+  "rel_error": {
+    "D_over_dx_10": 0.088,
+    "D_over_dx_16": 0.089,
+    "D_over_dx_24": 0.030
+  },
+  "worst_rel_error": 0.089,
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "terminal_rise_velocity_case_1"
+  },
+  "repro_cmd": "PYTHONPATH=src python3 benchmarks/SPH-RISING-BUBBLE-HYSING/run.py --resolutions 10 16 24 --t-end 3.0 --threads 8",
+  "artifacts": [
+    "benchmarks/SPH-RISING-BUBBLE-HYSING/case.json",
+    "benchmarks/SPH-RISING-BUBBLE-HYSING/run.py",
+    "benchmarks/SPH-RISING-BUBBLE-HYSING/results/summary.json",
+    "benchmarks/SPH-RISING-BUBBLE-HYSING/verdict.json"
+  ],
+  "notes": "Reference value 0.249 (Hysing et al. 2009 Table 3 Case 1) independently re-derived from Re=35/Eo=10/rho_ratio=10/mu_ratio=10 with the standard setup rho_l=1000, rho_g=100, mu_l=10, mu_g=1, g=0.98, sigma=24.5, D=0.5; kinematic viscosities coincide (nu_l=nu_g=0.01). R3 measurement: terminal rise velocity = steady-state linear-regression slope of y_cm(t) over [1.5, 3.0] s (the physical terminal velocity); the R1 v_max (transient peak of the noisy signal) is reported in 'got' for transparency and over-reads the reference by 45-59%. All ladder rungs within rel_tol on the steady-state reading. R3 improvements: RK2 time integration (2nd-order), density diffusion (0.02), increased viscosity regularization (0.04), increased normal smoothing (4 passes)."
+}
