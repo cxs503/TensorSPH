@@ -1,0 +1,99 @@
+{
+  "source_commit": "87b48447cb961bc8570f06c49ea033cfbdabfe29",
+  "benchmark_command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python benchmarks/case_conduction_2d/transient_wall_counterflow.py --stored-mode",
+  "reference": "T=1-x+[sin(3*pi*x)*cos(4*pi*y)+0.15*sin(5*pi*x)]*exp(-25*pi^2*t); unit dimensions, conductivity and volumetric heat capacity. Wall histories integrate the exact row-average inward flux split at its zero. Domain integration gives the signed energy change at t=0.012.",
+  "regression_command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m pytest -q tests/test_conduction_2d.py",
+  "regression_passed": 279,
+  "baseline_runs_match_previous_archive": true,
+  "runs": [
+    {
+      "n": 16,
+      "steps": 20,
+      "row_in_error_J_m2": 0.0005470499050096247,
+      "row_out_error_J_m2": 0.0007197568555448036,
+      "balance_J": 1.3877787807814457e-17,
+      "inward_wall_heat_J": [
+        0.013544723806907449,
+        0.003331290459474918
+      ],
+      "outward_wall_heat_J": [
+        0.010743196278474827,
+        0.02452976293104228
+      ],
+      "stored_heat_J": -0.01839694494313473,
+      "analytic_stored_heat_J": -0.018109796584038183,
+      "storage_error_J": 0.0002871483590965451
+    },
+    {
+      "n": 32,
+      "steps": 77,
+      "row_in_error_J_m2": 0.00013764387141719232,
+      "row_out_error_J_m2": 0.00021037139952265194,
+      "balance_J": 6.938893903907228e-18,
+      "inward_wall_heat_J": [
+        0.013662860590531404,
+        0.0037580343438214907
+      ],
+      "outward_wall_heat_J": [
+        0.010758529175451895,
+        0.024853702928741984
+      ],
+      "stored_heat_J": -0.018191337169840997,
+      "analytic_stored_heat_J": -0.018109796584038183,
+      "storage_error_J": 8.154058580281398e-05
+    },
+    {
+      "n": 64,
+      "steps": 308,
+      "row_in_error_J_m2": 3.572652085354327e-05,
+      "row_out_error_J_m2": 5.4594126739006266e-05,
+      "balance_J": 1.3877787807814457e-17,
+      "inward_wall_heat_J": [
+        0.013716323549213753,
+        0.003790236493065552
+      ],
+      "outward_wall_heat_J": [
+        0.010781716540707923,
+        0.024855629484559737
+      ],
+      "stored_heat_J": -0.01813078598298834,
+      "analytic_stored_heat_J": -0.018109796584038183,
+      "storage_error_J": 2.0989398950156668e-05
+    },
+    {
+      "n": 128,
+      "steps": 1229,
+      "row_in_error_J_m2": 9.014404312542544e-06,
+      "row_out_error_J_m2": 1.3774323079113193e-05,
+      "balance_J": 3.469446951953614e-18,
+      "inward_wall_heat_J": [
+        0.0137398026458717,
+        0.003799560386380474
+      ],
+      "outward_wall_heat_J": [
+        0.010797343274190904,
+        0.02485710101469968
+      ],
+      "stored_heat_J": -0.01811508125663841,
+      "analytic_stored_heat_J": -0.018109796584038183,
+      "storage_error_J": 5.2846726002267475e-06
+    }
+  ],
+  "observed_orders": {
+    "storage_error_J": [
+      1.8162060909288027,
+      1.9578574670705458,
+      1.9897748537581206
+    ],
+    "row_in_error_J_m2": [
+      1.990732074406432,
+      1.945873043196008,
+      1.9866913630370606
+    ],
+    "row_out_error_J_m2": [
+      1.7745710450044783,
+      1.9461209214240047,
+      1.9867643325050488
+    ]
+  }
+}

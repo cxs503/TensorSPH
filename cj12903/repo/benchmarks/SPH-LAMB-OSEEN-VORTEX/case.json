@@ -1,0 +1,82 @@
+{
+  "code": "SPH-LAMB-OSEEN-VORTEX",
+  "title": "2D Lamb-Oseen vortex viscous decay in a periodic box: peak tangential velocity, core radius and circulation vs the exact Oseen solution",
+  "physics": "A single Gaussian (Lamb-Oseen) vortex in a doubly-periodic 2D box decays by viscosity; the exact solution u_theta(r,t)=Gamma/(2 pi r)[1-exp(-r^2/(4 nu (t+t0)))] gives the peak tangential velocity u_max=0.6382 Gamma/(4 pi sqrt(nu (t+t0))), the growing core radius r_c=2.2418 sqrt(nu (t+t0)) and the conserved total circulation Gamma (vorticity diffusion, no walls).",
+  "params": {
+    "c0": 20,
+    "nu": 0.01,
+    "r0": 0.1,
+    "t0": 0.25,
+    "box": [1.0, 1.0],
+    "rho0": 1000,
+    "Gamma": 1.0,
+    "t_end": 1.0,
+    "kernel": "cubic-spline, h=1.3 dx",
+    "sample_times": [0.5, 1.0],
+    "resolutions_dx": [0.05, 0.025]
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 0.586405,
+      "source": "Exact Oseen vortex decay u_max=0.6382 Gamma/(4 pi sqrt(nu (t+t0))) with Gamma=1 m2/s, nu=0.01 m2/s, t0=r0^2/(4 nu)=0.25 s, evaluated at t=0.5 s (Oseen 1912; Lamb, Hydrodynamics 6th ed. 1932, art. 334)",
+      "locator": "computed from the closed form (s* = 1.25643 where (1-e^-s)/sqrt(s) is maximal); no transcription",
+      "quantity": "peak_tangential_velocity_at_t_0.5"
+    },
+    {
+      "unit": "m/s",
+      "value": 0.454227,
+      "source": "Same closed form, evaluated at t=1.0 s (t+t0=1.25 s); decay ratio u_max(1.0)/u_max(0.5)=0.7745",
+      "locator": "computed from the closed form",
+      "quantity": "peak_tangential_velocity_at_t_1.0"
+    },
+    {
+      "unit": "m",
+      "value": 0.194147,
+      "source": "Exact core radius r_c=2.2418 sqrt(nu (t+t0)) at t=0.5 s (radius of peak tangential velocity)",
+      "locator": "computed from the closed form",
+      "quantity": "core_radius_at_t_0.5"
+    },
+    {
+      "unit": "m",
+      "value": 0.250642,
+      "source": "Exact core radius at t=1.0 s; growth ratio r_c(1.0)/r_c(0.5)=1.291",
+      "locator": "computed from the closed form",
+      "quantity": "core_radius_at_t_1.0"
+    },
+    {
+      "unit": "m2/s",
+      "value": 1.0,
+      "source": "Total circulation of the 2D vorticity-diffusion equation is exactly conserved (int omega dA = Gamma for all t); a discrete check is the circulation within a fixed radius R, Gamma(R,t)=Gamma[1-exp(-R^2/(4 nu (t+t0)))]",
+      "locator": "exact conservation law of the Oseen solution",
+      "quantity": "circulation_conservation_Gamma_total"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "peak_velocity_decay_law_u_max_over_sqrt_t"
+  },
+  "analysis_plan": {
+    "predeclared_utc": "2026-12-04T15:40:00Z",
+    "decision": "Decide whether TensorSPH reproduces the analytic Lamb-Oseen decay of a single Gaussian vortex in a doubly periodic box within the case tolerance (10 % relative) on all five reference quantities of the design sheet.",
+    "alternatives": [
+      "arm A (primary): incompressible periodic SPH + pressure projection (tensorsph.isph_periodic) - the reference solution is incompressible and non-acoustic (Ma ~ 0.03), so a weakly compressible path would add EOS/density-noise modelling error that is not part of the benchmark physics; the repository ships this path explicitly for the periodic-vortex class and benchmarks/isph_taylor_green is the precedent.",
+      "arm B (secondary): weakly compressible periodic SPH (tensorsph.vv.tgv.tgv_rhs, Tait EOS) - the path used by the Taylor-Green and Gresho anchors; reported in full with the same checks so that the difference between the two paths is visible."
+    ],
+    "primary_arm": "A",
+    "gating": {
+      "rule": "PASS iff every one of the five reference quantities satisfies |rel_error| <= rel_tol at the finest resolution specified by the case (dx = 0.025 m). The coarser resolution (dx = 0.05 m) is the convergence/sensitivity study and is reported with the same tolerance; it does not gate the headline verdict (repository convention: benchmarks/gresho_vortex gates on the finest rung of the ladder and uses the ladder for the observed order).",
+      "secondary_arm": "Arm B is reported check by check; its outcome is stated explicitly in verdict.json.notes and in the report. The headline verdict is the primary arm's."
+    },
+    "estimators": {
+      "u_max": "kernel-weighted azimuthal average of the tangential velocity on a radial grid (cubic spline, smoothing length h_s = 0.7 h, volume weights), then a three-point parabolic refinement of the peak. The kernel average adds c*sigma_W^2 to a locally quadratic profile (c = fitted curvature); the term is subtracted, with sigma_W^2 computed from the 1-D kernel moment. Measured bias on the exact sampled field: <= 1 % at both gated sample times (see results.json -> measurement_bias).",
+      "r_c": "radius of the same parabolic peak (a symmetric kernel does not move the peak of a locally quadratic profile).",
+      "circulation": "Gamma(R,t) = 2 pi R * u_theta_bar(R) taken from the same azimuthal profile: the circulation enclosed by the circle of radius R around the core. The gated radius is R = 0.2 m = 2 r0 (declared before the run), for which the closed form Gamma(R,t) = Gamma[1-exp(-R^2/(4 nu (t+t0)))] is the discrete check named by the design sheet.",
+      "total_circulation": "Gamma(0.5 m) = 2 pi R u_theta_bar(R) at the largest circle that fits in the periodic cell: reported as a diagnostic (the periodic-image correction makes it ~21 % below Gamma even in the exact periodic solution, so it cannot be compared with the reference value 1.0)."
+    },
+    "reference_verification": "The reference values are re-derived inside the runner by four independent routes: (i) the closed-form constants 0.6382 and 2.2418, (ii) direct maximisation of (1-exp(-s))/sqrt(s) with s = r^2/(4 nu (t+t0)), (iii) the exact doubly-periodic solution obtained as the symmetric image sum of the Oseen vortex over the periodic lattice, (iv) the conservation law Gamma(R,t) = Gamma[1-exp(-R^2/(4 nu (t+t0)))]. Any difference to the design-sheet value is written to verdict.json.notes.",
+    "stopping_rule": "Both resolutions of both arms are run to t_end = 1.0 s; no parameter is tuned after the results are inspected."
+  },
+  "suggested_command": "PYTHONPATH=src:. python benchmarks/lamb_oseen_vortex/run.py --Gamma 1 --nu 0.01 --r0 0.1 --t-end 1.0 --out runs/lamb_oseen",
+  "compute_estimate": "~5 min CPU (periodic box 400-1600 particles, t=1 s, dt~1e-4 s, ~1e4 steps)"
+}

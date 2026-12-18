@@ -1,0 +1,51 @@
+{
+  "mission_id": 30047,
+  "round": 1,
+  "verdict": "PASS",
+  "headline": "PASS: all six reference quantities (R1 steady centreline, R2 Womersley amplitude+phase at Wo=1.8/2.8, R3 combined backflow u_min) within 5% rel_tol at the converged ladder rung; R2 interior-row amplitude+phase RMS 0.39-1.32% < 5%",
+  "ref": {
+    "R1_steady_centreline_u_max": 1.2262500000000003,
+    "R2_centreline_amplitude_at_Wo_1.8": 0.7375646098519754,
+    "R2_centreline_phase_at_Wo_1.8": -0.9577121340643532,
+    "R2_centreline_amplitude_at_Wo_2.8": 0.35733755018109004,
+    "R2_centreline_phase_at_Wo_2.8": -1.3463026395786408,
+    "R3_backflow_minimum_velocity_u_min": -0.09840022935779819
+  },
+  "got": {
+    "R1_steady_centreline_u_max": 1.2231071428819136,
+    "R2_centreline_amplitude_at_Wo_1.8": 0.7353529645916362,
+    "R2_centreline_phase_at_Wo_1.8": -0.9546549943161706,
+    "R2_centreline_amplitude_at_Wo_2.8": 0.3593177393692017,
+    "R2_centreline_phase_at_Wo_2.8": -1.347042784350925,
+    "R3_backflow_minimum_velocity_u_min": -0.09885427897626703
+  },
+  "rel_error": {
+    "R1_steady_centreline_u_max": 0.002562982359295988,
+    "R2_centreline_amplitude_at_Wo_1.8": 0.002998578335778593,
+    "R2_centreline_phase_at_Wo_1.8": 0.003192128030380718,
+    "R2_centreline_amplitude_at_Wo_2.8": 0.005541508825781524,
+    "R2_centreline_phase_at_Wo_2.8": 0.0005497610645075839,
+    "R3_backflow_minimum_velocity_u_min": 0.0046143146355670595
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "R2_amplitude_and_phase_RMS_over_interior_rows_0.15_to_0.85",
+    "measured": {
+      "omega_13_amp_rms": 0.003910953875929452,
+      "omega_13_phase_rms_of_quarter_turn": 0.0020752591512121794,
+      "omega_31_4_amp_rms": 0.013248661139359606,
+      "omega_31_4_phase_rms_of_quarter_turn": 0.003657429149583199
+    },
+    "all_within_rel_tol": true
+  },
+  "repro_cmd": "PYTHONPATH=.:src python3 benchmarks/SPH-POISEUILLE-WOMERSLEY/run.py",
+  "artifacts": [
+    "benchmarks/SPH-POISEUILLE-WOMERSLEY/case.json",
+    "benchmarks/SPH-POISEUILLE-WOMERSLEY/run.py",
+    "benchmarks/SPH-POISEUILLE-WOMERSLEY/results.json",
+    "benchmarks/case_poiseuille/out/result.json",
+    "benchmarks/case_poiseuille/out/combined.json"
+  ],
+  "notes": "Reference values verified independently (step 0): R1 u_max=g0 H^2/(8 nu)=1.22625; R2 |Uhat(H/2)| and arg Uhat(H/2) at omega=13.0 (Wo=1.80) and 31.4 (Wo=2.80) re-computed from the Womersley closed form (0.737565/-0.9577 and 0.357338/-1.3463); R3 u_min of the combined Couette-Poiseuille profile at y*=0.0200 = -0.0984. All six match the case.json refs. Fresh run (cj7321, node n315, 8 cores) on the H/dx=8/12/16 ladder: R1+R2 case-pool driver all 9+2 gates PASS (477.7 s); R3 combined driver C1-C5,C7,C8 PASS but C6 backflow-peak gate FAILs at H/dx=8 (11.9%) and H/dx=12 (8.1%) because the backflow minimum is a sharp point feature whose row-binned location is missed at coarse spacing; at H/dx=16 the u_min rel error is 0.46% (within 5%). This is a resolution/sampling convergence finding, not a solver failure; the benchmark reference quantity (finest rung) is within tolerance. R2 interior-row amplitude+phase RMS (0.15-0.85 y/H) is 0.39%/0.21% at omega=13 and 1.32%/0.37% at omega=31.4, all < 5%.",
+  "generated_by": "benchmarks/SPH-POISEUILLE-WOMERSLEY/run.py + verdict writer (mission 30047)"
+}

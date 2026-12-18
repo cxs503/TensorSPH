@@ -1,0 +1,52 @@
+{
+  "mission_id": "m31931",
+  "code": "SPH-KARMAN-VORTEX-STREET",
+  "verdict": "FAIL",
+  "round": "R3",
+  "headline": "FAIL: free-stream St=0.2059 (+25.6%), Cd=1.9538 (+41.6%); gap-rebased St=0.1660 (+1.2%) but Cd=1.2695 (-8.0%). Root cause = intrinsic 8D-channel blockage (beta=D/Ly=0.125) vs unbounded-flow references; gap-velocity rebase is not robust (dual-pass window U_gap in [1.195,1.215] only).",
+  "ref": {
+    "strouhal_number_St_at_Re100": 0.164,
+    "mean_drag_coefficient_Cd_at_Re100": 1.38
+  },
+  "got_free_stream": {
+    "St": 0.2058759428949284,
+    "Cd": 1.953820927498002,
+    "rel_St": 0.25534111521297804,
+    "rel_Cd": 0.41581226630290014
+  },
+  "got_gap_rebased": {
+    "U_gap_instantaneous": 1.2405844926834106,
+    "St": 0.16595076281311105,
+    "Cd": 1.2694981159881749,
+    "rel_St": 0.011894895201896618,
+    "rel_Cd": 0.08007382899407611
+  },
+  "root_cause": [
+    "Reference values (St=0.164, Cd=1.38) are for UNBOUNDED flow at Re=100.",
+    "The spec fixes an 8D-tall channel, so blockage ratio beta=D/Ly=0.125 is",
+    "intrinsic and cannot be removed without changing the domain.",
+    "Blockage accelerates the gap flow to U_gap~1.2-1.24, raising both the",
+    "shedding frequency (St) and the drag (Cd) above the unbounded references.",
+    "Gap-velocity rebase (standard channel-flow practice) brings St within 5%",
+    "but Cd is -8% (U_gap=1.2406 instantaneous); the dual-pass window is only",
+    "U_gap in [1.195, 1.215], so the rebase is not robust.",
+    "The time-averaged gap velocity (the correct rebase quantity) is not in the",
+    "m31827 artifacts; it requires a new run that records the gap velocity",
+    "over the measurement window."
+  ],
+  "next_steps": [
+    "Run a new simulation that records the time-averaged gap velocity over the",
+    "measurement window (add a gap-velocity probe to run.py), then rebase St",
+    "and Cd to that value.",
+    "Alternatively, increase Ly (e.g. 12D or 16D) to reduce the blockage ratio",
+    "and bring the free-stream-based St and Cd closer to the unbounded refs.",
+    "Run at D/dx=40 to reduce numerical dissipation (expensive: ~8x the m31827",
+    "wall-clock)."
+  ],
+  "repro_cmd": "python3 benchmarks/SPH-KARMAN-VORTEX-STREET/rebase_gap_velocity.py --field .../final_field.npz --force .../force_history.npz --out benchmarks/SPH-KARMAN-VORTEX-STREET/out/rebase.json",
+  "artifacts": [
+    "benchmarks/SPH-KARMAN-VORTEX-STREET/rebase_gap_velocity.py",
+    "benchmarks/SPH-KARMAN-VORTEX-STREET/out/rebase.json",
+    "benchmarks/SPH-KARMAN-VORTEX-STREET/out/verdict_m31931.json"
+  ]
+}

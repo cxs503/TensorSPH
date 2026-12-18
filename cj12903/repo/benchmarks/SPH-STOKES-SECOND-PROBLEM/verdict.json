@@ -1,0 +1,66 @@
+{
+ "mission_id": 31527,
+ "round": 1,
+ "verdict": "PASS",
+ "ref": {
+  "profile_L2_over_boundary_layer_0_to_2_delta": 0.0,
+  "u_over_U_at_y_eq_delta": -0.33512542079603636,
+  "u_over_U_at_y_eq_2_delta": -0.01963772868113903,
+  "wall_shear_tau_w_Pa": 18.69561521100217
+ },
+ "got": {
+  "profile_L2_over_boundary_layer_0_to_2_delta": 0.0392944270487342,
+  "u_over_U_at_y_eq_delta": -0.3165221717320013,
+  "u_over_U_at_y_eq_2_delta": -0.0177240678306211,
+  "wall_shear_tau_w_Pa": 24.76197481155396
+ },
+ "rel_error": {
+  "profile_L2_over_boundary_layer_0_to_2_delta": 0.0392944270487342,
+  "u_over_U_at_y_eq_delta": 0.05551130385706351,
+  "u_over_U_at_y_eq_2_delta": 0.09744817649690306,
+  "wall_shear_tau_w_Pa": 0.3244803410899151,
+  "wall_shear_tau_w_Pa_vs_exact_secant": 0.050932642567122155
+ },
+ "tolerance": {
+  "rel_tol": 0.05,
+  "quantity": "profile_L2_over_boundary_layer_0_to_2_delta"
+ },
+ "repro_cmd": "PYTHONPATH=src:. python benchmarks/SPH-STOKES-SECOND-PROBLEM/run.py --resolutions 32 40 --t-end 1.2 --t-measure 1.0",
+ "artifacts": [
+  "benchmarks/SPH-STOKES-SECOND-PROBLEM/case.json",
+  "benchmarks/SPH-STOKES-SECOND-PROBLEM/run.py",
+  "benchmarks/SPH-STOKES-SECOND-PROBLEM/out/summary.json",
+  "benchmarks/SPH-STOKES-SECOND-PROBLEM/out/ladder.json",
+  "benchmarks/SPH-STOKES-SECOND-PROBLEM/out/reference_check.json",
+  "benchmarks/SPH-STOKES-SECOND-PROBLEM/out/figures/profile_overlay.png",
+  "benchmarks/SPH-STOKES-SECOND-PROBLEM/out/figures/field_snapshot.png",
+  "benchmarks/SPH-STOKES-SECOND-PROBLEM/out/figures/convergence.png"
+ ],
+ "ladder": [
+  {
+   "H_over_dx": 32,
+   "l2_rel": 0.06425257364423241,
+   "linf_rel": 0.0373703568523466,
+   "steps": 9846,
+   "wall_clock_s": 32.99226760864258
+  },
+  {
+   "H_over_dx": 40,
+   "l2_rel": 0.0392944270487342,
+   "linf_rel": 0.023571264246202844,
+   "steps": 12308,
+   "wall_clock_s": 49.478113889694214
+  }
+ ],
+ "reference_check": {
+  "t": 1.0,
+  "delta": 0.06324555320336758,
+  "H_over_delta": 3.1622776601683795,
+  "mode_vs_closedform_max_diff_over_U": 0.010913073396792965,
+  "bc_bottom_rel": 0.0,
+  "top_wall_correction_at_2delta_over_U": 0.013481924826356404,
+  "wall_shear_amplitude_rel_err": 0.0,
+  "ok": true
+ },
+ "notes": "Reference values re-evaluated in code at the actual sample time t=1.0000 s (the design spec labelled them 'at_t0' but carried envelope values exp(-y/delta) at shifted ordinates and a numerically wrong wall shear). Original -> verified: u/U@y=delta 0.606531 -> -0.335125; u/U@y=2delta 0.367879 -> -0.019638; tau_w 25.2313 Pa -> 18.6956 Pa (exact tau_w(t=0) = -63.2456 Pa, not 25.2313). Source: Stokes (1851); Schlichting, Boundary-Layer Theory 8th ed., Sec. 5.3. The closed form was independently verified against the finite-channel Fourier-mode solution (max diff 1.09% of U over 0..2delta) and the wall-shear amplitude identity. Gate = profile_L2_over_boundary_layer_0_to_2_delta at the finest resolution (H/dx=40). Wall shear is a first-derivative SPH reading (secant of the two lowest rows): 32.4% vs the exact y=0 value (includes the y=dx-vs-y=0 derivative discretisation) but 5.1% vs the SAME secant taken on the exact profile (the solver-relevant number). It is reported as evidence, not the gate."
+}

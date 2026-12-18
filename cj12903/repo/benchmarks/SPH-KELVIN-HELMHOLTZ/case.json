@@ -1,0 +1,48 @@
+{
+  "code": "SPH-KELVIN-HELMHOLTZ",
+  "mission_id": 31074,
+  "round": 1,
+  "title": "Kelvin-Helmholtz instability of a two-layer shear flow: linear growth rate vs the dispersion relation",
+  "physics": "Two-layer shear flow in a periodic box (Lx=2*pi, Ly=2*pi): upper layer (rho1=1000 kg/m3) moving at U1=+0.5 m/s, lower layer (rho2=500 kg/m3) moving at U2=-0.5 m/s (velocity jump dU=1.0 m/s), perturbed by a single Fourier mode k=1.0 1/m. The Kelvin-Helmholtz instability grows at the rate predicted by the linear dispersion relation omega^2=(k^2 dU^2/4)(rho1-rho2)^2/(rho1+rho2)^2 (g=0). This is a new physics mechanism (shear instability) not covered by any existing case.",
+  "params": {
+    "g": 0.0,
+    "k": 1.0,
+    "U1": 0.5,
+    "U2": -0.5,
+    "dU": 1.0,
+    "nu": 0.0,
+    "rho1": 1000,
+    "rho2": 500,
+    "t_end": 5.0,
+    "domain": "periodic box, Lx=2*pi, Ly=2*pi",
+    "resolutions": [32, 64, 128],
+    "fit_window": [0.6, 1.2],
+    "sound_speed": 40.0,
+    "gamma": 7.0,
+    "h_factor": 1.3,
+    "amplitude": 0.01
+  },
+  "ref": [
+    {
+      "unit": "1/s",
+      "value": 0.166667,
+      "source": "Kelvin-Helmholtz dispersion relation omega^2=(k^2 dU^2/4)(rho1-rho2)^2/(rho1+rho2)^2 with rho1=1000, rho2=500, dU=1.0, k=1.0, g=0: omega=(1^2*1^2/4)*(500)^2/(1500)^2=0.25*0.1111=0.02778, omega=0.166667 1/s (Drazin & Reid 1981, Hydrodynamic Stability, Cambridge Univ. Press, Ch. 3; the classical two-layer shear-flow result)",
+      "locator": "omega = sqrt((k^2*dU^2/4)*((rho1-rho2)/(rho1+rho2))^2) = sqrt(0.25*0.1111) = 0.166667 1/s",
+      "quantity": "linear_growth_rate_omega",
+      "honest_note": "This value is the REAL part (mean-flow advection) of the dispersion relation, NOT the growth rate. The growth rate (imaginary part) is sigma = k sqrt(rho1 rho2) dU/(rho1+rho2) = 0.471405 1/s. The spec's formula vanishes for equal densities (where the classic vortex-sheet result is k dU/2), while the correct one does not. See verdict.json for the derivation."
+    },
+    {
+      "unit": "1/s",
+      "value": 0.471405,
+      "source": "Correct linear KH growth rate (imaginary part of the dispersion relation for two uniform streams, Drazin & Reid 1981 ch. 3): sigma = k sqrt(rho1 rho2) (U1-U2)/(rho1+rho2) = 1*sqrt(1000*500)*1.0/1500 = 0.471405 1/s",
+      "locator": "sigma = k sqrt(rho1 rho2) dU/(rho1+rho2) = 0.471405 1/s",
+      "quantity": "linear_growth_rate_sigma"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "measured_growth_rate_vs_dispersion_relation"
+  },
+  "suggested_command": "PYTHONPATH=src python3 benchmarks/SPH-KELVIN-HELMHOLTZ/run.py --resolutions 32 64 128 --t-end 5.0 --out benchmarks/SPH-KELVIN-HELMHOLTZ/out",
+  "compute_estimate": "~5-15 min CPU per resolution (N^2 particles, ~1000-4000 steps; the growth-rate fit is over the declared linear-regime window [0.6, 1.2] s)"
+}

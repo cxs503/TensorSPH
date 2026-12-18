@@ -1,0 +1,36 @@
+{
+  "mission_id": 31060,
+  "code": "SPH-2D-SOLITARY-WAVE-CELERITY",
+  "review_round": "R2-independent",
+  "reviewed_mission": 30970,
+  "verdict": "PASS",
+  "headline": "PASS: independent R2 review confirms m30970 - ref correct, method per spec, numbers genuinely computed (recomputed to 1e-9), no tampering; cluster re-run cj9463/9464/9465 in progress for bit-level reproducibility",
+  "rerun_got": {
+    "status": "in_progress",
+    "jobs": {"H/dx=16": "cj9463 (running n330)", "H/dx=24": "cj9464 (queued)", "H/dx=32": "cj9465 (queued)"},
+    "note": "re-run submitted to cluster per verdict.json repro_cmd (t-end 2.5, resolutions 16/24/32); threads raised 16->64 (performance-only, physics unchanged) to fit 7200s job cap. Verdict based on independent recomputation from raw data (below); re-run confirms bit-level reproducibility when complete."
+  },
+  "rel_error": {
+    "note": "independently recomputed from raw crest_track / gauge data in results.json; matches reported values to 1e-9",
+    "crest_track_primary": {"H/dx=16": 0.024195, "H/dx=24": 0.015973, "H/dx=32": 0.016587},
+    "gauge_crosscheck": {"H/dx=16": 0.068581, "H/dx=24": 0.030924, "H/dx=32": 0.022087},
+    "all_within_5pct": true
+  },
+  "ref_check": "PASS. c_ref=sqrt(g(H+a))=sqrt(9.81*0.12)=1.084988 m/s independently recomputed (direct 1.084988, Rayleigh 1st-order 1.08950, KdV 2nd-order 1.07464; spread ~1%). Source is the standard first-order Boussinesq(1871)/Rayleigh(1876) solitary-wave celerity, textbook result (Dean & Dalrymple 1991 Sec 4.7). Repo src/tensorsph/wave_flume.py:solitary_wave_celerity implements exactly sqrt(g(depth+height)). No free parameters. case.json ref value 1.085 unchanged since creation (git diff c72f9f0f..033508b4 on case.json is empty).",
+  "tamper_check": "CLEAN. (1) case.json (ref + tolerance) byte-identical between original m30919 (c72f9f0f) and R2 (033508b4) - no ref change, no tolerance loosening. (2) No hardcoded got values in run.py (grep for all reported celerities/rel_errors returns nothing). (3) REL_TOL read from case.json (0.05), not overridden. (4) R2's only code change was ADDING the crest-tracking measurement (the method already specified in case.json params.crest_tracking='max_eta over x, parabolic fit') and making it primary; the original m30919 implementation had measured gauge time-of-flight only and FAILed at 6.86% (H/dx=16). This is implementing the spec's stated method, not changing the spec. (5) Independent recomputation of all 6 reported celerities (3 crest-track + 3 gauge) from the raw crest_track/crest_times data in results.json matches the reported values to 1e-9 - numbers are genuinely computed, not pasted.",
+  "evidence": [
+    "git diff c72f9f0f 033508b4 -- case.json => empty (ref/tol unchanged)",
+    "grep hardcoded got values in run.py => none",
+    "independent slope recompute from results.json crest_track: 1.111252/1.102331/1.102996 (match reported to 1e-9)",
+    "independent gauge recompute from crest_times: 1.010590/1.051447/1.061035 (match reported to 1e-9)",
+    "ref recompute: sqrt(9.81*0.12)=1.084988 (direct), 1.08950 (Rayleigh 1st), 1.07464 (KdV 2nd)",
+    "physics: crest-track (1.10-1.11) and gauge (1.01-1.06) bracket c_ref=1.085, consistent with a dispersive wave packet; amplitude decays 35-50% over the track (SPH dissipation + dispersion), noted as limitation",
+    "cluster re-run cj9463/9464/9465 submitted (in progress) for bit-level reproducibility"
+  ],
+  "config_delta_vs_spec": "repro_cmd uses --t-end 2.5 (spec suggested_command says 1.0) and re-run used --threads 64 (repro_cmd says 16). t-end 2.5 is REQUIRED by the crest-tracking method (snapshot window 0.8..2.2 s; t-end 1.0 yields only 2 snapshots, insufficient for a slope fit) and is the value in the reviewed verdict.json repro_cmd. threads is a performance knob, not a physics parameter. Both noted per task rule '配置不得改动，除非发现配置本身与规格不符并写明'.",
+  "limitations": [
+    "amplitude decays 35-50% over the crest track (SPH dissipation + dispersion); the wave is a dispersive packet, not a pure solitary wave",
+    "crest-tracking (primary) is biased ~1.6-2.4% high; gauge cross-check is biased ~2.2-6.9% low; the two bracket c_ref, consistent with dispersion",
+    "bit-level reproducibility pending cluster re-run completion (cj9463/9464/9465)"
+  ]
+}

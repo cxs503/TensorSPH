@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+artifacts/
+.coverage
+.scratch/
+runs/m15815/repro_wt/
+
+# chunked-run solver state (regenerable)
+*_state.pt
+
+# local run artefacts (not pushed to GitHub)
+runs/
+
+# m31014 chunked-run solver state (regenerable, large)
+.cache/*.pt
+
+# SPH-STOKES-SECOND-PROBLEM: chunked-run intermediate checkpoints (not needed for repro)
+benchmarks/SPH-STOKES-SECOND-PROBLEM/out/ckpt_*.pt

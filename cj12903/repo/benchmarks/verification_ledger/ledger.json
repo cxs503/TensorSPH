@@ -1,0 +1,2775 @@
+{
+  "entries": [
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/aeration/report.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/verification_ledger.md",
+      "claim_id": "aeration.air_volume_drift",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "PASS",
+      "guarding_test": "tests/test_aeration.py",
+      "json_path": "criteria.C5.measured",
+      "measured": {
+        "definition": "relative air-volume drift per characteristic time",
+        "unit": "-",
+        "value": 0.003709
+      },
+      "notes": "0.37 % drift over the characteristic time; conservation reading only.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "air volume drift per characteristic time of the aerated jump",
+      "quantity_id": "aeration_air_mass_conservation",
+      "reference": {
+        "source": "exact conservation of entrained air volume",
+        "unit": "-",
+        "value": 0.0
+      },
+      "rel_error_pct": 0.370861,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/aeration/report.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/verification_ledger.md",
+      "claim_id": "aeration.inception_constant.self_referential",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": true,
+      "grade": "WITHHELD",
+      "guarding_test": "tests/test_aeration.py",
+      "json_path": "inception.constant_rel_error",
+      "measured": {
+        "definition": "constant the harness derives from its own onset sweep",
+        "unit": "-",
+        "value": 1.0
+      },
+      "notes": "Exactly 0.0 % because the derived constant is the empirical constant rearranged: the criterion is checked against itself, so the reading is WITHHELD regardless of the artifact's all_criteria_passed = true. The same degeneracy hits C4 (bubble rise velocity vs Mendelson), which reports 0.0 % because the module *implements* the Mendelson formula; that reading is deliberately not registered as a claim.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "inception Froude constant of air entrainment vs Chanson",
+      "quantity_id": "aeration_inception_froude",
+      "reference": {
+        "source": "Chanson empirical criterion constant (input to the criterion)",
+        "unit": "-",
+        "value": 1.0
+      },
+      "rel_error_pct": 0.0,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/aeration/report.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/verification_ledger.md",
+      "claim_id": "aeration.void_fraction.erf_anchor_l2",
+      "claim_type": "gate",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": 0.15,
+      "gate_result": "pass",
+      "gauge_degenerate": false,
+      "grade": "MARGINAL",
+      "guarding_test": "tests/test_aeration.py",
+      "json_path": "criteria.C2.measured",
+      "measured": {
+        "definition": "relative L2 difference between the measured and the anchor profile",
+        "unit": "-",
+        "value": 0.095382
+      },
+      "notes": "Registered because the harness was invisible to the ledger (uncovered_benchmark). 9.5 % against a 15 % limit is MARGINAL, not a pass: the anchor is an erf fit of the void-fraction profile, not experimental data.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "steady void-fraction profile of the aerated hydraulic jump vs the erf anchor",
+      "quantity_id": "aeration_void_fraction_profile",
+      "reference": {
+        "source": "exact erf anchor profile (zero residual)",
+        "unit": "-",
+        "value": 0.0
+      },
+      "rel_error_pct": 9.538236,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/csf_consistent/curvature_audit.json",
+      "artifact_status": "WITHHELD",
+      "backlog_ref": "docs/verification_ledger.md",
+      "claim_id": "colour_surface.delta_s_integral",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "WITHHELD",
+      "guarding_test": "tests/test_csf_consistent.py",
+      "json_path": "verdicts.delta_s_integral_dn",
+      "measured": {
+        "definition": "coarsest level of the audit ladder (dx = 3 mm)",
+        "unit": "-",
+        "value": 0.754545
+      },
+      "notes": "Root cause of the force-path deficit: the delta function carries only 0.755 of unit mass, and the section that does exist is ~28 % overweight, so the cut force comes out ~0.70 sigma. This is the quantity to fix, not the pressure assembly.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "colour-surface normalisation, integral |grad c| dr (exact: 1)",
+      "quantity_id": "csf_delta_s_normalisation",
+      "reference": {
+        "source": "CSF requires the surface delta to integrate to one",
+        "unit": "-",
+        "value": 1.0
+      },
+      "rel_error_pct": -24.545501,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/surface_tension_dispersion/report.json",
+      "artifact_status": "FAIL",
+      "backlog_ref": "docs/verification_ledger.md",
+      "claim_id": "csf_dispersion.capillary_wave.omega_error.local_range",
+      "claim_type": "gate",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [],
+        "json_path": "status",
+        "missing_cases": [],
+        "value": "fail"
+      },
+      "gate_limit": 0.05,
+      "gate_result": "fail",
+      "gauge_degenerate": false,
+      "grade": "FAIL",
+      "guarding_test": "tests/test_csf_dispersion.py",
+      "json_path": "gates.C1_capillary_wave.max_abs_error_pct",
+      "measured": {
+        "definition": "max relative omega error over k = 1..3 at the finest grid (ppw = 48), delta normalisation = local_range, curvature = fit_quadratic",
+        "unit": "-",
+        "value": 2.459244
+      },
+      "notes": "Registered because the harness was uncovered; the reading is the harness's own failed gate, not an averaged score. It misses the 5 % criterion by 49.2x (|error| = 245.9 %). The option screen over delta normalisation x curvature scheme says no shipped combination passes it (best |omega| error 93.2 % over 4 combinations), and the C3 refinement orders of the same run are -0.87 (required 2.0), so the error does not shrink under refinement: an operator-consistency defect, not a resolution problem.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "capillary-wave frequency error of the local-range CSF operator, k = 1..3",
+      "quantity_id": "capillary_wave_omega",
+      "reference": {
+        "source": "harness criterion C1: within 5 % of omega^2 = sigma k^3 / rho (Lamb 1932, Art. 267)",
+        "unit": "-",
+        "value": 0.05
+      },
+      "rel_error_pct": 4818.487375,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/surface_tension_dispersion/report.json",
+      "artifact_status": "FAIL",
+      "backlog_ref": "docs/verification_ledger.md",
+      "claim_id": "csf_dispersion.lamb_mode.omega_error.local_range",
+      "claim_type": "gate",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [],
+        "json_path": "status",
+        "missing_cases": [],
+        "value": "fail"
+      },
+      "gate_limit": 0.03,
+      "gate_result": "fail",
+      "gauge_degenerate": false,
+      "grade": "FAIL",
+      "guarding_test": "tests/test_csf_dispersion.py",
+      "json_path": "gates.C2_lamb_modes.max_abs_error_pct",
+      "measured": {
+        "definition": "max relative omega error over n = 2..4 at the finest grid (R/dx = 32)",
+        "unit": "-",
+        "value": 0.094841
+      },
+      "notes": "|error| = 9.48 % against a 3 % gate: better than C1 by two orders of magnitude but still a FAIL, so it is not averaged into a PASS. The best screened combination reaches 4.85 % and still misses the gate (any_pass = False), i.e. the drop family is close to acceptable while the wave family is not.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "Lamb-mode frequency error of the local-range CSF operator, n = 2..4",
+      "quantity_id": "lamb_mode_omega",
+      "reference": {
+        "source": "harness criterion C2: within 3 % of omega^2 = n(n^2-1) sigma/(rho R^3)",
+        "unit": "-",
+        "value": 0.03
+      },
+      "rel_error_pct": 216.135385,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/laplace_pressure/validation_report.json",
+      "artifact_status": "FAIL",
+      "backlog_ref": "docs/verification_ledger.md",
+      "claim_id": "csf_force.sigma_eff_over_sigma.dx5mm",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "FAIL",
+      "guarding_test": "tests/test_laplace_pressure.py",
+      "json_path": "cases[0]",
+      "measured": {
+        "definition": "|F_half| / (2 sigma) at R/h = 6.15",
+        "unit": "-",
+        "value": 0.704004
+      },
+      "notes": "Force path is 30 % low while being mirror/rotation symmetric to 1e-14 (gates pass): the deficit lives in the colour-surface delta, not in the discrete operators.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "effective surface tension from the half-droplet force integral, sigma_eff/sigma",
+      "quantity_id": "csf_force_sigma_eff",
+      "reference": {
+        "source": "sigma_eff = sigma (force integral / 2 sigma)",
+        "unit": "-",
+        "value": 1.0
+      },
+      "rel_error_pct": -29.599588,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/csf_consistent/curvature_audit.json",
+      "artifact_status": "WITHHELD",
+      "backlog_ref": "backlog_update_m2971.md#P1",
+      "claim_id": "curvature_operator.delta_s_weighted.dx3mm",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "WITHHELD",
+      "guarding_test": "tests/test_csf_curvature_audit.py",
+      "json_path": "rows[0].variants[0]",
+      "measured": {
+        "definition": "delta_s-weighted kappa, V0 baseline (m2447: kappa from sharp colour)",
+        "unit": "1/m",
+        "value": 64.131462
+      },
+      "notes": "Shipped operator: 21.5-28.3 % high over the ladder and non-monotone (monotone_convergence_of_shipped=False); the exact-normal control is also outside 15 % at the coarsest levels, so part of the error is the delta_s weighting itself, not the fit.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "delta_s-weighted curvature kappa vs analytic 1/R (R = 20 mm)",
+      "quantity_id": "csf_curvature_error",
+      "reference": {
+        "source": "analytic curvature of a circle",
+        "unit": "1/m",
+        "value": 50.0
+      },
+      "rel_error_pct": 28.262925,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/dam_break/resolution_ladder.json",
+      "artifact_status": "FAIL",
+      "backlog_ref": "docs/verification_ledger.md",
+      "claim_id": "dam_break.martin_moyce.mae",
+      "claim_type": "gate",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": 0.15,
+      "gate_result": "fail",
+      "gauge_degenerate": false,
+      "grade": "FAIL",
+      "guarding_test": "tests/test_dam_break_experimental.py",
+      "json_path": "gates.experimental_comparison",
+      "measured": {
+        "definition": "mean absolute error over 20 digitised points",
+        "unit": "Z/a",
+        "value": 0.572757
+      },
+      "notes": "RMSE 0.699 Z/a, max 1.618 Z/a; fraction inside experimental uncertainty 0.00. Wave breaking is a 3-D/viscous/non-hydrostatic problem: this is not a surface-tension defect.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "dam-break front position vs Martin & Moyce (1952), mean abs error in Z/a",
+      "quantity_id": "dam_break_front_position",
+      "reference": {
+        "source": "acceptance limit on the mean absolute error",
+        "unit": "Z/a",
+        "value": 0.15
+      },
+      "rel_error_pct": 281.83808,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/xval_sphinx_tvc/validation_report.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/xval_sphinx_tvc/README.md",
+      "claim_id": "dam_break.tvc_alpha010.mae",
+      "claim_type": "gate",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": 0.15,
+      "gate_result": "pass",
+      "gauge_degenerate": false,
+      "grade": "MARGINAL",
+      "guarding_test": "tests/test_transport_velocity_correction.py",
+      "json_path": "results[0]",
+      "measured": {
+        "definition": "mean absolute error over 20 digitised points; TVC alpha=0.1, scope=all, every 1 step",
+        "unit": "Z/a",
+        "value": 0.142531
+      },
+      "notes": "Relative error 10.8%; RMSE 0.169 Z/a; max abs error 0.307 Z/a. TVC reduces baseline MAE from 0.621 to 0.143 (4.4x improvement). Density compression 2.20%, mass drift 0. Operator port verified against upstream SPHinXsys by exact transcription test (9 unit tests, sha256-pinned verbatim source files). Limitation: alpha=0.10 calibrated for dx in [0.02, 0.03]; at dx=0.01 error rises to 16.4% (requires alpha=0.15).",
+      "paper_criterion_pct": 3.0,
+      "quantity": "dam-break front position vs Martin & Moyce (1952) with TVC (alpha=0.10, dx=0.03 m)",
+      "quantity_id": "dam_break_front_position_tvc",
+      "reference": {
+        "source": "acceptance limit on the mean absolute error",
+        "unit": "Z/a",
+        "value": 0.15
+      },
+      "rel_error_pct": -4.979333,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/density_diffusion_decay/decay_rate.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/verification_density_diffusion_decay.md",
+      "claim_id": "density_diffusion.decay_rate.worst_of_ladder",
+      "claim_type": "gate",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [],
+        "json_path": "verdict",
+        "missing_cases": [],
+        "value": "pass"
+      },
+      "gate_limit": 0.03,
+      "gate_result": "pass",
+      "gauge_degenerate": false,
+      "grade": "PASS",
+      "guarding_test": "tests/test_density_diffusion_decay.py::test_the_diffusive_term_decays_a_plane_wave_at_the_analytic_rate",
+      "json_path": "max_rate_relative_error",
+      "measured": {
+        "definition": "worst |gamma_measured/gamma_theory - 1| over the resolution / wavenumber / smoothing-length ladders",
+        "unit": "fraction",
+        "value": 0.010208
+      },
+      "notes": "D = delta c0 h is not fitted: delta, c0 and h = h_factor dx are solver inputs, so a sign flip, a factor of two or a dx/h confusion would miss by far more than the gate. Before this registration the term had only conservation and smoothing tests, either of which such a defect would pass.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "decay rate of a plane density wave vs the analytic gamma = D k^2, D = delta c0 h (Antuono, Colagrossi & Marrone 2012)",
+      "quantity_id": "density_diffusion_decay_rate",
+      "reference": {
+        "source": "gates.rate_relative_error on |gamma_measured/gamma_theory - 1|",
+        "unit": "fraction",
+        "value": 0.03
+      },
+      "rel_error_pct": 1.020838,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/density_diffusion_decay/decay_rate.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/verification_density_diffusion_decay.md",
+      "claim_id": "density_diffusion.finite_time.amplitude",
+      "claim_type": "gate",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [],
+        "json_path": "verdict",
+        "missing_cases": [],
+        "value": "pass"
+      },
+      "gate_limit": 0.035,
+      "gate_result": "pass",
+      "gauge_degenerate": false,
+      "grade": "PASS",
+      "guarding_test": "tests/test_density_diffusion_decay.py::test_the_mode_amplitude_follows_the_exponential_over_a_finite_time",
+      "json_path": "finite_time",
+      "measured": {
+        "definition": "|rho(x,t)/rho0 - 1 - A exp(-gamma t)| amplitude error after the run",
+        "unit": "fraction",
+        "value": 0.00482
+      },
+      "notes": "",
+      "paper_criterion_pct": 3.0,
+      "quantity": "mode amplitude after a finite integration time vs rho0 A exp(-gamma t)",
+      "quantity_id": "density_diffusion_finite_time_amplitude",
+      "reference": {
+        "source": "gates.finite_time_relative_error",
+        "unit": "fraction",
+        "value": 0.035
+      },
+      "rel_error_pct": 0.481978,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/effective_sigma/out/report.json",
+      "artifact_status": "FAIL",
+      "backlog_ref": "docs/verification_ledger.md",
+      "claim_id": "effective_sigma.sigma_eff_over_sigma.dx5mm",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "FAIL",
+      "guarding_test": "tests/test_effective_sigma.py::test_current_default_delivers_the_documented_ratio",
+      "json_path": "rows[0].ratio",
+      "measured": {
+        "definition": "|F_half| / (2 sigma) at R/h = 6.15",
+        "unit": "-",
+        "value": 0.710625
+      },
+      "notes": "Independent replication of claim csf_force.sigma_eff_over_sigma.dx5mm at twice the radius with a different curvature estimator: the two agree to ~1 pt, so the ~30 % force deficit is not a radius or operator artefact. Same root cause as colour_surface.delta_s_integral (the colour-surface delta carries ~0.75 of unit mass).",
+      "paper_criterion_pct": 3.0,
+      "quantity": "effective surface tension from the half-droplet force integral, sigma_eff/sigma (R = 40 mm, curvature estimator: quadratic interface fit)",
+      "quantity_id": "csf_force_sigma_eff",
+      "reference": {
+        "source": "sigma_eff = sigma (|F_half| / (2 sigma))",
+        "unit": "-",
+        "value": 1.0
+      },
+      "rel_error_pct": -28.937538,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/fluctuating_hydro/report.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/verified/fluctuating_hydrodynamics_verification.md",
+      "claim_id": "fluctuating_hydro.thermostat.mean_temperature.n128",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "MARGINAL",
+      "guarding_test": "tests/test_fluctuating_hydro.py",
+      "json_path": "case.runs[0].mean_temperature",
+      "measured": {
+        "definition": "mean over 800 steps",
+        "unit": "T*",
+        "value": 1.08806
+      },
+      "notes": "Supersedes the legacy reading T = 0.0152 (error -98.5 %) quoted in docs/verified/fluctuating_hydrodynamics_verification.md: the legacy lattice overlapped particles (up to 81 overlapping pairs at N = 256), which is what collapsed the temperature. Registered here so the old number cannot be quoted as current.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "mean temperature of the LJ fluid under the Langevin (BAOAB) thermostat, N = 128",
+      "quantity_id": "fluctuating_hydro_temperature",
+      "reference": {
+        "source": "target temperature T* = 1.0 (reduced LJ units)",
+        "unit": "T*",
+        "value": 1.0
+      },
+      "rel_error_pct": 8.806013,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/fluctuating_hydro/thermostat_audit.json",
+      "artifact_status": "FAIL",
+      "backlog_ref": "docs/verification_fluctuating_hydro_thermostat.md",
+      "claim_id": "fluctuating_hydro.thermostat.steady_state.n128.uq",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "MARGINAL",
+      "guarding_test": "tests/test_fluctuating_hydro_thermostat.py",
+      "json_path": "ensemble_summary.inverse_variance_combined",
+      "measured": {
+        "definition": "6 independent seeds, +/- 0.0047 (1 SE)",
+        "unit": "T*",
+        "value": 0.946962
+      },
+      "notes": "Second reading of the same quantity, taken at a converged window (10 relaxation times discarded, block-averaged SE, SE plateau checked over 4-12 blocks). The window ladder is flat, so this is a systematic offset of -11.4 sigma, not sample noise. The archived entry above reads 1.08806 T* (+8.81 %) from an 800-step run whose discarded window is 1.6 relaxation times: that reading is the startup transient, it points the opposite way, and it must not be quoted as the thermostat's steady state.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "steady-state temperature of the LJ fluid under the Langevin (BAOAB) thermostat, N = 128, uncertainty quantified",
+      "quantity_id": "fluctuating_hydro_temperature",
+      "reference": {
+        "source": "target temperature T* = 1.0 (reduced LJ units)",
+        "unit": "T*",
+        "value": 1.0
+      },
+      "rel_error_pct": -5.303757,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/ice_floe_added_mass/report.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/verification_ice_floe_added_mass.md",
+      "claim_id": "ice_floe_added_mass.anchor.c_m_richardson",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [],
+        "json_path": "verdict",
+        "missing_cases": [],
+        "value": "pass"
+      },
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "PASS",
+      "guarding_test": "tests/test_ice_floe_added_mass.py",
+      "json_path": "richardson_extrapolation",
+      "measured": {
+        "definition": "first-order Richardson over 16 -> 24 cells/radius",
+        "unit": "-",
+        "value": 0.988634
+      },
+      "notes": "Extrapolation assumes first-order convergence of the staircase boundary.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "added-mass coefficient of a 2-D circular section in an unbounded fluid",
+      "quantity_id": "ice_floe_added_mass_c_m_unbounded",
+      "reference": {
+        "source": "Lamb, Hydrodynamics, 6th ed., §71; Landau & Lifshitz, Fluid Mechanics, §11",
+        "unit": "-",
+        "value": 1.0
+      },
+      "rel_error_pct": -1.136609,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/ice_floe_added_mass/report.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/verification_ice_floe_added_mass.md",
+      "claim_id": "ice_floe_added_mass.anchor.c_m_unbounded",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [],
+        "json_path": "verdict",
+        "missing_cases": [],
+        "value": "pass"
+      },
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "MARGINAL",
+      "guarding_test": "tests/test_ice_floe_added_mass.py",
+      "json_path": "anchor_ladder[3]",
+      "measured": {
+        "definition": "potential-flow SOR, zero initial, 24 cells/radius, box 6R, tol 1e-05",
+        "unit": "-",
+        "value": 0.9479
+      },
+      "notes": "First-order staircase body boundary: the raw finest rung is a systematic lower bound; the Richardson reading is the converged estimate. Box sensitivity < 0.5 % and x/y isotropy at machine precision are recorded in the same artifact.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "added-mass coefficient of a 2-D circular section in an unbounded fluid",
+      "quantity_id": "ice_floe_added_mass_c_m_unbounded",
+      "reference": {
+        "source": "Lamb, Hydrodynamics, 6th ed., §71; Landau & Lifshitz, Fluid Mechanics, §11",
+        "unit": "-",
+        "value": 1.0
+      },
+      "rel_error_pct": -5.210018,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/ice_floe_added_mass/report.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/verification_ice_floe_added_mass.md",
+      "claim_id": "ice_floe_added_mass.launch.speed_ratio",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [],
+        "json_path": "verdict",
+        "missing_cases": [],
+        "value": "pass"
+      },
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "PASS",
+      "guarding_test": "tests/test_ice_floe_added_mass.py",
+      "json_path": "launch_bias.speed_ratio_mean",
+      "measured": {
+        "definition": "mean over 5 floes of the SPH impulse run (dx = 0.0125 m, t = 0.46 s)",
+        "unit": "-",
+        "value": 0.478352
+      },
+      "notes": "The correction is an algebraic identity applied to the SPH impulse; the SPH run supplies the impulse only, so agreement is expected at machine precision.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "floe launch speed ratio v_wet/v_dry vs the algebraic identity rho_ice/(rho_ice + C_m rho_w)",
+      "quantity_id": "ice_floe_added_mass_launch_speed_ratio",
+      "reference": {
+        "source": "speed_ratio_with_added_mass(rho_ice, rho_w, C_m = 1)",
+        "unit": "-",
+        "value": 0.478352
+      },
+      "rel_error_pct": 0.0,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/ice_floe_added_mass/report.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/verification_ice_floe_added_mass.md",
+      "claim_id": "ice_floe_added_mass.plane_limits.max_deviation",
+      "claim_type": "gate",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [],
+        "json_path": "verdict",
+        "missing_cases": [],
+        "value": "pass"
+      },
+      "gate_limit": 15.0,
+      "gate_result": "pass",
+      "gauge_degenerate": false,
+      "grade": "MARGINAL",
+      "guarding_test": "tests/test_ice_floe_added_mass.py",
+      "json_path": "plane_limits",
+      "measured": {
+        "definition": "max |C_m(gap)/C_m(infinity) - 1| over 2 boundaries x 2 axes x 2 gaps",
+        "unit": "%",
+        "value": 4.911272
+      },
+      "notes": "gap < 2 radii (the real floe-on-deck configuration) is unresolved on the Cartesian ladder and is deliberately not quoted (doc section 5).",
+      "paper_criterion_pct": 3.0,
+      "quantity": "plane-limit recovery: C_m(gap)/C_m(infinity) for a rigid wall and a linearised free surface, gap >= 2 radii",
+      "quantity_id": "ice_floe_added_mass_plane_limit_recovery",
+      "reference": {
+        "source": "platform acceptance line (CRITERION_PCT) on the max ratio deviation",
+        "unit": "%",
+        "value": 15.0
+      },
+      "rel_error_pct": 4.911272,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/ice_thermal_multiphysics/validation_report.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/verification_ice_thermal_multiphysics.md",
+      "claim_id": "ice_thermal.brine_floor.min_margin",
+      "claim_type": "gate",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": 1e-06,
+      "gate_result": "pass",
+      "gauge_degenerate": false,
+      "grade": "PASS",
+      "guarding_test": "tests/test_ice_thermal_integration.py",
+      "json_path": "desalination.floor_min_margin_psu",
+      "measured": {
+        "definition": "min over the column of S - S_eq after 60 d of gravity drainage",
+        "unit": "psu",
+        "value": 0.0
+      },
+      "notes": "One-sided by construction: drainage is rate limited, so the 60-day column stays above the floor (final bulk 5.398 psu vs the asymptote 3.244 psu). Crossing the floor would be a physics defect, not a tolerance miss.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "drainage must never remove salt below the irreducible-brine floor",
+      "quantity_id": "ice_thermal_brine_floor_margin",
+      "reference": {
+        "source": "one-sided bound: S(z) >= S_eq(T(z)), S_eq from v_b = v_irr",
+        "unit": "psu",
+        "value": 0.0
+      },
+      "rel_error_pct": 0.0,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/ice_thermal_multiphysics/validation_report.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/verification_ice_thermal_multiphysics.md",
+      "claim_id": "ice_thermal.darcy_benard.ra_c",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "PASS",
+      "guarding_test": "tests/test_ice_thermal_integration.py",
+      "json_path": "darcy",
+      "measured": {
+        "definition": "finite-difference eigenvalue solve, 60 nodes, 25 wavenumbers",
+        "unit": "-",
+        "value": 39.472211
+      },
+      "notes": "",
+      "paper_criterion_pct": 3.0,
+      "quantity": "critical Rayleigh number of Horton-Rogers-Lapwood onset",
+      "quantity_id": "ice_thermal_darcy_ra_c",
+      "reference": {
+        "source": "exact 4 pi^2",
+        "unit": "-",
+        "value": 39.478418
+      },
+      "rel_error_pct": 0.015721,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/ice_thermal_multiphysics/validation_report.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/verification_ice_thermal_multiphysics.md",
+      "claim_id": "ice_thermal.stefan_front.finest",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "PASS",
+      "guarding_test": "tests/test_ice_thermal_integration.py",
+      "json_path": "stefan[2]",
+      "measured": {
+        "definition": "SPH enthalpy particle front, dx = 0.008 m, t_end = 4e4 s, 4081 steps",
+        "unit": "m",
+        "value": 0.074889
+      },
+      "notes": "Resolution ladder dx = 0.02/0.0125/0.008 m is in the same artifact; the front error is 3.7 % at the first sample of the coarsest grid (start-up transient) and <= 2 % at t_end.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "1-D Stefan freezing front X(t_end) vs the Neumann similarity solution",
+      "quantity_id": "ice_thermal_stefan_front_x",
+      "reference": {
+        "source": "Neumann solution X = 2 lambda sqrt(alpha t), lambda from sqrt(pi) lambda exp(lambda^2) erf(lambda) = Ste",
+        "unit": "m",
+        "value": 0.075037
+      },
+      "rel_error_pct": 0.197187,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/laplace_droplet/results.json",
+      "artifact_status": "FAIL",
+      "backlog_ref": "docs/verification_ledger.md",
+      "claim_id": "laplace_droplet.merged_csf.8cases",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [],
+        "json_path": "verdict",
+        "missing_cases": [],
+        "value": "fail"
+      },
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "FAIL",
+      "guarding_test": "tests/test_laplace_droplet.py::test_laplace_jump_current_state",
+      "json_path": "verdict",
+      "measured": {
+        "definition": "worst of 8 lattice/jitter cases (0 of 8 within 15 %)",
+        "unit": "-",
+        "value": 3.197233
+      },
+      "notes": "Legacy verdict of the merged CSF model: no case within tolerance and no convergence under refinement. NOTE the fixture-level tests in tests/test_laplace_droplet.py now record 0.70-0.95 of sigma/R on the same geometry, i.e. this artifact predates the consistent-scheme refactor even though it has no superseded_by pointer.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "dp = sigma/R (2-D), sigma=0.072 N/m, R=0.1 m -> 0.72 Pa",
+      "quantity_id": "young_laplace_jump_sigma0.072_R0.1",
+      "reference": {
+        "source": "dp_model/dp_theory = 1",
+        "unit": "-",
+        "value": 1.0
+      },
+      "rel_error_pct": 219.723278,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/laplace/report.json",
+      "artifact_status": "FAIL",
+      "backlog_ref": "backlog_update_m2971.md#P0",
+      "claim_id": "laplace_report.laplace_pressure.Rdx10",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "FAIL",
+      "guarding_test": "tests/test_laplace_pressure.py",
+      "json_path": "checks.R/dx=10:laplace_pressure",
+      "measured": {
+        "definition": "measured dp in code units",
+        "unit": "-",
+        "value": 1.826267
+      },
+      "notes": "Platform-level verdict at generation time: 9 of 11 criteria failed.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "pressure balance of a static droplet at R/dx = 10 (code units)",
+      "quantity_id": "laplace_pressure_codeunits_Rdx10",
+      "reference": {
+        "source": "sigma/R in code units",
+        "unit": "-",
+        "value": 1.44
+      },
+      "rel_error_pct": 26.82408,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/oscillating_droplet/validation_report.json",
+      "artifact_status": "FAIL",
+      "backlog_ref": "backlog_update_m2971.md#P0",
+      "claim_id": "oscillating_droplet.frequency.lamb",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [],
+        "json_path": "verdict",
+        "missing_cases": [],
+        "value": "fail"
+      },
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "WITHHELD",
+      "guarding_test": "tests/test_oscillating_droplet.py",
+      "json_path": "verdict.rows[0]",
+      "measured": {
+        "definition": "FFT peak of the semi-axis oscillation, dx = 2 mm",
+        "unit": "rad/s",
+        "value": 41.497921
+      },
+      "notes": "The coupling to the force path does NOT hold for this number: with sigma_eff/sigma = 0.7040 the capillary scaling omega ~ sqrt(sigma_eff) predicts -16.10 %, while the quoted reading is -43.53 % (residual 27.43 pt > 15 pt). The reason is upstream: the recorded run is dead — rms radius 3531 R against its own 1.3 R gate, peak speed Mach 9092 — so the reading is graded WITHHELD (evidence insufficient), not FAIL (measured defect). The one sibling rung that stays coherent (dx = 2 mm) does reproduce the prediction, see docs/verification_claim_validity.md.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "fundamental frequency of an inviscid 2-D droplet (Lamb omega_2)",
+      "quantity_id": "oscillating_droplet_omega",
+      "reference": {
+        "source": "Lamb (1932) omega^2 = n(n^2-1) sigma/(rho R^3), n = 2",
+        "unit": "rad/s",
+        "value": 73.484692
+      },
+      "rel_error_pct": -43.528482,
+      "run_validity": "INVALID",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/paper_laplace_uncertainty/out/results.json",
+      "artifact_status": "WITHHELD",
+      "backlog_ref": "backlog_update_m2971.md#P0",
+      "claim_id": "paper_uncertainty.band.dx3mm",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "WITHHELD",
+      "guarding_test": "tests/test_paper_laplace_uncertainty.py",
+      "json_path": "rows[0].metrics.band",
+      "measured": {
+        "definition": "band definition, mean of 5 realisations",
+        "unit": "Pa",
+        "value": 249.626332
+      },
+      "notes": "Largest R/dx = 6.7 of the sweep; 95 % CI +/-9.45 pt.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "Young-Laplace jump (2-D), sigma=7.2 N/m, R=20 mm -> 360 Pa",
+      "quantity_id": "young_laplace_jump_sigma7.2_R0.02",
+      "reference": {
+        "source": "Young-Laplace sigma/R",
+        "unit": "Pa",
+        "value": 360.0
+      },
+      "rel_error_pct": -30.659352,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/poiseuille/out/results.json",
+      "artifact_status": null,
+      "backlog_ref": "docs/verification_ledger_coverage_m6453.md",
+      "claim_id": "poiseuille.centre_velocity.finest",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "PASS",
+      "guarding_test": "tests/test_poiseuille.py::test_steady_channel_flow_develops_the_poiseuille_parabola",
+      "json_path": "results[2].fit.u_centre_measured",
+      "measured": {
+        "definition": "parabola fitted to the time-averaged profile at H/dx = 16",
+        "unit": "m/s",
+        "value": 1.244761
+      },
+      "notes": "",
+      "paper_criterion_pct": 3.0,
+      "quantity": "centre velocity of a body-force-driven plane channel at steady state",
+      "quantity_id": "poiseuille_centre_velocity",
+      "reference": {
+        "source": "u_max = g H^2 / (8 nu), H = 0.1 m, nu = 0.01 m^2/s, g = 9.81 m/s^2",
+        "unit": "m/s",
+        "value": 1.22625
+      },
+      "rel_error_pct": 1.50958,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/poiseuille/out/results.json",
+      "artifact_status": null,
+      "backlog_ref": "docs/verification_ledger_coverage_m6453.md",
+      "claim_id": "poiseuille.wall_shear_ratio.finest",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "WITHHELD",
+      "guarding_test": "tests/test_poiseuille.py::test_steady_channel_flow_develops_the_poiseuille_parabola",
+      "json_path": "results[2].wall_shear_ratio",
+      "measured": {
+        "definition": "measured wall friction divided by the analytic value at H/dx = 16",
+        "unit": "-",
+        "value": 0.502508
+      },
+      "notes": "WITHHELD rather than FAIL: the two readings inside one artifact disagree. The measured centre velocity implies tau = 4 rho nu u_max / H = 498 Pa, while the wall-band readout says 246 Pa, so the wall-band estimator (not necessarily the flow) carries the deficit and the number may not be quoted as a physical gate.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "no-slip wall shear stress of the same channel, relative to rho g H / 2",
+      "quantity_id": "poiseuille_wall_shear_ratio",
+      "reference": {
+        "source": "tau_wall = rho nu du/dy|_wall = rho g H / 2 = 490.5 Pa",
+        "unit": "-",
+        "value": 1.0
+      },
+      "rel_error_pct": -49.749238,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/startup_quiescence/report.json",
+      "artifact_status": "FAIL",
+      "backlog_ref": "docs/verification_startup_quiescence.md",
+      "claim_id": "quiescence.flume_resting_noise.v_late_rms",
+      "claim_type": "gate",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": 0.06,
+      "gate_result": "open",
+      "gauge_degenerate": false,
+      "grade": "FAIL",
+      "guarding_test": "tests/test_startup_quiescence.py",
+      "json_path": "findings[0]",
+      "measured": {
+        "definition": "shipped flume resting column, paddle frozen at rest (0.0798 m/s interior RMS)",
+        "unit": "m/s",
+        "value": 0.079759
+      },
+      "notes": "OPEN defect register entry F1: the shipped resting flume reads 0.0798 m/s against a 0.06 m/s ceiling, i.e. 60 % of the wave orbital velocity (signal-to-noise ~1.7:1). The ablation 'flume resting column (paddle frozen at rest), overrides density_diffusion=0.0,viscosity=0.01' reaches 0.0072 m/s (0.09x calmer), so the noise is controlled by density diffusion + viscosity, not by the boundary model — see docs/verification_startup_quiescence.md §5.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "residual velocity of a flume at rest: RMS over the last quarter of max_i |v_i| on interior particles (m/s)",
+      "quantity_id": "quiescence_flume_resting_noise",
+      "reference": {
+        "source": "gate_parameters.v_floor_m_s (resting-noise ceiling)",
+        "unit": "m/s",
+        "value": 0.06
+      },
+      "rel_error_pct": 32.93244,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/rayleigh_plateau/report.json",
+      "artifact_status": null,
+      "backlog_ref": "docs/verification_ledger.md",
+      "claim_id": "rayleigh_plateau.analytic.kR_star",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "PASS",
+      "guarding_test": "tests/test_rayleigh_plateau.py",
+      "json_path": "analytic.most_unstable_kR",
+      "measured": {
+        "definition": "root of the implemented dispersion relation with the Bessel term",
+        "unit": "-",
+        "value": 0.697019
+      },
+      "notes": "This validates the *dispersion solver* (the Bessel term matters: the naive kR = 1/sqrt(3) = 0.5774 is -17.2 % off), not a simulation. The dynamic 3-D column run in the same artifact does not deliver a growth rate (see rayleigh_plateau.dynamic.volume_drift).",
+      "paper_criterion_pct": 3.0,
+      "quantity": "most unstable wavenumber of the Rayleigh-Plateau instability (kR)*",
+      "quantity_id": "rayleigh_plateau_most_unstable_kR",
+      "reference": {
+        "source": "Rayleigh (1879) / literature value (kR)* = 0.697",
+        "unit": "-",
+        "value": 0.697
+      },
+      "rel_error_pct": 0.002711,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/rayleigh_plateau/report.json",
+      "artifact_status": null,
+      "backlog_ref": "docs/verification_ledger.md",
+      "claim_id": "rayleigh_plateau.analytic.lambda_over_R",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "PASS",
+      "guarding_test": "tests/test_rayleigh_plateau.py",
+      "json_path": "analytic.most_unstable_lambda_over_R",
+      "measured": {
+        "definition": "2 pi / (kR)* from the implemented dispersion relation",
+        "unit": "-",
+        "value": 9.014369
+      },
+      "notes": "Same analytic solver as kR*; -0.06 % is a rounding-level agreement.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "most unstable wavelength of the Rayleigh-Plateau instability, lambda/R",
+      "quantity_id": "rayleigh_plateau_most_unstable_wavelength",
+      "reference": {
+        "source": "literature lambda/R = 9.02",
+        "unit": "-",
+        "value": 9.02
+      },
+      "rel_error_pct": -0.062432,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/rayleigh_plateau/report.json",
+      "artifact_status": null,
+      "backlog_ref": "docs/verification_ledger.md",
+      "claim_id": "rayleigh_plateau.curvature.profile_self_referential",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": true,
+      "grade": "WITHHELD",
+      "guarding_test": "tests/test_rayleigh_plateau.py",
+      "json_path": "curvature[0].relative_error",
+      "measured": {
+        "definition": "'profile' estimator: fits the radius of the surface profile",
+        "unit": "-",
+        "value": 0.0
+      },
+      "notes": "2.2e-16 is machine zero, i.e. the estimator recovers the radius it was built from: self-referential. The independent estimators on the same cloud are mls +71.9 % and axisym -130.4 % -- that spread is the real curvature evidence, and it is not paper grade.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "3-D CSF curvature on a cylindrical column, R/dx = 3",
+      "quantity_id": "csf_curvature_3d_cylinder",
+      "reference": {
+        "source": "exact curvature 1/R of the constructed cylinder",
+        "unit": "-",
+        "value": 0.0
+      },
+      "rel_error_pct": 0.0,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/rayleigh_plateau/report.json",
+      "artifact_status": null,
+      "backlog_ref": "docs/verification_ledger.md",
+      "claim_id": "rayleigh_plateau.dynamic.volume_drift",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "MARGINAL",
+      "guarding_test": "tests/test_rayleigh_plateau.py",
+      "json_path": "column_run.final_volume_error",
+      "measured": {
+        "definition": "final relative volume error of the run",
+        "unit": "-",
+        "value": -0.139239
+      },
+      "notes": "The growth-rate fit of the same run is NaN (omega_measured = NaN, max density error 42.9 %), so the dynamic Rayleigh-Plateau capability is NOT validated: this entry records only the volume bookkeeping of a run that could not be reduced to a growth rate. Closing it needs a longer/steadier run.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "volume drift of the 3-D Rayleigh-Plateau column run (80 steps, 864 particles)",
+      "quantity_id": "rayleigh_plateau_volume_drift",
+      "reference": {
+        "source": "exact volume conservation of the incompressible column",
+        "unit": "-",
+        "value": 0.0
+      },
+      "rel_error_pct": -13.923859,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/static_droplet/validation_report.json",
+      "artifact_status": "WITHDRAWN",
+      "backlog_ref": "backlog_update_m2971.md#P2",
+      "claim_id": "static_droplet.force_direction.WITHDRAWN",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "WITHDRAWN",
+      "guarding_test": "tests/test_laplace_validation.py",
+      "json_path": "validation",
+      "measured": {
+        "definition": "average radial dot product of the surface-particle force",
+        "unit": "-",
+        "value": 0.173549
+      },
+      "notes": "Kept on purpose: this artifact used to PASS with a criterion no experiment could falsify, and was withdrawn after audit. Recording it stops the old PASS from being re-cited.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "sign/shape of the CSF force on a static droplet (not a physical gate)",
+      "quantity_id": "csf_force_direction",
+      "reference": {
+        "source": "no physical reference: the criterion was self-referential",
+        "unit": "-",
+        "value": 1.0
+      },
+      "rel_error_pct": -82.645105,
+      "run_validity": "UNPROBED",
+      "superseded_by": "benchmarks/laplace_pressure/validation_report.json"
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/surface_tension/laplace_ladder.json",
+      "artifact_status": "FAIL",
+      "backlog_ref": "docs/verification_ledger.md",
+      "claim_id": "surface_tension_ladder.laplace_error_finest",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [],
+        "json_path": "verdict",
+        "missing_cases": [],
+        "value": "fail"
+      },
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "FAIL",
+      "guarding_test": "tests/test_surface_tension_laplace.py",
+      "json_path": "gates.laplace_error_finest",
+      "measured": {
+        "definition": "finest-level relative error",
+        "unit": "fraction",
+        "value": 2.519809
+      },
+      "notes": "Observed convergence order -1.633 (negative: the error grows under refinement) -> this ladder's operator is not convergent.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "Laplace error of the surface-tension-only ladder, finest level",
+      "quantity_id": "young_laplace_jump_sigma0.072_R0.1",
+      "reference": {
+        "source": "acceptance limit on |dp_model/dp_theory - 1|",
+        "unit": "fraction",
+        "value": 0.15
+      },
+      "rel_error_pct": 251.980877,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/threed_hydrostatic/report.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/verification_threed.md",
+      "claim_id": "threed_hydrostatic.bottom_pressure.adami_best",
+      "claim_type": "relative_error",
+      "credit_qualified": false,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [],
+        "json_path": "verdict_including_probes",
+        "missing_cases": [],
+        "value": "fail"
+      },
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "PASS",
+      "guarding_test": "tests/test_threed_artifacts.py::test_hydrostatic_report_meets_its_criteria",
+      "json_path": "runs[6].pressure",
+      "measured": {
+        "definition": "mean p of the deepest fluid layer; adami-c0_40-nz16, dx = 0.01 m, 7385 steps",
+        "unit": "Pa",
+        "value": 1502.11356
+      },
+      "notes": "Per-layer relative errors alternate between ~-6 % and up to -43 % toward the free surface: a particle lattice supports an odd-even mode in the pressure field. The bottom layer, which is what holds the load, is quoted here; the odd-even amplitude is recorded in the artifact so the two are never conflated.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "bottom pressure of a 3-D column at rest, p = rho0 g H",
+      "quantity_id": "threed_hydrostatic_bottom_pressure",
+      "reference": {
+        "source": "rho0 g H, H = nz dx",
+        "unit": "Pa",
+        "value": 1520.55
+      },
+      "rel_error_pct": -1.212485,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/threed_hydrostatic/report.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/verification_threed.md",
+      "claim_id": "threed_hydrostatic.bottom_pressure.adami_worst",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [],
+        "json_path": "verdict_including_probes",
+        "missing_cases": [],
+        "value": "fail"
+      },
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "WITHHELD",
+      "guarding_test": "tests/test_threed_artifacts.py::test_hydrostatic_report_meets_its_criteria",
+      "json_path": "runs[2].pressure",
+      "measured": {
+        "definition": "worst of the 6 Adami runs on the bottom layer; adami-c0_5-nz16, dx = 0.01 m",
+        "unit": "Pa",
+        "value": 76.039515
+      },
+      "notes": "Complement of `threed_hydrostatic.bottom_pressure.adami_best`: the 6 Adami runs span -95.00 % to -1.21 % on the same collapse quantity, so the single best value is a selection, not a property of the wall model alone (it tracks c0 and therefore the density error, as Adami et al. 2012 predict).",
+      "paper_criterion_pct": 3.0,
+      "quantity": "bottom pressure of a 3-D column at rest, p = rho0 g H",
+      "quantity_id": "threed_hydrostatic_bottom_pressure",
+      "reference": {
+        "source": "rho0 g H, H = nz dx",
+        "unit": "Pa",
+        "value": 1520.55
+      },
+      "rel_error_pct": -94.99921,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/threed_hydrostatic/report.json",
+      "artifact_status": "WITHHELD",
+      "backlog_ref": "docs/verification_threed.md",
+      "claim_id": "threed_hydrostatic.bottom_pressure.tait_wall_control",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [],
+        "json_path": "verdict_including_probes",
+        "missing_cases": [],
+        "value": "fail"
+      },
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "WITHHELD",
+      "guarding_test": "tests/test_threed_artifacts.py::test_hydrostatic_report_meets_its_criteria",
+      "json_path": "runs[3].pressure",
+      "measured": {
+        "definition": "same case with the wall pressure taken from the wall's own summation density instead of the Adami extrapolation (tait-c0_10-nz16)",
+        "unit": "Pa",
+        "value": 0.0
+      },
+      "notes": "Control run, expected to fail: without the Adami extrapolation the wall under-pressurises, the column keeps sinking and the settling-window drift reaches tens of percent. Recorded so the wall model is never assumed to be optional decoration.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "bottom pressure of a 3-D column at rest, p = rho0 g H",
+      "quantity_id": "threed_hydrostatic_bottom_pressure",
+      "reference": {
+        "source": "rho0 g H, H = nz dx",
+        "unit": "Pa",
+        "value": 1520.55
+      },
+      "rel_error_pct": -100.0,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/threed_hydrostatic/report.json",
+      "artifact_status": "FAIL",
+      "backlog_ref": "docs/verification_threed.md",
+      "claim_id": "threed_hydrostatic.profile.max_rel_error_core.adami_best",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [],
+        "json_path": "verdict_including_probes",
+        "missing_cases": [],
+        "value": "fail"
+      },
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "FAIL",
+      "guarding_test": "tests/test_threed_artifacts.py::test_hydrostatic_report_meets_its_criteria",
+      "json_path": "runs[6].pressure",
+      "measured": {
+        "definition": "max over the 12 core layers; adami-c0_40-nz16",
+        "unit": "%",
+        "value": 17.338701
+      },
+      "notes": "The odd-even pressure mode of the particle lattice: adjacent layers alternate between ~-6 % and up to -43 %, so any single-layer reading of this benchmark is a sample of a mode, not a converged profile.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "worst per-layer relative error over the interior pressure profile of a 3-D column at rest",
+      "quantity_id": "threed_hydrostatic_profile_max_error",
+      "reference": {
+        "source": "exact profile p = rho0 g (H - z): target error 0 %",
+        "unit": "%",
+        "value": 0.0
+      },
+      "rel_error_pct": 17.338701,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/threed_hydrostatic/report.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/verification_threed.md",
+      "claim_id": "threed_hydrostatic.profile.mean_rel_error_core.adami_best",
+      "claim_type": "relative_error",
+      "credit_qualified": false,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [],
+        "json_path": "verdict_including_probes",
+        "missing_cases": [],
+        "value": "fail"
+      },
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "MARGINAL",
+      "guarding_test": "tests/test_threed_artifacts.py::test_hydrostatic_report_meets_its_criteria",
+      "json_path": "runs[6].pressure",
+      "measured": {
+        "definition": "mean of the per-layer relative errors over the 12 core layers; adami-c0_40-nz16",
+        "unit": "%",
+        "value": -6.866454
+      },
+      "notes": "The bottom-layer reading above is one point of a profile that is NOT within the band everywhere: the interior is systematically low, which is why the artifact's own criterion `interior_pressure_within_15pct_best` is false. Registered so the PASS on the bottom layer cannot be read as 'the 3-D hydrostatic profile is verified'.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "mean relative error of the interior (non-bottom, non-surface) pressure profile of a 3-D column at rest",
+      "quantity_id": "threed_hydrostatic_profile_mean_error",
+      "reference": {
+        "source": "exact profile p = rho0 g (H - z): target error 0 %",
+        "unit": "%",
+        "value": 0.0
+      },
+      "rel_error_pct": -6.866454,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/threed_kernel/report.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/verification_threed.md",
+      "claim_id": "threed_kernel.integral_of_W",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [],
+        "json_path": "verdict",
+        "missing_cases": [],
+        "value": "pass"
+      },
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "PASS",
+      "guarding_test": "tests/test_threed_kernel.py::test_kernel_integrates_to_one",
+      "json_path": "quadrature.kernel_integral",
+      "measured": {
+        "definition": "quadrature of W over the support at h = 0.013",
+        "unit": "-",
+        "value": 1.0
+      },
+      "notes": "Second moment of laplacian W = 6.000000000 against the analytic 6, and laplacian W(0) matches its analytic limit to 1e-12 relative: this is the one quantity in the repo that is verified at round-off level rather than on the 3 % ladder.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "volume integral of the 3-D cubic-spline kernel over its support",
+      "quantity_id": "threed_kernel_normalisation",
+      "reference": {
+        "source": "int W dV = 1 (cubic-spline normalisation)",
+        "unit": "-",
+        "value": 1.0
+      },
+      "rel_error_pct": 0.0,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/threed_shear/report.json",
+      "artifact_status": "FAIL",
+      "backlog_ref": "docs/verification_threed.md",
+      "claim_id": "threed_shear.decay_rate.finest",
+      "claim_type": "relative_error",
+      "credit_qualified": false,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [
+          "fourth_order_improves_on_second_order_every_rung"
+        ],
+        "json_path": "verdict",
+        "missing_cases": [
+          "h1.3",
+          "h1.5",
+          "h1.8",
+          "order4-n16",
+          "order4-n20",
+          "order4-n24"
+        ],
+        "value": "fail"
+      },
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "PASS",
+      "guarding_test": "tests/test_threed_artifacts.py::test_shear_report_meets_its_criteria",
+      "json_path": "resolution_ladder[3].decay",
+      "measured": {
+        "definition": "least-squares slope of ln a(t), a = 4 <u_x sin(ky) sin(kz)>; n = 24^3 particles, k h = 0.340, second-moment renormalised viscous operator",
+        "unit": "1/s",
+        "value": 3.842137
+      },
+      "notes": "Renormalising the Laplacian by its discrete second moment (K = 2.347 instead of the continuum 2 on a cubic lattice with h = 1.3 dx) is what brings this inside the 3 % band.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "decay exponent of u = A sin(ky) sin(kz) exp(-2 nu k^2 t), periodic 3-D cube, nu = 0.05 m^2/s, k = 2 pi / m",
+      "quantity_id": "threed_shear_decay_rate_2nuk2",
+      "reference": {
+        "source": "2 nu k^2 (exact)",
+        "unit": "1/s",
+        "value": 3.947842
+      },
+      "rel_error_pct": -2.677542,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/threed_shear/report.json",
+      "artifact_status": "FAIL",
+      "backlog_ref": "docs/verification_threed.md",
+      "claim_id": "threed_shear.decay_rate.raw_laplacian",
+      "claim_type": "relative_error",
+      "credit_qualified": false,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [
+          "fourth_order_improves_on_second_order_every_rung"
+        ],
+        "json_path": "verdict",
+        "missing_cases": [
+          "h1.3",
+          "h1.5",
+          "h1.8",
+          "order4-n16",
+          "order4-n20",
+          "order4-n24"
+        ],
+        "value": "fail"
+      },
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "MARGINAL",
+      "guarding_test": "tests/test_threed_artifacts.py::test_shear_report_meets_its_criteria",
+      "json_path": "raw_vs_renormalised.raw.decay",
+      "measured": {
+        "definition": "same run with the raw second-derivative Laplacian (n = 20^3, k h = 0.408)",
+        "unit": "1/s",
+        "value": 4.400317
+      },
+      "notes": "The raw operator is 17 % too strong for a locally quadratic field on a cubic lattice; the shear wave converts that into a decay-rate bias of the same order. Kept as the A/B partner.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "decay exponent of u = A sin(ky) sin(kz) exp(-2 nu k^2 t), periodic 3-D cube, nu = 0.05 m^2/s, k = 2 pi / m",
+      "quantity_id": "threed_shear_decay_rate_2nuk2",
+      "reference": {
+        "source": "2 nu k^2 (exact)",
+        "unit": "1/s",
+        "value": 3.947842
+      },
+      "rel_error_pct": 11.461343,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/threed_shear/report.json",
+      "artifact_status": "FAIL",
+      "backlog_ref": "docs/verification_threed.md",
+      "claim_id": "threed_shear.decay_rate.worst_of_ladder",
+      "claim_type": "relative_error",
+      "credit_qualified": false,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [
+          "fourth_order_improves_on_second_order_every_rung"
+        ],
+        "json_path": "verdict",
+        "missing_cases": [
+          "h1.3",
+          "h1.5",
+          "h1.8",
+          "order4-n16",
+          "order4-n20",
+          "order4-n24"
+        ],
+        "value": "fail"
+      },
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "MARGINAL",
+      "guarding_test": "tests/test_threed_artifacts.py::test_shear_report_meets_its_criteria",
+      "json_path": "resolution_ladder[0].decay",
+      "measured": {
+        "definition": "coarsest rung of the same ladder, n = 12^3 particles, k h = 0.681, second-moment renormalised viscous operator",
+        "unit": "1/s",
+        "value": 3.449615
+      },
+      "notes": "Complement of `threed_shear.decay_rate.finest`: the ladder runs -12.62 % (n = 12) to -2.68 % (n = 24). Quoting only the finest rung hides that the coarsest one is outside the paper band, and the artifact's own h/dx sweep is incomplete (see missing_cases).",
+      "paper_criterion_pct": 3.0,
+      "quantity": "decay exponent of u = A sin(ky) sin(kz) exp(-2 nu k^2 t), periodic 3-D cube, nu = 0.05 m^2/s, k = 2 pi / m",
+      "quantity_id": "threed_shear_decay_rate_2nuk2",
+      "reference": {
+        "source": "2 nu k^2 (exact)",
+        "unit": "1/s",
+        "value": 3.947842
+      },
+      "rel_error_pct": -12.620226,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/surface_tension_laplace/validation_report.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "backlog_update_m2971.md#P0",
+      "claim_id": "two_phase_laplace.smoothed_colour.dx2.5mm",
+      "claim_type": "gate",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": 0.15,
+      "gate_result": "pass",
+      "gauge_degenerate": false,
+      "grade": "MARGINAL",
+      "guarding_test": "tests/test_surface_tension_laplace.py",
+      "json_path": "criteria.two_phase_laplace_error_at_dx_0.0025_lt_15pct",
+      "measured": {
+        "definition": "|dp_measured/dp_theory - 1| at dx = 2.5 mm, smoothed colour field",
+        "unit": "fraction",
+        "value": 0.046079
+      },
+      "notes": "Decisive control: with a resolved closed interface the very same CSF chain is 4-5 % accurate at both dx = 2.5 and 5 mm and the error shrinks under refinement, so the operator is not the defect. The one-sided free-surface readings above are.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "Laplace error on a closed two-phase interface (periodic, no free surface)",
+      "quantity_id": "two_phase_laplace_error",
+      "reference": {
+        "source": "exact Laplace balance on the closed interface",
+        "unit": "fraction",
+        "value": 0.0
+      },
+      "rel_error_pct": 4.607904,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/wedge_entry/summary_v2.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "CASE-SPH-WEDGE-ENTRY-2D",
+      "claim_id": "wedge_entry.c_wetted_coeff.beta30_dx1mm",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "PASS",
+      "guarding_test": "tests/test_wedge_entry_ledger.py",
+      "json_path": "ladder[id=ladder_L400].c_coeff_mean",
+      "measured": {
+        "definition": "mean of c/(V t) over frames whose footprint spans >= 10 spacings; c is the outermost wedge node whose Adami-extrapolated wall pressure exceeds the middle threshold of the pre-registered band",
+        "unit": "-",
+        "value": 2.65681
+      },
+      "notes": "Kinematic quantity: it does not depend on the wall-pressure magnitude, only on where the pressure crosses the detection threshold, so it is the cleanest anchor the case has. Resolved-band criteria (a) is graded FAIL campaign-wide (14.0 % at dx = 1 mm, limit 10 %), and that FAIL comes from the coarse levels and the small-deadrise cases, not from this reading.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "wetted half-width coefficient c/(V t) vs Wagner C = pi/(2 tan beta), beta = 30 deg",
+      "quantity_id": "wedge_c_wetted_coeff_beta30",
+      "reference": {
+        "source": "Wagner (1932) C = pi/(2 tan beta), derived",
+        "unit": "-",
+        "value": 2.720699
+      },
+      "rel_error_pct": -2.348258,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/wedge_entry/summary_v2.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "CASE-SPH-WEDGE-ENTRY-2D",
+      "claim_id": "wedge_entry.cp_peak.blunt45_dx1mm",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "MARGINAL",
+      "guarding_test": "tests/test_wedge_entry_ledger.py",
+      "json_path": "cases[id=beta45_V1].p_band_sph_mean",
+      "measured": {
+        "definition": "ensemble band peak, same estimator",
+        "unit": "Pa",
+        "value": 1614.9
+      },
+      "notes": "Control case: at 45 deg the Wagner peak is 11.4 spacings inside the root, so this is where the *pressure scale* can be checked without the resolvability confound. Campaign criterion (g) threshold is 15 %.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "peak wall pressure on the resolved band vs Wagner flat-plate value q (pi^2/4 + 1), beta = 45 deg",
+      "quantity_id": "wedge_cp_peak_blunt45",
+      "reference": {
+        "source": "Wagner (1932) flat-plate limit, same band, same tau bin centres",
+        "unit": "Pa",
+        "value": 1733.54
+      },
+      "rel_error_pct": -6.843799,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/wedge_entry/summary_v2.json",
+      "artifact_status": "FAIL",
+      "backlog_ref": "CASE-SPH-WEDGE-ENTRY-2D",
+      "claim_id": "wedge_entry.cp_peak.resolved_band.beta10_dx1mm",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "FAIL",
+      "guarding_test": "tests/test_wedge_entry_ledger.py",
+      "json_path": "cases[id=beta10_V1].p_band_sph_mean",
+      "measured": {
+        "definition": "ensemble band peak, same estimator as the beta = 30 deg entry",
+        "unit": "Pa",
+        "value": 24677.8
+      },
+      "notes": "Honest FAIL: 26.5 % at dx = 1 mm. Wagner's peak sits 0.32 spacings inside the spray root at this deadrise, i.e. inside the kernel support, so the target is not resolvable at any affordable dx and refining 1 mm -> 0.5 mm did not recover it (docs/wedge_entry_wagner_resolved.md). Registered as the exemplar of the resolvability limit, not as a solver defect that a tolerance change could fix.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "peak wall pressure on the resolved band vs Wagner q (C^2 + 1), beta = 10 deg",
+      "quantity_id": "wedge_cp_peak_beta10",
+      "reference": {
+        "source": "Wagner (1932) maximum on the same band, same tau bin centres",
+        "unit": "Pa",
+        "value": 19508.7
+      },
+      "rel_error_pct": 26.496384,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/wedge_entry/summary_v2.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "CASE-SPH-WEDGE-ENTRY-2D",
+      "claim_id": "wedge_entry.cp_peak.resolved_band.beta30_dx1mm",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "MARGINAL",
+      "guarding_test": "tests/test_wedge_entry_ledger.py",
+      "json_path": "cases[id=beta30_V1].p_band_sph_mean",
+      "measured": {
+        "definition": "ensemble band peak: frames binned in tau, bin mean over the last frames, maximum on |x| <= (1 - 3 dx/c) c",
+        "unit": "Pa",
+        "value": 3678.56
+      },
+      "notes": "Wagner's peak is 3.5 spacings inside the spray root at dx = 1 mm, so the like-for-like comparison is meaningful here. Campaign criterion (b) is graded FAIL because beta = 10/15 deg pull the mean to 35.7 %; the reading of this case is 11.8 % (literal metric 12.4 %) and the frame-to-frame scatter in the band is 66.4 % of the band mean, i.e. the error and the noise are the same size.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "peak wall pressure on the resolved band vs Wagner q (C^2 + 1), beta = 30 deg",
+      "quantity_id": "wedge_cp_peak_beta30",
+      "reference": {
+        "source": "Wagner (1932) maximum on the same band, same tau bin centres",
+        "unit": "Pa",
+        "value": 4171.8
+      },
+      "rel_error_pct": -11.823194,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/laplace_pressure_floor/report.json",
+      "artifact_status": "WITHHELD",
+      "backlog_ref": "backlog_update_m2971.md#P0",
+      "claim_id": "young_laplace.absolute_tail.best_of_6",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "WITHHELD",
+      "guarding_test": "tests/test_laplace_pressure_floor.py::test_laplace_jump_within_15pct",
+      "json_path": "runs[2].absolute_time_average_tail",
+      "measured": {
+        "definition": "p_core - p_ambient (absolute pressure, no vacuum gauge), tail time average; dx=0.002 m, c0=5.0 m/s",
+        "unit": "Pa",
+        "value": 237.636499
+      },
+      "notes": "Best of 6 runs (c0 20/5 x dx 0.002/0.0015 plus controls). Reproduces backlog P0: the residual is the free-surface pressure closure, not the curvature operator.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "dp = sigma/R (2-D), sigma=7.2 N/m, R=0.020 m -> 360 Pa",
+      "quantity_id": "young_laplace_jump_sigma7.2_R0.02",
+      "reference": {
+        "source": "Young-Laplace sigma/R",
+        "unit": "Pa",
+        "value": 360.0
+      },
+      "rel_error_pct": -33.989861,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": {
+        "gate": "v_max/v_ref < 0.1 (Adami, Ihmsen & Adams 2012)",
+        "limit": 0.1,
+        "pass": true,
+        "value": 0.018802
+      },
+      "artifact": "benchmarks/laplace_pressure_closure/raw/relax_ladder_dx1.5mm_c20.json",
+      "artifact_status": "FAIL",
+      "backlog_ref": "backlog_update_m2971.md#P0",
+      "claim_id": "young_laplace.closure.closure_on_all_donors.dx1.5mm_c20",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "FAIL",
+      "guarding_test": "tests/test_young_laplace_closure_ledger.py::test_closure_claim_tracks_the_raw_ladder",
+      "json_path": "cases[1]",
+      "measured": {
+        "definition": "absolute <p_core> over the capillary tail average, closure_on_all_donors, dx = 1.5 mm, c0 = 20 m/s, 642 particles, 1710 steps",
+        "unit": "Pa",
+        "value": 269.06875
+      },
+      "notes": "Free-surface pressure closure (Adami/Ihmsen/Adams 2012 §3.3) wired into ``droplet_impact.rhs``. The closure-off control of the same lattice reads -38.10 %, i.e. this variant recovers +12.84 points of the deficit. Out of band at v_max/v_ref = 0.019. Overall the closure is PROVISIONAL: it is admissible and in band at two of the four tested (dx, c0) points, not at all of them.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "Young-Laplace pressure jump dp = sigma/R, sigma = 7.2 N/m, R = 0.020 m",
+      "quantity_id": "young_laplace_jump_sigma7.2_R0.02",
+      "reference": {
+        "source": "Young-Laplace sigma/R",
+        "unit": "Pa",
+        "value": 360.0
+      },
+      "rel_error_pct": -25.25868,
+      "run_validity": "VALID",
+      "superseded_by": null
+    },
+    {
+      "admissibility": {
+        "gate": "v_max/v_ref < 0.1 (Adami, Ihmsen & Adams 2012)",
+        "limit": 0.1,
+        "pass": true,
+        "value": 0.019958
+      },
+      "artifact": "benchmarks/laplace_pressure_closure/raw/relax_ladder.json",
+      "artifact_status": "FAIL",
+      "backlog_ref": "backlog_update_m2971.md#P0",
+      "claim_id": "young_laplace.closure.closure_on_all_donors.dx2mm_c20",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "FAIL",
+      "guarding_test": "tests/test_young_laplace_closure_ledger.py::test_closure_claim_tracks_the_raw_ladder",
+      "json_path": "cases[1]",
+      "measured": {
+        "definition": "absolute <p_core> over the capillary tail average, closure_on_all_donors, dx = 2 mm, c0 = 20 m/s, 362 particles, 1283 steps",
+        "unit": "Pa",
+        "value": 287.472812
+      },
+      "notes": "Free-surface pressure closure (Adami/Ihmsen/Adams 2012 §3.3) wired into ``droplet_impact.rhs``. The closure-off control of the same lattice reads -37.88 %, i.e. this variant recovers +17.73 points of the deficit. Out of band at v_max/v_ref = 0.020. Overall the closure is PROVISIONAL: it is admissible and in band at two of the four tested (dx, c0) points, not at all of them.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "Young-Laplace pressure jump dp = sigma/R, sigma = 7.2 N/m, R = 0.020 m",
+      "quantity_id": "young_laplace_jump_sigma7.2_R0.02",
+      "reference": {
+        "source": "Young-Laplace sigma/R",
+        "unit": "Pa",
+        "value": 360.0
+      },
+      "rel_error_pct": -20.146441,
+      "run_validity": "VALID",
+      "superseded_by": null
+    },
+    {
+      "admissibility": {
+        "gate": "v_max/v_ref < 0.1 (Adami, Ihmsen & Adams 2012)",
+        "limit": 0.1,
+        "pass": true,
+        "value": 0.089503
+      },
+      "artifact": "benchmarks/laplace_pressure_closure/raw/relax_ladder_dx1.5mm_c20.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "backlog_update_m2971.md#P0",
+      "claim_id": "young_laplace.closure.closure_on_interior_layers2.dx1.5mm_c20",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "MARGINAL",
+      "guarding_test": "tests/test_young_laplace_closure_ledger.py::test_closure_claim_tracks_the_raw_ladder",
+      "json_path": "cases[2]",
+      "measured": {
+        "definition": "absolute <p_core> over the capillary tail average, closure_on_interior_layers2, dx = 1.5 mm, c0 = 20 m/s, 642 particles, 1710 steps",
+        "unit": "Pa",
+        "value": 347.730181
+      },
+      "notes": "Free-surface pressure closure (Adami/Ihmsen/Adams 2012 §3.3) wired into ``droplet_impact.rhs``. The closure-off control of the same lattice reads -38.10 %, i.e. this variant recovers +34.69 points of the deficit. Admissible (v_max/v_ref = 0.090 < 0.1) and inside the 15 % band, but outside the 3 % paper band. Overall the closure is PROVISIONAL: it is admissible and in band at two of the four tested (dx, c0) points, not at all of them.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "Young-Laplace pressure jump dp = sigma/R, sigma = 7.2 N/m, R = 0.020 m",
+      "quantity_id": "young_laplace_jump_sigma7.2_R0.02",
+      "reference": {
+        "source": "Young-Laplace sigma/R",
+        "unit": "Pa",
+        "value": 360.0
+      },
+      "rel_error_pct": -3.408283,
+      "run_validity": "VALID",
+      "superseded_by": null
+    },
+    {
+      "admissibility": {
+        "gate": "v_max/v_ref < 0.1 (Adami, Ihmsen & Adams 2012)",
+        "limit": 0.1,
+        "pass": true,
+        "value": 0.059551
+      },
+      "artifact": "benchmarks/laplace_pressure_closure/raw/relax_ladder_dx2mm_c10.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "backlog_update_m2971.md#P0",
+      "claim_id": "young_laplace.closure.closure_on_interior_layers2.dx2mm_c10",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "MARGINAL",
+      "guarding_test": "tests/test_young_laplace_closure_ledger.py::test_closure_claim_tracks_the_raw_ladder",
+      "json_path": "cases[1]",
+      "measured": {
+        "definition": "absolute <p_core> over the capillary tail average, closure_on_interior_layers2, dx = 2 mm, c0 = 10 m/s, 362 particles, 642 steps",
+        "unit": "Pa",
+        "value": 345.481316
+      },
+      "notes": "Free-surface pressure closure (Adami/Ihmsen/Adams 2012 §3.3) wired into ``droplet_impact.rhs``. The closure-off control of the same lattice reads -37.23 %, i.e. this variant recovers +33.20 points of the deficit. Admissible (v_max/v_ref = 0.060 < 0.1) and inside the 15 % band, but outside the 3 % paper band. Overall the closure is PROVISIONAL: it is admissible and in band at two of the four tested (dx, c0) points, not at all of them.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "Young-Laplace pressure jump dp = sigma/R, sigma = 7.2 N/m, R = 0.020 m",
+      "quantity_id": "young_laplace_jump_sigma7.2_R0.02",
+      "reference": {
+        "source": "Young-Laplace sigma/R",
+        "unit": "Pa",
+        "value": 360.0
+      },
+      "rel_error_pct": -4.032968,
+      "run_validity": "VALID",
+      "superseded_by": null
+    },
+    {
+      "admissibility": {
+        "gate": "v_max/v_ref < 0.1 (Adami, Ihmsen & Adams 2012)",
+        "limit": 0.1,
+        "pass": false,
+        "value": 0.388129
+      },
+      "artifact": "benchmarks/laplace_pressure_closure/raw/relax_ladder.json",
+      "artifact_status": "WITHHELD",
+      "backlog_ref": "backlog_update_m2971.md#P0",
+      "claim_id": "young_laplace.closure.closure_on_interior_layers2.dx2mm_c20",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "WITHHELD",
+      "guarding_test": "tests/test_young_laplace_closure_ledger.py::test_closure_claim_tracks_the_raw_ladder",
+      "json_path": "cases[2]",
+      "measured": {
+        "definition": "absolute <p_core> over the capillary tail average, closure_on_interior_layers2, dx = 2 mm, c0 = 20 m/s, 362 particles, 1283 steps",
+        "unit": "Pa",
+        "value": 391.80544
+      },
+      "notes": "Free-surface pressure closure (Adami/Ihmsen/Adams 2012 §3.3) wired into ``droplet_impact.rhs``. The closure-off control of the same lattice reads -37.88 %, i.e. this variant recovers +29.04 points of the deficit. INADMISSIBLE: residual spurious current v_max/v_ref = 0.388 >= 0.1, so the drop was not at rest when the reading was taken; the number is recorded but not credited. Overall the closure is PROVISIONAL: it is admissible and in band at two of the four tested (dx, c0) points, not at all of them.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "Young-Laplace pressure jump dp = sigma/R, sigma = 7.2 N/m, R = 0.020 m",
+      "quantity_id": "young_laplace_jump_sigma7.2_R0.02",
+      "reference": {
+        "source": "Young-Laplace sigma/R",
+        "unit": "Pa",
+        "value": 360.0
+      },
+      "rel_error_pct": 8.834845,
+      "run_validity": "INVALID",
+      "superseded_by": null
+    },
+    {
+      "admissibility": {
+        "gate": "v_max/v_ref < 0.1 (Adami, Ihmsen & Adams 2012)",
+        "limit": 0.1,
+        "pass": false,
+        "value": 0.103857
+      },
+      "artifact": "benchmarks/laplace_pressure_closure/raw/relax_ladder_dx2mm_c5.json",
+      "artifact_status": "WITHHELD",
+      "backlog_ref": "backlog_update_m2971.md#P0",
+      "claim_id": "young_laplace.closure.closure_on_interior_layers2.dx2mm_c5",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "WITHHELD",
+      "guarding_test": "tests/test_young_laplace_closure_ledger.py::test_closure_claim_tracks_the_raw_ladder",
+      "json_path": "cases[1]",
+      "measured": {
+        "definition": "absolute <p_core> over the capillary tail average, closure_on_interior_layers2, dx = 2 mm, c0 = 5 m/s, 362 particles, 592 steps",
+        "unit": "Pa",
+        "value": 377.481633
+      },
+      "notes": "Free-surface pressure closure (Adami/Ihmsen/Adams 2012 §3.3) wired into ``droplet_impact.rhs``. The closure-off control of the same lattice reads -33.99 %, i.e. this variant recovers +29.13 points of the deficit. INADMISSIBLE: residual spurious current v_max/v_ref = 0.104 >= 0.1, so the drop was not at rest when the reading was taken; the number is recorded but not credited. Overall the closure is PROVISIONAL: it is admissible and in band at two of the four tested (dx, c0) points, not at all of them.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "Young-Laplace pressure jump dp = sigma/R, sigma = 7.2 N/m, R = 0.020 m",
+      "quantity_id": "young_laplace_jump_sigma7.2_R0.02",
+      "reference": {
+        "source": "Young-Laplace sigma/R",
+        "unit": "Pa",
+        "value": 360.0
+      },
+      "rel_error_pct": 4.856009,
+      "run_validity": "INVALID",
+      "superseded_by": null
+    },
+    {
+      "admissibility": {
+        "gate": "v_max/v_ref < 0.1 (Adami, Ihmsen & Adams 2012)",
+        "limit": 0.1,
+        "pass": false,
+        "value": 0.388129
+      },
+      "artifact": "benchmarks/laplace_pressure_closure/raw/relax_ladder.json",
+      "artifact_status": "WITHHELD",
+      "backlog_ref": "backlog_update_m2971.md#P0",
+      "claim_id": "young_laplace.closure.closure_on_interior_layers4.dx2mm_c20",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "WITHDRAWN",
+      "guarding_test": "tests/test_young_laplace_closure_ledger.py::test_closure_claim_tracks_the_raw_ladder",
+      "json_path": "cases[3]",
+      "measured": {
+        "definition": "absolute <p_core> over the capillary tail average, closure_on_interior_layers4, dx = 2 mm, c0 = 20 m/s, 362 particles, 1283 steps",
+        "unit": "Pa",
+        "value": 391.80544
+      },
+      "notes": "Free-surface pressure closure (Adami/Ihmsen/Adams 2012 §3.3) wired into ``droplet_impact.rhs``. The closure-off control of the same lattice reads -37.88 %, i.e. this variant recovers +29.04 points of the deficit. INADMISSIBLE: residual spurious current v_max/v_ref = 0.388 >= 0.1, so the drop was not at rest when the reading was taken; the number is recorded but not credited. Overall the closure is PROVISIONAL: it is admissible and in band at two of the four tested (dx, c0) points, not at all of them. Bit-identical to `young_laplace.closure.closure_on_interior_layers2.dx2mm_c20`: extra donor layers do not change the donor set at this resolution, so this row is kept as provenance only and does not count as independent evidence.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "Young-Laplace pressure jump dp = sigma/R, sigma = 7.2 N/m, R = 0.020 m",
+      "quantity_id": "young_laplace_jump_sigma7.2_R0.02",
+      "reference": {
+        "source": "Young-Laplace sigma/R",
+        "unit": "Pa",
+        "value": 360.0
+      },
+      "rel_error_pct": 8.834845,
+      "run_validity": "INVALID",
+      "superseded_by": "young_laplace.closure.closure_on_interior_layers2.dx2mm_c20"
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/csf_consistent/validation_report.json",
+      "artifact_status": "WITHHELD",
+      "backlog_ref": "backlog_update_m2971.md#P0",
+      "claim_id": "young_laplace.csf_consistent.dx2mm",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "WITHHELD",
+      "guarding_test": "tests/test_csf_consistent.py",
+      "json_path": "relax.laplace",
+      "measured": {
+        "definition": "p_center - p_interface_band (two-gauge readout, band at 0.80-0.95 R)",
+        "unit": "Pa",
+        "value": 77.191216
+      },
+      "notes": "This artifact's historic value (-75.6 %) is the figure quoted in docs/verification_surface_tension_consistent.md; it has been regenerated since (see SUPERSEDED_NUMBERS in the generator).",
+      "paper_criterion_pct": 3.0,
+      "quantity": "dp = sigma/R (2-D), sigma=7.2 N/m, R=0.020 m -> 360 Pa",
+      "quantity_id": "young_laplace_jump_sigma7.2_R0.02",
+      "reference": {
+        "source": "Young-Laplace sigma/R",
+        "unit": "Pa",
+        "value": 360.0
+      },
+      "rel_error_pct": -78.557996,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/csf_curvature_fit/validation_report.json",
+      "artifact_status": "WITHHELD",
+      "backlog_ref": "backlog_update_m2971.md#P0",
+      "claim_id": "young_laplace.csf_curvature_fit.dx2mm",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "WITHHELD",
+      "guarding_test": "tests/test_csf_curvature_fit.py",
+      "json_path": "relax[0].laplace",
+      "measured": {
+        "definition": "p_center - p_interface_band, MLS curvature operator",
+        "unit": "Pa",
+        "value": 44.599747
+      },
+      "notes": "Same pressure-closure deficit through a different curvature operator.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "dp = sigma/R (2-D), sigma=7.2 N/m, R=0.020 m -> 360 Pa",
+      "quantity_id": "young_laplace_jump_sigma7.2_R0.02",
+      "reference": {
+        "source": "Young-Laplace sigma/R",
+        "unit": "Pa",
+        "value": 360.0
+      },
+      "rel_error_pct": -87.611181,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/laplace_pressure_closure/report_force_balance.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "backlog_update_m2971.md#P0",
+      "claim_id": "young_laplace.force_balance.flux_integral.dx1.5mm",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "MARGINAL",
+      "guarding_test": "tests/test_young_laplace_closure_ledger.py::test_force_balance_integral_is_registered_and_paper_grade",
+      "json_path": "cases[1].force_side",
+      "measured": {
+        "definition": "radial flux integral -int_0^R rho a_r dr of a single CSF evaluation on the calibrated lattice (no time stepping)",
+        "unit": "Pa",
+        "value": 333.145215
+      },
+      "notes": "Bypasses the pressure field entirely, so it separates the two halves of the Young-Laplace deficit: the surface-tension force already delivers sigma/R to -7.46 %, hence the historical -38 % lived in the free surface pressure assembly (the closure), not in the force model. Bins 400/800 agree to 0.01 % (``bin_sensitivity``), so this is not a quadrature artefact.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "Young-Laplace pressure jump dp = sigma/R, sigma = 7.2 N/m, R = 0.020 m",
+      "quantity_id": "young_laplace_jump_sigma7.2_R0.02",
+      "reference": {
+        "source": "Young-Laplace sigma/R",
+        "unit": "Pa",
+        "value": 360.0
+      },
+      "rel_error_pct": -7.459662,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/laplace_pressure_closure/report_force_balance.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "backlog_update_m2971.md#P0",
+      "claim_id": "young_laplace.force_balance.flux_integral.dx2mm",
+      "claim_type": "relative_error",
+      "credit_qualified": true,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "PASS",
+      "guarding_test": "tests/test_young_laplace_closure_ledger.py::test_force_balance_integral_is_registered_and_paper_grade",
+      "json_path": "cases[0].force_side",
+      "measured": {
+        "definition": "radial flux integral -int_0^R rho a_r dr of a single CSF evaluation on the calibrated lattice (no time stepping)",
+        "unit": "Pa",
+        "value": 359.077873
+      },
+      "notes": "Bypasses the pressure field entirely, so it separates the two halves of the Young-Laplace deficit: the surface-tension force already delivers sigma/R to -0.26 %, hence the historical -38 % lived in the free surface pressure assembly (the closure), not in the force model. Bins 400/800 agree to 0.01 % (``bin_sensitivity``), so this is not a quadrature artefact.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "Young-Laplace pressure jump dp = sigma/R, sigma = 7.2 N/m, R = 0.020 m",
+      "quantity_id": "young_laplace_jump_sigma7.2_R0.02",
+      "reference": {
+        "source": "Young-Laplace sigma/R",
+        "unit": "Pa",
+        "value": 360.0
+      },
+      "rel_error_pct": -0.256146,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/laplace_law/validation_report.json",
+      "artifact_status": "PASS",
+      "backlog_ref": "docs/verification_ledger.md",
+      "claim_id": "young_laplace.laplace_law.vacuum_gauge",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": null,
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": true,
+      "grade": "WITHHELD",
+      "guarding_test": "tests/test_laplace_law.py",
+      "json_path": "laplace",
+      "measured": {
+        "definition": "p_center - p_interface_band with p_interface_band = 0.0 Pa (i.e. p_center - vacuum, not p_core - p_ambient)",
+        "unit": "Pa",
+        "value": 380.157536
+      },
+      "notes": "Declares within_15pct=True, but the readout subtracts a zero ambient pressure: the core pressure of a wcSPH droplet carries a ~rho c0^2 additive offset, so the +5.6 % is not comparable with the -37.9 % absolute reading above and must not be cited as a pass.",
+      "paper_criterion_pct": 3.0,
+      "quantity": "dp = sigma/R (2-D), sigma=7.2 N/m, R=0.020 m -> 360 Pa",
+      "quantity_id": "young_laplace_jump_sigma7.2_R0.02",
+      "reference": {
+        "source": "Young-Laplace sigma/R",
+        "unit": "Pa",
+        "value": 360.0
+      },
+      "rel_error_pct": 5.599316,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    },
+    {
+      "admissibility": null,
+      "artifact": "benchmarks/laplace_plateau/validation_report.json",
+      "artifact_status": "WITHHELD",
+      "backlog_ref": "backlog_update_m2971.md#P0",
+      "claim_id": "young_laplace.plateau_definition",
+      "claim_type": "relative_error",
+      "credit_qualified": null,
+      "criterion_pct": 15.0,
+      "declared_verdict": {
+        "failing_criteria": [],
+        "json_path": "verdict",
+        "missing_cases": [],
+        "value": "fail"
+      },
+      "gate_limit": null,
+      "gate_result": null,
+      "gauge_degenerate": false,
+      "grade": "WITHHELD",
+      "guarding_test": "tests/test_laplace_plateau.py",
+      "json_path": "verdict",
+      "measured": {
+        "definition": "p_plateau(r<0.6R) - p_ambient(r>1.0R), worst of the ladder",
+        "unit": "Pa",
+        "value": 530.312868
+      },
+      "notes": "Plateau settles at ~0.55 sigma/R at every resolution -> systematic, not resolution limited. Kernel-sum bias of the static lattice: 0.588 % (P1 in backlog_update_m2971.md).",
+      "paper_criterion_pct": 3.0,
+      "quantity": "dp = sigma/R (2-D), sigma=7.2 N/m, R=0.020 m -> 360 Pa",
+      "quantity_id": "young_laplace_jump_sigma7.2_R0.02",
+      "reference": {
+        "source": "Young-Laplace sigma/R",
+        "unit": "Pa",
+        "value": 360.0
+      },
+      "rel_error_pct": 47.30913,
+      "run_validity": "UNPROBED",
+      "superseded_by": null
+    }
+  ],
+  "findings": [
+    {
+      "claim_id": "aeration.inception_constant.self_referential",
+      "detail": "artifact declares PASS, ledger derives WITHHELD: vacuum-gauge readout (additive |p| offset, not a physical dp)",
+      "rule": "declared_vs_derived",
+      "severity": "high"
+    },
+    {
+      "claim_id": "threed_hydrostatic.bottom_pressure.adami_worst",
+      "detail": "artifact declares PASS, ledger derives WITHHELD: |rel error| = 95.00 % > 15 %",
+      "rule": "declared_vs_derived",
+      "severity": "high"
+    },
+    {
+      "claim_id": "young_laplace.laplace_law.vacuum_gauge",
+      "detail": "artifact declares PASS, ledger derives WITHHELD: vacuum-gauge readout (additive |p| offset, not a physical dp)",
+      "rule": "declared_vs_derived",
+      "severity": "high"
+    },
+    {
+      "claim_id": "oscillating_droplet.frequency.lamb",
+      "detail": "validity gate says INVALID (containment / Mach / estimator / fit / null-control): the run had stopped being a liquid before the reading was taken, so the reading is graded WITHHELD instead of FAIL — see docs/verification_claim_validity.md",
+      "rule": "run_validity",
+      "severity": "high"
+    },
+    {
+      "claim_id": "young_laplace.closure.closure_on_interior_layers2.dx2mm_c20",
+      "detail": "validity gate says INVALID (containment / Mach / estimator / fit / null-control): the run had stopped being a liquid before the reading was taken, so the reading is graded WITHHELD instead of FAIL — see docs/verification_claim_validity.md",
+      "rule": "run_validity",
+      "severity": "high"
+    },
+    {
+      "claim_id": "young_laplace.closure.closure_on_interior_layers2.dx2mm_c5",
+      "detail": "validity gate says INVALID (containment / Mach / estimator / fit / null-control): the run had stopped being a liquid before the reading was taken, so the reading is graded WITHHELD instead of FAIL — see docs/verification_claim_validity.md",
+      "rule": "run_validity",
+      "severity": "high"
+    },
+    {
+      "claim_id": "young_laplace.closure.closure_on_interior_layers4.dx2mm_c20",
+      "detail": "validity gate says INVALID (containment / Mach / estimator / fit / null-control): the run had stopped being a liquid before the reading was taken, so the reading is graded WITHHELD instead of FAIL — see docs/verification_claim_validity.md",
+      "rule": "run_validity",
+      "severity": "high"
+    },
+    {
+      "claim_id": "young_laplace.closure.closure_on_interior_layers2.dx2mm_c20",
+      "detail": "+8.83 % is inside the 15 % band, but the run violates the admissibility gate (v_max/v_ref < 0.1 (Adami, Ihmsen & Adams 2012): 0.388129 >= 0.1): the residual spurious current, not the physics, sets the agreement, so the reading is graded WITHHELD and may not be quoted as a pass",
+      "rule": "inadmissible_run",
+      "severity": "high"
+    },
+    {
+      "claim_id": "young_laplace.closure.closure_on_interior_layers2.dx2mm_c5",
+      "detail": "+4.86 % is inside the 15 % band, but the run violates the admissibility gate (v_max/v_ref < 0.1 (Adami, Ihmsen & Adams 2012): 0.103857 >= 0.1): the residual spurious current, not the physics, sets the agreement, so the reading is graded WITHHELD and may not be quoted as a pass",
+      "rule": "inadmissible_run",
+      "severity": "high"
+    },
+    {
+      "claim_id": "young_laplace.closure.closure_on_interior_layers4.dx2mm_c20",
+      "detail": "+8.83 % is inside the 15 % band, but the run violates the admissibility gate (v_max/v_ref < 0.1 (Adami, Ihmsen & Adams 2012): 0.388129 >= 0.1): the residual spurious current, not the physics, sets the agreement, so the reading is graded WITHHELD and may not be quoted as a pass",
+      "rule": "inadmissible_run",
+      "severity": "high"
+    },
+    {
+      "claim_id": "threed_hydrostatic.bottom_pressure.adami_best",
+      "detail": "-1.21 % is credited PASS, but the artifact `benchmarks/threed_hydrostatic/report.json` declares `verdict_including_probes = fail`: this is a best-of-N / finest-rung selection out of a run set that does not pass, so it may not be quoted as verification of the capability -- see docs/verification_ledger_overcredit_m6510.md",
+      "rule": "credit_from_failing_artifact",
+      "severity": "high"
+    },
+    {
+      "claim_id": "threed_hydrostatic.profile.mean_rel_error_core.adami_best",
+      "detail": "-6.87 % is credited MARGINAL, but the artifact `benchmarks/threed_hydrostatic/report.json` declares `verdict_including_probes = fail`: this is a best-of-N / finest-rung selection out of a run set that does not pass, so it may not be quoted as verification of the capability -- see docs/verification_ledger_overcredit_m6510.md",
+      "rule": "credit_from_failing_artifact",
+      "severity": "high"
+    },
+    {
+      "claim_id": "threed_shear.decay_rate.finest",
+      "detail": "-2.68 % is credited PASS, but the artifact `benchmarks/threed_shear/report.json` declares `verdict = fail` (failing criteria: fourth_order_improves_on_second_order_every_rung; missing cases: h1.3, h1.5, h1.8, order4-n16, order4-n20, order4-n24): this is a best-of-N / finest-rung selection out of a run set that does not pass, so it may not be quoted as verification of the capability -- see docs/verification_ledger_overcredit_m6510.md",
+      "rule": "credit_from_failing_artifact",
+      "severity": "high"
+    },
+    {
+      "claim_id": "threed_shear.decay_rate.raw_laplacian",
+      "detail": "+11.46 % is credited MARGINAL, but the artifact `benchmarks/threed_shear/report.json` declares `verdict = fail` (failing criteria: fourth_order_improves_on_second_order_every_rung; missing cases: h1.3, h1.5, h1.8, order4-n16, order4-n20, order4-n24): this is a best-of-N / finest-rung selection out of a run set that does not pass, so it may not be quoted as verification of the capability -- see docs/verification_ledger_overcredit_m6510.md",
+      "rule": "credit_from_failing_artifact",
+      "severity": "high"
+    },
+    {
+      "claim_id": "threed_shear.decay_rate.worst_of_ladder",
+      "detail": "-12.62 % is credited MARGINAL, but the artifact `benchmarks/threed_shear/report.json` declares `verdict = fail` (failing criteria: fourth_order_improves_on_second_order_every_rung; missing cases: h1.3, h1.5, h1.8, order4-n16, order4-n20, order4-n24): this is a best-of-N / finest-rung selection out of a run set that does not pass, so it may not be quoted as verification of the capability -- see docs/verification_ledger_overcredit_m6510.md",
+      "rule": "credit_from_failing_artifact",
+      "severity": "high"
+    },
+    {
+      "claim_id": "threed_hydrostatic_bottom_pressure",
+      "detail": "3 active readings of one quantity span -100.0 % … -1.2 % (spread 98.8 pt): threed_hydrostatic.bottom_pressure.adami_best=-1.2 %, threed_hydrostatic.bottom_pressure.adami_worst=-95.0 %, threed_hydrostatic.bottom_pressure.tait_wall_control=-100.0 % — definitions differ (gauge / scheme / resolution), so no single number may be quoted without naming its definition.",
+      "rule": "quantity_spread",
+      "severity": "high"
+    },
+    {
+      "claim_id": "threed_shear_decay_rate_2nuk2",
+      "detail": "3 active readings of one quantity span -12.6 % … +11.5 % (spread 24.1 pt): threed_shear.decay_rate.finest=-2.7 %, threed_shear.decay_rate.raw_laplacian=+11.5 %, threed_shear.decay_rate.worst_of_ladder=-12.6 % — definitions differ (gauge / scheme / resolution), so no single number may be quoted without naming its definition.",
+      "rule": "quantity_spread",
+      "severity": "high"
+    },
+    {
+      "claim_id": "young_laplace_jump_sigma0.072_R0.1",
+      "detail": "2 active readings of one quantity span +219.7 % … +252.0 % (spread 32.3 pt): laplace_droplet.merged_csf.8cases=+219.7 %, surface_tension_ladder.laplace_error_finest=+252.0 % — definitions differ (gauge / scheme / resolution), so no single number may be quoted without naming its definition.",
+      "rule": "quantity_spread",
+      "severity": "high"
+    },
+    {
+      "claim_id": "young_laplace_jump_sigma7.2_R0.02",
+      "detail": "14 active readings of one quantity span -87.6 % … +47.3 % (spread 134.9 pt): paper_uncertainty.band.dx3mm=-30.7 %, young_laplace.absolute_tail.best_of_6=-34.0 %, young_laplace.closure.closure_on_all_donors.dx1.5mm_c20=-25.3 %, young_laplace.closure.closure_on_all_donors.dx2mm_c20=-20.1 %, young_laplace.closure.closure_on_interior_layers2.dx1.5mm_c20=-3.4 %, young_laplace.closure.closure_on_interior_layers2.dx2mm_c10=-4.0 %, young_laplace.closure.closure_on_interior_layers2.dx2mm_c20=+8.8 %, young_laplace.closure.closure_on_interior_layers2.dx2mm_c5=+4.9 %, young_laplace.csf_consistent.dx2mm=-78.6 %, young_laplace.csf_curvature_fit.dx2mm=-87.6 %, young_laplace.force_balance.flux_integral.dx1.5mm=-7.5 %, young_laplace.force_balance.flux_integral.dx2mm=-0.3 %, young_laplace.laplace_law.vacuum_gauge=+5.6 %, young_laplace.plateau_definition=+47.3 % — definitions differ (gauge / scheme / resolution), so no single number may be quoted without naming its definition.",
+      "rule": "quantity_spread",
+      "severity": "high"
+    },
+    {
+      "claim_id": "benchmarks/case_conduction_2d",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/case_poiseuille",
+      "detail": "benchmark harness (run.py, run_combined_stage.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/case_poiseuille_morris",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/case_strong_shock_contact",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/couette_transient",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/force_from_fluid",
+      "detail": "benchmark harness (run_budget.py, run_static_support.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/fsi2_gate_load",
+      "detail": "benchmark harness (run_fsi2_benchmark.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/fsi2_turek_hron",
+      "detail": "benchmark harness (run_curved_force_benchmark.py, run_fsi2_benchmark.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/isph_taylor_green",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/kleefsman_obstacle_3d",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/koshizuka_dam_break",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/lake_at_rest",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/lake_at_rest_bed",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/lake_at_rest_bi",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/lake_at_rest_wb",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/oscillating_drop_freq",
+      "detail": "benchmark harness (run_freq.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/poiseuille_morris",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/poiseuille_slip",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/poiseuille_startup",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/poiseuille_startup_mirror",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/rate_band_audit",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/xval_fsi2",
+      "detail": "benchmark harness (run.py, run_body_force_transient.py, run_coupled_benchmark.py, run_coupling_stability.py, run_oss_matched.py, run_similarity_corrected.py, run_strong_coupling.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/xval_mach_limited_riemann",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/xval_method_selection",
+      "detail": "benchmark harness (run_cell.py, run_cell_dump.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/xval_mixture_laplace",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/xval_sphinxsys_compression",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/xval_sycl_execution_policy",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/xval_transport_velocity",
+      "detail": "benchmark harness (run.py) has no ledger claim and no waiver: nothing it produces is graded, so a regression there is invisible and its published numbers are not reproducible from the repo",
+      "rule": "uncovered_benchmark",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/case_conduction_2d/result.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/case_poiseuille_morris/out/results.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/case_strong_shock_contact/result.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/couette_transient/out/results.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/csf_consistent/relax_quasistatic.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/isph_channel/results.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/koshizuka_dam_break/reference.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/koshizuka_dam_break/result_dx0014.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/laplace_sph/results_dynamic.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/oscillating_drop_freq/curvature_response.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/oscillating_drop_freq/diagnose.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/oscillating_drop_freq/ensemble.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/oscillating_drop_freq/interface_reconstruction.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/oscillating_drop_freq/report.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/oscillating_drop_freq/round2.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/oscillating_drop_freq/round3.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/oscillating_drop_freq/round4.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/poiseuille_mirror/case_verdict.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/poiseuille_morris/audit_snapshot.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/poiseuille_startup_mirror/out/results.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/stokes_second/case_verdict.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/xval_method_selection/riemann_bound_transfer.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/xval_mixture_laplace/ablation_curvature.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/xval_mixture_laplace/results.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    },
+    {
+      "claim_id": "benchmarks/xval_sphinxsys_compression/records.json",
+      "detail": "machine-readable evidence file not referenced by any ledger claim",
+      "rule": "unregistered_artifact",
+      "severity": "medium"
+    }
+  ],
+  "schema_version": 1,
+  "summary": {
+    "by_grade": {
+      "FAIL": 13,
+      "MARGINAL": 16,
+      "PASS": 16,
+      "WITHDRAWN": 2,
+      "WITHHELD": 16
+    },
+    "criterion_pct": 15.0,
+    "findings_by_rule": {
+      "credit_from_failing_artifact": 5,
+      "declared_vs_derived": 3,
+      "inadmissible_run": 3,
+      "quantity_spread": 4,
+      "run_validity": 4,
+      "uncovered_benchmark": 28,
+      "unregistered_artifact": 25
+    },
+    "n_artifact_verdicts_fail": 14,
+    "n_claims": 63,
+    "n_credits_unqualified": 5,
+    "n_credits_without_declared_verdict": 20,
+    "n_findings": 72,
+    "n_missing_artifacts": 0,
+    "n_quantities": 41,
+    "paper_criterion_pct": 3.0
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "code": "SPH-LID-CAVITY-RE400",
+  "title": "2D lid-driven cavity at Re=400: steady-state centreline velocity profiles vs Ghia, Ghia & Shin (1982) Tables I-II",
+  "physics": "Steady incompressible flow in a square 2D lid-driven cavity (top wall moving at U=1, no-slip on the other three walls, mirror/ghost wall BC) at Re=400: the primary vortex and the thin near-wall boundary layers are compared against the 129x129-grid reference values of Ghia et al. 1982 for u along the vertical centreline (x=0.5) and v along the horizontal centreline (y=0.5) — a stricter regime than the existing Re=100 case (same geometry, 4x Reynolds number, thinner boundary layers).",
+  "params": {
+    "L": 1.0,
+    "Re": 400,
+    "c0": 20,
+    "nu": 0.0025,
+    "grid": [48, 48],
+    "rho0": 1000,
+    "U_lid": 1.0,
+    "t_end": "steady state (kinetic-energy plateau, ~10-20 viscous times L^2/nu)",
+    "sample": "vertical centreline x=0.5 and horizontal centreline y=0.5",
+    "wall_bc": "mirror/ghost no-slip (src/tensorsph/wall_mirror.py), moving lid via wall_vel"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": -0.32726,
+      "source": "Ghia, Ghia & Shin 1982, J. Comput. Phys. 48(3):387-411, Table I (Re=400, 129x129 grid), u(y) at x=0.5, minimum at y=0.2813",
+      "locator": "TensorLBM benchmarks/anchors/data/ghia1982_re400_tableI.csv (BOUND OCR transcription of the published PDF, witness sha256 3637ef9ef72a76bb090f4e31765ed2870d18db67f0f99611730e61927e060f5b)",
+      "quantity": "u_min_on_vertical_centreline"
+    },
+    {
+      "unit": "dimensionless",
+      "value": -0.11477,
+      "source": "Ghia et al. 1982, Table I (Re=400), u(y=0.5) at x=0.5",
+      "locator": "TensorLBM benchmarks/anchors/data/ghia1982_re400_tableI.csv (BOUND OCR)",
+      "quantity": "u_at_geometric_centre_y_0.5"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.30203,
+      "source": "Ghia et al. 1982, Table II (Re=400), v(x) at y=0.5, positive maximum at x=0.2266",
+      "locator": "TensorLBM benchmarks/anchors/data/ghia1982_re400_tableII.csv (BOUND OCR)",
+      "quantity": "v_max_on_horizontal_centreline"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.05186,
+      "source": "Ghia et al. 1982, Table II (Re=400), v(x=0.5) at y=0.5",
+      "locator": "TensorLBM benchmarks/anchors/data/ghia1982_re400_tableII.csv (BOUND OCR)",
+      "quantity": "v_at_geometric_centre_x_0.5"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "centreline_profile_RMS_over_interior_0.1_to_0.9"
+  },
+  "suggested_command": "PYTHONPATH=src:. python benchmarks/SPH-LID-CAVITY-RE400/run.py --grid 48 --re 400 --t-end 20",
+  "compute_estimate": "~20 min CPU (48x48 lattice, ~2300 particles, ~10-20 viscous times to steady state; Re=400 needs finer near-wall resolution than Re=100)"
+}

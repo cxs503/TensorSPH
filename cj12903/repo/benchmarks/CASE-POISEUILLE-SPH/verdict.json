@@ -1,0 +1,61 @@
+{
+  "mission_id": 30313,
+  "round": 1,
+  "verdict": "PASS",
+  "headline": "PASS: all six reference quantities within rel_tol=0.05 at the converged ladder rung; worst rel_error 0.55% on R2_centreline_amplitude_at_Wo_2.8",
+  "ref": {
+    "R1_steady_centreline_u_max": 1.2262500000000003,
+    "R2_centreline_amplitude_at_Wo_1.8": 0.7375646098519754,
+    "R2_centreline_phase_at_Wo_1.8": -0.9577121340643532,
+    "R2_centreline_amplitude_at_Wo_2.8": 0.35733755018109004,
+    "R2_centreline_phase_at_Wo_2.8": -1.3463026395786408,
+    "R3_backflow_minimum_velocity_u_min": -0.09840022935779819
+  },
+  "got": {
+    "R1_steady_centreline_u_max": 1.2231071428819136,
+    "R2_centreline_amplitude_at_Wo_1.8": 0.7353529645916362,
+    "R2_centreline_phase_at_Wo_1.8": -0.9546549943161706,
+    "R2_centreline_amplitude_at_Wo_2.8": 0.3593177393692017,
+    "R2_centreline_phase_at_Wo_2.8": -1.347042784350925,
+    "R3_backflow_minimum_velocity_u_min": -0.09885427897626703
+  },
+  "rel_error": {
+    "R1_steady_centreline_u_max": 0.002562982359295988,
+    "R2_centreline_amplitude_at_Wo_1.8": 0.002998578335778593,
+    "R2_centreline_phase_at_Wo_1.8": 0.003192128030380718,
+    "R2_centreline_amplitude_at_Wo_2.8": 0.005541508825781524,
+    "R2_centreline_phase_at_Wo_2.8": 0.0005497610645075839,
+    "R3_backflow_minimum_velocity_u_min": 0.0046143146355670595
+  },
+  "per_quantity_within_tol": {
+    "R1_steady_centreline_u_max": true,
+    "R2_centreline_amplitude_at_Wo_1.8": true,
+    "R2_centreline_phase_at_Wo_1.8": true,
+    "R2_centreline_amplitude_at_Wo_2.8": true,
+    "R2_centreline_phase_at_Wo_2.8": true,
+    "R3_backflow_minimum_velocity_u_min": true
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "R2_amplitude_and_phase_RMS_over_interior_rows_0.15_to_0.85",
+    "measured": {
+      "omega_13_amp_rms": 0.003910953875929452,
+      "omega_13_phase_rms_of_quarter_turn": 0.0020752591512121794,
+      "omega_31_4_amp_rms": 0.013248661139359606,
+      "omega_31_4_phase_rms_of_quarter_turn": 0.003657429149583199
+    },
+    "all_within_rel_tol": true
+  },
+  "repro_cmd": "PYTHONPATH=.:src python3 benchmarks/CASE-POISEUILLE-SPH/run.py",
+  "artifacts": [
+    "benchmarks/CASE-POISEUILLE-SPH/case.json",
+    "benchmarks/CASE-POISEUILLE-SPH/run.py",
+    "benchmarks/CASE-POISEUILLE-SPH/results.json",
+    "benchmarks/CASE-POISEUILLE-SPH/verdict.json",
+    "benchmarks/SPH-POISEUILLE-WOMERSLEY/results.json",
+    "benchmarks/case_poiseuille/out/result.json",
+    "benchmarks/case_poiseuille/out/combined.json"
+  ],
+  "notes": "Mission 30313 round-1 verification of CASE-POISEUILLE-SPH. Reuses the production case-pool driver (benchmarks/case_poiseuille) via the spec entry point; PASS/FAIL re-decided independently from rel_error vs rel_tol=0.05. Spec entry point exit code: 0. Reference values were cross-checked against the analytic closed forms (steady parabola u_max=g0 H^2/(8 nu); Womersley |Uhat(H/2)| and arg Uhat(H/2) at omega=13.0/31.4; combined Couette-Poiseuille u_min at y*=0.0200) and match the case.json refs.",
+  "generated_by": "benchmarks/CASE-POISEUILLE-SPH/run.py (mission 30313)"
+}

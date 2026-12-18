@@ -1,0 +1,55 @@
+{
+  "code": "SPH-STOKES-FIRST-PROBLEM",
+  "title": "Stokes first problem (impulsive plate, semi-infinite): transient erfc profile vs exact solution",
+  "physics": "Semi-infinite viscous fluid (y>=0, rho0=1000, nu=0.02 m2/s) above a plate at y=0 suddenly set into tangential motion at speed U=0.2 m/s at t=0; the exact self-similar profile u(y,t)=U erfc(y/(2 sqrt(nu t))) (Stokes 1851; Schlichting Boundary-Layer Theory 8th ed. Sec. 5.3) is the reference, with a deep channel (H=0.2 m, top wall at rest) approximating the semi-infinite limit to O(erfc(H/delta))<0.5%.",
+  "params": {
+    "H": 0.2,
+    "U": 0.2,
+    "c0": 20,
+    "nu": 0.02,
+    "rho0": 1000,
+    "delta": 0.089443,
+    "columns": 8,
+    "h_over_dx": 1.3,
+    "t_measure": 0.1,
+    "delta_over_H": 0.447,
+    "wall_friction": 1,
+    "resolutions_H_over_dx": [32, 40]
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.4795,
+      "source": "erfc(0.5)=0.479500 at y=delta/2, delta=2 sqrt(nu t)=0.089443 m, t=0.1 s (Stokes 1851; Schlichting 8th ed. Sec. 5.3, Table 5.1)",
+      "locator": "exact erfc solution u(y,t)=U erfc(y/(2 sqrt(nu t))); evaluated in benchmark reference module",
+      "quantity": "u_over_U_at_y_eq_delta_over_2"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.157299,
+      "source": "erfc(1)=0.157299 at y=delta (Schlichting 8th ed. Sec. 5.3)",
+      "locator": "exact erfc solution",
+      "quantity": "u_over_U_at_y_eq_delta"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.004678,
+      "source": "erfc(2)=0.004678 at y=2 delta; confirms the top wall (y=H=2.24 delta) is essentially at rest, validating the deep-channel approximation",
+      "locator": "exact erfc solution",
+      "quantity": "u_over_U_at_y_eq_2_delta"
+    },
+    {
+      "unit": "Pa",
+      "value": 50.4627,
+      "source": "tau_w=rho nu du/dy|_0=rho U sqrt(nu/(pi t))=1000*0.2*sqrt(0.02/(pi*0.1)) at t=0.1 s (Stokes 1851; Schlichting 8th ed. Sec. 5.3)",
+      "locator": "exact erfc solution, derivative at y=0",
+      "quantity": "wall_shear_tau_w"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "profile_L2_over_boundary_layer_0_to_2_delta"
+  },
+  "suggested_command": "PYTHONPATH=src:. python benchmarks/SPH-STOKES-FIRST-PROBLEM/run.py --resolutions 32 40 --t-end 0.12 --t-measure 0.1",
+  "compute_estimate": "~10 min CPU (H/dx=32/40, 8 columns, ~1100 steps to t=0.1 s; erfc reference is O(1) to evaluate)"
+}

@@ -1,0 +1,173 @@
+{
+  "mission_id": 31788,
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "peak_tangential_velocity_at_rc": 1.0,
+    "ambient_pressure_at_ro": 772.5887222647879
+  },
+  "got": {
+    "peak_tangential_velocity_at_rc": 0.7593466340189725,
+    "ambient_pressure_at_ro": 2181.8844310445434,
+    "velocity_profile_rms_error_pct_at_t_end": 25.030609695317402,
+    "spurious_acceleration_L2_over_U2_ro": 0.012050836171270613
+  },
+  "rel_error": {
+    "peak_tangential_velocity_at_rc": 0.2406533659810275,
+    "ambient_pressure_at_ro": 1.824121512735142,
+    "velocity_profile_rms_error_pct_at_t_end": 0.250306096953174,
+    "spurious_acceleration_L2_over_U2_ro": 0.012050836171270613
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "velocity_profile_rms_error_pct_at_t_end_and_spurious_acceleration_L2_over_U2_ro"
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/SPH-GRESHO-VORTEX/run.py --stage matrix && PYTHONPATH=src python benchmarks/SPH-GRESHO-VORTEX/run.py --stage accept",
+  "artifacts": [
+    "benchmarks/SPH-GRESHO-VORTEX/case.json",
+    "benchmarks/SPH-GRESHO-VORTEX/run.py",
+    "benchmarks/SPH-GRESHO-VORTEX/results/ladder_raw.json",
+    "benchmarks/SPH-GRESHO-VORTEX/results/controls.json",
+    "benchmarks/SPH-GRESHO-VORTEX/results/reference.json",
+    "benchmarks/SPH-GRESHO-VORTEX/results/dx0.025.json",
+    "benchmarks/SPH-GRESHO-VORTEX/results/dx0.02.json",
+    "benchmarks/SPH-GRESHO-VORTEX/results/dx0.0125.json"
+  ],
+  "notes": "Round 2 of BENCH-SPH-GRESHO-VORTEX on the verification-ladder WCSPH scheme (semi-implicit Euler, Tait EOS, periodic box). Reference values verified in step 0: u_theta(r_c)=U0=1.0 m/s by definition; p(r_o)=772.588722 Pa from the closed form rho0*U0^2*[1/2+(r_o^2 ln(r_o/r_c)-1.5 r_o^2+2 r_o r_c-r_c^2/2)/(r_o-r_c)^2], matching the code's cumulative trapezoid (radial-balance residual 2.0e-08). rel_error semantics: |got-ref|/|ref| for the two reference quantities; the two tolerance quantities are errors in percent, reported as fractions (value_pct/100) and gated at 0.05. Finest rung dx=0.0125, t_end=1.0. Failed quantities: peak_tangential_velocity_at_rc, ambient_pressure_at_ro, velocity_profile_rms_error_pct_at_t_end. Failure mode: the steady rotational equilibrium is not preserved -- the velocity profile drifts (profile RMS 25.0% at t_end) and the peak tangential velocity decays to 0.759 U0; the t=0 spurious acceleration is 1.21% of U^2/r_o. Next step (not this mission): pressure-gradient operator / kernel-consistency work on the WCSPH RHS.",
+  "checks": {
+    "peak_tangential_velocity_at_rc": false,
+    "ambient_pressure_at_ro": false,
+    "velocity_profile_rms_error_pct_at_t_end": false,
+    "spurious_acceleration_L2_over_U2_ro": true
+  },
+  "ladder": [
+    {
+      "dx": 0.025,
+      "particles": 1600,
+      "steps": 2154,
+      "spurious_acceleration_pct": 5.055435362574704,
+      "spurious_acceleration_L2_over_U2_ro_pct": 3.2953500180884845,
+      "velocity_error_pct_end": 56.80050616591311,
+      "profile_error_pct_rms": 31.809677667836688,
+      "peak_tangential_velocity_at_rc": 0.858556336709565,
+      "u_theta_at_rc": 0.7478789054996207,
+      "ambient_pressure_at_ro": 2500.6556227551464,
+      "energy_ratio": 0.8507849443793166,
+      "equivalent_viscosity": 0.0008503342853136801,
+      "equivalent_reynolds": 470.4032365958805,
+      "angular_momentum_drift_rel": 0.14414190467243607,
+      "linear_momentum_drift_rel": 1.0638479745980428e-16,
+      "radial_migration_max_rel_router": 0.2706165103376502,
+      "density_rms_over_rho0_end": 0.008770433996394414,
+      "wall_seconds": 20.942949533462524,
+      "observed_order_acceleration": NaN,
+      "observed_order_profile": NaN
+    },
+    {
+      "dx": 0.02,
+      "particles": 2500,
+      "steps": 2693,
+      "spurious_acceleration_pct": 3.6719332175990718,
+      "spurious_acceleration_L2_over_U2_ro_pct": 2.39474827859882,
+      "velocity_error_pct_end": 52.294809187945454,
+      "profile_error_pct_rms": 71.65799993017524,
+      "peak_tangential_velocity_at_rc": 0.8441131217726682,
+      "u_theta_at_rc": 0.6795174005215913,
+      "ambient_pressure_at_ro": 2600.1723655581654,
+      "energy_ratio": 0.8755340803131202,
+      "equivalent_viscosity": 0.0006854210416760428,
+      "equivalent_reynolds": 583.5829011345933,
+      "angular_momentum_drift_rel": 0.05838944584590764,
+      "linear_momentum_drift_rel": 5.750164678558238e-17,
+      "radial_migration_max_rel_router": 0.23944489232501323,
+      "density_rms_over_rho0_end": 0.008037025797193474,
+      "wall_seconds": 40.92636275291443,
+      "observed_order_acceleration": 1.43291475982453,
+      "observed_order_profile": NaN
+    },
+    {
+      "dx": 0.0125,
+      "particles": 6400,
+      "steps": 4308,
+      "spurious_acceleration_pct": 1.8475708752396771,
+      "spurious_acceleration_L2_over_U2_ro_pct": 1.2050836171270614,
+      "velocity_error_pct_end": 42.58403865468479,
+      "profile_error_pct_rms": 25.030609695317402,
+      "peak_tangential_velocity_at_rc": 0.7593466340189725,
+      "u_theta_at_rc": 0.7593466340189725,
+      "ambient_pressure_at_ro": 2181.8844310445434,
+      "energy_ratio": 0.9072799413720289,
+      "equivalent_viscosity": 0.0004885826758590628,
+      "equivalent_reynolds": 818.6946033170127,
+      "angular_momentum_drift_rel": 0.038974865358802326,
+      "linear_momentum_drift_rel": 5.604913904167003e-17,
+      "radial_migration_max_rel_router": 0.22811791901221623,
+      "density_rms_over_rho0_end": 0.007069157997621636,
+      "wall_seconds": 277.8069694042206,
+      "observed_order_acceleration": 1.4613643534634135,
+      "observed_order_profile": 2.2378664158369515
+    }
+  ],
+  "controls": {
+    "forward": {
+      "a_pct": 5.055435362574704,
+      "a_residual_rms": 0.08238375045221212,
+      "a_exact_rms": 1.6296074332607933,
+      "a_residual_max_pct": 23.322441331328534,
+      "a_ref": 2.5,
+      "p_range_pa": [
+        3.9062503151982804,
+        772.6084328240925
+      ],
+      "init_mode": "analytic",
+      "pressure_scale": 1.0,
+      "init_density_rel_error_max": 3.420227952855015e-06,
+      "particles": 1600,
+      "dx": 0.025
+    },
+    "reverse": {
+      "a_pct": 100.00000000000217,
+      "a_residual_rms": 1.6301048137927938,
+      "a_exact_rms": 1.6301048137927583,
+      "a_residual_max_pct": 197.64235376089067,
+      "a_ref": 2.5,
+      "p_range_pa": [
+        0.0,
+        1.4210854715202004e-09
+      ],
+      "init_mode": "uniform",
+      "pressure_scale": 1.0,
+      "init_density_rel_error_max": 5.323104412868762e-05,
+      "particles": 1600,
+      "dx": 0.025
+    },
+    "half_pressure": {
+      "a_pct": 50.89807752985522,
+      "a_residual_rms": 0.8295647863414322,
+      "a_exact_rms": 1.6298548522875649,
+      "a_residual_max_pct": 110.43831403960249,
+      "a_ref": 2.5,
+      "p_range_pa": [
+        1.953125156958383,
+        386.30421617889306
+      ],
+      "init_mode": "analytic",
+      "pressure_scale": 0.5,
+      "init_density_rel_error_max": 1.7176215338920997e-06,
+      "particles": 1600,
+      "dx": 0.025,
+      "note": "pressure field scaled by 0.5: the balance error must grow, which shows the metric responds to the pressure field and not to lattice noise"
+    },
+    "dx": 0.025
+  },
+  "environment": {
+    "python": "3.11.6",
+    "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38",
+    "torch": "2.13.0",
+    "torch_threads": 16,
+    "nproc": 128,
+    "cwd": "/data/test002/jobs/cj10719/repo"
+  },
+  "t_end": 1.0,
+  "wall_seconds": 340.0986707210541
+}

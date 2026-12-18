@@ -1,0 +1,60 @@
+{
+  "mission_id": 32137,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "m1_n0_Ldx40": {
+      "value": 20.0,
+      "unit": "Hz"
+    },
+    "m1_n0_Ldx80": {
+      "value": 20.0,
+      "unit": "Hz"
+    },
+    "m2_n0_Ldx40": {
+      "value": 40.0,
+      "unit": "Hz"
+    },
+    "m2_n0_Ldx80": {
+      "value": 40.0,
+      "unit": "Hz"
+    }
+  },
+  "got": {
+    "m1_n0_Ldx40": {
+      "value": 20.079414548481154,
+      "unit": "Hz"
+    },
+    "m1_n0_Ldx80": {
+      "value": 20.17768216247061,
+      "unit": "Hz"
+    },
+    "m2_n0_Ldx40": {
+      "value": 39.388113425009614,
+      "unit": "Hz"
+    },
+    "m2_n0_Ldx80": {
+      "value": 40.160505020695105,
+      "unit": "Hz"
+    }
+  },
+  "rel_error": {
+    "m1_n0_Ldx40": 0.003970727424057685,
+    "m1_n0_Ldx80": 0.00888410812353051,
+    "m2_n0_Ldx40": 0.015297164374759652,
+    "m2_n0_Ldx80": 0.004012625517377621
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "measured_modal_frequency_rel_error_vs_closed_form"
+  },
+  "repro_cmd": "PYTHONPATH=src:. python benchmarks/SPH-ACOUSTIC-RESONANCE-2D/run.py --c0 20.0 --L 1.0 --modes 1 2 --resolutions 40 80",
+  "artifacts": [
+    "benchmarks/SPH-ACOUSTIC-RESONANCE-2D/results.json",
+    "benchmarks/SPH-ACOUSTIC-RESONANCE-2D/verdict.json",
+    "benchmarks/SPH-ACOUSTIC-RESONANCE-2D/freq_measured_vs_ref.png",
+    "benchmarks/SPH-ACOUSTIC-RESONANCE-2D/density_mode_timeseries.png",
+    "benchmarks/SPH-ACOUSTIC-RESONANCE-2D/field_snapshot_m10_40.png"
+  ],
+  "notes": "PASS: measured modal frequencies m1n0@40: 20.0794 Hz (ref 20.0, rel_err 0.397%), m1n0@80: 20.1777 Hz (ref 20.0, rel_err 0.888%), m2n0@40: 39.3881 Hz (ref 40.0, rel_err 1.530%), m2n0@80: 40.1605 Hz (ref 40.0, rel_err 0.401%). Tolerance 2% on measured_modal_frequency_rel_error_vs_closed_form. Reference f_mn=c0*sqrt(m^2+n^2)/L evaluated in code (verify_reference); the 2D discrete SPH operators (2D cubic-spline kernel re-used from noh2d, Tait EOS, RK2 midpoint, periodic minimum-image pairs) reproduce the modal spectrum. Frequency measured by non-linear least-squares fit of the standing-wave density mode P_mn(t)=A cos(omega t + phi); zero-crossing spacing reported as an independent cross-check."
+}

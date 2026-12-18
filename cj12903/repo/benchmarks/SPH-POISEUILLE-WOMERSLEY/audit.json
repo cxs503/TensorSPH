@@ -1,0 +1,33 @@
+{
+  "mission_id": 30059,
+  "verdict": "PASS",
+  "rerun_got": {
+    "R1_steady_centreline_u_max": 1.2231071428819136,
+    "R2_centreline_amplitude_at_Wo_1.8": 0.7353529645916362,
+    "R2_centreline_phase_at_Wo_1.8": -0.9546549943161706,
+    "R2_centreline_amplitude_at_Wo_2.8": 0.3593177393692017,
+    "R2_centreline_phase_at_Wo_2.8": -1.347042784350925,
+    "R3_backflow_minimum_velocity_u_min": -0.09885427897626703
+  },
+  "rel_error": {
+    "R1_steady_centreline_u_max": 0.002562982359295988,
+    "R2_centreline_amplitude_at_Wo_1.8": 0.0029985783357782928,
+    "R2_centreline_phase_at_Wo_1.8": 0.0031921280303806024,
+    "R2_centreline_amplitude_at_Wo_2.8": 0.00554150882578168,
+    "R2_centreline_phase_at_Wo_2.8": 0.0005497610645077489,
+    "R3_backflow_minimum_velocity_u_min": 0.0046143146355670595
+  },
+  "ref_check": "All six refs re-derived independently of the repo code by two mutually independent methods (audit_refs_independent.py): (a) finite-difference tridiagonal solve of nu*U''-i*w*U=-g0, U(0)=U(H)=0 (N=4000, residual <1e-7); (b) sympy symbolic solve of the same BVP (general solution + manual BC elimination). Cross-method agreement: amplitude rel diff 9.5e-08/1.0e-07, phase abs diff 7.5e-09/3.0e-08 rad. R1 u_max=g0*H^2/(8*nu) by hand algebra; R3 u_min at y*=H/2+nu*Uw/(g*H) by elementary calculus. Both methods reproduce the case.json refs (0.737565/-0.9577 at Wo=1.8, 0.357338/-1.3463 at Wo=2.8, 1.22625, -0.0984) to >=6 significant figures; full-precision refs in verdict.json match the sympy values to <1e-14. Literature anchors (Womersley 1955 J.Physiol. 127:553; Batchelor Sec.4.2; White 3rd ed. Sec.3-2.2) describe exactly these closed forms; the ODE/BC system was re-verified symbolically (residual and both BCs identically zero). REF CHECK PASS.",
+  "tamper_check": "git diff origin/main...HEAD touches only (i) the new benchmark directory benchmarks/SPH-POISEUILLE-WOMERSLEY/ and (ii) regenerated outputs benchmarks/case_poiseuille/out/{result,combined}.json. Solver and reference code (src/tensorsph/womersley.py, benchmarks/case_poiseuille/{run,combined}.py) are UNCHANGED by m30047 (last commit touching them is the api-sync of GitHub main). No ref value, tolerance, or test was modified; no hard-coding of got values (run.py computes refs at runtime from the closed form and reads got from the simulation artifacts). Provenance chain verified bit-for-bit: got in results.json/verdict.json == values in out/result.json + out/combined.json. Fresh independent rerun (cj7328, node n330, 8 cores, rc=0, 731.6 s) on a different node than the original (n315) reproduces all six got values bit-for-bit (deterministic). Old-vs-new out/*.json diffs are full regenerations (data fields identical, wall_clock and output-format fields differ). TAMPER CHECK PASS.",
+  "evidence": [
+    "benchmarks/SPH-POISEUILLE-WOMERSLEY/audit_refs_independent.py",
+    "benchmarks/SPH-POISEUILLE-WOMERSLEY/audit_refs_independent.json",
+    "benchmarks/SPH-POISEUILLE-WOMERSLEY/audit.json",
+    "benchmarks/SPH-POISEUILLE-WOMERSLEY/audit_make.py",
+    "benchmarks/case_poiseuille/out/result.json (fresh, cj7328)",
+    "benchmarks/case_poiseuille/out/combined.json (fresh, cj7328)",
+    "benchmarks/SPH-POISEUILLE-WOMERSLEY/results.json (fresh, cj7328)",
+    "cluster job cj7328 (node n330, 8 cores, rc=0, 15.9 min)"
+  ],
+  "notes": "R3 C6 backflow-peak gate FAILs at H/dx=8 (11.9%) and 12 (8.1%) because the backflow minimum is a sharp point feature whose row-binned location is missed at coarse spacing; at H/dx=16 the u_min rel error is 0.46% (within 5%). Resolution/sampling convergence finding, not a solver failure; the benchmark reference quantity (finest rung) is within tolerance. R2@31.4 frequency rung is graded at H/dx=12 per the wrapper design. All six reference quantities and the R2 interior-row RMS tolerance quantity (max 1.32%) are within the 5% rel_tol."
+}

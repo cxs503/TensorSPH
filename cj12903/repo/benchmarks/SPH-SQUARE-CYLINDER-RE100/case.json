@@ -1,0 +1,42 @@
+{
+  "code": "SPH-SQUARE-CYLINDER-RE100",
+  "title": "2D flow past a square cylinder at Re=100: shedding Strouhal number and mean drag vs Williamson & Brown (1998)",
+  "physics": "Incompressible 2D flow past a fixed square cylinder (side a=1 m) in a long channel at Re=U a/nu=100: the laminar wake is unstable and sheds a periodic vortex street; the shedding frequency (Strouhal number) and the time-averaged drag are the two canonical correctness targets.",
+  "params": {
+    "a": 1.0,
+    "U": 1.0,
+    "Re": 100,
+    "c0": 10.0,
+    "nu": 0.01,
+    "rho0": 1000,
+    "measure_periods": 8,
+    "domain_Lx_over_a": 24,
+    "domain_Ly_over_a": 8,
+    "cylinder_x_over_a": 4,
+    "settle_flowthrough": 20,
+    "resolutions_a_over_dx": [20, 40]
+  },
+  "ref": [
+    {
+      "quantity": "strouhal_number_St_at_Re100",
+      "value": 0.164,
+      "unit": "dimensionless",
+      "source": "St=f a/U for the Karman street behind a square cylinder at Re=100; Williamson & Brown 1998 Table 1",
+      "locator": "Williamson & Brown 1998 Table 1 (St, Cd vs Re for square cylinder)"
+    },
+    {
+      "quantity": "mean_drag_coefficient_Cd_at_Re100",
+      "value": 1.5,
+      "unit": "dimensionless",
+      "source": "Time-averaged drag coefficient of a square cylinder at Re=100 (classic subcritical value; Williamson & Brown 1998)",
+      "locator": "Williamson & Brown 1998 Table 1"
+    }
+  ],
+  "tolerance": {
+    "quantity": "strouhal_number_St_at_Re100",
+    "rel_tol": 0.1
+  },
+  "suggested_command": "PYTHONPATH=src:. python benchmarks/SPH-SQUARE-CYLINDER-RE100/run.py --a-over-dx 20 --settle 20 --measure 8 --out benchmarks/SPH-SQUARE-CYLINDER-RE100/out",
+  "compute_estimate": "~10 min CPU (a/dx=20/40, 2 rungs, ~3000 steps each)",
+  "novelty": "New geometry (square cylinder) not covered by existing cases; standard SPH benchmark with well-established reference values from Williamson & Brown (1998)."
+}

@@ -1,0 +1,79 @@
+{
+  "derived": {
+    "s_star": 1.256536185957143,
+    "f_star": 0.6381726854965292,
+    "peak_coefficient_umax": 0.6381726854965292,
+    "rc_coefficient": 2.241906497565983,
+    "derived": {
+      "t=0.5": {
+        "u_max_route1_sgrid": 0.5864050696386003,
+        "u_max_route2_rmax": 0.5864050703430973,
+        "r_c_route1_sgrid": 0.1941547979801537,
+        "r_c_route2_rmax": 0.1941491192293604,
+        "gamma_R0.2": 0.7364028618842733,
+        "gamma_total_trap": 0.9999998857981478,
+        "gamma_total_simpson": 0.9999998874648273
+      },
+      "t=1.0": {
+        "u_max_route1_sgrid": 0.45422741376837983,
+        "u_max_route2_rmax": 0.454227414314081,
+        "r_c_route1_sgrid": 0.2506527663878002,
+        "r_c_route2_rmax": 0.2506454351520504,
+        "gamma_R0.2": 0.5506710358827784,
+        "gamma_total_trap": 0.999999885798151,
+        "gamma_total_simpson": 0.9999998874648283
+      }
+    },
+    "periodic_image_umax_t0.5": [
+      0.19182154089229553,
+      0.5828033835055859
+    ],
+    "periodic_image_umax_t1.0": [
+      0.24274628626856865,
+      0.4466911042340819
+    ]
+  },
+  "sheet": {
+    "peak_tangential_velocity_at_t_0.5": 0.586405,
+    "peak_tangential_velocity_at_t_1.0": 0.454227,
+    "core_radius_at_t_0.5": 0.194147,
+    "core_radius_at_t_1.0": 0.250642,
+    "circulation_conservation_Gamma_total": 1.0
+  },
+  "checks": {
+    "peak_tangential_velocity_at_t_0.5": {
+      "sheet": 0.586405,
+      "derived": 0.5864050696386003,
+      "rel_diff_pct": 1.1875512714030842e-05
+    },
+    "peak_tangential_velocity_at_t_1.0": {
+      "sheet": 0.454227,
+      "derived": 0.45422741376837983,
+      "rel_diff_pct": 9.109286322403625e-05
+    },
+    "core_radius_at_t_0.5": {
+      "sheet": 0.194147,
+      "derived": 0.1941547979801537,
+      "rel_diff_pct": 0.0040165339426888
+    },
+    "core_radius_at_t_1.0": {
+      "sheet": 0.250642,
+      "derived": 0.2506527663878002,
+      "rel_diff_pct": 0.004295524213911379
+    },
+    "circulation_conservation_Gamma_total": {
+      "sheet": 1.0,
+      "derived": 0.9999998874648283,
+      "rel_diff_pct": -1.1253517173681615e-05
+    }
+  },
+  "ratios": {
+    "u_max_1.0_over_0.5": 0.7745966692414833,
+    "r_c_1.0_over_0.5": 1.2909944487358056,
+    "sheet_quotes": {
+      "u_max_ratio": 0.7745,
+      "r_c_ratio": 1.291
+    }
+  },
+  "ok": true
+}

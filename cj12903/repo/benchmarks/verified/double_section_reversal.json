@@ -1,0 +1,115 @@
+{
+  "source_commit": "405393418cc4be8ecbe99eab7bd8fcc2301612cd",
+  "benchmark_command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python benchmarks/case_conduction_2d/double_section_reversal.py",
+  "regression_command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m pytest -q tests/test_conduction_2d.py",
+  "regression": {
+    "tests": 279,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "single_reversal_section_matches_archive": true,
+  "reference": "Unit periodic-y slab with fixed x wall temperatures. Choose axial modes 3*pi and 5*pi so integrated section power at x=3/8 vanishes at 0.003 and 0.015 s. Integrate both exponentials on the three intervals ending at 0.025 s. Sum calibrated midpoint section powers by sign and compare both subdomain storage budgets at every step.",
+  "runs": [
+    {
+      "n": 16,
+      "steps": 40,
+      "reversal_times_s": [
+        0.0033434767300571278,
+        0.014685485294080558
+      ],
+      "analytic_reversal_times_s": [
+        0.003,
+        0.015
+      ],
+      "signed_lobe_heat_J": [
+        0.0016170386063282772,
+        -0.0023202761279480276,
+        0.0029389913719602245
+      ],
+      "analytic_signed_lobe_heat_J": [
+        0.0018155587766965154,
+        -0.003305571668008941,
+        0.003034845456048152
+      ],
+      "reversal_error_s": 0.0003434767300571277,
+      "directional_error_J": 0.0009852955400609133,
+      "subdomain_balance_J": 2.7755575615628914e-17
+    },
+    {
+      "n": 32,
+      "steps": 160,
+      "reversal_times_s": [
+        0.003077610314898834,
+        0.014948292035619221
+      ],
+      "analytic_reversal_times_s": [
+        0.003,
+        0.015
+      ],
+      "signed_lobe_heat_J": [
+        0.0017675880169050699,
+        -0.003056876346630433,
+        0.0030019952437549857
+      ],
+      "analytic_signed_lobe_heat_J": [
+        0.0018155587766965154,
+        -0.003305571668008941,
+        0.003034845456048152
+      ],
+      "reversal_error_s": 7.76103148988341e-05,
+      "directional_error_J": 0.00024869532137850774,
+      "subdomain_balance_J": 5.551115123125783e-17
+    },
+    {
+      "n": 64,
+      "steps": 640,
+      "reversal_times_s": [
+        0.003018903600331098,
+        0.014988562769154836
+      ],
+      "analytic_reversal_times_s": [
+        0.003,
+        0.015
+      ],
+      "signed_lobe_heat_J": [
+        0.0018037252778130585,
+        -0.0032433519164760706,
+        0.003026097782656528
+      ],
+      "analytic_signed_lobe_heat_J": [
+        0.0018155587766965154,
+        -0.003305571668008941,
+        0.003034845456048152
+      ],
+      "reversal_error_s": 1.8903600331098003e-05,
+      "directional_error_J": 6.22197515328703e-05,
+      "subdomain_balance_J": 1.5265566588595902e-16
+    },
+    {
+      "n": 128,
+      "steps": 2560,
+      "reversal_times_s": [
+        0.0030046936940742314,
+        0.014997230914052228
+      ],
+      "analytic_reversal_times_s": [
+        0.003,
+        0.015
+      ],
+      "signed_lobe_heat_J": [
+        0.0018126101896460934,
+        -0.003290014464342719,
+        0.0030326254831869637
+      ],
+      "analytic_signed_lobe_heat_J": [
+        0.0018155587766965154,
+        -0.003305571668008941,
+        0.003034845456048152
+      ],
+      "reversal_error_s": 4.693694074231307e-06,
+      "directional_error_J": 1.555720366622172e-05,
+      "subdomain_balance_J": 2.220446049250313e-16
+    }
+  ]
+}

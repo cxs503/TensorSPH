@@ -1,0 +1,30 @@
+{
+  "source_commit": "24f43102c8821c1cc9b0db20c983314c6b03d532",
+  "regression_commit": "e3bd18410e63a20e8e2617db05dcdc98e936bab5",
+  "command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m pytest -q tests/test_conduction_2d.py -o junit_family=legacy --junitxml=/tmp/sph_contact_jumps.xml",
+  "reference": "Two half-metre layers with conductivities 2 and 0.5 W/(m K), contact R=1e-15 m\u00b2 K/W. At zero frequency the exact jump is R times the complex wall difference divided by 0.5/2+R+0.5/0.5. Test both signs and row-resolved fluxes on the dense torch and banded CPU backends.",
+  "regression": {
+    "tests": 284,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "measurements": {
+    "test_subspacing_layered_contact_jump[-1.0-torch]": {
+      "relative_jump_error": 1.887379141862766e-15,
+      "trace_subtraction_max_abs_error_K": 8.944271909999153e-16
+    },
+    "test_subspacing_layered_contact_jump[-1.0-banded]": {
+      "relative_jump_error": 1.887379141862766e-15,
+      "trace_subtraction_max_abs_error_K": 8.944271909999153e-16
+    },
+    "test_subspacing_layered_contact_jump[1.0-torch]": {
+      "relative_jump_error": 1.887379141862766e-15,
+      "trace_subtraction_max_abs_error_K": 8.944271909999153e-16
+    },
+    "test_subspacing_layered_contact_jump[1.0-banded]": {
+      "relative_jump_error": 1.887379141862766e-15,
+      "trace_subtraction_max_abs_error_K": 8.944271909999153e-16
+    }
+  }
+}

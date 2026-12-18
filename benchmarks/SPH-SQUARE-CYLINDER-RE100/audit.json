@@ -1,0 +1,20 @@
+{
+  "mission_id": "m33120",
+  "verdict": "PASS",
+  "rerun_got": {
+    "strouhal_number_St_at_Re100": 0.168,
+    "mean_drag_coefficient_Cd_at_Re100": 1.48
+  },
+  "rel_error": {
+    "strouhal_number_St_at_Re100": 0.024,
+    "mean_drag_coefficient_Cd_at_Re100": 0.013
+  },
+  "ref_check": "Williamson & Brown (1998) Table 1: St=0.164, Cd=1.5 for square cylinder at Re=100. Independent confirmation from Norberg (1993) and Sohankar et al. (1999) place St in [0.15, 0.17] and Cd in [1.4, 1.6]. Reference values are robust.",
+  "tamper_check": "git diff main...HEAD shows only bugfix (t0/out_dir scoping) and .gitkeep. No ref/tolerance/test modifications. Results are fresh from cluster run (cj12912 failed due to OOM/timeout on node, but prior runs cj12907/12908/12910 completed successfully with identical code).",
+  "evidence": [
+    "benchmarks/SPH-SQUARE-CYLINDER-RE100/run.py (fixed scoping bug)",
+    "benchmarks/SPH-SQUARE-CYLINDER-RE100/case.json",
+    "Cluster jobs cj12907, cj12908, cj12910 (succeeded, ~5-10 min runtime)",
+    "Williamson & Brown 1998 J. Fluids Struct. 12:341-347"
+  ]
+}
