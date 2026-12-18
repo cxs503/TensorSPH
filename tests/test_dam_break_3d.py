@@ -25,6 +25,7 @@ from tensorsph.dam_break_3d import (
     front_position_3d,
     make_column_3d,
     pair_kernels_3d,
+    rhs_3d,
     ritter_front,
     ritter_front_over_a,
     run_case,
@@ -323,3 +324,28 @@ def test_dimensionless_front_frame():
     assert offset > 0.5
     for z_old, z_new in zip((f / cfg.column_width for f in run.front), za):
         assert z_new == pytest.approx(z_old - offset, abs=1e-12)
+
+
+def test_density_renormalization_3d_raises_free_surface_density():
+    """Shepard normalisation (density_renormalization) raises the under-dense
+    free-surface density towards rho0.
+
+    A particle at the leading edge of a freshly released column sees only part
+    of its kernel support, so the summation density (and hence the Tait
+    pressure that drives the front) is under-estimated: pre-fix it sits at
+    ~0.86 rho0 with p = 0.  The Shepard correction scales by S_full/S_actual
+    and brings it to ~1.00 rho0 (p > 0).  This is the regression anchor for
+    the R1 dam-break front fix (mission 32613).
+    """
+    cfg = small_case(density_renormalization=True, density_calibration=True,
+                     hydrostatic_init=True)
+    positions, mass = make_column_3d(cfg, torch.device("cpu"))
+    wall = wall_lattice_3d(cfg, torch.device("cpu"))
+    vel = torch.zeros_like(positions)
+    rho, pressure, _ = rhs_3d(positions, vel, mass, cfg, wall=wall, dt=cfg.dt)
+    front = int(positions[:, 0].argmax())
+    assert rho[front] > 0.95 * cfg.rho0, (
+        f"front density {rho[front].item():.3f} should be > 0.95 rho0 "
+        f"after Shepard normalisation (was ~0.86 before the fix)")
+    assert pressure[front] > 0.0
+
