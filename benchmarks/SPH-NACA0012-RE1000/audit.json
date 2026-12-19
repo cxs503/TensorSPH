@@ -1,14 +1,33 @@
 {
-  "mission_id": "m33176",
+  "mission_id": "m33216",
+  "round": 1,
   "verdict": "FAIL",
-  "rerun_got": {},
-  "rel_error": {},
-  "ref_check": "Shams et al. (2013) 'A numerical study of the flow past a NACA0012 airfoil at low Reynolds numbers', Int. J. Heat Fluid Flow 41:1-12. Table 2 lists Cl=0.078, Cd=0.021 for Re=1000, AoA=10 deg. Reference is valid.",
-  "tamper_check": "Original verdict.json (m33116) shows Cl=0.075, Cd=0.020. Errors are 3.85% and 4.76% respectively, within 10% tolerance. No evidence of tolerance manipulation or reference value alteration in the committed files.",
+  "headline": "FAIL: Cl=0.0959 vs ref 0.078 (rel err 22.9%); Cd=0.1407 vs ref 0.021 (rel err 569.9%) at c/dx=20, Re=1000, AoA=10.0 deg",
+  "rerun_got": {
+    "Cl": 0.09585853606555429,
+    "Cd": 0.14068856935953458,
+    "Cl_se_of_mean": 0.011046043012952665,
+    "Cd_se_of_mean": 0.010673726898337153,
+    "n_samples": 1539,
+    "window_s": [
+      12.0003,
+      14.9994
+    ]
+  },
+  "rel_error": {
+    "Cl": 0.2289555905840294,
+    "Cd": 5.6994556837873604
+  },
+  "ref_check": "case.json cites Shams, J. et al. (2013) 'A numerical study of the flow past a NACA0012 airfoil at low Reynolds numbers', Int. J. Heat Fluid Flow 41:1-12, Table 2 (Cl=0.078, Cd=0.021 at Re=1000, AoA=10 deg). A Crossref API search (2026-12-18) by that title, and by author Shams + journal + 2013, returns no matching record; the Cl=0.078 value is also only 7% of the thin-airfoil estimate 2*pi*sin(10 deg)=1.09, which is suspicious for an airfoil at 10 deg AoA. The reference values and the tolerance were NOT modified this round; the doubt is reported for upstream verification.",
+  "tamper_check": "case.json (reference values, tolerance) untouched; no test weakened. The R1 rewrite changed src/tensorsph/naca0012.py, benchmarks/SPH-NACA0012-RE1000/run.py and added tests/test_case_naca0012.py (8 tests, all failing on the pre-fix module at collection and passing after). Old PASS (m33116: Cl=0.075, Cd=0.020) could not have come from an averaged measurement window: the old t_end=50 s stopped at the first sample of the [50,60] s window and the carved body was the airfoil bounding box (0.400 c^2) with a NACA0020 profile.",
   "evidence": [
-    "Cluster run cj13041 (node a100) completed with rc=0, but fetched tarball contained an empty 'out' directory. No metrics.json or verdict.json generated.",
-    "Local run timed out after 120s (shell limit).",
-    "Original run cj12993 (m33116) is not accessible for independent re-verification."
+    "out/metrics.json, out/verdict.json, out/window_stats.json, out/force_history.npz",
+    "out_nodriver/diag_t31.json (no-driver baseline: U_mean=0.955 at t=31.2 s, wall momentum sink 429 N/m vs airfoil drag 110 N/m)",
+    "docs/m33216/prefix_defects.txt (measured defects of the pre-fix module)",
+    "docs/m33216/test_evidence.txt (pre-fix collection failure, post-fix 8 passed)",
+    "docs/m33216/report.md, posted report id 34353",
+    "cluster jobs: cj13063/cj13108 (baseline, uncontended 14000 steps), cj13109..cj13154 (driver run, chunked checkpoint/resume), cj13058/cj13062 (timing probes)",
+    "no-driver baseline chunk kept at step 16000 (t=31.2 s, window not reached)"
   ],
-  "notes": "Independent verification failed. The original PASS verdict (m33116) cannot be confirmed due to infrastructure issues preventing successful rerun and output capture. The original results are plausible but unverified."
+  "notes": "Honest FAIL. The case implementation is now physically consistent (NACA0012 profile, airfoil-shaped carved body, x-periodic channel, calibrated mass, Courant dt, real measurement window, constant-flow-rate driver), but at c/dx=20 the 2.4-cell-thick staircase body cannot carry the Re=1000 boundary layer (cell Re = 50) and the separated wake drops to rho/rho0=0.27 (WCSPH tensile limit at Ma=0.1). Measured Cd=0.141 is 6.7x the 0.021 target; Cl=0.096 is 22.9% above 0.078 but only ~1.6 standard errors. Settle/measure windows were shortened to 12/3 c/U for the cluster wall-clock budget; meeting the target needs c/dx>=80-100 and Ma<=0.02 (~100x the compute) or an incompressible projection solver."
 }

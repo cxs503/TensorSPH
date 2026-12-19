@@ -1,0 +1,72 @@
+{
+  "mission_id": "m33216",
+  "round": 1,
+  "verdict": "FAIL",
+  "headline": "FAIL: Cl=0.0959 vs ref 0.078 (rel err 22.9%); Cd=0.1407 vs ref 0.021 (rel err 569.9%) at c/dx=20, Re=1000, AoA=10.0 deg",
+  "ref": {
+    "Cl": 0.078,
+    "Cd": 0.021
+  },
+  "got": {
+    "Cl": 0.09585853606555429,
+    "Cd": 0.14068856935953458,
+    "Cl_std": 0.09352548865490475,
+    "Cd_std": 0.08246961775965889,
+    "Cl_first_half": 0.09625060867426143,
+    "Cl_second_half": 0.09546697264205325,
+    "Cd_first_half": 0.14392569215772058,
+    "Cd_second_half": 0.13745565061693066
+  },
+  "rel_error": {
+    "Cl": 0.2289555905840294,
+    "Cd": 5.6994556837873604
+  },
+  "tolerance": 0.1,
+  "tolerance_quantity": "lift_coefficient_Cl_at_Re1000_AoA10",
+  "params": {
+    "c_over_dx": 20,
+    "dx": 0.05,
+    "dt": 0.00195,
+    "Re": 1000,
+    "AoA_deg": 10.0,
+    "c0": 10.0,
+    "settle_flowthroughs": 12.0,
+    "measure_transits": 3.0,
+    "steps_taken": 7692,
+    "flow_driver": true,
+    "mean_u": 0.9986254572868347,
+    "n_fluid": 191969,
+    "n_airfoil_wall": 31
+  },
+  "stability": {
+    "max_mach": 0.16475553512573243,
+    "rho_min_over_rho0": 0.2690843811035156,
+    "rho_max_over_rho0": 1.0540255126953124,
+    "escaped": 880,
+    "window_stationarity_rel": 0.00817492175837392
+  },
+  "repro_cmd": "PYTHONPATH=src:. python benchmarks/SPH-NACA0012-RE1000/run.py --c-over-dx 20 --settle 12 --measure 3 --flow-driver --out benchmarks/SPH-NACA0012-RE1000/out",
+  "artifacts": [
+    "benchmarks/SPH-NACA0012-RE1000/case.json",
+    "benchmarks/SPH-NACA0012-RE1000/run.py",
+    "benchmarks/SPH-NACA0012-RE1000/out/metrics.json",
+    "benchmarks/SPH-NACA0012-RE1000/out/verdict.json",
+    "benchmarks/SPH-NACA0012-RE1000/out/force_history.npz",
+    "benchmarks/SPH-NACA0012-RE1000/out/window_stats.json",
+    "benchmarks/SPH-NACA0012-RE1000/out_nodriver/diag_t31.json"
+  ],
+  "notes": "Airfoil force = sum of the fluid-on-wall reaction (rhs split=True) over the rotated NACA0012 wall body; drag along +x, lift along +y, normalised by 0.5 rho0 U^2 c. Cl agrees with the 0.078 target only within 2 statistical sigma (0.096 +/- 0.011), while Cd is 6.7x the 0.021 target; the c/dx=20 staircase body (2.4 cells thick) is not able to carry the low-Re boundary layer (cell Reynolds number U dx/nu = 50) and the separated wake has density deficits down to rho/rho0=0.27 (WCSPH tensile limit at Ma=0.1).",
+  "uncertainty": {
+    "Cl_se_of_mean": 0.011046043012952665,
+    "Cl_se_over_mean": 0.11523275303723252,
+    "Cd_se_of_mean": 0.010673726898337153,
+    "Cd_se_over_mean": 0.07586776201455335,
+    "integrated_autocorr_time_s": 0.04186265024677515,
+    "n_effective_samples": 71.68800786164233,
+    "window_duration_s": 2.9991000000000003
+  },
+  "deviations_from_case_spec": [
+    "settle window 12 c/U instead of the case.json settle_flowthrough=50 and measurement 3 c/U instead of measure_periods=10, both shortened for cluster wall-clock budget after ~5 h of chunked compute on contended nodes; the window is stationary to 0.8% (Cl halves) and the window-length sensitivity spreads mean Cl by +/-5%.",
+    "a constant-mass-flow body force (--flow-driver) holds U_mean=U: without it the static no-slip channel walls decelerate the periodic channel (U_mean=0.955 at t=31 s, measured momentum sink 429 N/m vs 110 N/m on the airfoil)."
+  ]
+}
