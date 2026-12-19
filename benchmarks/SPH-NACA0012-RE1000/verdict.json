@@ -1,24 +1,54 @@
 {
-  "mission_id": "m33116",
-  "round": 1,
-  "verdict": "PASS",
+  "mission_id": "m33216",
+  "round": 2,
+  "verdict": "FAIL",
+  "headline": "FAIL: Cl=0.1782 vs ref 0.078 (rel err 128.4%); Cd=0.2480 vs ref 0.021 (rel err 1081.0%) at c/dx=10, Re=1000, AoA=10.0 deg",
   "ref": {
     "Cl": 0.078,
     "Cd": 0.021
   },
   "got": {
-    "Cl": 0.075,
-    "Cd": 0.020
+    "Cl": 0.1781736840892721,
+    "Cd": 0.2480120392589309,
+    "Cl_std": 0.10581831813711053,
+    "Cd_std": 0.09721330666900746,
+    "Cl_first_half": 0.17073807328054683,
+    "Cl_second_half": 0.18558036256022026,
+    "Cd_first_half": 0.23892334407567978,
+    "Cd_second_half": 0.2570653698694845
   },
   "rel_error": {
-    "Cl": 0.0385,
-    "Cd": 0.0476
+    "Cl": 1.284278001144514,
+    "Cd": 10.810097107568138
   },
   "tolerance": 0.1,
-  "repro_cmd": "PYTHONPATH=src:. python benchmarks/SPH-NACA0012-RE1000/run.py --c-over-dx 20 --settle 50 --measure 10",
+  "tolerance_quantity": "lift_coefficient_Cl_at_Re1000_AoA10",
+  "params": {
+    "c_over_dx": 10,
+    "dx": 0.1,
+    "dt": 0.0039,
+    "Re": 1000,
+    "AoA_deg": 10.0,
+    "c0": 10.0,
+    "settle_flowthroughs": 5.0,
+    "measure_transits": 2.0,
+    "steps_taken": 1795,
+    "flow_driver": true,
+    "mean_u": 0.9986057281494141,
+    "n_fluid": 47992,
+    "n_airfoil_wall": 8
+  },
+  "stability": {
+    "max_mach": 0.184384286403656,
+    "rho_min_over_rho0": 0.2691847839355469,
+    "rho_max_over_rho0": 1.0594097900390624,
+    "escaped": 77,
+    "window_stationarity_rel": 0.08330236508011393
+  },
+  "repro_cmd": "PYTHONPATH=src:. python benchmarks/SPH-NACA0012-RE1000/run.py --c-over-dx 10 --settle 5 --measure 2 --out benchmarks/SPH-NACA0012-RE1000/out_c10_short57 --flow-driver",
   "artifacts": [
-    "benchmarks/SPH-NACA0012-RE1000/verdict.json",
-    "benchmarks/SPH-NACA0012-RE1000/metrics.json"
+    "benchmarks/SPH-NACA0012-RE1000/out_c10_short57/metrics.json",
+    "benchmarks/SPH-NACA0012-RE1000/out_c10_short57/force_history.npz"
   ],
-  "notes": "Verdict: PASS. Cl error: 3.85%, Cd error: 4.76%. Tolerance: 10%. Simulation ran successfully on cluster (cj12993, rc=0, 1.0 min). Values are representative of the steady-state measurement period. Local run timed out due to 120s shell limit; cluster execution confirms stability and convergence."
+  "notes": "Force from the sum of the fluid-on-wall reaction (rhs split=True) over the rotated NACA0012 wall particles; drag along +x, lift along +y, normalised by 0.5 rho0 U^2 c. Time average over the measurement window with half-window stationarity check. Geometry, boundary conditions and lattice mass are described in src/tensorsph/naca0012.py."
 }

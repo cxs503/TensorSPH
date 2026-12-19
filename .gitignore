@@ -22,3 +22,8 @@ runs/
 
 # SPH-STOKES-SECOND-PROBLEM: chunked-run intermediate checkpoints (not needed for repro)
 benchmarks/SPH-STOKES-SECOND-PROBLEM/out/ckpt_*.pt
+
+# SPH-NACA0012-RE1000 chunked-run checkpoint (regenerable)
+benchmarks/SPH-NACA0012-RE1000/out/checkpoint.pt
+benchmarks/SPH-NACA0012-RE1000/out_driver/checkpoint.pt
+benchmarks/SPH-NACA0012-RE1000/out_nodriver/checkpoint.pt
