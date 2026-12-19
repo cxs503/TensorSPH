@@ -1,0 +1,12 @@
+{
+  "benchmark": "noh",
+  "name": "Noh Cylinder",
+  "case": "SPH-NOH-CYLINDER",
+  "key_quantity": "shock_front_density_ratio",
+  "reference": 6.0,
+  "gate_pct": 10.0,
+  "ladder": [],
+  "verdict": "NOT_SUPPORTED",
+  "status": "NOT_SUPPORTED",
+  "notes": "Zero-pressure WCSPH Noh is numerically unstable: energy_rel_change = 2.98e+27 (threshold 1.0). The classic Noh cylinder (p0=0, vacuum boundary) cannot be run in this formulation; see compressibility_attribution.json (mission 30470)."
+}

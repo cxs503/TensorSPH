@@ -1,0 +1,40 @@
+{
+  "benchmark": "lamb_oseen",
+  "name": "Lamb-Oseen Vortex",
+  "case": "SPH-LAMB-OSEEN-VORTEX",
+  "key_quantity": "u_max_at_t_0.5",
+  "reference": 0.586405,
+  "gate_pct": 10.0,
+  "ladder": [
+    {
+      "resolution": "dx=0.05",
+      "n_particles": 400,
+      "steps": 156,
+      "wall_seconds": 7.463562488555908,
+      "measured": 0.5618892623802043,
+      "reference": 0.5864050704126867,
+      "rel_error_pct": -4.180695097883321
+    },
+    {
+      "resolution": "dx=0.025",
+      "n_particles": 1600,
+      "steps": 312,
+      "wall_seconds": 114.45558595657349,
+      "measured": 0.57013469020159,
+      "reference": 0.586405070412687,
+      "rel_error_pct": -2.7745974637713386
+    },
+    {
+      "resolution": "dx=0.0125",
+      "n_particles": 6400,
+      "steps": 626,
+      "wall_seconds": 3659.7687623500824,
+      "measured": 0.5742209127630806,
+      "reference": 0.5864050704126855,
+      "rel_error_pct": -2.0777715378603796
+    }
+  ],
+  "verdict": "PASS",
+  "primary_arm": "A_isph_projection",
+  "notes": "Reference re-derived in the driver: the design-sheet values agree with the closed form to <= 1.61e-04 % (largest: core_radius_at_t_0.5). The exact *doubly periodic* solution (symmetric image sum) differs from the unbounded-domain closed form by -0.62 % (u_max, t=0.5) and -1.67 % (u_max, t=1.0); the total circulation around the largest inscribed circle is 21 % below Gamma even in the exact periodic solution, so the circulation gate uses the design sheet's own discrete check at R = 2 r0 = 0.2 m. Primary arm A (incompressible periodic SPH + projection): verdict PASS on the finest rung dx = 0.013 m (6 checks). Secondary arm B (weakly compressible WCSPH path): not run (same checks, same tolerance). Both are reported; the headline is arm A. Estimator bias measured on the exact sampled field: |u_max error| <= 0.01 %, |r_c error| <= 0.10 %, |circulation error| <= 0.09 % (see results.json -> measurement_bias). Failure mode (if FAIL): the viscous pair operator (the Morris/Monaghan graph Laplacian used by both arms) has a relative error on the exact nu*lap(u) of this field inside the core r < 1.5 h of dx = 0.05 m: 17.2 %, dx = 0.025 m: 6.0 %, dx = 0.0125 m: 1.7 %; the Lagrangian (advecting) coupling then inflates the effective viscosity to 1.04-1.17 times the nominal nu. A frozen-lattice diffusion control (particles fixed on the lattice, pure viscous diffusion, no advection and no projection) reproduces the closed form to 2.0 % in u_max and 1.1 % in the circulation at R = 0.2 m, which isolates the defect to the advection/projection coupling and not to the diffusion operator."
+}

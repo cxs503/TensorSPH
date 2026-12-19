@@ -1,0 +1,18 @@
+{
+  "verdict": "NOT_SUPPORTED",
+  "got": {
+    "blast_radius_exponent_dlnR_over_dlnt": 0.0,
+    "shock_front_density_ratio_rho_s_over_rho0": 0.0,
+    "energy_rel_change": 2.9761218728205277e+27,
+    "steps": 1,
+    "t_final": 0.5
+  },
+  "ref": {
+    "blast_radius_exponent_dlnR_over_dlnt": 0.5,
+    "shock_front_density_ratio_rho_s_over_rho0": 6.000000000000001
+  },
+  "rel_error": {
+    "blast_radius_exponent_dlnR_over_dlnt": null,
+    "shock_front_density_ratio_rho_s_over_rho0": null
+  }
+}

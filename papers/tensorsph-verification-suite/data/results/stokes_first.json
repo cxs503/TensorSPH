@@ -1,0 +1,36 @@
+{
+  "benchmark": "stokes_first",
+  "name": "Stokes 1st Problem",
+  "case": "SPH-STOKES-FIRST-PROBLEM",
+  "key_quantity": "profile_L2_over_boundary_layer",
+  "reference": 0.05,
+  "gate_pct": 5.0,
+  "ladder": [
+    {
+      "resolution": "H/dx=24",
+      "n_fluid": 192,
+      "steps": 738,
+      "measured": 0.06743216614182691,
+      "reference": 0.05,
+      "rel_error_pct": 6.743216614182692
+    },
+    {
+      "resolution": "H/dx=32",
+      "n_fluid": 256,
+      "steps": 985,
+      "measured": 0.048803194634883786,
+      "reference": 0.05,
+      "rel_error_pct": 4.880319463488378
+    },
+    {
+      "resolution": "H/dx=40",
+      "n_fluid": 320,
+      "steps": 1231,
+      "measured": 0.0433805804919127,
+      "reference": 0.05,
+      "rel_error_pct": 4.33805804919127
+    }
+  ],
+  "verdict": "PASS",
+  "notes": "L2 over boundary layer 0..2*delta; see out/ladder.json"
+}
