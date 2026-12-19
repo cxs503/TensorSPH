@@ -1,0 +1,53 @@
+{
+  "code": "SPH-NOH-CYLINDER",
+  "mission_id": 33261,
+  "round": 1,
+  "config": {
+    "n_particles": 10000,
+    "L": 2.0,
+    "gamma": 1.4,
+    "rho0": 1.0,
+    "p0": 0.0,
+    "u0": 1.0,
+    "cylinder_radius": 0.5,
+    "t_end": 0.5,
+    "h_factor": 2.5,
+    "alpha_av": 1.0,
+    "beta_av": 2.0,
+    "eta2": 0.01,
+    "cfl": 0.15,
+    "rho_thresh": 3.0,
+    "annulus": 0.15,
+    "max_steps": 400000,
+    "output_times": null,
+    "cs_scale": 1.0,
+    "dx": 0.02,
+    "h": 0.05,
+    "support": 0.1,
+    "mass": 7.853981633974483e-05
+  },
+  "steps": 1,
+  "t_final": 0.5,
+  "wall_seconds": 0.24966192245483398,
+  "energy_initial": 3.2096000000000008e-12,
+  "energy_final": 9552160763004768.0,
+  "energy_rel_change": 2.9761218728205277e+27,
+  "stable": false,
+  "got": {
+    "blast_radius_exponent_dlnR_over_dlnt": 0.0,
+    "shock_front_density_ratio_rho_s_over_rho0": 0.0,
+    "energy_rel_change": 2.9761218728205277e+27,
+    "steps": 1,
+    "t_final": 0.5
+  },
+  "ref": {
+    "blast_radius_exponent_dlnR_over_dlnt": 0.5,
+    "shock_front_density_ratio_rho_s_over_rho0": 6.000000000000001
+  },
+  "rel_error": {
+    "blast_radius_exponent_dlnR_over_dlnt": null,
+    "shock_front_density_ratio_rho_s_over_rho0": null
+  },
+  "verdict": "NOT_SUPPORTED",
+  "notes": "Zero-pressure WCSPH Noh is numerically unstable: energy_rel_change = 2.98e+27 (threshold 1.0). The classic Noh cylinder (p0=0, vacuum boundary) cannot be run in this formulation; see compressibility_attribution.json (mission 30470)."
+}

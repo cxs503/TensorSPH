@@ -1,0 +1,39 @@
+{
+  "benchmark": "sedov",
+  "name": "Sedov Blast",
+  "case": "SPH-SEDOV-BLAST",
+  "key_quantity": "shock_front_density_ratio",
+  "reference": 6.0,
+  "gate_pct": 10.0,
+  "ladder": [
+    {
+      "resolution": "n=10000",
+      "n_particles": 10000,
+      "steps": 371,
+      "wall_seconds": 97.7945065498352,
+      "measured": 3.001615444907022,
+      "reference": 6.0,
+      "rel_error_pct": -49.973075918216296
+    },
+    {
+      "resolution": "n=20000",
+      "n_particles": 20000,
+      "steps": 681,
+      "wall_seconds": 378.45354676246643,
+      "measured": 3.4555676315694184,
+      "reference": 6.0,
+      "rel_error_pct": -42.40720614050969
+    },
+    {
+      "resolution": "n=40000",
+      "n_particles": 40000,
+      "steps": 1308,
+      "wall_seconds": 1698.3583028316498,
+      "measured": 3.85884945022964,
+      "reference": 6.0,
+      "rel_error_pct": -35.68584249617267
+    }
+  ],
+  "verdict": "FAIL",
+  "notes": "Sedov blast-radius exponent converges to 0.5 (self-similar); shock-front density ratio is 35.7% below the Rankine-Hugoniot 6.0 at every resolution -- the WCSPH artificial viscosity over-damps the shock (see compressibility_attribution.json)."
+}

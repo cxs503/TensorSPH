@@ -1,0 +1,30 @@
+{
+  "benchmark": "poiseuille_womersley",
+  "name": "Poiseuille-Womersley",
+  "case": "SPH-POISEUILLE-WOMERSLEY",
+  "key_quantity": "R1_steady_centreline_u_max",
+  "reference": 1.2262500000000003,
+  "gate_pct": 5.0,
+  "ladder": [
+    {
+      "resolution": "H/dx=8",
+      "measured": 1.2309874946420842,
+      "reference": 1.2262500000000003,
+      "rel_error_pct": 0.38634003197422623
+    },
+    {
+      "resolution": "H/dx=12",
+      "measured": 1.2261205044659702,
+      "reference": 1.2262500000000003,
+      "rel_error_pct": -0.010560288198171447
+    },
+    {
+      "resolution": "H/dx=16",
+      "measured": 1.2231071428819136,
+      "reference": 1.2262500000000003,
+      "rel_error_pct": -0.25629823592959877
+    }
+  ],
+  "verdict": "PASS",
+  "notes": "R1/R2/R3 all within 5% tolerance (see results.json)"
+}
