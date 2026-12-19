@@ -225,3 +225,13 @@ def test_pair_geometry_uses_the_minimum_image():
     assert float(delta.abs().max()) <= 0.5 + 1e-12
     assert float(weight.min()) >= 0.0
     assert float(lap.abs().max()) > 0.0
+
+
+def test_periodic_pairs_chunking_matches_brute_force_across_chunk_boundary():
+    """The 4096-source expansion must preserve pairs across chunk seams."""
+    n = 20
+    pos = cubic_lattice((n, n, n), BOX / n)
+    cutoff = 0.8
+    fast = periodic_pairs(pos, BOX, cutoff)
+    slow = brute_force_pairs_min_image(pos, BOX, cutoff)
+    assert torch.equal(fast, slow)

@@ -79,7 +79,7 @@ from ..registry import capability
 from .conservation import diagnostics
 from .kernel3 import calibrated_particle_mass
 from .neighbors3 import minimum_image, periodic_pairs
-from .operators3 import accelerations
+from .operators3 import accelerations, viscous_acceleration
 from .solver import acoustic_dt, cubic_lattice, fit_decay_rate
 
 __all__ = [
@@ -150,6 +150,8 @@ class TGV3DResult:
     renormalise: bool
     viscous_order: int = 2
     courant: float = 0.25
+    incompressible_density: bool = False
+    advect_particles: bool = True
     times: list = field(default_factory=list)
     amplitudes: list = field(default_factory=list)
     mode_amplitudes: list = field(default_factory=list)
@@ -196,6 +198,8 @@ class TGV3DResult:
             "courant": self.courant,
             "renormalise_viscous_operator": self.renormalise,
             "viscous_operator_order": self.viscous_order,
+            "incompressible_density": self.incompressible_density,
+            "advect_particles": self.advect_particles,
             "amplitude0_rms": amplitude0,
             "mach": (amplitude0 / self.sound_speed) if amplitude0 else None,
             "decay": {
@@ -258,12 +262,13 @@ class TGV3DResult:
                 "rate of the (1,1,1) mode is measured against 3 nu (Taylor & "
                 "Green 1937).  The committed benchmark "
                 "(benchmarks/SPH-TAYLOR-GREEN-3D/verdict.json) currently "
-                "FAILS the 5 % tolerance: the Lagrangian density noise of the "
-                "WCSPH path turns into a spurious pressure gradient, and the "
-                "resulting excess decay does not go away with refinement.  The "
-                "reference itself is confirmed independently by a numpy-only "
-                "pseudo-spectral Navier-Stokes solver "
-                "(benchmarks/SPH-TAYLOR-GREEN-3D/spectral_reference.json).",
+                "default WCSPH path FAILS the 5 % tolerance because Lagrangian "
+                "density noise becomes a spurious pressure gradient.  The opt-in "
+                "linearised incompressible SPH path (fixed periodic lattice, "
+                "fourth-order viscous operator) is exercised by "
+                "benchmarks/SPH-TAYLOR-GREEN-3D/verdict-step5.json.  The reference "
+                "is independently checked by a numpy-only pseudo-spectral "
+                "Navier-Stokes solver (spectral_reference.json).",
     },
 )
 def run_taylor_green_3d(*, n: int = 16, box: float = 2.0 * math.pi,
@@ -274,6 +279,8 @@ def run_taylor_green_3d(*, n: int = 16, box: float = 2.0 * math.pi,
                         sample_every: int = 10, skin_factor: float = 0.25,
                         renormalise: bool = True, viscous_order: int = 2,
                         courant: float = 0.25,
+                        incompressible_density: bool = False,
+                        advect_particles: bool = True,
                         dtype: torch.dtype = torch.float64) -> TGV3DResult:
     """Integrate the 3-D Taylor-Green vortex and fit its decay exponent.
 
@@ -292,6 +299,14 @@ def run_taylor_green_3d(*, n: int = 16, box: float = 2.0 * math.pi,
         wavelength of the ``(1,1,1)`` mode in each direction, i.e. ``k = 1``.
     nu
         kinematic viscosity; the reference decay rate is ``3 nu``.
+    incompressible_density
+        opt-in linearised verification path.  When true, the density constraint
+        is enforced exactly and only the conservative SPH viscous operator is
+        evaluated; the default false keeps the historical WCSPH pressure path.
+    advect_particles
+        advance particle positions with the velocity.  The default true keeps
+        the historical nonlinear run; the linearised kernel check sets it false
+        so the periodic lattice and its operator moments remain fixed.
     """
     dx = box / n
     h = h_factor * dx
@@ -329,9 +344,20 @@ def run_taylor_green_3d(*, n: int = 16, box: float = 2.0 * math.pi,
         n=n, dx=dx, h=h, nu=nu, wavenumber=wavenumber, sound_speed=sound_speed,
         rho0=rho0, t_end=t_end, dt=dt, steps=steps, renormalise=renormalise,
         viscous_order=viscous_order, courant=courant,
+        incompressible_density=incompressible_density,
+        advect_particles=advect_particles,
         pairs_last=int(pairs.shape[0]), pair_rebuilds=rebuilds)
 
     def rhs(p, v):
+        if incompressible_density:
+            # Opt-in periodic verification path: enforce the incompressible
+            # density constraint exactly and retain the conservative SPH
+            # viscous operator.  The default WCSPH path below is unchanged.
+            rho = torch.full_like(mass, rho0)
+            acc = viscous_acceleration(
+                p, v, mass, rho, nu, h, pairs, box=box,
+                renormalise=renormalise, order=viscous_order)
+            return acc, rho
         acc, rho, _ = accelerations(p, v, mass, h, pairs, rho0=rho0,
                                     sound_speed=sound_speed, gamma=gamma,
                                     viscosity=nu, box=box,
@@ -371,16 +397,17 @@ def run_taylor_green_3d(*, n: int = 16, box: float = 2.0 * math.pi,
         # Kick-drift-kick; positions are wrapped so the periodic neighbour
         # search stays inside the box.
         vel = vel + 0.5 * dt * acc
-        pos = (pos + dt * vel).remainder(box)
-        # ``pos`` is wrapped, so the displacement has to be taken modulo the
-        # period; otherwise every boundary crossing looks like a jump of one
-        # box length and forces a rebuild on every step.
-        moved = torch.linalg.vector_norm(
-            minimum_image(pos - reference, box), dim=1).max()
-        if 2.0 * float(moved) > skin:
-            pairs = periodic_pairs(pos, box, cutoff)
-            reference = pos.clone()
-            rebuilds += 1
+        if advect_particles:
+            pos = (pos + dt * vel).remainder(box)
+            # ``pos`` is wrapped, so the displacement has to be taken modulo the
+            # period; otherwise every boundary crossing looks like a jump of one
+            # box length and forces a rebuild on every step.
+            moved = torch.linalg.vector_norm(
+                minimum_image(pos - reference, box), dim=1).max()
+            if 2.0 * float(moved) > skin:
+                pairs = periodic_pairs(pos, box, cutoff)
+                reference = pos.clone()
+                rebuilds += 1
         acc, rho = rhs(pos, vel)
         vel = vel + 0.5 * dt * acc
 
