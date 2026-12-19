@@ -1,0 +1,49 @@
+{
+  "targeted_tests": {
+    "command": "PYTHONPATH=src python3 -m pytest -q tests/test_threed_taylor_green.py tests/test_neighbor_search.py tests/test_threed_kernel.py tests/test_threed_laplacian_fourth_order.py",
+    "passed": 64,
+    "failed": 0
+  },
+  "threed_suite": {
+    "command": "PYTHONPATH=src python3 -m pytest -q tests/test_threed_*.py",
+    "passed": 62,
+    "failed": 2,
+    "failures": [
+      "tests/test_threed_artifacts.py::test_shear_report_meets_its_criteria",
+      "tests/test_threed_density_diffusion.py::test_accelerations_default_is_unchanged"
+    ],
+    "same_failures_on_origin_main": true
+  },
+  "ruff": {
+    "scope": "changed Python files",
+    "result": "passed"
+  },
+  "full_pytest": {
+    "job_id": "cj13846",
+    "command": "env PYTHONPATH=src python3 -m pytest -q",
+    "state": "passed",
+    "return_code": 0,
+    "runtime_minutes": 8.4
+  },
+  "chunk_regression": {
+    "command": "PYTHONPATH=src python3 -m pytest -q tests/test_threed_operators.py::test_periodic_pairs_chunking_matches_brute_force_across_chunk_boundary",
+    "passed": 1,
+    "failed": 0
+  },
+  "cluster_spot_check": {
+    "job_id": "cj13849",
+    "tests": [
+      "tests/test_threed_artifacts.py::test_shear_report_meets_its_criteria",
+      "tests/test_threed_density_diffusion.py::test_accelerations_default_is_unchanged"
+    ],
+    "state": "passed",
+    "return_code": 0,
+    "note": "The same two tests that fail in the local origin/main archive pass in the cluster overlay environment."
+  },
+  "final_regression": {
+    "command": "PYTHONPATH=src python3 -m pytest -q tests/test_threed_taylor_green.py tests/test_threed_operators.py tests/test_neighbor_search.py tests/test_threed_kernel.py tests/test_threed_laplacian_fourth_order.py",
+    "passed": 59,
+    "failed": 0,
+    "runtime_seconds": 62.11
+  }
+}

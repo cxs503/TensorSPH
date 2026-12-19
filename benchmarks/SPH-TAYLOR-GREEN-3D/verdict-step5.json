@@ -1,0 +1,127 @@
+{
+  "case_code": "SPH-TAYLOR-GREEN-3D",
+  "mission_id": 33450,
+  "round": 1,
+  "step": 5,
+  "headline": "PASS \u2014 step5 linearised incompressible SPH ladder: n=16 rate=0.029613551 1/s error=-1.28816%, n=32 rate=0.029983966 1/s error=-0.05345%, n=64 rate=0.030007852 1/s error=+0.02617%; risk=default WCSPH path remains unchanged and outside this PASS",
+  "verdict": "PASS",
+  "solver_path": "linearised_incompressible_sph",
+  "parameters": {
+    "nu": 0.01,
+    "c0": 20.0,
+    "rho0": 1000.0,
+    "box": 6.283185307179586,
+    "domain": "triply periodic cube, side 2*pi",
+    "wavenumber": [
+      1,
+      1,
+      1
+    ],
+    "t_end": 1.0,
+    "h_over_dx": 1.2,
+    "dt": 0.02,
+    "viscous_order": 4,
+    "resolutions": [
+      16,
+      32,
+      64
+    ],
+    "incompressible_density": true,
+    "advect_particles": false
+  },
+  "reference": {
+    "velocity_decay_rate": 0.03,
+    "unit": "1/s",
+    "source": "3*nu; Laplacian eigenvalue -3 for wavenumber (1,1,1)"
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "velocity_decay_rate"
+  },
+  "comparison_table": [
+    {
+      "case": "ladder-n16",
+      "n": 16,
+      "particles": 4096,
+      "h_over_dx": 1.2,
+      "dt": 0.02,
+      "steps": 50,
+      "measured_decay_rate": 0.029613550827706763,
+      "ref_decay_rate": 0.03,
+      "rel_error": -0.012881639076441192,
+      "abs_rel_error": 0.012881639076441192,
+      "fit_interval": [
+        0.02,
+        1.0
+      ],
+      "fit_residual_rms": 8.881784197001253e-17,
+      "fit_residual_max_abs": 2.220446049250313e-16,
+      "two_point_rate": 0.02961355082770702,
+      "runtime_seconds": 3.8507452607154846,
+      "momentum_final_over_scale": 2.896653173129116e-19,
+      "mass_relative_drift": 0.0,
+      "result_file": "artifacts/SPH-TAYLOR-GREEN-3D/step5/ladder-n16.json"
+    },
+    {
+      "case": "ladder-n32",
+      "n": 32,
+      "particles": 32768,
+      "h_over_dx": 1.2,
+      "dt": 0.02,
+      "steps": 50,
+      "measured_decay_rate": 0.029983966423521233,
+      "ref_decay_rate": 0.03,
+      "rel_error": -0.0005344525492922044,
+      "abs_rel_error": 0.0005344525492922044,
+      "fit_interval": [
+        0.02,
+        1.0
+      ],
+      "fit_residual_rms": 1.3866681133119837e-16,
+      "fit_residual_max_abs": 2.220446049250313e-16,
+      "two_point_rate": 0.029983966423521347,
+      "runtime_seconds": 40.72654343023896,
+      "momentum_final_over_scale": 2.9628643025666847e-19,
+      "mass_relative_drift": 0.0,
+      "result_file": "artifacts/SPH-TAYLOR-GREEN-3D/step5/ladder-n32.json"
+    },
+    {
+      "case": "ladder-n64",
+      "n": 64,
+      "particles": 262144,
+      "h_over_dx": 1.2,
+      "dt": 0.02,
+      "steps": 50,
+      "measured_decay_rate": 0.030007851866084855,
+      "ref_decay_rate": 0.03,
+      "rel_error": 0.00026172886949521007,
+      "abs_rel_error": 0.00026172886949521007,
+      "fit_interval": [
+        0.02,
+        1.0
+      ],
+      "fit_residual_rms": 1.3042167484290358e-16,
+      "fit_residual_max_abs": 3.3306690738754696e-16,
+      "two_point_rate": 0.03000785186608485,
+      "runtime_seconds": 273.1859638809692,
+      "momentum_final_over_scale": 7.48393094167773e-19,
+      "mass_relative_drift": 0.0,
+      "result_file": "artifacts/SPH-TAYLOR-GREEN-3D/step5/ladder-n64.json"
+    }
+  ],
+  "criteria": {
+    "ladder_complete": true,
+    "all_decay_rates_within_5pct": true,
+    "absolute_error_monotonically_decreases": true,
+    "n64_runtime_within_30min": true,
+    "mass_conserved": true,
+    "momentum_at_roundoff": true
+  },
+  "missing_resolutions": [],
+  "notes": [
+    "The PASS applies to the opt-in linearised incompressible SPH kernel path, not to the historical default WCSPH pressure path.",
+    "Particle labels are fixed on the periodic lattice, consistent with the linearised reference exp(-3*nu*t).",
+    "The independent spectral Navier\u2013Stokes reference has a +2.59% nonlinear correction at t_end=1.0; this linearised path does not resolve that correction.",
+    "All numbers are read from per-rung JSON files produced by actual runs."
+  ]
+}

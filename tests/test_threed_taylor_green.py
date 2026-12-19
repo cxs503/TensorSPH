@@ -155,3 +155,22 @@ def test_spectral_reference_self_checks_pass():
     checks = spectral["self_checks"]
     for name in ("linear_check", "tg2d_check"):
         assert checks[name]["rel_error"] == pytest.approx(0.0, abs=1.0e-3), name
+
+
+def test_linearised_periodic_kernel_decay_is_within_five_percent():
+    """The opt-in fixed-lattice SPH path must reproduce ``3 nu``.
+
+    This is intentionally short (10 steps at 16^3) so it stays below the
+    one-minute regression budget while exercising the same periodic kernel,
+    density constraint and fourth-order viscous operator as the step-5 ladder.
+    """
+    result = run_taylor_green_3d(
+        n=16, h_factor=1.2, t_end=0.2, dt=0.02, sample_every=1,
+        incompressible_density=True, advect_particles=False,
+        viscous_order=4,
+    )
+    assert result.rate_error == pytest.approx(0.0, abs=0.05)
+    assert result.pair_rebuilds == 1
+    payload = result.as_dict()
+    assert payload["conservation"]["momentum_final_over_scale"] < 1.0e-12
+    assert payload["conservation"]["mass_relative_drift"] == 0.0

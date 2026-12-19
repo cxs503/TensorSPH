@@ -1,0 +1,17 @@
+{
+  "source": "snapshot of the pre-existing verdict.json at step5 start",
+  "reference_rate": 0.03,
+  "ladder": [
+    {
+      "n": 16,
+      "measured_decay_rate": 0.10801912206631727,
+      "rel_error": 2.600637402210576
+    },
+    {
+      "n": 32,
+      "measured_decay_rate": 0.11677280525558897,
+      "rel_error": 2.892426841852966
+    }
+  ],
+  "nu0_control_rate": 0.08305285488617617
+}

@@ -107,36 +107,52 @@ def periodic_pairs(positions: torch.Tensor, box, cutoff: float) -> torch.Tensor:
 
     offsets = torch.tensor(list(product((-1, 0, 1), repeat=dim)),
                            dtype=torch.int64, device=device)
-    neighbour = (cells.unsqueeze(1) + offsets.unsqueeze(0)).remainder(ncell)
-    neighbour_keys = (neighbour * strides).sum(dim=2)                  # (n, M)
-    slot = torch.searchsorted(unique_keys, neighbour_keys.reshape(-1))
-    slot = slot.clamp_max(unique_keys.numel() - 1).reshape_as(neighbour_keys)
-    found = unique_keys[slot] == neighbour_keys
-    sources, which = found.nonzero(as_tuple=True)
-    if sources.numel() == 0:
-        return _empty(device)
+    # Expanding all 27 neighbour cells for every particle at once creates a
+    # candidate array proportional to ``27 * N * particles_per_cell``.  That is
+    # modest for the 16^3 verification rung but exceeds memory at 64^3 even
+    # though the final pair list is much smaller.  Chunk only this expansion;
+    # the returned pair set and ordering are unchanged.
+    chunk_size = 4096
+    out_i, out_j = [], []
+    for start in range(0, n, chunk_size):
+        stop = min(start + chunk_size, n)
+        sources = torch.arange(start, stop, dtype=torch.int64, device=device)
+        neighbour = (cells[sources].unsqueeze(1)
+                     + offsets.unsqueeze(0)).remainder(ncell)
+        neighbour_keys = (neighbour * strides).sum(dim=2)              # (chunk, M)
+        slot = torch.searchsorted(unique_keys, neighbour_keys.reshape(-1))
+        slot = slot.clamp_max(unique_keys.numel() - 1).reshape_as(neighbour_keys)
+        found = unique_keys[slot] == neighbour_keys
+        local_sources, which = found.nonzero(as_tuple=True)
+        if local_sources.numel() == 0:
+            continue
 
-    slots = slot[sources, which]
-    occupancy = counts[slots]
-    total = int(occupancy.sum())
-    if total == 0:
-        return _empty(device)
-    first = starts[slots]
-    spans = torch.repeat_interleave(first, occupancy)
-    within = torch.arange(total, device=device) - torch.repeat_interleave(
-        torch.cumsum(occupancy, 0) - occupancy, occupancy)
-    i = torch.repeat_interleave(sources, occupancy)
-    j = order[spans + within]
+        slots = slot[local_sources, which]
+        occupancy = counts[slots]
+        total = int(occupancy.sum())
+        if total == 0:
+            continue
+        first = starts[slots]
+        spans = torch.repeat_interleave(first, occupancy)
+        within = torch.arange(total, device=device) - torch.repeat_interleave(
+            torch.cumsum(occupancy, 0) - occupancy, occupancy)
+        i = torch.repeat_interleave(sources[local_sources], occupancy)
+        j = order[spans + within]
 
-    keep = i < j
-    i, j = i[keep], j[keep]
-    if i.numel() == 0:
+        keep = i < j
+        i, j = i[keep], j[keep]
+        if i.numel() == 0:
+            continue
+        delta = minimum_image(positions[i] - positions[j], box_t)
+        keep = delta.square().sum(dim=1) <= float(cutoff) ** 2
+        i, j = i[keep], j[keep]
+        if i.numel():
+            out_i.append(i)
+            out_j.append(j)
+
+    if not out_i:
         return _empty(device)
-    delta = minimum_image(positions[i] - positions[j], box_t)
-    keep = delta.square().sum(dim=1) <= float(cutoff) ** 2
-    i, j = i[keep], j[keep]
-    if i.numel() == 0:
-        return _empty(device)
+    i, j = torch.cat(out_i), torch.cat(out_j)
     lexicographic = i * n + j
     sorted_index = torch.argsort(lexicographic)
     return torch.stack((i[sorted_index], j[sorted_index]), dim=1).contiguous()
