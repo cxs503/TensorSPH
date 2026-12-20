@@ -3,7 +3,7 @@
   "name": "Lamb-Oseen Vortex",
   "case": "SPH-LAMB-OSEEN-VORTEX",
   "key_quantity": "u_max_at_t_0.5",
-  "reference": 0.586405,
+  "reference": 0.5864050704126855,
   "gate_pct": 10.0,
   "ladder": [
     {

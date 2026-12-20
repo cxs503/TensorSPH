@@ -3,40 +3,40 @@
   "name": "Couette Transient",
   "case": "couette_transient_startup",
   "key_quantity": "centreline_u_over_U_at_tstar_0.1",
-  "reference": 0.262756,
+  "reference": 0.24815606698052514,
   "gate_pct": 8.0,
   "ladder": [
     {
       "resolution": "ladder-r10",
       "n_fluid": 120,
       "steps": 1538,
-      "measured": 0.05339802801609039,
-      "reference": 0.06277194661821581,
-      "rel_error_pct": -14.933292827667692
+      "measured": 0.26699014008045197,
+      "reference": 0.313859733091079,
+      "rel_error_pct": -14.933292827667685
     },
     {
       "resolution": "ladder-r16",
       "n_fluid": 192,
       "steps": 2462,
-      "measured": 0.04206237569451332,
-      "reference": 0.04679623864410404,
-      "rel_error_pct": -10.115904796521818
+      "measured": 0.2103118784725666,
+      "reference": 0.2339811932205202,
+      "rel_error_pct": -10.11590479652182
     },
     {
       "resolution": "ladder-r24",
       "n_fluid": 288,
       "steps": 3692,
-      "measured": 0.05304688215255737,
-      "reference": 0.056667940055127354,
-      "rel_error_pct": -6.389958588661182
+      "measured": 0.26523441076278687,
+      "reference": 0.28333970027563676,
+      "rel_error_pct": -6.38995858866118
     },
     {
       "resolution": "ladder-r32",
       "n_fluid": 384,
       "steps": 4923,
-      "measured": 0.04725288227200508,
-      "reference": 0.04963121339610503,
-      "rel_error_pct": -4.792006806520264
+      "measured": 0.2362644113600254,
+      "reference": 0.24815606698052514,
+      "rel_error_pct": -4.792006806520258
     }
   ],
   "verdict": "PASS",

@@ -1,7 +1,7 @@
 {
   "suite": "tensorsph-verification-suite",
   "version": "1.0",
-  "generated": "2026-12-19T01:51:33Z",
+  "generated": "2026-12-20T01:07:25Z",
   "generated_by": "papers/tensorsph-verification-suite/run.py",
   "criteria": {
     "min_grid_levels": 3,
@@ -15,7 +15,7 @@
       "name": "Lamb-Oseen Vortex",
       "case": "SPH-LAMB-OSEEN-VORTEX",
       "key_quantity": "u_max_at_t_0.5",
-      "reference": 0.586405,
+      "reference": 0.5864050704126855,
       "measured_finest": 0.5742209127630806,
       "rel_error_pct_finest": -2.0777715378603796,
       "gate_pct": 10.0,
@@ -129,9 +129,9 @@
       "name": "Couette Transient",
       "case": "couette_transient_startup",
       "key_quantity": "centreline_u_over_U_at_tstar_0.1",
-      "reference": 0.262756,
-      "measured_finest": 0.04725288227200508,
-      "rel_error_pct_finest": -4.792006806520264,
+      "reference": 0.24815606698052514,
+      "measured_finest": 0.2362644113600254,
+      "rel_error_pct_finest": -4.792006806520258,
       "gate_pct": 8.0,
       "verdict": "PASS",
       "n_grid_levels": 4,
@@ -140,33 +140,33 @@
           "resolution": "ladder-r10",
           "n_fluid": 120,
           "steps": 1538,
-          "measured": 0.05339802801609039,
-          "reference": 0.06277194661821581,
-          "rel_error_pct": -14.933292827667692
+          "measured": 0.26699014008045197,
+          "reference": 0.313859733091079,
+          "rel_error_pct": -14.933292827667685
         },
         {
           "resolution": "ladder-r16",
           "n_fluid": 192,
           "steps": 2462,
-          "measured": 0.04206237569451332,
-          "reference": 0.04679623864410404,
-          "rel_error_pct": -10.115904796521818
+          "measured": 0.2103118784725666,
+          "reference": 0.2339811932205202,
+          "rel_error_pct": -10.11590479652182
         },
         {
           "resolution": "ladder-r24",
           "n_fluid": 288,
           "steps": 3692,
-          "measured": 0.05304688215255737,
-          "reference": 0.056667940055127354,
-          "rel_error_pct": -6.389958588661182
+          "measured": 0.26523441076278687,
+          "reference": 0.28333970027563676,
+          "rel_error_pct": -6.38995858866118
         },
         {
           "resolution": "ladder-r32",
           "n_fluid": 384,
           "steps": 4923,
-          "measured": 0.04725288227200508,
-          "reference": 0.04963121339610503,
-          "rel_error_pct": -4.792006806520264
+          "measured": 0.2362644113600254,
+          "reference": 0.24815606698052514,
+          "rel_error_pct": -4.792006806520258
         }
       ],
       "notes": "PASS: \u58c1\u9762\u526a\u5207\u56e0\u5b50 t*=0.1 \u8bef\u5dee -0.36%\u3001t*=0.2 \u8bef\u5dee -0.03%\uff0c\u4e2d\u5fc3\u7ebf\u901f\u5ea6 t*=0.1 \u8bef\u5dee 1.66%\uff0c\u5168\u90e8\u4f18\u4e8e 8% \u5bb9\u5dee\uff1b\u4e3b\u91cf L2 \u5256\u9762\u8bef\u5dee\u5728 t*<=0.3 \u8303\u56f4\u5185\u968f\u5206\u8fa8\u7387\u5355\u8c03\u6536\u655b\u3002"
