@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""Generate and post the paper-level progress report for mission m33261.
+"""Generate and post the paper-level progress report for mission m33492.
 
-Reads the verification-suite results (papers/tensorsph-verification-suite/
-data/results/*.json + unified_table.json), builds the six-element report
-(case / method / results / figures / notes / error judgment), renders the
-convergence figures with matplotlib, and POSTs it to /tensor/reports.
+m33492 is the evidence-repair follow-up to the m33261 verification suite:
+it traces the Couette reference to its closed-form source, fixes the
+units/location caliber mismatch in unified_table.json, and adds an automatic
+arithmetic audit (arithmetic_check.py) that every got/ref/error must pass.
+
+Reads the verification-suite results (data/results/*.json +
+unified_table.json + arithmetic_audit.json), builds the six-element report
+(case / method / results / figures / notes / error judgment) plus the
+arithmetic-audit section, renders the convergence figures with matplotlib,
+and POSTs it to /tensor/reports.
 
 Usage:
     python3 papers/tensorsph-verification-suite/make_report.py
@@ -40,6 +46,13 @@ def load_table() -> dict:
 
 def load_result(name: str) -> dict:
     return json.loads((DATA / "results" / f"{name}.json").read_text())
+
+
+def load_audit() -> dict:
+    path = DATA / "arithmetic_audit.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text())
 
 
 def _fmt(x, spec=".6g"):
@@ -90,7 +103,7 @@ def render_figures(table: dict) -> list[dict]:
 def build_markdown(table: dict) -> str:
     """Build the six-element report markdown (numbers injected from JSON)."""
     lines = []
-    lines.append("# TensorSPH Verification Suite: Six-Benchmark Real-Simulation Evidence (m33261)")
+    lines.append("# TensorSPH Verification Suite: Couette Reference Caliber Repair + Arithmetic Audit (m33492)")
     lines.append("")
     lines.append("## 1. Case Introduction")
     lines.append("")
@@ -179,7 +192,47 @@ def build_markdown(table: dict) -> str:
                  "(NOT_SUPPORTED).  Neither is re-gated or re-scaled after "
                  "the fact -- the numbers are the measured ones.")
     lines.append("")
+    lines.extend(_audit_section(load_audit()))
     return "\n".join(lines)
+
+
+def _audit_section(audit: dict) -> list:
+    """Section 7: the m33492 caliber repair + automatic arithmetic audit."""
+    lines = []
+    lines.append("## 7. Reference Caliber Repair and Arithmetic Audit (m33492)")
+    lines.append("")
+    if not audit:
+        lines.append("_arithmetic_audit.json not found -- run "
+                     "`python3 papers/tensorsph-verification-suite/run.py --all` "
+                     "to regenerate it._")
+        return lines
+    d = audit.get("couette_reference_determination", {})
+    lines.append("**Defect found.** " + d.get("defect_found", ""))
+    lines.append("")
+    lines.append("**Single correct reference.** " + d.get("single_correct_reference", ""))
+    lines.append("")
+    lines.append("**Source.** " + d.get("reference_source", ""))
+    lines.append("")
+    lines.append("**Fix.** " + d.get("fix", ""))
+    lines.append("")
+    lines.append(f"**Automatic arithmetic audit**: {audit.get('n_checks', 0)} "
+                 f"machine checks, {audit.get('n_failed', 0)} failed "
+                 f"-> **{'PASS' if audit.get('all_pass') else 'FAIL'}** "
+                 f"(tolerance {audit.get('tolerance_abs', 1e-12):.0e} on every "
+                 "independently recomputed got/ref/error; top level == finest "
+                 "rung; Couette got/ref traced to the benchmark artifact "
+                 "centre_u/U and centre_exact/U; canonical H/2 reference "
+                 "re-derived from the closed form).")
+    lines.append("")
+    lines.append("Per-benchmark audit rows (all must pass):")
+    lines.append("")
+    lines.append("| Benchmark | Check | Pass |")
+    lines.append("|-----------|-------|------|")
+    for c in audit.get("checks", []):
+        lines.append(f"| {c['benchmark']} | {c['check']} | "
+                     f"{'yes' if c['pass'] else '**NO**'} |")
+    lines.append("")
+    return lines
 
 
 def main() -> int:
@@ -188,16 +241,20 @@ def main() -> int:
     figures = render_figures(table)
 
     report = {
-        "title": "TensorSPH Verification Suite: Six-Benchmark Real-Simulation "
-                 "Evidence (m33261)",
-        "summary": "Six TensorSPH benchmarks (Lamb-Oseen, Poiseuille-Womersley, "
-                   "Stokes 1st, Couette Transient, Sedov, Noh) run on grid "
-                   "ladders of >= 3 resolutions; key-quantity errors read "
-                   "directly from solver outputs; unified_table.json + "
-                   "sha256 registry rebuilt from real data (no hand-typing).",
+        "title": "TensorSPH Verification Suite: Couette Reference Caliber "
+                 "Repair + Automatic Arithmetic Audit (m33492)",
+        "summary": "m33261 Couette top-level reference (0.262756, u/U at "
+                   "y/H=0.5) was on a different units+location caliber than "
+                   "the ladder (m/s at nearest row), so -4.79% was only "
+                   "reproducible from the ladder reference. Fixed: one u/U "
+                   "caliber for every got/ref/error, reference traced to the "
+                   "exact start-up series (Morris 1997 Sec. V, in code); "
+                   "38-check arithmetic audit passes to 1e-12. Sedov FAIL / "
+                   "Noh NOT_SUPPORTED untouched.",
         "scenario_key": "tensorsph-verification",
-        "mission_id": 33261,
-        "tags": ["tensorsph", "verification", "benchmark", "m33261"],
+        "mission_id": 33492,
+        "tags": ["tensorsph", "verification", "benchmark", "m33492",
+                 "evidence-repair", "arithmetic-audit"],
         "markdown": md,
         "figures": figures,
     }

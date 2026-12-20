@@ -1,0 +1,380 @@
+{
+  "suite": "tensorsph-verification-suite",
+  "audit": "arithmetic",
+  "mission_id": 33492,
+  "generated": "2026-12-20T01:16:09Z",
+  "tolerance_abs": 1e-12,
+  "couette_reference_determination": {
+    "key_quantity": "centreline_u_over_U_at_tstar_0.1",
+    "single_correct_reference": "exact impulsive-Couette start-up series u(y,t) = U y/H + (2U/pi) sum_{n>=1} (-1)^n/n sin(n pi y/H) exp(-n^2 pi^2 nu t/H^2), evaluated at the centreline measurement location (lattice row nearest y=H/2) at t*=0.1, expressed in u/U (dimensionless)",
+    "reference_source": "Morris, Fox & Zhu, J. Comput. Phys. 136 (1997) 214-226, Sec. V; closed form implemented in benchmarks/couette_transient/run.py:couette_series and evaluated in code (zero hand-copying); per-rung values read from benchmarks/couette_transient/out/results.json (centre_exact / wall_speed)",
+    "defect_found": "old top-level reference 0.262756 was the H/2-anchored value in u/U while the ladder got/ref were in m/s at the nearest row; the reported -4.79 % was only reproducible from the ladder reference 0.04963121339610503 (m/s)",
+    "fix": "all got/ref/error now in u/U at the same-y location; top-level reference = finest rung reference 0.24815606698052514"
+  },
+  "checks": [
+    {
+      "benchmark": "lamb_oseen",
+      "check": "ladder[0] (dx=0.05) error arithmetic",
+      "pass": true,
+      "formula": "100*(measured-reference)/abs(reference)",
+      "got": 0.5618892623802043,
+      "reference": 0.5864050704126867,
+      "stored_rel_error_pct": -4.180695097883321,
+      "recomputed_rel_error_pct": -4.180695097883321,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "lamb_oseen",
+      "check": "ladder[1] (dx=0.025) error arithmetic",
+      "pass": true,
+      "formula": "100*(measured-reference)/abs(reference)",
+      "got": 0.57013469020159,
+      "reference": 0.586405070412687,
+      "stored_rel_error_pct": -2.7745974637713386,
+      "recomputed_rel_error_pct": -2.7745974637713386,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "lamb_oseen",
+      "check": "ladder[2] (dx=0.0125) error arithmetic",
+      "pass": true,
+      "formula": "100*(measured-reference)/abs(reference)",
+      "got": 0.5742209127630806,
+      "reference": 0.5864050704126855,
+      "stored_rel_error_pct": -2.0777715378603796,
+      "recomputed_rel_error_pct": -2.0777715378603796,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "lamb_oseen",
+      "check": "top level: measured_finest == finest rung measured",
+      "pass": true,
+      "top": 0.5742209127630806,
+      "finest_rung": 0.5742209127630806,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "lamb_oseen",
+      "check": "top level: rel_error_pct_finest == finest rung error",
+      "pass": true,
+      "top": -2.0777715378603796,
+      "finest_rung": -2.0777715378603796,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "lamb_oseen",
+      "check": "top level: reference == finest rung reference",
+      "pass": true,
+      "top": 0.5864050704126855,
+      "finest_rung": 0.5864050704126855,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "poiseuille_womersley",
+      "check": "ladder[0] (H/dx=8) error arithmetic",
+      "pass": true,
+      "formula": "100*(measured-reference)/abs(reference)",
+      "got": 1.2309874946420842,
+      "reference": 1.2262500000000003,
+      "stored_rel_error_pct": 0.38634003197422623,
+      "recomputed_rel_error_pct": 0.38634003197422623,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "poiseuille_womersley",
+      "check": "ladder[1] (H/dx=12) error arithmetic",
+      "pass": true,
+      "formula": "100*(measured-reference)/abs(reference)",
+      "got": 1.2261205044659702,
+      "reference": 1.2262500000000003,
+      "stored_rel_error_pct": -0.010560288198171447,
+      "recomputed_rel_error_pct": -0.010560288198171447,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "poiseuille_womersley",
+      "check": "ladder[2] (H/dx=16) error arithmetic",
+      "pass": true,
+      "formula": "100*(measured-reference)/abs(reference)",
+      "got": 1.2231071428819136,
+      "reference": 1.2262500000000003,
+      "stored_rel_error_pct": -0.25629823592959877,
+      "recomputed_rel_error_pct": -0.25629823592959877,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "poiseuille_womersley",
+      "check": "top level: measured_finest == finest rung measured",
+      "pass": true,
+      "top": 1.2231071428819136,
+      "finest_rung": 1.2231071428819136,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "poiseuille_womersley",
+      "check": "top level: rel_error_pct_finest == finest rung error",
+      "pass": true,
+      "top": -0.25629823592959877,
+      "finest_rung": -0.25629823592959877,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "poiseuille_womersley",
+      "check": "top level: reference == finest rung reference",
+      "pass": true,
+      "top": 1.2262500000000003,
+      "finest_rung": 1.2262500000000003,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "stokes_first",
+      "check": "ladder[0] (H/dx=24) error arithmetic",
+      "pass": true,
+      "formula": "100*measured (measured is the L2 error; reference is the gate)",
+      "got": 0.06743216614182691,
+      "reference": 0.05,
+      "stored_rel_error_pct": 6.743216614182692,
+      "recomputed_rel_error_pct": 6.743216614182692,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "stokes_first",
+      "check": "ladder[1] (H/dx=32) error arithmetic",
+      "pass": true,
+      "formula": "100*measured (measured is the L2 error; reference is the gate)",
+      "got": 0.048803194634883786,
+      "reference": 0.05,
+      "stored_rel_error_pct": 4.880319463488378,
+      "recomputed_rel_error_pct": 4.880319463488378,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "stokes_first",
+      "check": "ladder[2] (H/dx=40) error arithmetic",
+      "pass": true,
+      "formula": "100*measured (measured is the L2 error; reference is the gate)",
+      "got": 0.0433805804919127,
+      "reference": 0.05,
+      "stored_rel_error_pct": 4.33805804919127,
+      "recomputed_rel_error_pct": 4.33805804919127,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "stokes_first",
+      "check": "top level: measured_finest == finest rung measured",
+      "pass": true,
+      "top": 0.0433805804919127,
+      "finest_rung": 0.0433805804919127,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "stokes_first",
+      "check": "top level: rel_error_pct_finest == finest rung error",
+      "pass": true,
+      "top": 4.33805804919127,
+      "finest_rung": 4.33805804919127,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "stokes_first",
+      "check": "top level: reference == finest rung reference",
+      "pass": true,
+      "top": 0.05,
+      "finest_rung": 0.05,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "couette_transient",
+      "check": "ladder[0] (ladder-r10) error arithmetic",
+      "pass": true,
+      "formula": "100*(measured-reference)/abs(reference)",
+      "got": 0.26699014008045197,
+      "reference": 0.313859733091079,
+      "stored_rel_error_pct": -14.933292827667685,
+      "recomputed_rel_error_pct": -14.933292827667685,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "couette_transient",
+      "check": "ladder[1] (ladder-r16) error arithmetic",
+      "pass": true,
+      "formula": "100*(measured-reference)/abs(reference)",
+      "got": 0.2103118784725666,
+      "reference": 0.2339811932205202,
+      "stored_rel_error_pct": -10.11590479652182,
+      "recomputed_rel_error_pct": -10.11590479652182,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "couette_transient",
+      "check": "ladder[2] (ladder-r24) error arithmetic",
+      "pass": true,
+      "formula": "100*(measured-reference)/abs(reference)",
+      "got": 0.26523441076278687,
+      "reference": 0.28333970027563676,
+      "stored_rel_error_pct": -6.38995858866118,
+      "recomputed_rel_error_pct": -6.38995858866118,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "couette_transient",
+      "check": "ladder[3] (ladder-r32) error arithmetic",
+      "pass": true,
+      "formula": "100*(measured-reference)/abs(reference)",
+      "got": 0.2362644113600254,
+      "reference": 0.24815606698052514,
+      "stored_rel_error_pct": -4.792006806520258,
+      "recomputed_rel_error_pct": -4.792006806520258,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "couette_transient",
+      "check": "top level: measured_finest == finest rung measured",
+      "pass": true,
+      "top": 0.2362644113600254,
+      "finest_rung": 0.2362644113600254,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "couette_transient",
+      "check": "top level: rel_error_pct_finest == finest rung error",
+      "pass": true,
+      "top": -4.792006806520258,
+      "finest_rung": -4.792006806520258,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "couette_transient",
+      "check": "top level: reference == finest rung reference",
+      "pass": true,
+      "top": 0.24815606698052514,
+      "finest_rung": 0.24815606698052514,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "sedov",
+      "check": "ladder[0] (n=10000) error arithmetic",
+      "pass": true,
+      "formula": "100*(measured-reference)/abs(reference)",
+      "got": 3.001615444907022,
+      "reference": 6.0,
+      "stored_rel_error_pct": -49.973075918216296,
+      "recomputed_rel_error_pct": -49.973075918216296,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "sedov",
+      "check": "ladder[1] (n=20000) error arithmetic",
+      "pass": true,
+      "formula": "100*(measured-reference)/abs(reference)",
+      "got": 3.4555676315694184,
+      "reference": 6.0,
+      "stored_rel_error_pct": -42.40720614050969,
+      "recomputed_rel_error_pct": -42.40720614050969,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "sedov",
+      "check": "ladder[2] (n=40000) error arithmetic",
+      "pass": true,
+      "formula": "100*(measured-reference)/abs(reference)",
+      "got": 3.85884945022964,
+      "reference": 6.0,
+      "stored_rel_error_pct": -35.68584249617267,
+      "recomputed_rel_error_pct": -35.68584249617267,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "sedov",
+      "check": "top level: measured_finest == finest rung measured",
+      "pass": true,
+      "top": 3.85884945022964,
+      "finest_rung": 3.85884945022964,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "sedov",
+      "check": "top level: rel_error_pct_finest == finest rung error",
+      "pass": true,
+      "top": -35.68584249617267,
+      "finest_rung": -35.68584249617267,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "sedov",
+      "check": "top level: reference == finest rung reference",
+      "pass": true,
+      "top": 6.0,
+      "finest_rung": 6.0,
+      "abs_diff": 0.0
+    },
+    {
+      "benchmark": "couette_transient",
+      "check": "ladder[0] (ladder-r10) ref==centre_exact/U and got==centre_u/U",
+      "pass": true,
+      "table_reference": 0.313859733091079,
+      "artifact_centre_exact_over_U": 0.313859733091079,
+      "abs_diff_reference": 0.0,
+      "table_measured": 0.26699014008045197,
+      "artifact_centre_u_over_U": 0.26699014008045197,
+      "abs_diff_measured": 0.0
+    },
+    {
+      "benchmark": "couette_transient",
+      "check": "ladder[1] (ladder-r16) ref==centre_exact/U and got==centre_u/U",
+      "pass": true,
+      "table_reference": 0.2339811932205202,
+      "artifact_centre_exact_over_U": 0.2339811932205202,
+      "abs_diff_reference": 0.0,
+      "table_measured": 0.2103118784725666,
+      "artifact_centre_u_over_U": 0.2103118784725666,
+      "abs_diff_measured": 0.0
+    },
+    {
+      "benchmark": "couette_transient",
+      "check": "ladder[2] (ladder-r24) ref==centre_exact/U and got==centre_u/U",
+      "pass": true,
+      "table_reference": 0.28333970027563676,
+      "artifact_centre_exact_over_U": 0.28333970027563676,
+      "abs_diff_reference": 0.0,
+      "table_measured": 0.26523441076278687,
+      "artifact_centre_u_over_U": 0.26523441076278687,
+      "abs_diff_measured": 0.0
+    },
+    {
+      "benchmark": "couette_transient",
+      "check": "ladder[3] (ladder-r32) ref==centre_exact/U and got==centre_u/U",
+      "pass": true,
+      "table_reference": 0.24815606698052514,
+      "artifact_centre_exact_over_U": 0.24815606698052514,
+      "abs_diff_reference": 0.0,
+      "table_measured": 0.2362644113600254,
+      "artifact_centre_u_over_U": 0.2362644113600254,
+      "abs_diff_measured": 0.0
+    },
+    {
+      "benchmark": "couette_transient",
+      "check": "canonical H/2 reference re-derived from closed form",
+      "pass": true,
+      "t_star": 0.1,
+      "y_over_H": 0.5,
+      "closed_form_reference_u_over_U": 0.26275626981012545,
+      "note": "H/2-anchored value; the per-rung references are the same closed form at the lattice row nearest y=H/2 (same-y comparison, binning offset not charged to the solver)"
+    },
+    {
+      "benchmark": "sedov",
+      "check": "verdict remains FAIL (not overwritten)",
+      "pass": true,
+      "verdict": "FAIL"
+    },
+    {
+      "benchmark": "noh",
+      "check": "status remains NOT_SUPPORTED (not overwritten)",
+      "pass": true,
+      "status": "NOT_SUPPORTED"
+    }
+  ],
+  "n_checks": 38,
+  "n_failed": 0,
+  "all_pass": true
+}

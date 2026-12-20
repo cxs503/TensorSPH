@@ -1,14 +1,17 @@
 {
+  "__pycache__/arithmetic_check.cpython-311.pyc": "7f9c3b71131aed2ff8d5ff8c34e44bed30d9a5ca43abba5ab770a5b17925a35a",
+  "arithmetic_check.py": "467a579cfc9e18d5e3ab1610e7eeaaa7ceecda6afc2f44e8a8e551d239c5223c",
+  "data/arithmetic_audit.json": "2b695c067e0230d3f4176c845ede01f149f90cb7ebcc6e0ec9f79f61fd49edfa",
   "data/compressibility_attribution.json": "a34132005a9437af892beebcf37861334bb4d8220815d71ec8470e36e3600c7d",
-  "data/results/couette_transient.json": "20ef551f175e19b91cd6802ef74cbfc33cf6b945dbfbce7e320a277500ab5ca4",
-  "data/results/lamb_oseen.json": "25777411dac2da91cf3f3638a64004d89cbee0ad37c843d2e1baf662d0e3cefc",
+  "data/results/couette_transient.json": "78f8be8f3402da6943dd031ecebf414c8474578d69e0a761c044cc1e15067b19",
+  "data/results/lamb_oseen.json": "f8bb5c39ee2f7ac9ad6b437155ec52d8cfcf72d32c52270e00a0f10e1b236efe",
   "data/results/noh.json": "7f0c52c1598c2a10d14af29bb980229c3e801fc1a8fab57571492c125c1c8c44",
   "data/results/poiseuille_womersley.json": "db2fcb2f6b20d8fddeab3db454cb09ff1ae722bbcd020dfc05062782bb8780ed",
   "data/results/sedov.json": "3f191a6226d6f77faddacbcd588604332b9bd71b319658053b55c6db037d18ef",
   "data/results/stokes_first.json": "89e8e9ffbb2ba50e4ebda50f490ddb1cdcbab43ace12c9e45d1ac307a756be9a",
-  "data/unified_table.json": "730b8ba8b80fabb7a27d2c91cb949d90ae395ecf228821098e1bdfc07fb7789b",
+  "data/unified_table.json": "9d205486d551ea548a23e71db3d402e579fc275818b56514948207acca050dfa",
   "make_report.py": "e14d91c2a10f12b1d7be882cdb6ba9fdaf7df6f00bba5f62c7f165f874b30a32",
   "report.json": "648b31cccbd1b06d46e31d15bee8ef57776ec9b5764dd16505cf52dbd5bd2f47",
-  "run.py": "309569b67c390a4e970473cbc24d8342871aaa77a62596158bb3f6c7d74f04ad",
-  "sha256.json": "451e4b434302608ade6759cb43867c15b99a3527b823509ce41418d3c25d5904"
+  "run.py": "7ee5b01ce5f05b187c8c17a768c5c0b063e989fae6c89eafc676a252b7345a51",
+  "sha256.json": "1042611f4e1ecd2035b3133eebb79409fd3d5f036e3edb1152262afedaa60f59"
 }

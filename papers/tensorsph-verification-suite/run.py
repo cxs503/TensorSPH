@@ -153,7 +153,9 @@ def collect_lamb_oseen() -> dict:
         "name": BENCHMARKS["lamb_oseen"]["name"],
         "case": BENCHMARKS["lamb_oseen"]["case"],
         "key_quantity": "u_max_at_t_0.5",
-        "reference": BENCHMARKS["lamb_oseen"]["reference"],
+        # top-level reference = finest rung's reference (full precision), so
+        # the headline got/ref/error are mutually consistent (m33492).
+        "reference": ladder[-1]["reference"],
         "gate_pct": BENCHMARKS["lamb_oseen"]["gate_pct"],
         "ladder": ladder,
         "verdict": v["verdict"],
@@ -221,13 +223,29 @@ def collect_stokes_first() -> dict:
 
 
 def collect_couette_transient() -> dict:
-    """Read couette_transient out/results.json (per-rung metrics)."""
+    """Read couette_transient out/results.json (per-rung metrics).
+
+    Caliber (m33492 evidence repair): the key quantity is the centreline
+    velocity ratio u/U (dimensionless).  The raw results.json stores
+    ``centre_u`` and ``centre_exact`` in m/s; both are divided by the wall
+    speed ``U`` so that every got/ref/error in this entry is on the same
+    u/U caliber.  The per-rung reference is the exact start-up series
+    evaluated at the centreline measurement location (the lattice row
+    nearest y=H/2) at t*=0.1 -- the same-y comparison that isolates the
+    SPH error from the binning offset (see DESIGN.md).  The top-level
+    reference is the finest rung's reference, so the headline got/ref/error
+    are mutually consistent.  (The old top-level 0.262756 was the
+    H/2-anchored value in u/U while the ladder was in m/s -- a units and
+    location mismatch that made the reported -4.79 % unreproducible from the
+    printed reference.)
+    """
     res = json.loads((BENCHMARKS["couette_transient"]["case_dir"] / "out" / "results.json").read_text())
+    U = float(res["wall_speed"])
     ladder = []
     for rung in res["ladder"]:
         m = rung["metrics"]["0.1"]
-        got = m["centre_u"]
-        ref = m["centre_exact"]
+        got = m["centre_u"] / U      # u/U
+        ref = m["centre_exact"] / U  # u/U, exact at the same nearest row
         ladder.append({
             "resolution": rung["label"],
             "n_fluid": rung["n_fluid"],
@@ -241,12 +259,13 @@ def collect_couette_transient() -> dict:
     # superseded (see test_case_couette_transient.py for the pin).
     vpath = BENCHMARKS["couette_transient"]["case_dir"] / "verdict.json"
     v = json.loads(vpath.read_text()) if vpath.exists() else res["verdict"]
+    finest = ladder[-1]
     return {
         "benchmark": "couette_transient",
         "name": BENCHMARKS["couette_transient"]["name"],
         "case": BENCHMARKS["couette_transient"]["case"],
         "key_quantity": "centreline_u_over_U_at_tstar_0.1",
-        "reference": BENCHMARKS["couette_transient"]["reference"],
+        "reference": finest["reference"],   # u/U, finest rung's same-y reference
         "gate_pct": BENCHMARKS["couette_transient"]["gate_pct"],
         "ladder": ladder,
         "verdict": v["verdict"] if isinstance(v, dict) else v,
@@ -429,6 +448,17 @@ def main(argv=None) -> int:
             "notes": p.get("notes", ""),
         })
     (DATA / "unified_table.json").write_text(json.dumps(table, indent=2))
+
+    # automatic arithmetic audit (m33492): every got/ref/error must be
+    # same-caliber and independently recomputable to <= 1e-12.  Runs before
+    # the sha256 registry so the audit file is pinned too.
+    import sys as _sys
+    _sys.path.insert(0, str(HERE))
+    import arithmetic_check  # noqa: E402  (same directory)
+    audit_rc = arithmetic_check.main()
+    if audit_rc != 0:
+        print("[suite] ARITHMETIC AUDIT FAILED -- see data/arithmetic_audit.json")
+        return 1
 
     reg = write_sha256_registry()
     print(f"[suite] wrote {len(collected)} results + unified_table.json")
