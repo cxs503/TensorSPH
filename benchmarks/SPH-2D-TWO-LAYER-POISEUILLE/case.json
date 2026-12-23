@@ -1,0 +1,43 @@
+{
+  "code": "SPH-2D-TWO-LAYER-POISEUILLE",
+  "mission_id": 34883,
+  "round": 1,
+  "title": "Two-layer Poiseuille flow in a plane channel: interface and centreline velocities vs the exact two-layer solution",
+  "physics": "Two immiscible Newtonian fluids (bottom layer nu1=0.02 m2/s, top layer nu2=0.01 m2/s, both rho=1000 kg/m3) in a plane channel (H=0.1 m, interface at h1=0.04 m, periodic x, no-slip walls) driven by a constant pressure gradient G=5000 Pa/m; the exact two-layer solution u1(y)=-(G/(2 mu1))y^2+A1 y, u2(y)=-(G/(2 mu2))y^2+A2 y+B2 with continuity of velocity and shear stress at the interface is the reference.",
+  "params": {
+    "G": 5000,
+    "H": 0.1,
+    "c0": 20,
+    "h1": 0.04,
+    "h2": 0.06,
+    "nu1": 0.02,
+    "nu2": 0.01,
+    "rho0": 1000,
+    "gamma": 7,
+    "t_end": 5.0,
+    "columns": 8,
+    "resolutions_H_over_dx": [8, 12, 16]
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 0.375,
+      "source": "Exact two-layer Poiseuille solution of the Navier-Stokes equations for two immiscible Newtonian fluids in a plane channel (no-slip walls, continuity of velocity and shear stress at the interface); standard stratified-flow result, evaluated programmatically from the closed form",
+      "locator": "evaluated: u1(h1)=-(G/(2 mu1)) h1^2 + A1 h1 with A1=(mu2/mu1) A2, A2=[-(G/(2mu1))h1^2+(G/(2mu2))h1^2-(G/(2mu2))H^2]/(h1-(mu2/mu1)h1-H), at G=5000 Pa/m, h1=0.04 m, H=0.1 m",
+      "quantity": "interface_velocity_u_int"
+    },
+    {
+      "unit": "m/s",
+      "value": 0.4375,
+      "source": "Same exact two-layer solution at y=H/2=0.05 m (in the top layer)",
+      "locator": "evaluated: u2(H/2)=-(G/(2 mu2))(H/2)^2 + A2(H/2) + B2, B2=(G/(2mu2))H^2-A2 H",
+      "quantity": "centreline_velocity_u_centre"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "velocity_profile_L2_over_interior_0.10_to_0.90_yH"
+  },
+  "suggested_command": "PYTHONPATH=src:. python benchmarks/SPH-2D-TWO-LAYER-POISEUILLE/run.py --resolutions 8 12 16 --t-end 5.0 --json-out benchmarks/SPH-2D-TWO-LAYER-POISEUILLE/out/results.json",
+  "compute_estimate": "~10 min CPU (ladder H/dx=8/12/16, 2-layer channel, ~2000 particles)"
+}
