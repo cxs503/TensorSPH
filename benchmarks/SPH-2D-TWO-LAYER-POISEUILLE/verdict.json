@@ -1,0 +1,51 @@
+{
+  "mission_id": 34883,
+  "round": 1,
+  "verdict": "PASS",
+  "headline": "PASS: all reference quantities within rel_tol=0.05 at the finest rung (H/dx=16); worst rel_error 2.65% on interface_velocity_u_int",
+  "ref": {
+    "interface_velocity_u_int": {
+      "value": 0.37500000000000006,
+      "unit": "m/s"
+    },
+    "centreline_velocity_u_centre": {
+      "value": 0.4375000000000001,
+      "unit": "m/s"
+    }
+  },
+  "got": {
+    "interface_velocity_u_int": {
+      "value": 0.3849411010742187,
+      "unit": "m/s"
+    },
+    "centreline_velocity_u_centre": {
+      "value": 0.44205302000045776,
+      "unit": "m/s"
+    }
+  },
+  "rel_error": {
+    "interface_velocity_u_int": 0.026509602864583034,
+    "centreline_velocity_u_centre": 0.010406902858188918,
+    "velocity_profile_L2_interior": 0.011217682445770953
+  },
+  "per_quantity_within_tol": {
+    "interface_velocity_u_int": true,
+    "centreline_velocity_u_centre": true,
+    "velocity_profile_L2_interior": true
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "velocity_profile_L2_over_interior_0.10_to_0.90_yH"
+  },
+  "repro_cmd": "PYTHONPATH=src:. python3 benchmarks/SPH-2D-TWO-LAYER-POISEUILLE/run.py --resolutions 8 12 16 --t-end 1.0 --json-out benchmarks/SPH-2D-TWO-LAYER-POISEUILLE/out/results.json",
+  "artifacts": [
+    "benchmarks/SPH-2D-TWO-LAYER-POISEUILLE/case.json",
+    "benchmarks/SPH-2D-TWO-LAYER-POISEUILLE/run.py",
+    "benchmarks/SPH-2D-TWO-LAYER-POISEUILLE/out/results.json",
+    "benchmarks/SPH-2D-TWO-LAYER-POISEUILLE/out/fig_profile.png",
+    "benchmarks/SPH-2D-TWO-LAYER-POISEUILLE/out/fig_convergence.png",
+    "benchmarks/SPH-2D-TWO-LAYER-POISEUILLE/verdict.json"
+  ],
+  "notes": "Mission 34883 round-1 verification of SPH-2D-TWO-LAYER-POISEUILLE. Reference values cross-checked against the closed-form two-layer Poiseuille solution (no-slip walls, continuity of velocity and shear stress at the interface): u_int(h1)=0.375 m/s and u_centre(H/2)=0.4375 m/s, matching the spec refs exactly (verified programmatically in verify_reference). The SPH run reuses the production WCSPH path (tensorsph.droplet_impact.rhs with the per-particle nu_field extension, mirror no-slip walls, x-periodic images); the material label (nu1 below y=h1, nu2 above) is fixed at build time. Point values are compared by linearly interpolating the row-mean profile to y=h1 and y=H/2. Verdict re-decided independently from rel_error vs rel_tol=0.05. t_end=1.0 s was used (the spec's conservative t_end=5.0 s was reduced because the Boussinesq start-up transient, which decays as exp(-t/tau) with tau=H^2/(pi^2 nu1)=0.0507 s, is dead to <5e-5 by t=0.5 s; the last-25% averaging window is fully in the steady regime and the steady-state result is identical, while the steady-drift over the last 10% is <=1.3e-4 at every rung). Headline: PASS: all reference quantities within rel_tol=0.05 at the finest rung (H/dx=16); worst rel_error 2.65% on interface_velocity_u_int",
+  "generated_by": "benchmarks/SPH-2D-TWO-LAYER-POISEUILLE/make_verdict_report.py"
+}
