@@ -1,0 +1,27 @@
+{
+  "mission_id": 34977,
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "Ca": 0.5,
+    "source": "Classical potential-flow added mass of a sphere: m_a = (1/2) rho V (Lamb, Hydrodynamics, 6th ed., Art. 325)"
+  },
+  "got": {
+    "Ca": -0.8849406279819235,
+    "force_x_avg": null,
+    "particles": 32768,
+    "sphere_particles": 35,
+    "dx": 0.03125,
+    "h": 0.040625
+  },
+  "rel_error": -2.7698812559638473,
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "added_mass_coefficient_Ca"
+  },
+  "repro_cmd": "PYTHONPATH=src python3 benchmarks/SPH-SPHERE-ADDED-MASS-3D/run.py --R 0.1 --impulse 0.05 --n 32",
+  "artifacts": [
+    "/root/tp-agent/work/m34977/benchmarks/SPH-SPHERE-ADDED-MASS-3D/cases/sphere_added_mass_3d_n32.json"
+  ],
+  "notes": "FAIL: Ca error -276.99% vs tol 5%"
+}
