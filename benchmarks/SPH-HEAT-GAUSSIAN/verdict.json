@@ -1,0 +1,37 @@
+{
+  "mission_id": 34953,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "variance_at_t_1.0": 0.030000000000000002,
+    "peak_at_t_1.0": 0.5773502691896258,
+    "variance_at_t_2.0": 0.05,
+    "peak_at_t_2.0": 0.447213595499958
+  },
+  "got": {
+    "variance_at_t_1.0": 0.0300081502821469,
+    "peak_at_t_1.0": 0.5773648051230446,
+    "variance_at_t_2.0": 0.05001468844580717,
+    "peak_at_t_2.0": 0.4472476064820995
+  },
+  "rel_error": {
+    "variance_at_t_1.0": 0.0002716760715632677,
+    "peak_at_t_1.0": 2.517697521664997e-05,
+    "variance_at_t_2.0": 0.00029376891614335543,
+    "peak_at_t_2.0": 7.605086804994324e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "variance_at_t_1.0",
+    "applied_to": "all four reference quantities"
+  },
+  "repro_cmd": "PYTHONPATH=src:. python3 benchmarks/SPH-HEAT-GAUSSIAN/run.py --grid 128 --t-end 2.0",
+  "artifacts": [
+    "benchmarks/SPH-HEAT-GAUSSIAN/case.json",
+    "benchmarks/SPH-HEAT-GAUSSIAN/run.py",
+    "benchmarks/SPH-HEAT-GAUSSIAN/results.json",
+    "benchmarks/SPH-HEAT-GAUSSIAN/figure_profiles.png",
+    "benchmarks/SPH-HEAT-GAUSSIAN/figure_variance.png"
+  ],
+  "notes": "SPH conduction operator (Cleary-Monaghan 1999) on fixed lattice, periodic ends, RK4. Lattice calibration factor 1.02182 (scatter 7.14e-04); raw operator over-diffuses by ~2.2% at long wavelengths (see sensitivity.raw_operator). Ref values evaluated from closed form in run.py (quadrature cross-check 2.7e-07)."
+}
