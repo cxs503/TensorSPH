@@ -1,0 +1,51 @@
+{
+  "mission_id": 35031,
+  "case": "SPH-LID-CAVITY-RE1000",
+  "physics": "2D incompressible Navier-Stokes in a unit square cavity, lid at U=1 (Re=1000, nu=1e-3): steady centreline velocity profiles; resolves the stronger corner vortices and sharper centreline gradients at higher Re than the existing Re=100/400 cavity cases.",
+  "params": {
+    "L": 1.0,
+    "Re": 1000,
+    "nu": 0.001,
+    "grid": [64, 64],
+    "rho0": 1000,
+    "U_lid": 1.0,
+    "t_end": "steady state (kinetic-energy plateau, ~20-40 viscous times L^2/nu)",
+    "sample": "vertical centreline x=0.5 and horizontal centreline y=0.5",
+    "wall_bc": "mirror/ghost no-slip (src/tensorsph/wall_mirror.py), moving lid via wall_vel"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": -0.38289,
+      "source": "Ghia, Ghia & Shin 1982, J. Comput. Phys. 48(3):387-411, Table I (Re=1000 column), u(y) at x=0.5, 129x129 grid, minimum at y=0.1719",
+      "locator": "TensorLBM benchmarks/anchors/ghia1982_provenance.json (reynolds_numbers.1000; OCR witness sha256 3637ef9ef72a...)",
+      "quantity": "u_min_on_vertical_centreline"
+    },
+    {
+      "unit": "dimensionless",
+      "value": -0.0608,
+      "source": "Ghia, Ghia & Shin 1982, J. Comput. Phys. 48(3):387-411, Table I (Re=1000 column), u(y) at x=0.5, 129x129 grid, u(y=0.5) at x=0.5",
+      "locator": "TensorLBM benchmarks/anchors/ghia1982_provenance.json (reynolds_numbers.1000; OCR witness sha256 3637ef9ef72a...)",
+      "quantity": "u_at_geometric_centre_y_0.5"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.37095,
+      "source": "Ghia, Ghia & Shin 1982, J. Comput. Phys. 48(3):387-411, Table II (Re=1000 column), v(x) at y=0.5, 129x129 grid, positive maximum at x=0.1563",
+      "locator": "TensorLBM benchmarks/anchors/ghia1982_provenance.json (reynolds_numbers.1000; OCR witness sha256 3637ef9ef72a...)",
+      "quantity": "v_max_on_horizontal_centreline"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.02526,
+      "source": "Ghia, Ghia & Shin 1982, J. Comput. Phys. 48(3):387-411, Table II (Re=1000 column), v(x) at y=0.5, 129x129 grid, v(x=0.5) at y=0.5",
+      "locator": "TensorLBM benchmarks/anchors/ghia1982_provenance.json (reynolds_numbers.1000; OCR witness sha256 3637ef9ef72a...)",
+      "quantity": "v_at_geometric_centre_x_0.5"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "centreline_profile_RMS_over_interior_0.1_to_0.9"
+  },
+  "suggested_command": "PYTHONPATH=src:. python benchmarks/SPH-LID-CAVITY-RE1000/run.py --grid 64 --re 1000 --t-end 40"
+}

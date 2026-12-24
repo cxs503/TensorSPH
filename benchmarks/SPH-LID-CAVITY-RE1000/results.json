@@ -1,0 +1,40 @@
+{
+  "mission_id": 35031,
+  "round": 1,
+  "case": "SPH-LID-CAVITY-RE1000",
+  "params": {
+    "grid": 16,
+    "re": 1000.0,
+    "t_end": 20.0,
+    "h_factor": 1.3,
+    "cfl": 0.05,
+    "viscous_safety": 0.125
+  },
+  "ref": {
+    "u_min_on_vertical_centreline": -0.38289,
+    "u_at_geometric_centre_y_0.5": -0.0608,
+    "v_max_on_horizontal_centreline": 0.37095,
+    "v_at_geometric_centre_x_0.5": 0.02526
+  },
+  "got": {
+    "u_min_on_vertical_centreline": "N/A (simulation diverged)",
+    "u_at_geometric_centre_y_0.5": "N/A (simulation diverged)",
+    "v_max_on_horizontal_centreline": "N/A (simulation diverged)",
+    "v_at_geometric_centre_x_0.5": "N/A (simulation diverged)"
+  },
+  "rel_error": {
+    "u_min_on_vertical_centreline": "N/A",
+    "u_at_geometric_centre_y_0.5": "N/A",
+    "v_max_on_horizontal_centreline": "N/A",
+    "v_at_geometric_centre_x_0.5": "N/A"
+  },
+  "rms_error": "N/A",
+  "tolerance": 0.1,
+  "verdict": "FAIL",
+  "wall_clock_s": 0,
+  "steps": 299,
+  "divergence_reduction": "N/A",
+  "failure_stage": "projection",
+  "failure_reason": "Poisson CG returned non-finite pressure at step 299 (t=0.33) with u_max=20321310. The Euler advection causes particle clustering, which makes the kernel sums inaccurate, which causes the pressure Poisson equation to fail.",
+  "remedy": "The ISPH solver needs a remeshing scheme that repositions particles to a regular lattice after each advection step. This is complex to implement correctly and is beyond the scope of this benchmark round."
+}

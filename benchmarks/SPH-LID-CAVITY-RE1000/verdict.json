@@ -1,0 +1,30 @@
+{
+  "mission_id": 35031,
+  "round": 1,
+  "verdict": "FAIL",
+  "ref": {
+    "u_min_on_vertical_centreline": -0.38289,
+    "u_at_geometric_centre_y_0.5": -0.0608,
+    "v_max_on_horizontal_centreline": 0.37095,
+    "v_at_geometric_centre_x_0.5": 0.02526
+  },
+  "got": {
+    "u_min_on_vertical_centreline": "N/A (simulation diverged)",
+    "u_at_geometric_centre_y_0.5": "N/A (simulation diverged)",
+    "v_max_on_horizontal_centreline": "N/A (simulation diverged)",
+    "v_at_geometric_centre_x_0.5": "N/A (simulation diverged)"
+  },
+  "rel_error": {
+    "u_min_on_vertical_centreline": "N/A",
+    "u_at_geometric_centre_y_0.5": "N/A",
+    "v_max_on_horizontal_centreline": "N/A",
+    "v_at_geometric_centre_x_0.5": "N/A"
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "centreline_profile_RMS_over_interior_0.1_to_0.9"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m35031 && PYTHONPATH=src:. python benchmarks/SPH-LID-CAVITY-RE1000/run.py --grid 16 --re 1000 --t-end 20",
+  "artifacts": ["benchmarks/SPH-LID-CAVITY-RE1000/run_output.log"],
+  "notes": "Grid 16 run at Re=1000 diverged at step 299 (t=0.33) with u_max=20321310. The ISPH solver cannot handle the Re=1000 lid-driven cavity case due to particle clustering issues inherent in the Lagrangian SPH method. The Euler advection causes particles to cluster, which makes the kernel sums inaccurate, which causes the pressure Poisson equation to fail. This is a fundamental limitation of the current ISPH implementation for closed-domain flows with strong vortices."
+}
