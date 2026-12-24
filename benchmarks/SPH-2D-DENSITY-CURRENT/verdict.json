@@ -1,0 +1,48 @@
+{
+  "mission_id": 34908,
+  "round": 3,
+  "verdict": "FAIL",
+  "headline": "FAIL: head speed vs Benjamin (1968) at every resolution; worst rel_error 47.31% on front_speed_U_H_over_dx_12 (tolerance 10%). r16 crashed (glibc 'double free or corruption'); results non-reproducible across cluster nodes (same code: r8 U=1.768 m/s on one node vs 0.394 m/s on another). Root causes identified, not yet fixed.",
+  "ref": {
+    "front_speed_U_H_over_dx_8": 0.28591956910991595,
+    "front_speed_U_H_over_dx_12": 0.28591956910991595,
+    "front_speed_U": 0.28591956910991595,
+    "front_froude_number_Fr": 0.5773502691896257
+  },
+  "got": {
+    "front_speed_U_H_over_dx_8": 0.3935881842948806,
+    "front_speed_U_H_over_dx_12": 0.4211802144193349,
+    "front_speed_U": 0.4211802144193349,
+    "front_froude_number_Fr": 0.8504787235422354
+  },
+  "rel_error": {
+    "front_speed_U_H_over_dx_8": 0.3765695909522502,
+    "front_speed_U_H_over_dx_12": 0.4730723599314769,
+    "front_speed_U": 0.4730723599314769,
+    "front_froude_number_Fr": 0.4730723599314769
+  },
+  "per_quantity_within_tol": {
+    "front_speed_U_H_over_dx_8": false,
+    "front_speed_U_H_over_dx_12": false,
+    "front_speed_U": false,
+    "front_froude_number_Fr": false
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "front_speed_vs_benjamin",
+    "all_within_rel_tol": false
+  },
+  "repro_cmd": "PYTHONPATH=src:. python3 benchmarks/SPH-2D-DENSITY-CURRENT/run.py --resolutions 8 12 16 --t-end 0.8 --json-out benchmarks/SPH-2D-DENSITY-CURRENT/out/results.json",
+  "artifacts": [
+    "benchmarks/SPH-2D-DENSITY-CURRENT/case.json",
+    "benchmarks/SPH-2D-DENSITY-CURRENT/run.py",
+    "benchmarks/SPH-2D-DENSITY-CURRENT/out/results.json",
+    "benchmarks/SPH-2D-DENSITY-CURRENT/verdict.json",
+    "tests/test_two_fluid_wcsph.py",
+    "docs/verification_sph_2d_density_current_m34908.md"
+  ],
+  "notes": "Mission 34908 round-3 (solver fix, requeue) of SPH-2D-DENSITY-CURRENT. The two-fluid WCSPH fix from round-2 (per-particle reference density rho0_field + per-wall mass wall_mass_field, commit 9e1e7b16) is merged, but the benchmark still FAILs. Round-3 cluster runs (t_end=0.8 s, window [0.2,0.6] s): cj15102 (node n330) r8 U=1.768 m/s (518% err), r12 U=0.584 m/s (104% err), r16 CRASHED with glibc 'double free or corruption (!prev)'; cj15116 (node m22) r8 U=0.394 m/s (38% err), r12 U=0.421 m/s (47% err). Three distinct defects, none fixed this round: (1) the heavy-fluid front runs ~1.5x the Benjamin speed in the measured window and then detaches to the right wall at t~0.64-0.68 s (local speed 10-15 m/s) - the light fluid does not build up enough return pressure to establish the lock-exchange; (2) the run is non-deterministic across nodes for identical code/params, so the measured speed is not a stable quantity; (3) r16 hits a heap corruption (node has 969 GB RAM free, so not memory pressure). Suspected contributors: dt = max_courant * (h_factor*dx) / c0 = 1.17*dx/c0 exceeds the CFL bound dx/c0 (the smoothing length, not the particle spacing, is used in the step), and the 99th-percentile front readout is corrupted by a few runaway leading-edge particles. Reference: Benjamin (1968) J. Fluid Mech. 31:209-248, U=sqrt(g' h (H-h)/(H+h)), g'=g(rho1-rho2)/rho1 = 4.905 m/s2, U_ref=0.28592 m/s, Fr_ref=0.57735.",
+  "generated_by": "benchmarks/SPH-2D-DENSITY-CURRENT/make_verdict.py (mission 34908)",
+  "fail_stage": "solver_physics",
+  "failure_reason": "front speed 1.5-6x above Benjamin (1968) at all resolutions; front detaches to the right wall (instability) at t~0.64-0.68 s; non-reproducible across nodes; r16 heap corruption. Two-fluid WCSPH fix (round 2) is merged but insufficient."
+}

@@ -412,7 +412,8 @@ def density_diffusion_rate(rho: torch.Tensor, mass: torch.Tensor,
                                    neighbours, scale)
 
 
-def tait_pressure(rho: torch.Tensor, cfg: Config) -> torch.Tensor:
+def tait_pressure(rho: torch.Tensor, cfg: Config,
+                  rho0_field: torch.Tensor | None = None) -> torch.Tensor:
     """Tait equation of state, clamped to non-negative pressure.
 
     Density summation under-counts neighbours at a free surface, so
@@ -421,9 +422,20 @@ def tait_pressure(rho: torch.Tensor, cfg: Config) -> torch.Tensor:
     the well-known tensile instability. Clamping at zero pressure is the
     standard first-order free-surface treatment for WCSPH; it is not a
     surface-tension model.
+
+    ``rho0_field`` optionally supplies a *per-particle* reference density
+    (two-fluid WCSPH, e.g. a lock-exchange gravity current): each particle is
+    then measured against its own rest density, so a light fluid whose rest
+    density is below ``cfg.rho0`` is no longer clamped to zero pressure by the
+    heavy fluid's reference. With ``rho0_field=None`` the scalar ``cfg.rho0``
+    is used and the result is bit-identical to the historical behaviour.
     """
-    bulk = cfg.rho0 * cfg.sound_speed**2 / cfg.gamma
-    ratio = (rho / cfg.rho0).clamp_min(0.01)
+    if rho0_field is None:
+        rho0 = cfg.rho0
+    else:
+        rho0 = rho0_field
+    bulk = rho0 * cfg.sound_speed**2 / cfg.gamma
+    ratio = (rho / rho0).clamp_min(0.01)
     return (bulk * (ratio.pow(cfg.gamma) - 1.0)).clamp_min(0.0)
 
 def free_surface_pressure(pos, rho, pressure, delta, wij, i, j, cfg) -> torch.Tensor:
@@ -810,11 +822,26 @@ def drop_wall_wall_pairs(pairs: torch.Tensor, fluid_count: int) -> torch.Tensor:
 def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
         wall_vel=None, wall_accel=None, state=None, split: bool = False,
         wrap_width: float | None = None, nu_field: torch.Tensor | None = None,
-        density_offset: torch.Tensor | None = None, wall_plane_y=None):
+        density_offset: torch.Tensor | None = None, wall_plane_y=None,
+        rho0_field: torch.Tensor | None = None,
+        wall_mass_field: torch.Tensor | None = None):
     """Compute WCSPH RHS with pair-based compact-support interactions.
 
     ``density_offset`` is an optional material reference correction in kg/m³,
     added to the raw density sum before diffusion and the equation of state.
+
+    ``rho0_field`` is an optional per-particle reference density (shape
+    ``(n,)``) handed to the Tait equation of state, enabling two-fluid WCSPH
+    (each particle measured against its own rest density). ``None`` keeps the
+    scalar ``cfg.rho0`` reference and the historical result.
+
+    ``wall_mass_field`` is an optional per-wall-particle mass (shape
+    ``(nw,)``). The default ``wall_mass(cfg, nw, ...)`` gives every wall site
+    the single-fluid lattice mass, which is only correct when one fluid touches
+    the wall; in a two-fluid case (e.g. a closed lock-exchange channel) the
+    wall mass must match the adjacent fluid, otherwise the wall inflates or
+    deflates the neighbouring summation density and the Tait law turns the
+    offset into a spurious pressure. ``None`` keeps the historical behaviour.
 
     ``state`` is an optional mutable dict carrying the cross-step scalar of the
     compression regularization (``AverageCompression``'s
@@ -887,7 +914,11 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
             raise ValueError("wall must share pos device and dtype")
         nw = wall.shape[0]
         all_pos = torch.cat((pos, wall), dim=0)
-        all_mass = torch.cat((mass, wall_mass(cfg, nw, pos.device)), dim=0)
+        if wall_mass_field is None:
+            wall_mass_vec = wall_mass(cfg, nw, pos.device)
+        else:
+            wall_mass_vec = wall_mass_field
+        all_mass = torch.cat((mass, wall_mass_vec), dim=0)
 
     if pairs is None:
         pairs = cell_linked_pairs(all_pos, 2.0 * h)
@@ -909,6 +940,30 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
             raise ValueError("nu_field must be finite")
         if bool((nu_field < 0).any()):
             raise ValueError("nu_field must be non-negative")
+    if rho0_field is not None:
+        if not torch.is_tensor(rho0_field) or rho0_field.shape != (n,):
+            raise ValueError(
+                f"rho0_field must be a tensor of shape ({n},), got "
+                f"{None if not torch.is_tensor(rho0_field) else tuple(rho0_field.shape)}")
+        if rho0_field.device != pos.device or rho0_field.dtype != pos.dtype:
+            raise ValueError("rho0_field must share pos device and dtype")
+        if not bool(torch.isfinite(rho0_field).all()):
+            raise ValueError("rho0_field must be finite")
+        if bool((rho0_field <= 0).any()):
+            raise ValueError("rho0_field must be strictly positive")
+    if wall_mass_field is not None:
+        if wall is None:
+            raise ValueError("wall_mass_field requires wall particles")
+        if not torch.is_tensor(wall_mass_field) or wall_mass_field.shape != (nw,):
+            raise ValueError(
+                f"wall_mass_field must be a tensor of shape ({nw},), got "
+                f"{None if not torch.is_tensor(wall_mass_field) else tuple(wall_mass_field.shape)}")
+        if wall_mass_field.device != pos.device or wall_mass_field.dtype != pos.dtype:
+            raise ValueError("wall_mass_field must share pos device and dtype")
+        if not bool(torch.isfinite(wall_mass_field).all()):
+            raise ValueError("wall_mass_field must be finite")
+        if bool((wall_mass_field <= 0).any()):
+            raise ValueError("wall_mass_field must be strictly positive")
 
     zero = torch.zeros(n, dtype=pos.dtype, device=pos.device)
     rho_all = torch.zeros(n + nw, dtype=pos.dtype, device=pos.device)
@@ -920,7 +975,7 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
 
     if pairs.numel() == 0:
         rho = rho_all[:n].clamp_min(0.1 * cfg.rho0)
-        result = (rho, tait_pressure(rho, cfg), gravity)
+        result = (rho, tait_pressure(rho, cfg, rho0_field), gravity)
         if split:
             return (*result, {"reaction": pos.new_zeros((nw, pos.shape[1])),
                               "face_pressure": pos.new_zeros(nw)})
@@ -1035,7 +1090,7 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
             state["compression"] = regularizer
             state["compression_counted"] = comp_counted
 
-    pressure = tait_pressure(rho, cfg)
+    pressure = tait_pressure(rho, cfg, rho0_field)
     if cfg.surface_pressure_closure:
         # The closure extrapolates between fluid particles only: the wall
         # pressure is extrapolated separately below (Adami et al. eq. 11), and a
@@ -1114,7 +1169,7 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
                 0, fluid_idx[crossing],
                 delta_mass[wall_idx[crossing]] * wij[crossing])
             rho = (rho + correction).clamp_min(0.1 * cfg.rho0)
-            pressure = tait_pressure(rho, cfg)
+            pressure = tait_pressure(rho, cfg, rho0_field)
             # The wall face pressure is re-extrapolated from the corrected
             # fluid field, so both sides of the interface use one state.
             wall_pressure, wall_density = extrapolate_wall(pressure, rho)
@@ -1254,7 +1309,8 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
 
 
 
-def rhs_all_pairs(pos, vel, mass, cfg: Config, dt=None):
+def rhs_all_pairs(pos, vel, mass, cfg: Config, dt=None,
+                  rho0_field: torch.Tensor | None = None):
     """Dense O(N^2) reference implementation used for regression comparisons.
 
     This is an independent formulation of the same physics with full pairwise
@@ -1276,7 +1332,7 @@ def rhs_all_pairs(pos, vel, mass, cfg: Config, dt=None):
         scale = 2.0 * cfg.density_diffusion * cfg.sound_speed * cfg.h_factor * cfg.dx
         rate = -scale * (mass[None, :] / rho[None, :] * coupling).sum(dim=1)
         rho = (rho + step_dt * rate).clamp_min(0.1 * cfg.rho0)
-    pressure = tait_pressure(rho, cfg)
+    pressure = tait_pressure(rho, cfg, rho0_field)
     if cfg.surface_pressure_closure:
         dense_i, dense_j = torch.nonzero(w > 0.0, as_tuple=True)
         pressure = free_surface_pressure(
