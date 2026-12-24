@@ -1,0 +1,30 @@
+{
+  "code": "SPH-SPHERE-ADDED-MASS-3D",
+  "mission_id": 34954,
+  "round": 1,
+  "title": "3D impulsively started sphere in a quiescent fluid: added-mass coefficient vs the classical potential-flow value",
+  "physics": "A solid sphere (radius R) in a quiescent 3D fluid is given a short impulsive acceleration; the hydrodynamic force F = C_a rho V a with C_a = 0.5 (added mass = half the displaced mass) is the classical potential-flow reference; tests the SPH unsteady pressure/force response in 3D.",
+  "params": {
+    "R": 0.1,
+    "c0": 20,
+    "box": "3D box, sphere centred (bounded or periodic, walls far enough)",
+    "rho0": 1000,
+    "t_imp": "short (a few particle interaction lengths / c0)",
+    "impulse": "step acceleration a0 for t < t_imp then coast"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.5,
+      "source": "Classical potential-flow added mass of a sphere: m_a = (1/2) rho V = (2/3) pi rho R^3 (Lamb, Hydrodynamics, 6th ed., Art. 325; standard in SPH unsteady-body-force validation)",
+      "locator": "closed form C_a = 0.5 (evaluated in run.py, never transcribed)",
+      "quantity": "added_mass_coefficient_Ca"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "added_mass_coefficient_Ca"
+  },
+  "suggested_command": "PYTHONPATH=src python3 benchmarks/SPH-SPHERE-ADDED-MASS-3D/run.py --R 0.1 --impulse 0.05",
+  "compute_estimate": "~25 min CPU (3D; cluster_queue if it exceeds 30 min)"
+}
