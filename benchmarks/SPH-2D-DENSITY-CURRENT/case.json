@@ -1,0 +1,43 @@
+{
+  "code": "SPH-2D-DENSITY-CURRENT",
+  "title": "2D lock-exchange gravity current: front speed vs the Benjamin (1968) closed form",
+  "physics": "A lock-exchange gravity current in a channel (H=0.1 m): a heavy fluid (rho1=1000 kg/m3) of height h=0.05 m is released under a light fluid (rho2=500 kg/m3); the front propagates at the Benjamin (1968) speed U=sqrt(g' h (H-h)/(H+h)) with g'=g(rho1-rho2)/rho1.",
+  "params": {
+    "H": 0.1,
+    "g": 9.81,
+    "h": 0.05,
+    "c0": 20,
+    "rho1": 1000,
+    "rho2": 500,
+    "gamma": 7,
+    "t_end": 0.8,
+    "resolutions_H_over_dx": [
+      8,
+      12,
+      16
+    ],
+    "note_t_end": "t_end reduced from 3.0 to 0.8 s for the cluster compute budget: the head reaches its steady Benjamin speed by ~0.2 s, so the fixed measurement window [0.2, 0.6] s sits in the steady regime (well before lock depletion); the measured head speed is the steady-regime slope of x_f(t)."
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 0.28592,
+      "source": "Benjamin (1968), 'Gravity currents and related phenomena', J. Fluid Mech. 31:209-248: U=sqrt(g' h (H-h)/(H+h)) for a lock-exchange gravity current",
+      "locator": "evaluated: U=sqrt(9.81*0.5*0.05*0.05/0.15)=0.286 m/s at g'=4.905 m/s2, h=0.05 m, H=0.1 m",
+      "quantity": "front_speed_U"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.57735,
+      "source": "Benjamin (1968): Fr=U/sqrt(g' h)=sqrt((H-h)/(H+h))",
+      "locator": "evaluated: Fr=sqrt(0.05/0.15)=0.577",
+      "quantity": "front_froude_number_Fr"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "front_speed_vs_benjamin"
+  },
+  "suggested_command": "PYTHONPATH=src:. python3 benchmarks/SPH-2D-DENSITY-CURRENT/run.py --resolutions 8 12 16 --t-end 0.8 --json-out benchmarks/SPH-2D-DENSITY-CURRENT/out/results.json",
+  "compute_estimate": "~15 min CPU (ladder H/dx=8/12/16, 2-layer lock-exchange, ~2000 particles)"
+}
