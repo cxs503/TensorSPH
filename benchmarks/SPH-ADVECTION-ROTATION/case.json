@@ -1,0 +1,54 @@
+{
+  "code": "SPH-ADVECTION-ROTATION",
+  "mission_id": 34963,
+  "round": 2,
+  "title": "2D scalar advection in a solid-body rotational field: Gaussian profile preservation vs the exact rotated-Gaussian solution",
+  "physics": "A smooth Gaussian scalar field c(x,0)=exp(-|x-xc(0)|^2/(2 sig^2)) is advected by a solid-body rotation u = omega (-(y-y0),(x-x0)) about the pivot (0.5,0.5) in a periodic 2D box [0,1]^2. The exact solution is the rigidly rotated Gaussian c(x,t)=exp(-|x-xc(t)|^2/(2 sig^2)) with xc(t)=pivot+R(omega t)(xc(0)-pivot); the shape is preserved and after one full rotation (omega T = 2 pi) the field returns to its initial state. The scalar is a passive tracer carried by the particles (Lagrangian advection); the SPH content under test is the kernel-based reconstruction of the transported field, which must preserve the closed-form L2 norm and peak.",
+  "params": {
+    "T": 1.0,
+    "grid": 128,
+    "omega": 6.283185,
+    "sigma": 0.05,
+    "centre": [
+      0.7,
+      0.5
+    ],
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "domain": "2D periodic box [0,1]^2",
+    "kernel": "quintic",
+    "h_factor": 1.3,
+    "recon_grid": 256,
+    "n_substeps": 2000
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.088623,
+      "source": "Closed form: L2 norm of the 2D Gaussian exp(-r^2/(2 sig^2)) over the plane is sig*sqrt(pi) (sig=0.05) = 0.0886226925; the Gaussian tails at the box boundary (>=6 sigma) are <1.6e-8 so the box integral equals the plane integral to <1e-7. The SPH-advected field after one full rotation must preserve this norm.",
+      "locator": "benchmarks/SPH-ADVECTION-ROTATION/run.py:exact_field / l2_norm (evaluated, never transcribed)",
+      "quantity": "l2_norm_of_exact_field"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Closed form: peak of the Gaussian (exp(0) at the centre) is 1.0 and is preserved by rigid rotation.",
+      "locator": "benchmarks/SPH-ADVECTION-ROTATION/run.py:exact_field (evaluated, never transcribed)",
+      "quantity": "peak_of_exact_field"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "relative_l2_error_after_one_rotation"
+  },
+  "suggested_command": "PYTHONPATH=src:. python benchmarks/SPH-ADVECTION-ROTATION/run.py --grid 128 --T 1.0",
+  "compute_estimate": "~1-2 min CPU (128x128 particles, 2000 RK4 substeps, 256x256 reconstruction)",
+  "reference_verification": {
+    "method": "step 0 of the R1 protocol: independent closed-form re-derivation, not transcription",
+    "l2_norm_of_exact_field": "int int exp(-r^2/sig^2) dA over the plane = pi sig^2, so the L2 norm = sig*sqrt(pi) = 0.05*1.7724538509 = 0.0886226925. Matches the spec value 0.088623 to all 5 significant digits. Box truncation: nearest boundary is 6 sigma away where the field is exp(-18)=1.5e-8, so the [0,1]^2 integral equals the plane integral to <1e-7. Confirmed.",
+    "peak_of_exact_field": "exp(0)=1.0 at the centre by definition; rigid rotation preserves the peak. Trivially exact. Confirmed.",
+    "conclusion": "both spec reference values confirmed in R1 (m34956); this R2 round (m34963, solver-fix) re-verifies the same closed-form references and exercises the library reconstruction operator (tensorsph.scalar_transport.reconstruct_scalar) instead of the re-implemented driver."
+  }
+}

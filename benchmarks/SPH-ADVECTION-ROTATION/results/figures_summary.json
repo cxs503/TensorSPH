@@ -1,0 +1,18 @@
+{
+  "grid": 128,
+  "l2_norm_sph": 0.08775154718738568,
+  "l2_norm_exact_numeric": 0.0886226925452758,
+  "l2_norm_exact_analytic": 0.0886226925452758,
+  "peak_sph": 0.9794317807763201,
+  "peak_exact": 0.9989629884083427,
+  "rel_l2_error": 0.013903045479629356,
+  "centre_at_T": [
+    0.6999999999999905,
+    0.49999993856408265
+  ],
+  "figures": [
+    "convergence.png",
+    "fields.png",
+    "profile.png"
+  ]
+}
