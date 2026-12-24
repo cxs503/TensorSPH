@@ -1,0 +1,37 @@
+{
+  "mission_id": 34962,
+  "round": "R1-independent-audit",
+  "code": "SPH-HEAT-GAUSSIAN",
+  "verdict": "PASS",
+  "audited_mission": 34953,
+  "rerun_got": {
+    "variance_at_t_1.0": 0.0300081502821469,
+    "peak_at_t_1.0": 0.5773648051230446,
+    "variance_at_t_2.0": 0.05001468844580717,
+    "peak_at_t_2.0": 0.4472476064820995
+  },
+  "rel_error": {
+    "variance_at_t_1.0": 0.0002716760715632677,
+    "peak_at_t_1.0": 2.517697521664997e-05,
+    "variance_at_t_2.0": 0.00029376891614335543,
+    "peak_at_t_2.0": 7.605086804994324e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "applied_to": "all four reference quantities",
+    "all_within_tol": true
+  },
+  "ref_check": "All 4 reference values are pure closed-form math from the exact 1D heat-equation solution with Gaussian IC: variance_at_t_1.0 = s0^2+2*kappa*t = 0.1^2+2*0.01*1 = 0.03; peak_at_t_1.0 = s0/sqrt(s0^2+2*kappa*t) = 0.1/sqrt(0.03) = 0.5773502691896258; variance/t=2 = 0.05; peak/t=2 = 0.1/sqrt(0.05) = 0.447213595499958. Independently recomputed in this audit (python3, float64) and bit-for-bit identical to the reported ref. Independent source: (a) the closed-form is the standard fundamental solution of the diffusion equation (Green's function, u(x,t)=(s0/sqrt(s0^2+2kt))exp(-x^2/(2(s0^2+2kt)))); (b) the repo's own case_conduction_1d benchmark (main TensorSPH, same Cleary-Monaghan 1999 operator, doi:10.1006/jcph.1998.6118) validates the operator against independent erfc + Crank-Nicolson references; (c) run.py additionally cross-checks the closed-form variance by midpoint quadrature (rel diff 2.66e-07 < 1e-4 as specified). Source matches: PASS.",
+  "tamper_check": "git diff d4493457..5d1e3396 (the m34953 round-1 commit) shows ONLY new-file additions (benchmarks/SPH-HEAT-GAUSSIAN/{case,run,results,verdict,make_figure,make_report,figures}.json/.py/.png + docs/m34953/report.md); no existing ref/tolerance/test file was modified, no tolerance was relaxed (rel_tol=0.02 matches case.json spec), no got value is hardcoded (run.py builds ref from gaussian_exact() closed-form evaluation and got from the live SPH integration). results.json/verdict.json are genuine: this audit's independent re-run of the exact repro_cmd reproduces every reported number bit-for-bit (got, rel_error, sensitivity grid_2x/dt_half/raw_operator, operator-identity stencil_vs_dense=9.09e-13, lattice_diffusion_factor=1.0218158855657007). Mass conservation exact (mass_drift=0.0). No tampering found: PASS.",
+  "evidence": [
+    "Independent re-run: PYTHONPATH=src:. python3 benchmarks/SPH-HEAT-GAUSSIAN/run.py --grid 128 --t-end 2.0 -> verdict PASS, wall_time_s=1.93, got/rel_error bit-for-bit identical to reported results.json",
+    "Independent closed-form recomputation (python3 float64): ref values bit-for-bit identical to reported ref",
+    "Independent re-derivation of rel_error from got vs ref: all four <= 0.02 (max 2.94e-04 on variance_at_t_2.0)",
+    "Sensitivity runs (grid_2x n=256, dt_half, raw_operator) independently re-run and bit-for-bit reproducible",
+    "Operator identity: stencil_vs_dense_max_abs=9.094947017729282e-13, dense_vs_stencil_on_IC_max_abs=7.216449660063518e-16 (O(N) stencil == O(N^2) dense operator to round-off)",
+    "Mass conservation: mass_drift=0.0 at both snapshots (diffusion operator conserves mass exactly)",
+    "Peak methodology note: SPH peak measured at lattice point x=+-0.0078125 (nearest to x=0); reference is continuous peak at x=0. SPH peak 0.5773648 vs exact-at-lattice-point 0.5767633 (0.1% higher) is a documented discretization artifact of the calibrated operator (effective diffusivity ~0.31% lower than kappa at dominant wavenumber k=1/s0); both are well within 2% tolerance and the raw-operator sensitivity is reported on the record"
+  ],
+  "audit_date": "2026-12-24",
+  "auditor": "agent/m34962 (independent review, does not trust prior report)"
+}
