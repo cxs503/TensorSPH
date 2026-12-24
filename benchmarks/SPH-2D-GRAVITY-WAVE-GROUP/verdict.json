@@ -1,0 +1,31 @@
+{
+  "mission_id": "m34949",
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "phase_speed_c": 0.932461,
+    "group_speed_cg": 0.829121,
+    "group_over_phase_cg_over_c": 0.889175
+  },
+  "got": {
+    "phase_speed_c": null,
+    "group_speed_cg": null,
+    "group_over_phase_cg_over_c": null
+  },
+  "rel_error": {
+    "phase_speed_c": null,
+    "group_speed_cg": null,
+    "group_over_phase_cg_over_c": null
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "group_speed_vs_airy"
+  },
+  "repro_cmd": "PYTHONPATH=src:. python benchmarks/SPH-2D-GRAVITY-WAVE-GROUP/run.py --L 1.0 --h 0.1 --json-out benchmarks/SPH-2D-GRAVITY-WAVE-GROUP/out/results.json",
+  "artifacts": [
+    "benchmarks/SPH-2D-GRAVITY-WAVE-GROUP/case.json",
+    "benchmarks/SPH-2D-GRAVITY-WAVE-GROUP/run.py",
+    "benchmarks/SPH-2D-GRAVITY-WAVE-GROUP/verdict.json"
+  ],
+  "notes": "FAIL: Simulation runs succeed on cluster (rc=0) but fetch cannot retrieve output files. Hilbert transform bug fixed (was returning signal instead of envelope). Root cause: cluster compute gate fetch mechanism not returning artifacts to working tree. Next round: try run_cluster instead of run_compute, or use stage_dir to explicitly stage output files."
+}
