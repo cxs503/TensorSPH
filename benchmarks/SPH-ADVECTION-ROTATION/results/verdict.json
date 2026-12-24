@@ -1,5 +1,5 @@
 {
-  "mission_id": 34963,
+  "mission_id": 34972,
   "round": 2,
   "verdict": "PASS",
   "ref": {
@@ -49,8 +49,8 @@
     "roundtrip_rms": 6.974399071905806e-08,
     "n_carry": 1184,
     "wall_s": {
-      "advect": 7.935494422912598,
-      "reconstruct": 3.7596733570098877
+      "advect": 5.936619281768799,
+      "reconstruct": 2.5460855960845947
     }
   }
 }

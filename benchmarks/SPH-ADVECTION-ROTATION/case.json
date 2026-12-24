@@ -1,6 +1,6 @@
 {
   "code": "SPH-ADVECTION-ROTATION",
-  "mission_id": 34963,
+  "mission_id": 34972,
   "round": 2,
   "title": "2D scalar advection in a solid-body rotational field: Gaussian profile preservation vs the exact rotated-Gaussian solution",
   "physics": "A smooth Gaussian scalar field c(x,0)=exp(-|x-xc(0)|^2/(2 sig^2)) is advected by a solid-body rotation u = omega (-(y-y0),(x-x0)) about the pivot (0.5,0.5) in a periodic 2D box [0,1]^2. The exact solution is the rigidly rotated Gaussian c(x,t)=exp(-|x-xc(t)|^2/(2 sig^2)) with xc(t)=pivot+R(omega t)(xc(0)-pivot); the shape is preserved and after one full rotation (omega T = 2 pi) the field returns to its initial state. The scalar is a passive tracer carried by the particles (Lagrangian advection); the SPH content under test is the kernel-based reconstruction of the transported field, which must preserve the closed-form L2 norm and peak.",
@@ -49,6 +49,6 @@
     "method": "step 0 of the R1 protocol: independent closed-form re-derivation, not transcription",
     "l2_norm_of_exact_field": "int int exp(-r^2/sig^2) dA over the plane = pi sig^2, so the L2 norm = sig*sqrt(pi) = 0.05*1.7724538509 = 0.0886226925. Matches the spec value 0.088623 to all 5 significant digits. Box truncation: nearest boundary is 6 sigma away where the field is exp(-18)=1.5e-8, so the [0,1]^2 integral equals the plane integral to <1e-7. Confirmed.",
     "peak_of_exact_field": "exp(0)=1.0 at the centre by definition; rigid rotation preserves the peak. Trivially exact. Confirmed.",
-    "conclusion": "both spec reference values confirmed in R1 (m34956); this R2 round (m34963, solver-fix) re-verifies the same closed-form references and exercises the library reconstruction operator (tensorsph.scalar_transport.reconstruct_scalar) instead of the re-implemented driver."
+    "conclusion": "R2 verification round (m34972): ref_check.py independently re-derives both closed-form references (pure numpy, no tensorsph import): analytic sig*sqrt(pi)=0.0886226925, 2048x2048 box quadrature and 4096-point 1D product quadrature agree to <1e-9; spec value 0.088623 confirmed to 5 significant digits; peak 1.0 exact. No correction needed."
   }
 }

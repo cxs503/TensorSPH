@@ -1,0 +1,21 @@
+{
+  "sigma": 0.05,
+  "centre": [
+    0.7,
+    0.5
+  ],
+  "analytic_l2_sig_sqrt_pi": 0.0886226925452758,
+  "numeric_l2_2d_grid2048": 0.0886226925452758,
+  "numeric_l2_1d_product_4096": 0.0886226925452758,
+  "rel_2d_vs_analytic": 0.0,
+  "rel_1d_vs_analytic": 0.0,
+  "boundary_field_at_6sigma": 1.522997974471263e-08,
+  "peak_analytic": 1.0,
+  "spec": {
+    "l2_norm_of_exact_field": 0.088623,
+    "peak_of_exact_field": 1.0
+  },
+  "rel_spec_l2_vs_analytic": 3.469255056053815e-06,
+  "rel_spec_peak_vs_analytic": 0.0,
+  "conclusion": "spec L2 ref 0.088623 matches sig*sqrt(pi) to 5 significant digits (rel diff 3.47e-06); peak ref 1.0 exact. Both confirmed; no correction needed."
+}

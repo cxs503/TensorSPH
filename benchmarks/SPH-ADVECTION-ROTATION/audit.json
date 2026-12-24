@@ -1,0 +1,37 @@
+{
+  "mission_id": 34978,
+  "anchor": "BENCH-SPH-ADVECTION-ROTATION",
+  "role": "independent re-verification R2 (do-not-trust prior report m34972)",
+  "verdict": "PASS",
+  "rerun": {
+    "cmd": "PYTHONPATH=src:. python benchmarks/SPH-ADVECTION-ROTATION/run.py --grid 128 --T 1.0",
+    "config_changed": false,
+    "note": "repro_cmd from results/verdict.json executed verbatim; no config change needed (case.json params identical to R1 m34956)"
+  },
+  "rerun_got": {
+    "l2_norm_of_sph_field": 0.08775154718738566,
+    "peak_of_sph_field": 0.9794317807763201
+  },
+  "rel_error": {
+    "relative_l2_error_after_one_rotation": 0.013903045479629355,
+    "rel_l2_norm_error": 0.00982982273355196,
+    "rel_peak_error": 0.020568219223679907,
+    "all_within_rel_tol_0.05": true,
+    "all_below_0.03": true
+  },
+  "reproducibility": "rerun bit-identical to committed m34972 results for every physical quantity; only wall_s timings differ (advect 5.69->5.94 s, reconstruct 2.05->2.55 s)",
+  "ref_check": "independent, pure-numpy (no torch/tensorsph): (1) analytic L2 norm of 2D Gaussian exp(-r^2/(2 sig^2)) over the plane = sig*sqrt(pi) = 0.05*1.7724538509 = 0.088622692545; spec value 0.088623 agrees to 5 significant digits (diff 3.07e-07); (2) independent 2048x2048 box quadrature of the centred Gaussian on [0,1]^2 gives 0.088622692545, diff 0.00e+00 vs analytic (box truncation < 1e-7 as claimed, nearest boundary 6 sigma away); (3) independent 1D full-line quadrature: sum(g^2)*dx = 0.088622692545 = sig*sqrt(pi), separable 2D norm = sig*sqrt(pi) confirmed; (4) peak ref 1.0 = exp(0) at centre, exact by definition, preserved by rigid rotation. Reference values CONFIRMED from an independent source (closed-form Gaussian integral, re-derived and numerically cross-checked here, not transcribed from the prior report).",
+  "tamper_check": "no tampering found. (1) case.json ref/tolerance/params byte-identical between R1 (commit 6c7a69a8, m34956) and HEAD; m34972 commit cb99c098 touched only mission_id/round/conclusion text in case.json plus results/*.json and report files. (2) run.py diff R1->HEAD is a pure refactor: inline splatting loop replaced by library operator tensorsph.scalar_transport.reconstruct_scalar; line-by-line comparison shows identical support window, periodic minimum-image wrap, kernel call (kernels.kernel_value) and weight dx^2 -- physics unchanged. (3) grep for the reported got values (0.08775154718738566 / 0.9794317807763201 / 0.013903045479629355) in benchmarks/, src/, tests/: no hardcoded results in code. (4) rel_l2_norm_error and rel_peak_error independently recomputed from got values: 0.009829822733552 and 0.020568219223680, match reported values to 1e-15. (5) full rerun reproduces all quantities bit-identically.",
+  "evidence": [
+    "benchmarks/SPH-ADVECTION-ROTATION/results/results.json (rerun output, this mission)",
+    "benchmarks/SPH-ADVECTION-ROTATION/results/verdict.json (rerun output, this mission)",
+    "benchmarks/SPH-ADVECTION-ROTATION/audit.json (this file)",
+    "git show cb99c098 (m34972 commit: ref_check.py + results refresh only)",
+    "git diff 6c7a69a8 HEAD -- benchmarks/SPH-ADVECTION-ROTATION/run.py (refactor-only)",
+    "independent numpy quadrature (2048^2 box + 4096-point 1D full-line), this mission"
+  ],
+  "checks_not_run": [
+    "convergence/sensitivity stages not re-executed (accept stage is the gated quantity; prior convergence.json/sensitivity.json left as-is and not re-verified this round)"
+  ],
+  "disposition": "approve: prior PASS (m34972) independently confirmed; all three gated quantities within the 5% spec tolerance and below 3%"
+}
