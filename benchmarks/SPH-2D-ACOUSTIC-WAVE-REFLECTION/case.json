@@ -1,0 +1,38 @@
+{
+ "code": "SPH-2D-ACOUSTIC-WAVE-REFLECTION",
+ "title": "1D acoustic wave reflection at a rigid wall: reflection coefficient and pressure doubling vs the linear acoustic theory",
+ "physics": "A 1D linear acoustic wave (c0=20 m/s) in a tube (L=1.0 m) with a rigid wall at one end: the wave reflects with amplitude preserved (reflection coefficient R=1), the wall pressure doubles (p_wall=2 p_inc) and the wall velocity vanishes (v_wall=0).",
+ "params": {
+  "L": 1.0,
+  "c0": 20,
+  "rho0": 1000,
+  "gamma": 7,
+  "t_end": 0.2,
+  "resolutions_L_over_dx": [
+   20,
+   40
+  ]
+ },
+ "ref": [
+  {
+   "unit": "dimensionless",
+   "value": 1.0,
+   "source": "Linear acoustic theory: a rigid wall reflects a normally incident plane wave with amplitude preserved (R=1); Kinsler & Frey, Fundamentals of Acoustics, 4th ed., Sec. 5.4",
+   "locator": "classical result (Kinsler & Frey 2000, Sec. 5.4)",
+   "quantity": "reflection_coefficient_R"
+  },
+  {
+   "unit": "dimensionless",
+   "value": 2.0,
+   "source": "Pressure doubling at a rigid wall: p_wall=2 p_inc for a normally incident plane wave (Kinsler & Frey, Sec. 5.4)",
+   "locator": "classical result (Kinsler & Frey 2000, Sec. 5.4)",
+   "quantity": "wall_pressure_over_incident_p_wall_over_p_inc"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.02,
+  "quantity": "reflection_coefficient_and_wall_pressure_doubling"
+ },
+ "suggested_command": "PYTHONPATH=src:. python benchmarks/SPH-2D-ACOUSTIC-WAVE-REFLECTION/run.py --L 1.0 --c0 20 --json-out benchmarks/SPH-2D-ACOUSTIC-WAVE-REFLECTION/out/results.json",
+ "compute_estimate": "~5 min CPU (1D tube, L/dx=20/40, ~1000 particles)"
+}

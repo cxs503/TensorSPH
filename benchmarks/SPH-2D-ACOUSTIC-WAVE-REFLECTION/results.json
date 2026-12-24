@@ -1,0 +1,57 @@
+{
+  "mission_id": 34885,
+  "round": 1,
+  "physics": "1D linear acoustic wave reflection at a rigid wall (Tait EOS)",
+  "params": {
+    "L": 1.0,
+    "c0": 20.0,
+    "rho0": 1000.0,
+    "gamma": 7.0,
+    "Ma": 0.0005,
+    "t_end": 0.2,
+    "h_factor": 1.3,
+    "cfl": 0.2,
+    "resolutions_L_over_dx": [
+      20,
+      40
+    ]
+  },
+  "ref": {
+    "reflection_coefficient_R": 1.0,
+    "wall_pressure_over_incident_p_wall_over_p_inc": 2.0
+  },
+  "runs": {
+    "20": {
+      "L_over_dx": 20,
+      "dx": 0.05,
+      "h": 0.065,
+      "k_h": 0.4084070449666731,
+      "steps": 351,
+      "R_measured": 109.58028100714421,
+      "p_wall_max": 43832.11240285768,
+      "p_inc": 200.0,
+      "rel_error_R": 108.58028100714421,
+      "doubling_measured": 219.16056201428842,
+      "rel_error_doubling": 108.58028100714421,
+      "density_mean_drift_rel": 0.03740476056958528,
+      "velocity_mean_drift_rel": -0.023020076669562215,
+      "wall_seconds": 0.4026162624359131
+    },
+    "40": {
+      "L_over_dx": 40,
+      "dx": 0.025,
+      "h": 0.0325,
+      "k_h": 0.20420352248333656,
+      "steps": 728,
+      "R_measured": 68.04990777475345,
+      "p_wall_max": 27219.96310990138,
+      "p_inc": 200.0,
+      "rel_error_R": 67.04990777475345,
+      "doubling_measured": 136.0998155495069,
+      "rel_error_doubling": 67.04990777475345,
+      "density_mean_drift_rel": 0.008362620398189392,
+      "velocity_mean_drift_rel": -0.030449136360224272,
+      "wall_seconds": 0.9360959529876709
+    }
+  }
+}

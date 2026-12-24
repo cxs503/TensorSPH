@@ -1,0 +1,40 @@
+{
+  "mission_id": 34885,
+  "round": 1,
+  "verdict": "FAIL",
+  "ref": {
+    "reflection_coefficient_R": 1.0,
+    "wall_pressure_over_incident_p_wall_over_p_inc": 2.0
+  },
+  "got": {
+    "reflection_coefficient_R": {
+      "20": 109.58028100714421,
+      "40": 68.04990777475345
+    },
+    "wall_pressure_over_incident_p_wall_over_p_inc": {
+      "20": 219.16056201428842,
+      "40": 136.0998155495069
+    }
+  },
+  "rel_error": {
+    "reflection_coefficient_R": {
+      "20": 108.58028100714421,
+      "40": 67.04990777475345
+    },
+    "wall_pressure_over_incident_p_wall_over_p_inc": {
+      "20": 108.58028100714421,
+      "40": 67.04990777475345
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "reflection_coefficient_and_wall_pressure_doubling"
+  },
+  "repro_cmd": "PYTHONPATH=src:. python benchmarks/SPH-2D-ACOUSTIC-WAVE-REFLECTION/run.py --L 1.0 --c0 20.0 --resolutions 20 40 --t-end 0.2",
+  "artifacts": [
+    "benchmarks/SPH-2D-ACOUSTIC-WAVE-REFLECTION/results.json",
+    "benchmarks/SPH-2D-ACOUSTIC-WAVE-REFLECTION/verdict.json",
+    "src/tensorsph/acoustics/wave_reflection.py"
+  ],
+  "notes": "1D SPH (tensorsph.acoustics.wave_reflection), Tait EOS B=rho0*c0^2/gamma=57142.9 Pa, gamma=7, Ma=5.00e-04, quintic kernel h=1.3*dx, RK2 midpoint, cfl=0.2. Reflection coefficient R and wall pressure doubling measured from the last snapshot (t=0.2 s = 4.0 periods). max |rel_err| = 10858.0281% vs tol 2%. Convergence: |rel_err| decreases with L/dx (10858.0281%, 6704.9908%, 10858.0281%, 6704.9908%). Mean-density/velocity drift ~8.36e-03/-3.04e-02 (zero-mean wave)."
+}
