@@ -77,6 +77,7 @@ class CavityConfig:
     t_end: float = 20.0
     t_average: float = 0.5
     xsph: float = 0.00
+    remesh_interval: int = 8  # remesh every N steps
     laplacian_eta: float = 0.1    # 0.1 * h (isph_periodic convention)
     steps_max: int = 200_000
 
@@ -271,6 +272,23 @@ def project(cloud: dict, geo: dict, cfg: CavityConfig, dt: float,
     }
 
 
+
+def _xsph(geo: dict, vel: torch.Tensor, volume: torch.Tensor, h: float,
+          eps: float, n_fluid: int) -> torch.Tensor:
+    """Beltrami-style velocity smoothing, acting on fluid particles only."""
+    ii, jj, w = geo["ii"], geo["jj"], geo["w"]
+    fluid = (ii < n_fluid) & (jj < n_fluid)
+    i, j, ww = ii[fluid], jj[fluid], w[fluid]
+    denom = torch.zeros(n_fluid, dtype=vel.dtype, device=vel.device)
+    denom = denom.index_add(0, i, volume[j] * ww)
+    denom = denom.index_add(0, j, volume[i] * ww)
+    num = torch.zeros((n_fluid, 2), dtype=vel.dtype, device=vel.device)
+    num = num.index_add(0, i, (volume[j] * ww).unsqueeze(-1) * (vel[j] - vel[i]))
+    num = num.index_add(0, j, (volume[i] * ww).unsqueeze(-1) * (vel[i] - vel[j]))
+    out = vel.clone()
+    out[:n_fluid] = vel[:n_fluid] + eps * num / denom.clamp_min(1e-30).unsqueeze(-1)
+    return out
+
 # --------------------------------------------------------------------------- #
 # Time stepping
 # --------------------------------------------------------------------------- #
@@ -280,6 +298,56 @@ def _stability_dt(cfg: CavityConfig, u_max: float) -> float:
     dt_cfl = cfg.cfl * cfg.h / max(cfg.U_lid, u_max, 1e-12)
     dt_visc = cfg.viscous_safety * cfg.h ** 2 / cfg.viscosity
     return min(dt_cfl, dt_visc)
+
+
+
+def remesh_lattice(pos: torch.Tensor, vel: torch.Tensor, mass: torch.Tensor,
+                   n_fluid: int, cfg: CavityConfig) -> tuple:
+    """Remesh fluid particles to a regular lattice, interpolating velocity and mass.
+    
+    This prevents particle clustering that occurs with Euler advection in closed
+    domains with strong vortices. The wall particles are left unchanged.
+    """
+    dx = cfg.dx
+    xs = torch.arange(dx * 0.5, cfg.L, dx, device=pos.device)
+    ys = torch.arange(dx * 0.5, cfg.L, dx, device=pos.device)
+    gx, gy = torch.meshgrid(xs, ys, indexing="xy")
+    new_pos = torch.stack((gx.reshape(-1), gy.reshape(-1)), dim=-1)
+    
+    # Interpolate velocity to new positions using linear interpolation
+    # For each new position, find the 4 nearest fluid particles and interpolate
+    old_pos = pos[:n_fluid]
+    old_vel = vel[:n_fluid]
+    
+    # Compute distances from new positions to old positions
+    delta = new_pos[:, None, :] - old_pos[None, :, :]
+    r = torch.linalg.vector_norm(delta, dim=-1)
+    
+    # Find the 4 nearest neighbors for each new position
+    k = min(4, n_fluid)
+    _, idx = torch.topk(r, k, dim=1, largest=False)
+    
+    # Get distances and velocities of neighbors
+    r_neighbors = torch.gather(r, 1, idx)
+    # idx has shape (n_fluid, k), gather from old_vel which has shape (n_fluid, 2)
+    # Use advanced indexing: old_vel[idx] has shape (n_fluid, k, 2)
+    vel_neighbors = old_vel[idx]
+    
+    # Inverse-distance weighting (with regularization)
+    w = 1.0 / (r_neighbors ** 2 + 1e-10)
+    w = w / w.sum(dim=1, keepdim=True)
+    
+    new_vel = (w.unsqueeze(-1) * vel_neighbors).sum(dim=1)
+    
+    # Mass is conserved (same number of particles, same mass per particle)
+    new_mass = mass[:n_fluid].clone()
+    
+    # Update positions and velocities (fluid particles only)
+    pos[:n_fluid] = new_pos
+    vel[:n_fluid] = new_vel
+    mass[:n_fluid] = new_mass
+    
+    return pos, vel, mass
 
 
 def run_case(cfg: CavityConfig, device, report: bool = False) -> dict:
@@ -304,6 +372,10 @@ def run_case(cfg: CavityConfig, device, report: bool = False) -> dict:
     t_average_from = cfg.t_end - cfg.t_average
 
     while t < cfg.t_end and steps < cfg.steps_max:
+        # Remesh periodically to prevent particle clustering (before viscosity/projection)
+        if steps > 0 and steps % max(1, cfg.remesh_interval) == 0:
+            pos, vel, mass = remesh_lattice(pos, vel, mass, n_fluid, cfg)
+
         geo = pair_geometry(pos, h)
         rho = summation_density(geo, mass, h)
         volume = mass / rho
@@ -332,6 +404,25 @@ def run_case(cfg: CavityConfig, device, report: bool = False) -> dict:
         # 3. advection
         pos = pos + dt * vel
         pos[n_fluid:] = walls0
+
+        # Clamp particles to stay within the cavity (prevent escape through walls)
+        below = pos[0:n_fluid, 1] < 0.5 * cfg.dx
+        above = pos[0:n_fluid, 1] > cfg.L - 0.5 * cfg.dx
+        left = pos[0:n_fluid, 0] < 0.5 * cfg.dx
+        right = pos[0:n_fluid, 0] > cfg.L - 0.5 * cfg.dx
+        if bool((below | above | left | right).any()):
+            pos[0:n_fluid, 1] = torch.clamp(pos[0:n_fluid, 1], 0.5 * cfg.dx,
+                                            cfg.L - 0.5 * cfg.dx)
+            pos[0:n_fluid, 0] = torch.clamp(pos[0:n_fluid, 0], 0.5 * cfg.dx,
+                                            cfg.L - 0.5 * cfg.dx)
+
+        # xsph stabilization (Beltrami-style velocity smoothing)
+        if cfg.xsph > 0.0:
+            geo = pair_geometry(pos, h)
+            rho = summation_density(geo, mass, h)
+            volume = mass / rho
+            vel = _xsph(geo, vel, volume, h, cfg.xsph, n_fluid)
+            vel[n_fluid:] = cloud["vel"][n_fluid:]
 
         t += dt
         steps += 1
@@ -423,6 +514,7 @@ def main(argv=None) -> int:
     parser.add_argument("--t-end", type=float, default=20.0)
     parser.add_argument("--out", default="runs/isph_cavity")
     parser.add_argument("--threads", type=int, default=8)
+    parser.add_argument("--xsph", type=float, default=0.0)
     args = parser.parse_args(argv)
 
     torch.set_num_threads(args.threads)
@@ -433,6 +525,7 @@ def main(argv=None) -> int:
         viscosity=1.0 * 1.0 / args.re,
         U_lid=1.0,
         t_end=args.t_end,
+        xsph=args.xsph,
     )
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
