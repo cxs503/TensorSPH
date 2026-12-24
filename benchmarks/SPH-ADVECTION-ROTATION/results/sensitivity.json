@@ -1,0 +1,75 @@
+{
+  "stage": "sensitivity",
+  "grid": 128,
+  "rows": [
+    {
+      "grid": 128,
+      "n_particles": 16384,
+      "h": 0.0078125,
+      "kernel": "quintic",
+      "T": 1.0,
+      "omega": 6.283185,
+      "omega_T": 6.283185,
+      "l2_norm_sph": 0.08810453273368116,
+      "l2_norm_exact_numeric": 0.08862269254527581,
+      "l2_norm_exact_analytic": 0.0886226925452758,
+      "peak_sph": 0.9873222257770979,
+      "peak_exact": 0.9989629884083427,
+      "rel_l2_error": 0.00827082570135353,
+      "rel_l2_norm_error": 0.005846807366295308,
+      "rel_peak_error": 0.011652846768419461,
+      "roundtrip_rms": 0.1358970977649952,
+      "wall_s": {
+        "advect": 6.5421411991119385,
+        "reconstruct": 1.7560131549835205
+      },
+      "h_factor": 1.0
+    },
+    {
+      "grid": 128,
+      "n_particles": 16384,
+      "h": 0.01015625,
+      "kernel": "quintic",
+      "T": 1.0,
+      "omega": 6.283185,
+      "omega_T": 6.283185,
+      "l2_norm_sph": 0.08775154718738566,
+      "l2_norm_exact_numeric": 0.08862269254527581,
+      "l2_norm_exact_analytic": 0.0886226925452758,
+      "peak_sph": 0.9794317807763201,
+      "peak_exact": 0.9989629884083427,
+      "rel_l2_error": 0.013903045479629355,
+      "rel_l2_norm_error": 0.00982982273355196,
+      "rel_peak_error": 0.019551482746264615,
+      "roundtrip_rms": 0.1358970977649952,
+      "wall_s": {
+        "advect": 6.588892221450806,
+        "reconstruct": 2.833237409591675
+      },
+      "h_factor": 1.3
+    },
+    {
+      "grid": 128,
+      "n_particles": 16384,
+      "h": 0.0125,
+      "kernel": "quintic",
+      "T": 1.0,
+      "omega": 6.283185,
+      "omega_T": 6.283185,
+      "l2_norm_sph": 0.08731312603660589,
+      "l2_norm_exact_numeric": 0.08862269254527581,
+      "l2_norm_exact_analytic": 0.0886226925452758,
+      "peak_sph": 0.9696588999758855,
+      "peak_exact": 0.9989629884083427,
+      "rel_l2_error": 0.020907663132785193,
+      "rel_l2_norm_error": 0.014776875663091313,
+      "rel_peak_error": 0.029334508657971128,
+      "roundtrip_rms": 0.1358970977649952,
+      "wall_s": {
+        "advect": 6.599267482757568,
+        "reconstruct": 4.0974671840667725
+      },
+      "h_factor": 1.6
+    }
+  ]
+}

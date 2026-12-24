@@ -1,0 +1,74 @@
+{
+  "stage": "convergence",
+  "rows": [
+    {
+      "grid": 64,
+      "n_particles": 4096,
+      "h": 0.0203125,
+      "kernel": "quintic",
+      "T": 1.0,
+      "omega": 6.283185,
+      "omega_T": 6.283185,
+      "l2_norm_sph": 0.08528010999236539,
+      "l2_norm_exact_numeric": 0.08862269254527581,
+      "l2_norm_exact_analytic": 0.0886226925452758,
+      "peak_sph": 0.9249517167152543,
+      "peak_exact": 0.9989629884083427,
+      "rel_l2_error": 0.05339675974624923,
+      "rel_l2_norm_error": 0.03771700517001039,
+      "rel_peak_error": 0.07504828328474566,
+      "roundtrip_rms": 6.931306836438949e-08,
+      "n_carry": 294,
+      "wall_s": {
+        "advect": 2.4767844676971436,
+        "reconstruct": 5.482907295227051
+      }
+    },
+    {
+      "grid": 128,
+      "n_particles": 16384,
+      "h": 0.01015625,
+      "kernel": "quintic",
+      "T": 1.0,
+      "omega": 6.283185,
+      "omega_T": 6.283185,
+      "l2_norm_sph": 0.08775154718738566,
+      "l2_norm_exact_numeric": 0.08862269254527581,
+      "l2_norm_exact_analytic": 0.0886226925452758,
+      "peak_sph": 0.9794317807763201,
+      "peak_exact": 0.9989629884083427,
+      "rel_l2_error": 0.013903045479629355,
+      "rel_l2_norm_error": 0.00982982273355196,
+      "rel_peak_error": 0.020568219223679907,
+      "roundtrip_rms": 6.974399071905806e-08,
+      "n_carry": 1184,
+      "wall_s": {
+        "advect": 5.9632110595703125,
+        "reconstruct": 2.1995935440063477
+      }
+    },
+    {
+      "grid": 192,
+      "n_particles": 36864,
+      "h": 0.0067708333333333336,
+      "kernel": "quintic",
+      "T": 1.0,
+      "omega": 6.283185,
+      "omega_T": 6.283185,
+      "l2_norm_sph": 0.08823262632655723,
+      "l2_norm_exact_numeric": 0.08862269254527581,
+      "l2_norm_exact_analytic": 0.0886226925452758,
+      "peak_sph": 0.9901620545946472,
+      "peak_exact": 0.9989629884083427,
+      "rel_l2_error": 0.006225520899702609,
+      "rel_l2_norm_error": 0.00440142594989751,
+      "rel_peak_error": 0.009837945405352766,
+      "roundtrip_rms": 6.972043493428153e-08,
+      "n_carry": 2666,
+      "wall_s": {
+        "advect": 94.8076286315918,
+        "reconstruct": 11.882200241088867
+      }
+    }
+  ]
+}
