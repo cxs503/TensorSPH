@@ -1,0 +1,42 @@
+{
+  "code": "SPH-1D-CONTACT-DISCONTINUITY",
+  "title": "1D contact discontinuity (Riemann): contact-surface speed and piecewise-constant density vs the exact solution",
+  "physics": "Two ideal-gas states with equal pressure and velocity but different densities; the contact surface translates at the common velocity u0 while each density stays piecewise constant.",
+  "params": {
+    "T": 1.0,
+    "p0": 1.0,
+    "u0": 1.0,
+    "gamma": 1.4,
+    "rho_L": 1.0,
+    "rho_R": 2.0,
+    "domain": "[-1, 1]",
+    "resolutions": [
+      50,
+      100,
+      200
+    ],
+    "x_contact_0": 0.0
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Exact Riemann solution: a contact discontinuity with p_L=p_R and u_L=u_R=u0 translates at speed u0 (LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch.4; standard contact wave)",
+      "locator": "computed: u0 = 1.0 (left and right states share u0)",
+      "quantity": "contact_speed"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "x_contact(T)=x_contact_0 + u0*T (LeVeque 2002, Ch.4)",
+      "locator": "computed: 0.0 + 1.0*1.0",
+      "quantity": "contact_position_at_t_T"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "contact_position_at_t_T"
+  },
+  "suggested_command": "python benchmarks/SPH-1D-CONTACT-DISCONTINUITY/run.py --T 1.0 --res 100",
+  "compute_estimate": "~3 min CPU (1D, coarse grid, short time)"
+}

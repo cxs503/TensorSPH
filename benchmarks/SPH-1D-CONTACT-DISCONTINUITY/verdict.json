@@ -1,0 +1,25 @@
+{
+  "mission_id": "m35278",
+  "round": 1,
+  "verdict": "FAIL",
+  "ref": {
+    "contact_speed": 1.0,
+    "contact_position_at_t_T": 1.0
+  },
+  "got": {
+    "contact_speed": 0.0,
+    "contact_position_at_t_T": 0.492317
+  },
+  "rel_error": {
+    "contact_position_at_t_T": 0.507683
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "contact_position_at_t_T"
+  },
+  "repro_cmd": "python benchmarks/SPH-1D-CONTACT-DISCONTINUITY/run.py --T 1.0 --res 100",
+  "artifacts": [
+    "benchmarks/SPH-1D-CONTACT-DISCONTINUITY/results.json"
+  ],
+  "notes": "FAIL: The compressible SPH solver (src/tensorsph/compressible/sod.py) is not Galilean invariant due to the mirror-ghost wall boundary condition. The ghost particles reverse the velocity of the real particles, which breaks the uniform velocity state and causes a spurious acceleration. For a moving contact discontinuity with u=1.0, the solver drives the velocity to zero and then negative, causing the contact to stall at x~0.5 instead of translating at u=1.0. This is a known limitation of the solver (see tests/test_compressible_sod.py::test_uniform_state_is_quiescent, which only tests a stationary uniform state). The solver is designed for a stationary domain and cannot handle a moving contact discontinuity correctly. To fix this, the wall boundary condition would need to be modified to preserve Galilean invariance (e.g., by adding the bulk velocity to the ghost particles). This is out of scope for this benchmark verification."
+}

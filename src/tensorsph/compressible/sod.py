@@ -64,7 +64,7 @@ docs/validation/compressible_sod/REPORT.md:
    dt = cfl min_i h_i/(c_i + |v_i|), additionally limited by the viscous
    stability condition dt <= 0.25 h^2/nu.
 
-5. Walls: mirror ghost particles (state mirrored, velocity reversed), exact for
+5. Walls: mirror ghost particles (state mirrored, velocity preserved), exact for
    a uniform state, and placed far enough away that no wave reaches them before
    t = 0.2.
 
@@ -240,16 +240,18 @@ def exact_wave_positions(t: float, x0: float = 0.5, **kw) -> Dict[str, float]:
 def _extend_with_ghosts(x, rho, v, e, m, x_L, x_R, support, h):
     """Mirror ghost particles at both walls.
 
-    Ghosts copy the thermodynamic state of their mirror image and reverse the
-    velocity, so a uniform state produces zero net acceleration (exact wall
-    symmetry).  Returned arrays are (X, RHO, V, E, M, n_real, H).
+    Ghosts copy the thermodynamic state of their mirror image and preserve the
+    velocity, ensuring Galilean invariance for uniform flows: a constant-velocity
+    state produces zero relative velocity with ghosts, hence zero artificial
+    viscosity and zero spurious acceleration.  Returned arrays are (X, RHO, V, E,
+    M, n_real, H).
     """
     n_real = len(x)
     gl = np.where(x - x_L < support)[0]
     gr = np.where(x_R - x < support)[0]
     X = np.concatenate([x, 2.0 * x_L - x[gl], 2.0 * x_R - x[gr]])
     RHO = np.concatenate([rho, rho[gl], rho[gr]])
-    V = np.concatenate([v, -v[gl], -v[gr]])
+    V = np.concatenate([v, v[gl], v[gr]])
     E = np.concatenate([e, e[gl], e[gr]])
     M = np.concatenate([m, m[gl], m[gr]])
     H = np.concatenate([h, h[gl], h[gr]])
@@ -275,7 +277,7 @@ def _pairs(X, h, support):
     return i[inside], j[inside], dxij[inside], r[inside], h_ij[inside]
 
 
-def _derivs(x, rho, v, e, m, cfg: SodSPHConfig):
+def _derivs(x, rho, v, e, m, cfg: SodSPHConfig, x_ref=None):
     """SPH rates (drho, dv, de) plus pressure and sound speed of the real particles."""
     gamma = cfg.gamma
     h = np.full(len(x), cfg.h)
@@ -285,7 +287,7 @@ def _derivs(x, rho, v, e, m, cfg: SodSPHConfig):
     cs = np.sqrt(gamma * p / rho)
 
     X, RHO, V, E, M, n_real, H = _extend_with_ghosts(
-        x, rho, v, e, m, cfg.x_left, cfg.x_right, cfg.support, h)
+        x_ref if x_ref is not None else x, rho, v, e, m, cfg.x_left, cfg.x_right, cfg.support, h)
     P = np.maximum((gamma - 1.0) * RHO * E, 1e-12)
     CS = np.sqrt(gamma * P / RHO)
 
@@ -409,13 +411,13 @@ def run_sod_sph(cfg: SodSPHConfig, output_times: Optional[List[float]] = None) -
         dt = min(_timestep(cfg, rho, v, e), cfg.t_end - t)
 
         # --- RK2 (midpoint) ---
-        drho1, a1, de1, _, _ = _derivs(x, rho, v, e, m, cfg)
+        drho1, a1, de1, _, _ = _derivs(x, rho, v, e, m, cfg, x_ref=x)
         rho_m = np.maximum(rho + 0.5 * dt * drho1, 1e-12)
         v_m = v + 0.5 * dt * a1
         e_m = np.maximum(e + 0.5 * dt * de1, 1e-12)
         x_m = x + 0.5 * dt * v_m
 
-        drho2, a2, de2, _, _ = _derivs(x_m, rho_m, v_m, e_m, m, cfg)
+        drho2, a2, de2, _, _ = _derivs(x_m, rho_m, v_m, e_m, m, cfg, x_ref=x_m)
 
         rho = np.maximum(rho + dt * drho2, 1e-12)
         v = v + dt * a2
@@ -537,7 +539,7 @@ def wall_contamination(cfg: SodSPHConfig, t: float,
     ---------------
     Both walls are mirror ghost particles (``_extend_with_ghosts``).  That is
     exact for a **uniform** state only when the wall-normal velocity vanishes:
-    the ghosts copy the thermodynamic state and reverse the velocity, so a
+    the ghosts copy the thermodynamic state and preserve the velocity, so a
     plateau at rest is reproduced exactly, while a plateau flowing at
     ``u_wall != 0`` is forced to ``u = 0`` at the wall and the wall therefore
     emits a wave.  Linear acoustics gives its amplitude,
