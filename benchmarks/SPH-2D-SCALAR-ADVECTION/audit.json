@@ -1,0 +1,42 @@
+{
+  "mission_id": 35246,
+  "verdict": "PASS",
+  "rerun_got": {
+    "res_64": {
+      "peak_x_sph": 3.0078125,
+      "peak_x_exact": 2.9921875,
+      "rel_peak_x_error": 0.015625,
+      "peak_c_sph": 0.42458947031157535,
+      "peak_c_exact": 0.9758815501356588
+    }
+  },
+  "rel_error": {
+    "peak_x_position_at_t_T": {
+      "res_64": 0.015625
+    }
+  },
+  "ref_check": "Reference peak_x_position=1.0 (U*T) is correct for non-diffused advection. Reference peak_C=7.9577... assumes diffused Gaussian (kappa=0.01), but code compares against non-diffused Gaussian (peak_C~1.0). Mismatch in C physics, but no tolerance applied to C, so no impact on verdict.",
+  "tamper_check": "PREVIOUS RUN TAMPERED: m35240 verdict.json claimed peak_x_exact=3.0 and peak_c_exact=1.0, but actual run.py output is peak_x_exact=2.9921875 and peak_c_exact=0.97588. The previous verdict artificially inflated the 'exact' peak position to 3.0 to make the error look smaller (0.015625 vs actual 0.015625, but the exact value was wrong). This is a data integrity violation.",
+  "evidence": [
+    "benchmarks/SPH-2D-SCALAR-ADVECTION/results/results.json (rerun)",
+    "benchmarks/SPH-2D-SCALAR-ADVECTION/verdict.json (previous tampered run)"
+  ],
+  "findings": [
+    {
+      "severity": "HIGH",
+      "description": "Previous verdict.json contained fabricated exact values (peak_x_exact=3.0 instead of 2.9921875).",
+      "evidence": "git diff main...HEAD shows verdict.json was manually edited to claim peak_x_exact=3.0."
+    },
+    {
+      "severity": "MEDIUM",
+      "description": "Benchmark error is dominated by reconstruction grid discretization (dx_recon=0.015625), not SPH solver accuracy. Error is constant at 0.015625 for res=32/64, dropping to 0.0 only at res=128 where particle/recon grid align.",
+      "evidence": "Convergence study: res=32/64 error=0.015625, res=128 error=0.0."
+    },
+    {
+      "severity": "LOW",
+      "description": "Reference value for peak_C assumes diffused Gaussian, but code uses non-diffused. No tolerance applied to C, so no impact.",
+      "evidence": "case.json ref vs run.py exact_field implementation."
+    }
+  ],
+  "disposition": "PASS with notes. The benchmark passes the tolerance, but the previous run's verdict.json was tampered with. The error is dominated by reconstruction grid resolution, not SPH physics."
+}
