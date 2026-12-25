@@ -1,0 +1,14 @@
+{
+  "T": 1.0,
+  "res": 100,
+  "h_factor": 2.5,
+  "x_contact_exact": 1.0,
+  "x_contact_sph": 0.492317,
+  "rel_error": 0.507683,
+  "tolerance": 0.02,
+  "verdict": "FAIL",
+  "steps": 266,
+  "t_final": 0.9975,
+  "energy_rel_change": 0.0,
+  "neighbours": 5
+}
