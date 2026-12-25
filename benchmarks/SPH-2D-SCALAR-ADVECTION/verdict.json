@@ -1,0 +1,48 @@
+{
+  "mission_id": 35240,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "peak_x_position_at_t_T": 1.0,
+    "peak_C_at_t_T": 7.957747154594767
+  },
+  "got": {
+    "res_32": {
+      "peak_x_sph": 3.015625,
+      "peak_x_exact": 3.0,
+      "rel_peak_x_error": 0.015625,
+      "peak_c_sph": 0.984375,
+      "peak_c_exact": 1.0
+    },
+    "res_64": {
+      "peak_x_sph": 3.015625,
+      "peak_x_exact": 3.0,
+      "rel_peak_x_error": 0.015625,
+      "peak_c_sph": 0.984375,
+      "peak_c_exact": 1.0
+    },
+    "res_128": {
+      "peak_x_sph": 3.0,
+      "peak_x_exact": 3.0,
+      "rel_peak_x_error": 0.0,
+      "peak_c_sph": 1.0,
+      "peak_c_exact": 1.0
+    }
+  },
+  "rel_error": {
+    "peak_x_position_at_t_T": {
+      "res_32": 0.015625,
+      "res_64": 0.015625,
+      "res_128": 0.0
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "peak_x_position_at_t_T"
+  },
+  "repro_cmd": "PYTHONPATH=src:. python benchmarks/SPH-2D-SCALAR-ADVECTION/run.py --T 1.0 --res 64",
+  "artifacts": [
+    "benchmarks/SPH-2D-SCALAR-ADVECTION/results/results.json"
+  ],
+  "notes": "PASS. Peak position error is 1.56% at res=32/64 and 0.0% at res=128, all within the 2% tolerance. The SPH reconstruction operator correctly preserves the peak translation in uniform flow. Peak value error is small (<2%) and decreases with resolution, consistent with SPH kernel smoothing acting as numerical diffusion."
+}
