@@ -76,6 +76,8 @@ __all__ = [
     "apply_flume_boundary",
     "default_probe_positions",
     "dominant_omega",
+    "envelope_peak_position",
+    "group_envelope",
     "flume_particle_mass",
     "flume_wave_spec",
     "flume_water_lattice",
@@ -348,6 +350,11 @@ class WaveFlumeConfig(Config):
     # Raised-cosine ramp of the paddle amplitude. Without it the paddle starts
     # with a velocity step and radiates a high-frequency transient.
     ramp_periods: float = 2.0
+    # Wave-group (packet) mode: when wave_type=='group', the paddle
+    # amplitude envelope is a single raised-cosine hump spanning this many
+    # periods (0 disables it).  The generated field is a finite wave group whose
+    # envelope peak propagates at the group celerity.
+    group_periods: float = 0.0
     sponge_length: float = 0.9
     sponge_strength: float = 4.0
     sponge_exponent: float = 3.0
@@ -430,11 +437,11 @@ def flume_wave_spec(cfg: WaveFlumeConfig) -> WaveSpec:
     height = _positive("wave_height", cfg.wave_height)
     depth = _positive("depth", cfg.depth)
     gravity = _positive("gravity", cfg.gravity)
-    if cfg.wave_type == "regular":
+    if cfg.wave_type in ("regular", "group"):
         period = _positive("wave_period", cfg.wave_period)
         k = wavenumber_from_period(period, depth, gravity)
         omega = linear_dispersion_omega(k, depth, gravity)
-        return WaveSpec(kind="regular", height=height, depth=depth,
+        return WaveSpec(kind=cfg.wave_type, height=height, depth=depth,
                         gravity=gravity,
                         stroke=piston_stroke_amplitude(height, k, depth),
                         celerity=omega / k, k=k, omega=omega, period=period,
@@ -474,7 +481,7 @@ def validate_flume(cfg: WaveFlumeConfig) -> None:
         raise ValueError("sponge_strength and sponge_exponent must be positive")
     if cfg.active_absorption < 0.0:
         raise ValueError("active_absorption is a non-negative gain")
-    if spec.kind == "regular":
+    if spec.kind in ("regular", "group"):
         if spec.wavelength > cfg.flume_length:
             raise ValueError("the flume is shorter than one wavelength")
         if cfg.sponge_length < 0.5 * spec.wavelength:
@@ -482,6 +489,10 @@ def validate_flume(cfg: WaveFlumeConfig) -> None:
                 "the sponge must be at least half a wavelength long, otherwise the "
                 f"damping profile acts as a wall (sponge {cfg.sponge_length:g} m, "
                 f"wavelength {spec.wavelength:g} m)")
+    if cfg.wave_type == "group" and cfg.group_periods < 2.0:
+        raise ValueError(
+            "wave_type='group' needs group_periods >= 2 so the packet has a "
+            "resolvable envelope peak")
     if cfg.wave_height / cfg.dx < 2.0:
         raise ValueError(
             f"wave_height/dx = {cfg.wave_height / cfg.dx:.2f}: the crest is not "
@@ -611,6 +622,21 @@ def _ramp(time: float, duration: float):
             0.5 * omega * omega * math.cos(omega * time))
 
 
+def group_envelope(time: float, duration: float):
+    """Symmetric raised-cosine envelope and its first two time derivatives.
+
+    A single hump: zero outside ``[0, duration]``, peaking at ``duration/2``.
+    Driving the paddle with this envelope generates a finite wave group (a
+    packet of waves) whose envelope peak propagates at the group celerity.
+    """
+    if duration <= 0.0 or time <= 0.0 or time >= duration:
+        return 0.0, 0.0, 0.0
+    omega = 2.0 * math.pi / duration
+    return (0.5 * (1.0 - math.cos(omega * time)),
+            0.5 * omega * math.sin(omega * time),
+            0.5 * omega * omega * math.cos(omega * time))
+
+
 def solitary_time_origin(spec: WaveSpec) -> float:
     """Lead time before the crest passes the paddle, so the start velocity is ~0.
 
@@ -630,8 +656,12 @@ def paddle_motion(spec: WaveSpec, cfg: WaveFlumeConfig, time: float):
     Goring's displacement and velocity, evaluated a few characteristic times
     before the crest so the paddle starts from rest.
     """
-    if cfg.wave_type == "regular":
-        ramp, ramp_dot, ramp_ddot = _ramp(time, cfg.ramp_periods * spec.period)
+    if cfg.wave_type in ("regular", "group"):
+        if cfg.wave_type == "group":
+            duration = cfg.group_periods * spec.period
+            ramp, ramp_dot, ramp_ddot = group_envelope(time, duration)
+        else:
+            ramp, ramp_dot, ramp_ddot = _ramp(time, cfg.ramp_periods * spec.period)
         half = 0.5 * spec.stroke
         phase = spec.omega * time
         offset = half * ramp * math.sin(phase)
@@ -719,6 +749,35 @@ def surface_profile(positions: torch.Tensor, depth: float, dx: float,
     centres = lo + (torch.arange(count, dtype=positions.dtype,
                                  device=positions.device) + 0.5) * width
     return centres[keep], top[keep] + surface_offset - depth
+
+
+def envelope_peak_position(x, eta, wavelength: float):
+    """Position of the wave-group envelope peak from a surface profile.
+
+    The envelope is a Gaussian-smoothed ``|eta|`` (sigma = ``wavelength/4``,
+    wide enough to bridge one crest-trough pair, narrow enough to localise the
+    packet centre) and the peak position is the argmax of that envelope.
+    Returns ``nan`` when the profile is too short.
+    """
+    x = torch.as_tensor(x, dtype=torch.float64).reshape(-1)
+    e = torch.as_tensor(eta, dtype=torch.float64).reshape(-1)
+    if x.numel() < 8 or e.numel() != x.numel():
+        return float("nan")
+    ae = e.abs()
+    sigma = 0.25 * float(wavelength)
+    dx = float(x[1] - x[0])
+    if dx <= 0.0:
+        return float("nan")
+    radius = int(math.ceil(3.0 * sigma / dx))
+    kx = torch.arange(-radius, radius + 1, dtype=torch.float64) * dx
+    kernel = torch.exp(-0.5 * (kx / sigma) ** 2)
+    kernel = kernel / kernel.sum()
+    # manual replicate-pad + conv (torch F.pad lacks 1-D replicate)
+    padded = torch.cat((ae[:1].expand(radius), ae, ae[-1:].expand(radius)))
+    env = torch.conv1d(padded.unsqueeze(0).unsqueeze(0),
+                       kernel.unsqueeze(0).unsqueeze(0)).squeeze()
+    peak_idx = int(torch.argmax(env))
+    return float(x[peak_idx])
 
 
 def default_probe_positions(cfg: WaveFlumeConfig, spec: WaveSpec) -> tuple:

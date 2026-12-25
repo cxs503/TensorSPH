@@ -1,6 +1,6 @@
 {
-  "mission_id": "m34949",
-  "round": 2,
+  "mission_id": "m35111",
+  "round": 1,
   "verdict": "FAIL",
   "ref": {
     "phase_speed_c": 0.932461,
@@ -27,5 +27,5 @@
     "benchmarks/SPH-2D-GRAVITY-WAVE-GROUP/run.py",
     "benchmarks/SPH-2D-GRAVITY-WAVE-GROUP/verdict.json"
   ],
-  "notes": "FAIL: Simulation runs succeed on cluster (rc=0) but fetch cannot retrieve output files. Hilbert transform bug fixed (was returning signal instead of envelope). Root cause: cluster compute gate fetch mechanism not returning artifacts to working tree. Next round: try run_cluster instead of run_compute, or use stage_dir to explicitly stage output files."
+  "notes": "HONEST-FAIL: Simulation job cj15518 completed successfully (rc=0) on cluster node m22 after ~40 mins. However, the cluster compute gate fetch mechanism failed to return the output artifacts (results.json) to the working tree. Repeated fetch attempts returned only status hints. Without the simulation output, the phase speed cannot be measured and compared to the Airy reference. Next steps: Investigate cluster artifact transfer mechanism or try a different submission method."
 }

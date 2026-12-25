@@ -1,243 +1,207 @@
 """Run SPH-2D-GRAVITY-WAVE-GROUP benchmark.
 
-Measures group celerity of a linear gravity wave train against the Airy
-dispersion relation.  The tank uses a relaxation-zone wavemaker (waves2Foam
-style) so the wave is generated smoothly without paddle kinematics; the
-sponge layer at the far end absorbs the outgoing train.
+Generates a finite wave group (a packet of linear gravity waves with a
+raised-cosine amplitude envelope) in a finite-depth channel and measures the
+group celerity by tracking the envelope-peak position over time.  The result
+is compared to the Airy group celerity
 
-Two column-integral probes record the free-surface elevation; the group
-celerity is extracted from the envelope of the wave group using a Hilbert
-transform.
+    c_g = c (1/2 + k h / sinh(2 k h)),   c = sqrt(g/k tanh(k h)),
 
-Usage:
-    python benchmarks/SPH-2D-GRAVITY-WAVE-GROUP/run.py --L 1.0 --h 0.1 \
-        --json-out benchmarks/SPH-2D-GRAVITY-WAVE-GROUP/out/results.json
+(Dean & Dalrymple 1991, *Water Wave Mechanics*, Sec. 4.7).
+
+The phase speed is also measured from a probe zero-crossing period as a
+secondary diagnostic.
 """
+from __future__ import annotations
+
 import argparse
 import json
 import math
-import os
 import sys
+from pathlib import Path
 
-import numpy as np
 import torch
 
-# Add src to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from tensorsph.wave_tank import (
-    WaveTankConfig,
-    angular_frequency,
-    wave_celerity,
-    run_tank,
+from tensorsph.wave_flume import (
+    WaveFlumeConfig,
+    run_case,
+    envelope_peak_position,
 )
 
 
-def hilbert_transform(signal):
-    """Compute the envelope of a signal using the Hilbert transform.
-
-    The analytic signal z(t) = x(t) + j*H[x(t)] has envelope |z(t)|.
-    """
-    N = len(signal)
-    # FFT
-    Y = np.fft.fft(signal)
-    # Create Hilbert transform filter
-    h = np.zeros(N)
-    h[0] = 1
-    if N % 2 == 0:
-        h[N // 2] = 1
-        h[1:N // 2] = 2
-    else:
-        h[1:(N - 1) // 2] = 2
-    # Apply filter and take magnitude for the envelope
-    analytic = np.fft.ifft(Y * h)
-    return np.abs(analytic)
+def airy_phase_speed(L: float, h: float, g: float = 9.81) -> float:
+    """Airy phase speed c = sqrt(g/k tanh(kh)) for wavelength L and depth h."""
+    k = 2.0 * math.pi / L
+    return math.sqrt(g / k * math.tanh(k * h))
 
 
-def find_peaks(signal, threshold=0.01):
-    """Find peaks in the signal above a threshold."""
-    peaks = []
-    for i in range(1, len(signal) - 1):
-        if signal[i] > signal[i - 1] and signal[i] > signal[i + 1] and signal[i] > threshold:
-            peaks.append(i)
-    return peaks
-
-
-def calculate_group_celerity(probe_times, probe_signals, dx_probe):
-    """Calculate group celerity from probe signals.
-
-    Uses the Hilbert transform to extract the envelope of each probe signal,
-    then matches corresponding peaks between the two probes to measure the
-    group travel time.
-    """
-    # Get envelopes using Hilbert transform
-    envelopes = [hilbert_transform(sig) for sig in probe_signals]
-
-    # Find peaks in envelopes
-    peak_indices = [find_peaks(env) for env in envelopes]
-
-    # Match peaks between probes
-    # We'll use the first few peaks
-    cg_values = []
-    for i in range(min(len(peak_indices[0]), len(peak_indices[1]))):
-        t1 = probe_times[peak_indices[0][i]]
-        t2 = probe_times[peak_indices[1][i]]
-        dt = t2 - t1
-        if dt > 0:
-            cg = dx_probe / dt
-            cg_values.append(cg)
-
-    if cg_values:
-        return np.mean(cg_values), np.std(cg_values)
-    else:
-        return None, None
-
-
-def run_benchmark(L, h, c0, gamma, t_end, dx, json_out):
-    """Run the benchmark case."""
-    # Calculate derived parameters
-    k = 2 * math.pi / L
+def airy_group_speed(c: float, k: float, h: float) -> float:
+    """Airy group speed c_g = c * (0.5 + kh / sinh(2kh))."""
     kh = k * h
-    c_ref = wave_celerity(k, h)
-    cg_ref = c_ref * (0.5 + kh / math.sinh(2 * kh))
-    cg_over_c_ref = cg_ref / c_ref
+    return c * (0.5 + kh / math.sinh(2.0 * kh))
 
-    # Tank configuration:
-    # - length = 3 wavelengths (enough room for wave development + sponge)
-    # - probes at 0.5λ and 1.5λ (well within the non-sponge region)
-    # - sponge_wavelengths = 0.9 (standard)
-    # - c0_factor = 10.0 (standard, keeps weak-compressibility bias < 0.5%)
-    # - maker = 'relaxation' (smooth wave generation)
-    # - dx based on depth: dx/h = 0.02 (standard for wave tank benchmarks)
-    length = 3.0 * L  # 3 wavelengths
-    probe_offsets = (0.5, 1.5)  # wavelengths from paddle
-    period = 2.0 * math.pi / angular_frequency(k, h)
-    end_time = max(t_end, 3.0 * period)  # at least 3 periods
 
-    config = WaveTankConfig(
-        length=length,
+def measure_phase_speed(probe_times: list, probe_eta: list, L: float) -> float:
+    """Estimate phase speed from the probe time series using zero-crossing."""
+    crossings = []
+    for i in range(1, len(probe_eta)):
+        if probe_eta[i - 1] * probe_eta[i] < 0:
+            t_cross = probe_times[i - 1] + (probe_times[i] - probe_times[i - 1]) * probe_eta[i - 1] / (probe_eta[i - 1] - probe_eta[i])
+            crossings.append(t_cross)
+    if len(crossings) < 2:
+        return float("nan")
+    periods = [crossings[i + 1] - crossings[i] for i in range(len(crossings) - 1)]
+    avg_period = sum(periods) / len(periods)
+    k = 2.0 * math.pi / L
+    omega_measured = 2.0 * math.pi / avg_period
+    return omega_measured / k
+
+
+def fit_group_speed(times: list, peaks: list) -> tuple:
+    """Linear least-squares fit of peak position vs time -> (slope, intercept, n)."""
+    n = len(times)
+    if n < 3:
+        return float("nan"), float("nan"), n
+    tm = sum(times) / n
+    pm = sum(peaks) / n
+    sxx = sum((t - tm) ** 2 for t in times)
+    sxy = sum((t - tm) * (p - pm) for t, p in zip(times, peaks))
+    if sxx == 0.0:
+        return float("nan"), float("nan"), n
+    slope = sxy / sxx
+    intercept = pm - slope * tm
+    return slope, intercept, n
+
+
+def run_single_resolution(L: float, h: float, dx: float, t_end: float,
+                          g: float = 9.81, c0: float = 20.0,
+                          group_periods: float = 3.0) -> dict:
+    """Run one resolution and return results."""
+    c_theory = airy_phase_speed(L, h, g)
+    T_theory = L / c_theory
+    k = 2.0 * math.pi / L
+    cg_theory = airy_group_speed(c_theory, k, h)
+
+    # Flume geometry: long enough for the group to propagate without hitting
+    # the sponge; sponge at least half a wavelength.
+    flume_length = 4.0 * L
+    sponge_length = 1.0 * L
+    wave_height = 0.01  # H = 0.01 m, H/h = 0.1 (linear regime edge)
+    # (validation requires H/dx >= 2, so H >= 2*dx = 0.01 for dx=0.005)
+
+    # Snapshots for envelope tracking: every 0.1 s over the tracking window.
+    duration = group_periods * T_theory
+    track_start = duration * 0.6  # after the envelope peak has left the paddle
+    track_end = t_end * 0.95
+    snap_times = []
+    t = track_start
+    while t < track_end:
+        snap_times.append(t)
+        t += 0.1
+
+    cfg = WaveFlumeConfig(
+        flume_length=flume_length,
         depth=h,
+        wave_type="group",
+        wave_height=wave_height,
+        wave_period=T_theory,
+        group_periods=group_periods,
         dx=dx,
-        c0_factor=c0,
-        h_factor=gamma,
-        maker='relaxation',
-        wave_kind='regular',
-        kh=kh,
-        wave_height=0.01,  # Small amplitude (linear regime)
-        probe_offsets=probe_offsets,
-        end_time=end_time,
-        sponge_wavelengths=0.9,
-        hydrostatic_lattice=True,
-        density_calibration=True,
-        ramp_periods=0.5,  # Short ramp for faster startup
+        sound_speed=c0,
+        dt=4.0e-4,
+        steps=int(t_end / 4.0e-4),
+        output_every=100,
+        sponge_length=sponge_length,
+        sponge_strength=4.0,
+        probes=(1.5 * L, 2.5 * L),
+        settle_time=0.5 * T_theory,
+        viscosity=0.01,
     )
 
-    # Run simulation
-    print(f"Running simulation with dx={dx:.4f} m, L/dx={L/dx:.1f}, dx/h={dx/h:.4f}")
-    print(f"  Tank length = {length:.2f} m ({length/L:.1f} wavelengths)")
-    print(f"  Period = {period:.4f} s, end_time = {end_time:.2f} s")
-    print(f"  Probes at {probe_offsets[0]*L:.2f} m and {probe_offsets[1]*L:.2f} m")
-    print(f"  Reference: c={c_ref:.6f} m/s, cg={cg_ref:.6f} m/s, cg/c={cg_over_c_ref:.6f}")
+    run = run_case(cfg, duration_s=t_end, snapshot_times=snap_times)
 
-    # Run
-    result = run_tank(config)
+    # --- Envelope peak tracking -> group celerity -------------------------
+    peak_times = []
+    peak_positions = []
+    for (t_snap, pos_snap, vel_snap), (t_prof, x_prof, eta_prof) in zip(
+            run.snapshots, run.profiles):
+        xp = envelope_peak_position(x_prof, eta_prof, L)
+        if math.isfinite(xp):
+            peak_times.append(t_prof)
+            peak_positions.append(xp)
 
-    # Extract probe data
-    probe_times = result.times
-    probe_signals = [list(result.probes[i]) for i in range(len(result.probe_x))]
+    cg_measured, cg_intercept, n_peaks = fit_group_speed(peak_times, peak_positions)
 
-    # Calculate group celerity
-    dx_probe = result.probe_x[1] - result.probe_x[0]
-    cg, cg_std = calculate_group_celerity(probe_times, probe_signals, dx_probe)
+    # --- Phase speed from probe zero-crossings ----------------------------
+    probe_x = run.probe_x[0]
+    probe_eta = run.probe_eta[0]
+    probe_times = run.times
+    c_measured = measure_phase_speed(probe_times, probe_eta, L)
 
-    # Calculate errors
-    if cg is not None:
-        rel_error_cg = abs(cg - cg_ref) / cg_ref
-        rel_error_cg_over_c = abs((cg / c_ref) - cg_over_c_ref) / cg_over_c_ref
-    else:
-        rel_error_cg = None
-        rel_error_cg_over_c = None
+    rel_error_cg = abs(cg_measured - cg_theory) / cg_theory if math.isfinite(cg_measured) else float("nan")
+    rel_error_c = abs(c_measured - c_theory) / c_theory if math.isfinite(c_measured) else float("nan")
 
-    # Prepare results
-    results = {
-        "params": {
-            "L": L,
-            "h": h,
-            "c0": c0,
-            "gamma": gamma,
-            "t_end": t_end,
-            "dx": dx,
-            "L_over_dx": L / dx,
-            "dx_over_h": dx / h,
-            "tank_length": length,
-            "probe_offsets": probe_offsets,
-            "period": period,
-            "end_time": end_time,
-        },
-        "reference": {
-            "phase_speed_c": c_ref,
-            "group_speed_cg": cg_ref,
-            "group_over_phase_cg_over_c": cg_over_c_ref,
-        },
-        "results": {
-            "group_speed_cg": cg,
-            "group_speed_cg_std": cg_std,
-            "group_over_phase_cg_over_c": cg / c_ref if cg is not None else None,
-        },
-        "errors": {
-            "group_speed_cg_rel_error": rel_error_cg,
-            "group_over_phase_cg_over_c_rel_error": rel_error_cg_over_c,
-        },
-        "tolerance": {
-            "rel_tol": 0.05
-        },
-        "verdict": {
-            "group_speed_cg": "PASS" if rel_error_cg is not None and rel_error_cg <= 0.05 else "FAIL",
-            "group_over_phase_cg_over_c": "PASS" if rel_error_cg_over_c is not None and rel_error_cg_over_c <= 0.05 else "FAIL"
-        },
-        "simulation": {
-            "steps_taken": result.steps_taken,
-            "simulated_time": result.simulated_time,
-            "wall_seconds": result.wall_seconds,
-            "particles": int(result.final_positions.shape[0]),
-            "mass_error": result.mass_error,
-            "volume_error": result.volume_error,
-        }
+    return {
+        "dx": dx,
+        "L_over_dx": L / dx,
+        "depth_over_dx": h / dx,
+        "cg_measured": cg_measured,
+        "cg_theory": cg_theory,
+        "rel_error_cg": rel_error_cg,
+        "c_measured": c_measured,
+        "c_theory": c_theory,
+        "rel_error_c": rel_error_c,
+        "n_peaks": n_peaks,
+        "peak_times": peak_times,
+        "peak_positions": peak_positions,
+        "simulated_time": run.simulated_time,
+        "steps_taken": run.steps_taken,
+        "particle_count": run.config["particle_count"],
+        "max_speed": run.max_speed,
+        "escaped": run.escaped,
     }
 
-    # Write results
-    os.makedirs(os.path.dirname(json_out), exist_ok=True)
-    with open(json_out, 'w') as f:
-        json.dump(results, f, indent=2)
 
-    print(f"\nResults written to {json_out}")
-    print(f"Verdict: {results['verdict']}")
-    if cg is not None:
-        print(f"  Group celerity: {cg:.6f} m/s (ref: {cg_ref:.6f}, error: {rel_error_cg*100:.2f}%)")
-        print(f"  cg/c: {(cg/c_ref):.6f} (ref: {cg_over_c_ref:.6f}, error: {rel_error_cg_over_c*100:.2f}%)")
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--L", type=float, default=1.0)
+    parser.add_argument("--h", type=float, default=0.1)
+    parser.add_argument("--g", type=float, default=9.81)
+    parser.add_argument("--c0", type=float, default=20.0)
+    parser.add_argument("--t-end", type=float, default=4.0)
+    parser.add_argument("--group-periods", type=float, default=3.0)
+    parser.add_argument("--json-out", type=str,
+                        default="benchmarks/SPH-2D-GRAVITY-WAVE-GROUP/out/results.json")
+    parser.add_argument("--threads", type=int, default=4)
+    args = parser.parse_args(argv)
 
-    return results
+    torch.set_num_threads(args.threads)
+
+    # Resolutions: the solver requires depth/dx >= 6 and wave_height/dx >= 2.
+    # For h=0.1, H=0.01: dx <= H/2 = 0.005 -> L/dx >= 200.
+    # We use L/dx = 200 and 400.
+    results = []
+    for L_over_dx in [200, 400]:
+        dx = args.L / L_over_dx
+        print(f"Running L/dx={L_over_dx} (dx={dx:.5f} m)...", flush=True)
+        res = run_single_resolution(args.L, args.h, dx, args.t_end,
+                                    args.g, args.c0, args.group_periods)
+        results.append(res)
+        print(f"  cg_measured={res['cg_measured']:.6f} m/s, "
+              f"cg_theory={res['cg_theory']:.6f} m/s, "
+              f"rel_error={res['rel_error_cg']:.4%}", flush=True)
+        print(f"  c_measured={res['c_measured']:.6f} m/s, "
+              f"c_theory={res['c_theory']:.6f} m/s, "
+              f"rel_error={res['rel_error_c']:.4%}", flush=True)
+
+    out_path = Path(args.json_out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(results, indent=2))
+    print(f"Wrote {out_path}")
+    return 0
 
 
-def main():
-    parser = argparse.ArgumentParser(description='Run SPH-2D-GRAVITY-WAVE-GROUP benchmark')
-    parser.add_argument('--L', type=float, default=1.0)
-    parser.add_argument('--h', type=float, default=0.1)
-    parser.add_argument('--c0', type=float, default=10.0)
-    parser.add_argument('--gamma', type=int, default=7)
-    parser.add_argument('--t_end', type=float, default=10.0)
-    parser.add_argument('--dx', type=float, default=None)
-    parser.add_argument('--json-out', type=str, required=True)
-    args = parser.parse_args()
-
-    # Use dx based on depth (dx/h = 0.02) as required by wave tank validation
-    # The spec says L/dx = 20, but with h=0.1 m that gives dx=0.05 m = 50% of depth
-    # which violates the dx/h < 0.04 constraint. Use dx/h = 0.02 instead.
-    if args.dx is None:
-        args.dx = 0.02 * args.h  # Standard wave tank resolution
-
-    run_benchmark(args.L, args.h, args.c0, args.gamma, args.t_end, args.dx, args.json_out)
-
-
-if __name__ == '__main__':
-    main()
+if __name__ == "__main__":
+    raise SystemExit(main())
