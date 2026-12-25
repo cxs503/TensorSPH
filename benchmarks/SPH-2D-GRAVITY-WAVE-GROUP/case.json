@@ -3,43 +3,43 @@
   "title": "2D gravity wave group in a finite-depth channel: group celerity vs the Airy dispersion relation",
   "physics": "A group of linear gravity waves (wavelength L=1.0 m) in a finite-depth channel (h=0.1 m): the group celerity c_g=c(1/2+kh/sinh(2kh)) with c=sqrt(g/k tanh(kh)) is the Airy reference; cg/c=0.889 at kh=0.628.",
   "params": {
-    "L": 1.0,
-    "g": 9.81,
-    "h": 0.1,
-    "c0": 20,
-    "gamma": 7,
-    "t_end": 10.0,
-    "resolutions_L_over_dx": [
-      20,
-      40
-    ]
+   "L": 1.0,
+   "g": 9.81,
+   "h": 0.1,
+   "c0": 20,
+   "gamma": 7,
+   "t_end": 10.0,
+   "resolutions_L_over_dx": [
+    20,
+    40
+   ]
   },
   "ref": [
-    {
-      "unit": "m/s",
-      "value": 0.932461,
-      "source": "Airy (1845) linear dispersion: c=sqrt(g/k tanh(kh)) at k=2pi/L=6.283 1/m, h=0.1 m (Dean & Dalrymple 1991, Water Wave Mechanics, Sec. 4.7)",
-      "locator": "evaluated: c=sqrt(9.81/6.283*tanh(0.628))=0.932 m/s",
-      "quantity": "phase_speed_c"
-    },
-    {
-      "unit": "m/s",
-      "value": 0.829121,
-      "source": "Airy group celerity: c_g=c(1/2+kh/sinh(2kh)) (Dean & Dalrymple 1991, Sec. 4.7)",
-      "locator": "evaluated: cg=0.932*(0.5+0.628/sinh(1.257))=0.829 m/s",
-      "quantity": "group_speed_cg"
-    },
-    {
-      "unit": "dimensionless",
-      "value": 0.889175,
-      "source": "Airy: cg/c=1/2+kh/sinh(2kh)",
-      "locator": "evaluated: cg/c=0.889",
-      "quantity": "group_over_phase_cg_over_c"
-    }
+   {
+    "unit": "m/s",
+    "value": 0.932461,
+    "source": "Airy (1845) linear dispersion: c=sqrt(g/k tanh(kh)) at k=2pi/L=6.283 1/m, h=0.1 m (Dean & Dalrymple 1991, Water Wave Mechanics, Sec. 4.7)",
+    "locator": "evaluated: c=sqrt(9.81/6.283*tanh(0.628))=0.932 m/s",
+    "quantity": "phase_speed_c"
+   },
+   {
+    "unit": "m/s",
+    "value": 0.829121,
+    "source": "Airy group celerity: c_g=c(1/2+kh/sinh(2kh)) (Dean & Dalrymple 1991, Sec. 4.7)",
+    "locator": "evaluated: cg=0.932*(0.5+0.628/sinh(1.257))=0.829 m/s",
+    "quantity": "group_speed_cg"
+   },
+   {
+    "unit": "dimensionless",
+    "value": 0.889175,
+    "source": "Airy: cg/c=1/2+kh/sinh(2kh)",
+    "locator": "evaluated: cg/c=0.889",
+    "quantity": "group_over_phase_cg_over_c"
+   }
   ],
   "tolerance": {
-    "rel_tol": 0.05,
-    "quantity": "group_speed_vs_airy"
+   "rel_tol": 0.05,
+   "quantity": "group_speed_vs_airy"
   },
   "suggested_command": "PYTHONPATH=src:. python benchmarks/SPH-2D-GRAVITY-WAVE-GROUP/run.py --L 1.0 --h 0.1 --json-out benchmarks/SPH-2D-GRAVITY-WAVE-GROUP/out/results.json",
   "compute_estimate": "~20 min CPU (L/dx=20/40, 2D wave group, ~4000 particles)"
