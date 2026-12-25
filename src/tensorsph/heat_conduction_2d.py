@@ -2562,7 +2562,7 @@ def symbol_rate(dx: float, h: float, kx: float, ky: float,
         # modes whose directional cosines both round to one.
         x, y = .5*m*kx*dx, .5*n*ky*dx
         total += 2*a*((math.sin(x)*math.cos(y))**2 + (math.cos(x)*math.sin(y))**2)
-    return -2.0 * total
+    return -4.0 * total
 
 
 def lattice_diffusion_factor_2d(h_factor: float = 1.3, dx: float = 1.0,
@@ -2579,7 +2579,7 @@ def lattice_diffusion_factor_2d(h_factor: float = 1.3, dx: float = 1.0,
     h = float(h_factor) * float(dx)
     if mode in ("k0", "moment"):
         # Along x, 2*(1-cos(k*n*dx))/k² tends to (n*dx)².
-        return -math.fsum(a * (n * dx)**2 for (_, n), a in lattice_offsets(dx, h, eta_factor))
+        return -math.fsum(a * ((m * dx)**2 + (n * dx)**2) for (m, n), a in lattice_offsets(dx, h, eta_factor)) / 2
     if mode == "mean":
         n = 256
         kmodes = [2.0 * math.pi * m / (n * float(dx)) for m in (1, 2, 3)]

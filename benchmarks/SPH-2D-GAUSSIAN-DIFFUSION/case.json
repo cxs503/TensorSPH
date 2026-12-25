@@ -1,0 +1,35 @@
+{
+  "code": "SPH-2D-GAUSSIAN-DIFFUSION",
+  "title": "2D Gaussian blob diffusion: peak decay and variance growth vs the exact heat-equation solution",
+  "physics": "A Gaussian scalar blob diffuses in an unbounded 2D domain; the exact solution is C(r,t)=C0/(4 pi D t) exp(-r^2/(4 D t)) with variance <r^2>(t)=<r^2>(0)+4 D t.",
+  "params": {
+    "D": 1.0,
+    "T": 1.0,
+    "C0": 1.0,
+    "domain": "[-2, 2] x [-2, 2]",
+    "sigma0": 0.1,
+    "resolutions_H_over_dx": [16, 32, 64]
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.07957747154594767,
+      "source": "Exact 2D heat-equation solution C(0,0,T)=C0/(4 pi D T) (Crank 1975, The Mathematics of Diffusion, Ch.1; standard fundamental solution)",
+      "locator": "computed: C0/(4*pi*D*T) with C0=1, D=1, T=1 (evaluated, never transcribed)",
+      "quantity": "peak_C_at_t_T"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 4.02,
+      "source": "Variance growth <r^2>(t)=<r^2>(0)+4 D t (Crank 1975); <r^2>(0)=2 sigma0^2=0.02 for a 2D Gaussian of std sigma0",
+      "locator": "computed: 2*sigma0^2 + 4*D*T = 0.02 + 4.0",
+      "quantity": "variance_r2_at_t_T"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "peak_C_and_variance_r2_at_t_T"
+  },
+  "suggested_command": "python benchmarks/SPH-2D-GAUSSIAN-DIFFUSION/run.py --T 1.0 --D 1.0 --res 32",
+  "compute_estimate": "~5 min CPU (2D, coarse grid, short time)"
+}
