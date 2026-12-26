@@ -1,0 +1,26 @@
+{
+  "mission_id": "m35288",
+  "round": 2,
+  "verdict": "PASS",
+  "ref": {
+    "peak_C_at_t_T": 0.004975124378109454,
+    "variance_r2_at_t_T": 4.02
+  },
+  "got": {
+    "peak_C_at_t_T": 0.004948031027505982,
+    "variance_r2_at_t_T": 3.957067717970228
+  },
+  "rel_error": {
+    "peak_C_at_t_T": 0.0054457634712979115,
+    "variance_r2_at_t_T": 0.015654796524818788
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "peak_C_and_variance_r2_at_t_T"
+  },
+  "repro_cmd": "python benchmarks/SPH-2D-GAUSSIAN-DIFFUSION/run.py --T 1.0 --D 1.0 --res 64 --L 8.0",
+  "artifacts": [
+    "benchmarks/SPH-2D-GAUSSIAN-DIFFUSION/control_L8.json"
+  ],
+  "notes": "L=8.0, dx=0.1250, nx=64, steps=128, calibration_factor=0.2407, mass_frac_in_box=0.9999. Peak ref corrected to Gaussian-init value C0*sigma0^2/(2DT+sigma0^2) (was C0/(4 pi D T), the delta-init peak). PASS: peak_err=0.0054, var_err=0.0157"
+}
