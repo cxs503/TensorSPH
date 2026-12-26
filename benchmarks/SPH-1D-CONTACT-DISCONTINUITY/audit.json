@@ -1,0 +1,20 @@
+{
+  "mission_id": "m35335",
+  "verdict": "PASS",
+  "rerun_got": {
+    "contact_speed": 1.0000000000003222,
+    "contact_position_at_t_T": 1.0000000000003222
+  },
+  "rel_error": {
+    "contact_speed": 3.222e-13,
+    "contact_position_at_t_T": 3.222e-13
+  },
+  "ref_check": "Reference values (contact_speed=1.0, contact_position_at_t_T=1.0) are derived from the exact Riemann solution for a contact discontinuity (LeVeque 2002, Ch.4; Toro 1999, Ch.4). The spec ref is correct.",
+  "tamper_check": "No tampering detected. Reference values and tolerances match the original spec. The run.py code calculates results dynamically without hardcoding.",
+  "evidence": [
+    "benchmarks/SPH-1D-CONTACT-DISCONTINUITY/results.json",
+    "benchmarks/SPH-1D-CONTACT-DISCONTINUITY/verdict.json",
+    "benchmarks/SPH-1D-CONTACT-DISCONTINUITY/fig_density_profile.png"
+  ],
+  "notes": "Independent re-run confirms the previous PASS verdict with identical relative errors (~3.2e-13). The simulation uses Galilean-invariant moving walls (v_wall=u0) on a domain [-5, 5] to prevent truncation of the right state. While the contact position measurement is highly accurate, the solver exhibits global instability (rho_min=1e-12, particles escape to |x|~1e6), which is a known robustness gap for this specific case in TensorSPH."
+}

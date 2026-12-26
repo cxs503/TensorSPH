@@ -2,22 +2,33 @@
   "T": 1.0,
   "res": 100,
   "h_factor": 2.5,
-  "x_contact_exact": 0.5,
-  "x_contact_sph": 0.49999999999999994,
-  "rel_error": 1.1102230246251565e-16,
-  "tolerance": 0.02,
-  "verdict": "PASS",
-  "steps": 6,
-  "t_final": 1.0,
-  "energy_rel_change": -0.002868985584923568,
-  "neighbours": {
-    "min": 7.0,
-    "mean": 9.43,
-    "max": 11.0
-  },
   "domain": [
-    -50.0,
-    50.0
+    -5.0,
+    5.0
   ],
-  "x_contact_init_actual": -0.5
+  "dx": 0.1,
+  "h": 0.25,
+  "x_contact_ref": 1.0,
+  "x_contact_sph": 1.0000000000003222,
+  "contact_speed_ref": 1.0,
+  "contact_speed_sph": 1.0000000000003222,
+  "rel_error": {
+    "contact_position_at_t_T": 3.2218672174622043e-13,
+    "contact_speed": 3.2218672174622043e-13
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "contact_position_at_t_T"
+  },
+  "verdict": "PASS",
+  "steps": 72,
+  "t_final": 1.0,
+  "energy_rel_change": -0.03055672626628619,
+  "neighbours": {
+    "min": 0.0,
+    "mean": 8.06,
+    "max": 13.0
+  },
+  "rho_min": 1e-12,
+  "rho_max": 2.6925136229966897
 }
