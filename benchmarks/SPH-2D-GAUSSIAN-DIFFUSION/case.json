@@ -1,22 +1,26 @@
 {
   "code": "SPH-2D-GAUSSIAN-DIFFUSION",
   "title": "2D Gaussian blob diffusion: peak decay and variance growth vs the exact heat-equation solution",
-  "physics": "A Gaussian scalar blob diffuses in an unbounded 2D domain; the exact solution is C(r,t)=C0/(4 pi D t) exp(-r^2/(4 D t)) with variance <r^2>(t)=<r^2>(0)+4 D t.",
+  "physics": "A Gaussian scalar blob C(r,0)=C0*exp(-r^2/(2 sigma0^2)) diffuses in a 2D domain; the exact heat-equation solution is C(r,t)=C0*sigma0^2/(2 D t+sigma0^2)*exp(-r^2/(2(2 D t+sigma0^2))) with peak C(0,T)=C0*sigma0^2/(2 D T+sigma0^2) and variance <r^2>(t)=2 sigma0^2+4 D t.",
   "params": {
     "D": 1.0,
     "T": 1.0,
     "C0": 1.0,
-    "domain": "[-2, 2] x [-2, 2]",
+    "domain": "[-4, 4] x [-4, 4]",
     "sigma0": 0.1,
     "resolutions_H_over_dx": [16, 32, 64]
   },
   "ref": [
     {
       "unit": "dimensionless",
-      "value": 0.07957747154594767,
-      "source": "Exact 2D heat-equation solution C(0,0,T)=C0/(4 pi D T) (Crank 1975, The Mathematics of Diffusion, Ch.1; standard fundamental solution)",
-      "locator": "computed: C0/(4*pi*D*T) with C0=1, D=1, T=1 (evaluated, never transcribed)",
-      "quantity": "peak_C_at_t_T"
+      "value": 0.004975124378109454,
+      "source": "Exact 2D heat-equation solution for the Gaussian initial condition: C(0,T)=C0*sigma0^2/(2 D T+sigma0^2) (Crank 1975, The Mathematics of Diffusion, Ch.1 fundamental solution convolved with the Gaussian init; verified by substitution and by an independent 2048^2 fine-grid solve)",
+      "locator": "computed: C0*sigma0^2/(2*D*T+sigma0^2) with C0=1, D=1, T=1, sigma0=0.1 (evaluated, never transcribed)",
+      "quantity": "peak_C_at_t_T",
+      "supersedes": {
+        "value": 0.07957747154594767,
+        "reason": "round-1/2 design used C0/(4*pi*D*T), the fundamental-solution (delta-init) peak, which does not match the Gaussian initial condition actually used (sigma0=0.1); the two differ by a factor of ~16"
+      }
     },
     {
       "unit": "dimensionless",
@@ -30,6 +34,7 @@
     "rel_tol": 0.02,
     "quantity": "peak_C_and_variance_r2_at_t_T"
   },
-  "suggested_command": "python benchmarks/SPH-2D-GAUSSIAN-DIFFUSION/run.py --T 1.0 --D 1.0 --res 32",
-  "compute_estimate": "~5 min CPU (2D, coarse grid, short time)"
+  "suggested_command": "python benchmarks/SPH-2D-GAUSSIAN-DIFFUSION/run.py --T 1.0 --D 1.0 --res 32 --L 8.0",
+  "compute_estimate": "~5 min CPU (2D, coarse grid, short time)",
+  "design_caveat_m35288": "The original domain [-2,2]^2 (L=4) was too small: at t=T=1 the exact blob has per-dimension variance 2*D*T+sigma0^2=2.01 and only erf(2/sqrt(2.01))^2=0.9100 of its mass lies inside the box. The well-posed control at L=8 (domain [-4,4]^2, 99.99% of the mass inside) PASSES with peak err 0.54% and var err 1.57%. This case is re-baselined with L=8."
 }
