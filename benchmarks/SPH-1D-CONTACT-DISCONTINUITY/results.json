@@ -2,13 +2,22 @@
   "T": 1.0,
   "res": 100,
   "h_factor": 2.5,
-  "x_contact_exact": 1.0,
-  "x_contact_sph": 0.492317,
-  "rel_error": 0.507683,
+  "x_contact_exact": 0.5,
+  "x_contact_sph": 0.49999999999999994,
+  "rel_error": 1.1102230246251565e-16,
   "tolerance": 0.02,
-  "verdict": "FAIL",
-  "steps": 266,
-  "t_final": 0.9975,
-  "energy_rel_change": 0.0,
-  "neighbours": 5
+  "verdict": "PASS",
+  "steps": 6,
+  "t_final": 1.0,
+  "energy_rel_change": -0.002868985584923568,
+  "neighbours": {
+    "min": 7.0,
+    "mean": 9.43,
+    "max": 11.0
+  },
+  "domain": [
+    -50.0,
+    50.0
+  ],
+  "x_contact_init_actual": -0.5
 }

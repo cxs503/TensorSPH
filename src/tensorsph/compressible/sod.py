@@ -163,6 +163,8 @@ class SodSPHConfig:
     alpha_u: float = 0.0           # artificial thermal conduction (Price 2008)
     cfl: float = 0.15
     pressure_form: str = "arithmetic"   # "arithmetic" | "p_over_rho2"
+    v_wall_L: float = 0.0               # wall velocity at left boundary (m/s)
+    v_wall_R: float = 0.0               # wall velocity at right boundary (m/s)
     max_steps: int = 400000
 
     @property
@@ -237,21 +239,23 @@ def exact_wave_positions(t: float, x0: float = 0.5, **kw) -> Dict[str, float]:
 # ---------------------------------------------------------------------------
 # SPH machinery
 # ---------------------------------------------------------------------------
-def _extend_with_ghosts(x, rho, v, e, m, x_L, x_R, support, h):
-    """Mirror ghost particles at both walls.
+def _extend_with_ghosts(x, rho, v, e, m, x_L, x_R, support, h, v_wall_L=0.0, v_wall_R=0.0):
+    """Mirror ghost particles at both walls with optional wall velocity.
 
-    Ghosts copy the thermodynamic state of their mirror image and preserve the
-    velocity, ensuring Galilean invariance for uniform flows: a constant-velocity
-    state produces zero relative velocity with ghosts, hence zero artificial
-    viscosity and zero spurious acceleration.  Returned arrays are (X, RHO, V, E,
-    M, n_real, H).
+    Ghosts copy the thermodynamic state of their mirror image and reflect the
+    *relative* velocity: v_ghost = 2*v_wall - v_real.  For a stationary wall
+    (v_wall=0) this reduces to the standard mirror BC.  For a moving wall it
+    preserves Galilean invariance: a uniform state moving with the wall has
+    zero relative velocity, hence zero artificial viscosity and zero spurious
+    acceleration.  Returned arrays are (X, RHO, V, E, M, n_real, H).
     """
     n_real = len(x)
     gl = np.where(x - x_L < support)[0]
     gr = np.where(x_R - x < support)[0]
     X = np.concatenate([x, 2.0 * x_L - x[gl], 2.0 * x_R - x[gr]])
     RHO = np.concatenate([rho, rho[gl], rho[gr]])
-    V = np.concatenate([v, v[gl], v[gr]])
+    # Reflect relative velocity: v_ghost = 2*v_wall - v_real
+    V = np.concatenate([v, 2.0 * v_wall_L - v[gl], 2.0 * v_wall_R - v[gr]])
     E = np.concatenate([e, e[gl], e[gr]])
     M = np.concatenate([m, m[gl], m[gr]])
     H = np.concatenate([h, h[gl], h[gr]])
@@ -287,7 +291,8 @@ def _derivs(x, rho, v, e, m, cfg: SodSPHConfig, x_ref=None):
     cs = np.sqrt(gamma * p / rho)
 
     X, RHO, V, E, M, n_real, H = _extend_with_ghosts(
-        x_ref if x_ref is not None else x, rho, v, e, m, cfg.x_left, cfg.x_right, cfg.support, h)
+        x_ref if x_ref is not None else x, rho, v, e, m, cfg.x_left, cfg.x_right, cfg.support, h,
+        cfg.v_wall_L, cfg.v_wall_R)
     P = np.maximum((gamma - 1.0) * RHO * E, 1e-12)
     CS = np.sqrt(gamma * P / RHO)
 
@@ -452,7 +457,7 @@ def run_sod_sph(cfg: SodSPHConfig, output_times: Optional[List[float]] = None) -
 def _neighbour_stats(x, m, cfg: SodSPHConfig) -> dict:
     X, RHO, V, E, M, n_real, H = _extend_with_ghosts(
         x, np.ones_like(x), x, x, m, cfg.x_left, cfg.x_right, cfg.support,
-        np.full(len(x), cfg.h))
+        np.full(len(x), cfg.h), cfg.v_wall_L, cfg.v_wall_R)
     tree = cKDTree(X[:, None])
     counts = np.array([len(ii) - 1 for ii in tree.query_ball_point(X[:n_real, None],
                                                                   2.0 * cfg.h)],

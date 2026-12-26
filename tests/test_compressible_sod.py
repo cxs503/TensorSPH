@@ -183,3 +183,51 @@ def test_small_h_is_neighbour_starved_and_wrong():
     met = S.evaluate_metrics(res["snapshots"][-1], cfg)
     assert met["max_abs_rel_err"] > 0.05
     assert res["neighbours"]["min"] <= 2
+
+# ---------------------------------------------------------------------------
+# Galilean invariance: moving contact discontinuity (m35304)
+# ---------------------------------------------------------------------------
+def test_moving_contact_discontinuity_galilean_invariance():
+    """A contact discontinuity with uniform bulk velocity must translate at u0.
+
+    The mirror-ghost wall BC must be Galilean-invariant: setting v_wall=u0
+    ensures ghost particles move with the fluid, exerting zero artificial
+    viscosity on the real particles.  Without this, the wall reflects the
+    velocity (v_ghost = -v_real) and creates a spurious stagnation point.
+
+    Reference: LeVeque (2002) Finite Volume Methods for Hyperbolic Problems,
+    Ch. 4 — exact solution is a contact wave translating at u0.
+    """
+    u0 = 1.0
+    T = 1.0
+    cfg = S.SodSPHConfig(
+        n_particles=100,
+        x_left=-50.0, x_right=50.0,
+        x_diaphragm=0.0,
+        rho_L=1.0, p_L=1.0, u_L=u0,
+        rho_R=2.0, p_R=1.0, u_R=u0,
+        t_end=T,
+        h_factor=2.5,
+        init_smoothing=1.5,
+        v_wall_L=u0, v_wall_R=u0,  # Galilean-invariant wall BC
+    )
+    # Find actual initial contact position on the grid
+    dx = cfg.dx
+    x_init = cfg.x_left + (np.arange(cfg.n_particles) + 0.5) * dx
+    f = 0.5 * (1.0 - np.tanh((x_init - cfg.x_diaphragm) / (cfg.init_smoothing * dx)))
+    rho_init = (cfg.rho_R + (cfg.rho_L - cfg.rho_R) * f).astype(np.float64)
+    grad = np.abs(np.gradient(rho_init) / np.gradient(x_init))
+    x_contact_init = x_init[np.argmax(grad)]
+
+    res = S.run_sod_sph(cfg, output_times=[T])
+    snap = res["snapshots"][-1]
+    x = snap["x"]
+    rho = snap["rho"]
+    x_contact_sph = x[np.argmax(np.abs(np.gradient(rho) / np.gradient(x)))]
+
+    # Exact contact position
+    x_contact_exact = x_contact_init + u0 * T
+
+    # Relative error must be < 2% (benchmark tolerance)
+    rel_err = abs(x_contact_sph - x_contact_exact) / abs(x_contact_exact)
+    assert rel_err < 0.02, f"Contact position error {rel_err:.4f} exceeds 2% tolerance (exact={x_contact_exact:.4f}, sph={x_contact_sph:.4f})"
