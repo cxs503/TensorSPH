@@ -1,0 +1,46 @@
+{
+  "code": "SPH-2D-SOLID-BODY-ROTATION",
+  "anchor": "BENCH-SPH-2D-SOLID-BODY-ROTATION",
+  "mission_id": 35239,
+  "round": 1,
+  "title": "2D solid-body rotation in a rotating frame: velocity-field preservation and absence of spurious acceleration",
+  "physics": "A fluid element set into solid-body rotation v=Omega x r (v_x=-Omega y, v_y=Omega x) in a rotating frame; the exact state is steady, so any drift or spurious acceleration is solver error.",
+  "params": {
+    "T": 1.0,
+    "Omega": 1.0,
+    "domain": "[-1, 1] x [-1, 1] (periodic)",
+    "resolutions": [
+      32,
+      64,
+      128
+    ]
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 1.0,
+      "source": "Exact solid-body rotation v=Omega x r gives v_y=Omega x; at (x,y)=(1,0), v_y=Omega (standard rigid-rotation verification state; cf. Gresho & Chan 1997 rotational-flow test family)",
+      "locator": "computed: Omega*1.0 with Omega=1.0",
+      "quantity": "v_y_at_(1,0)"
+    },
+    {
+      "unit": "m/s",
+      "value": -1.0,
+      "source": "Exact solid-body rotation v_x=-Omega y; at (x,y)=(0,1), v_x=-Omega",
+      "locator": "computed: -Omega*1.0 with Omega=1.0",
+      "quantity": "v_x_at_(0,1)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "velocity_field_L2_over_domain_at_t_T"
+  },
+  "suggested_command": "PYTHONPATH=src:. python benchmarks/SPH-2D-SOLID-BODY-ROTATION/run.py --T 1.0 --res 64",
+  "compute_estimate": "~4 min CPU (2D, periodic, short time)",
+  "reference_verification": {
+    "method": "step 0 of the R1 protocol: independent closed-form re-derivation, not transcription",
+    "v_y_at_(1,0)": "v_y = Omega * x; at (x,y)=(1,0): v_y = 1.0 * 1.0 = 1.0. Trivially exact by definition of solid-body rotation. Confirmed.",
+    "v_x_at_(0,1)": "v_x = -Omega * y; at (x,y)=(0,1): v_x = -1.0 * 1.0 = -1.0. Trivially exact by definition of solid-body rotation. Confirmed.",
+    "conclusion": "both spec reference values confirmed; no correction needed"
+  }
+}
