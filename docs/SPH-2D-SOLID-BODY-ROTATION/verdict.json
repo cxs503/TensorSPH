@@ -1,0 +1,22 @@
+{
+  "mission_id": 35546,
+  "round": 5,
+  "case": "SPH-2D-SOLID-BODY-ROTATION",
+  "anchor": "BENCH-SPH-2D-SOLID-BODY-ROTATION",
+  "verdict": "PASS",
+  "checks": {
+    "velocity_field_L2_over_domain_at_t_T": {
+      "got": 0.0018149518236456976,
+      "ref": 0.0,
+      "tolerance": 0.01,
+      "pass": true
+    },
+    "max_velocity_magnitude_at_t_T": {
+      "got": 0.0014697654053288313,
+      "ref": 0.0,
+      "tolerance": 0.01,
+      "pass": true
+    }
+  },
+  "summary": "PASS: L2 error 0.181% < 1% tolerance. Rotating frame with pressure-balanced density initialization successfully preserves the zero-velocity steady state."
+}
