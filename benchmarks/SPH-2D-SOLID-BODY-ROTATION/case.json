@@ -1,8 +1,8 @@
 {
   "code": "SPH-2D-SOLID-BODY-ROTATION",
   "anchor": "BENCH-SPH-2D-SOLID-BODY-ROTATION",
-  "mission_id": 35239,
-  "round": 1,
+  "mission_id": 35510,
+  "round": 3,
   "title": "2D solid-body rotation in a rotating frame: velocity-field preservation and absence of spurious acceleration",
   "physics": "A fluid element set into solid-body rotation v=Omega x r (v_x=-Omega y, v_y=Omega x) in a rotating frame; the exact state is steady, so any drift or spurious acceleration is solver error.",
   "params": {

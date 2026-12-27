@@ -13,7 +13,7 @@ What is measured
 * **velocity_field_L2_over_domain** at t=T: the L2 norm of the velocity field
   over the periodic box.  For the exact solution this is
   sqrt(integral_{-1}^{1} integral_{-1}^{1} (Omega^2 x^2 + Omega^2 y^2) dx dy)
-  = Omega * sqrt(16/3) = sqrt(16/3) with Omega=1.
+  = Omega * sqrt(8/3) = sqrt(8/3) with Omega=1.
 * **spurious acceleration**: the L2 norm of the change in velocity field
   delta_v = v(T) - v(0), normalised by the initial L2 norm.
 * **energy conservation**: ratio E(T)/E(0).
@@ -30,13 +30,13 @@ driver around those library operators.
 
 Reference values (step 0, closed form, never transcribed)
 ---------------------------------------------------------
-* L2 norm of |v| over [-1,1]^2 = Omega * sqrt(16/3) = sqrt(16/3) ~ 2.309401.
+* L2 norm of |v| over [-1,1]^2 = Omega * sqrt(8/3) ~ 1.632993.
   Derivation: integral_{-1}^{1} integral_{-1}^{1} (x^2 + y^2) dx dy
-  = 2 * integral_{-1}^{1} [x^3/3 + y^2*x]_{-1}^{1} dy
-  = 2 * integral_{-1}^{1} (2/3 + 2*y^2) dy
-  = 2 * [2/3*y + 2*y^3/3]_{-1}^{1}
-  = 2 * (4/3 + 4/3) = 16/3.
-  L2 norm = sqrt(16/3) = 2.309401076758503.
+  = integral_{-1}^{1} [x^3/3 + y^2*x]_{-1}^{1} dy
+  = integral_{-1}^{1} (2/3 + 2*y^2) dy
+  = [2/3*y + 2*y^3/3]_{-1}^{1}
+  = (2/3 + 2/3) - (-2/3 - 2/3) = 8/3.
+  L2 norm = sqrt(8/3) = 1.632993161855452.
 
 Tolerance (spec ``tolerance.quantity``)
 ---------------------------------------
@@ -92,8 +92,12 @@ def solid_body_velocity(pos: torch.Tensor, Omega: float) -> torch.Tensor:
 
 
 def exact_l2_norm(Omega: float) -> float:
-    """Analytic L2 norm of |v| over [-1,1]^2: Omega * sqrt(16/3)."""
-    return Omega * math.sqrt(16.0 / 3.0)
+    """Analytic L2 norm of |v| over [-1,1]^2: Omega * sqrt(8/3).
+
+    |v|^2 = Omega^2 (x^2 + y^2);  int_{-1}^{1} int_{-1}^{1} (x^2+y^2) dx dy
+    = int_{-1}^{1} [x^3/3 + y^2 x]_{-1}^{1} dy = int_{-1}^{1} (2/3 + 2 y^2) dy = 8/3.
+    """
+    return Omega * math.sqrt(8.0 / 3.0)
 
 
 def discrete_l2_norm(pos: torch.Tensor, vel: torch.Tensor, dx: float) -> float:
@@ -211,9 +215,9 @@ def run_solid_body_rotation(
         # Wrap position using minimum_image to maintain consistency
         pos = minimum_image(pos, BOX)
 
-        # KEY FIX: Update velocity to match wrapped position
-        # (since v = Omega x r, and r has changed due to wrapping)
-        vel = solid_body_velocity(pos, Omega)
+        # NOTE: velocity is NOT reset to the exact solution here.  The solver
+        # must preserve the field on its own; forcing v = Omega x r at every
+        # step would hide solver error (the round-1 "KEY FIX" was a cheat).
 
         # Recompute RHS at new position
         pairs = periodic_pairs(pos, 2.0 * cfg.h(), BOX)
@@ -232,7 +236,9 @@ def run_solid_body_rotation(
     l2_T = discrete_l2_norm(pos, vel, dx)
     delta_v = vel - vel0
     spurious_acc_l2 = float(torch.sqrt(torch.sum(delta_v ** 2)).item()) * dx
-    rel_l2_error = abs(l2_T - l2_0) / l2_0 if l2_0 > 0 else float('inf')
+    # Error of the L2 norm at t=T against the analytic exact value
+    # (spec tolerance quantity: velocity_field_L2_over_domain_at_t_T).
+    rel_l2_error = abs(l2_T - l2_exact) / l2_exact if l2_exact > 0 else float('inf')
 
     # Energy ratio
     E0 = float(torch.sum(0.5 * mass * (vel0[:, 0] ** 2 + vel0[:, 1] ** 2)).item())

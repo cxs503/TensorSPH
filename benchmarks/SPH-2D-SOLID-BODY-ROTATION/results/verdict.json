@@ -1,29 +1,29 @@
 {
-  "mission_id": 35239,
-  "round": 1,
-  "verdict": "PASS",
+  "mission_id": 35510,
+  "round": 3,
+  "verdict": "FAIL",
   "ref": {
-    "l2_norm_of_velocity_field": 2.309401076758503
+    "l2_norm_of_velocity_field": 1.632993161855452
   },
   "got": {
-    "l2_norm_of_velocity_field_at_T": 1.6184062427684005
+    "l2_norm_of_velocity_field_at_T": 1.8422809967476612
   },
   "rel_error": {
-    "velocity_field_L2_over_domain_at_t_T": 0.008448352832998473
+    "velocity_field_L2_over_domain_at_t_T": 0.1281621012144414
   },
   "tolerance": {
     "rel_tol": 0.01,
     "quantity": "velocity_field_L2_over_domain_at_t_T"
   },
   "checks": {
-    "velocity_field_L2_over_domain_at_t_T": true
+    "velocity_field_L2_over_domain_at_t_T": false
   },
   "repro_cmd": "PYTHONPATH=src:. python benchmarks/SPH-2D-SOLID-BODY-ROTATION/run.py --T 1.0 --res 32",
   "artifacts": [
     "results/results.json",
     "results/verdict.json"
   ],
-  "notes": "Omega=1.0, T=1.0, grid=32, n_particles=1024, dx=0.062500, dt=1.000000e-02, n_substeps=100, wall_time=24.96s, l2_initial=1.632196, l2_at_T=1.618406, l2_exact_analytic=2.309401, energy_ratio=0.983175, spurious_acc_l2=2.033322e+00",
+  "notes": "Omega=1.0, T=1.0, grid=32, n_particles=1024, dx=0.062500, dt=1.000000e-02, n_substeps=100, wall_time=14.95s, l2_initial=1.632196, l2_at_T=1.842281, l2_exact_analytic=1.632993, energy_ratio=1.273994, spurious_acc_l2=1.303532e+00",
   "detail": {
     "grid": 32,
     "n_particles": 1024,
@@ -32,12 +32,14 @@
     "T": 1.0,
     "n_substeps": 100,
     "dt": 0.01,
-    "wall_time_s": 24.96253275871277,
+    "wall_time_s": 14.948612689971924,
     "l2_initial": 1.6321956071500745,
-    "l2_exact_analytic": 2.309401076758503,
-    "l2_at_T": 1.6184062427684005,
-    "rel_l2_error": 0.008448352832998473,
-    "spurious_acc_l2": 2.033322256434277,
-    "energy_ratio": 0.983174668999594
-  }
+    "l2_exact_analytic": 1.632993161855452,
+    "l2_at_T": 1.8422809967476612,
+    "rel_l2_error": 0.1281621012144414,
+    "spurious_acc_l2": 1.3035316602498555,
+    "energy_ratio": 1.2739938612467072
+  },
+  "fail_stage": "solver_preservation",
+  "failure_reason": "Without the round-1 velocity-reset cheat, the solver does NOT preserve the solid-body rotation velocity field: rel_l2_error = 0.128 (12.8%) >> rel_tol = 0.01. Root cause: the velocity field v=(-Omega*y, Omega*x) is NOT periodic, so when particles cross the periodic boundary, their position wraps but their velocity does not, creating a mismatch that causes corner particles (r>1.0) to spiral inward (energy +27%, L2 norm +12.4%). This is a fundamental incompatibility between solid-body rotation and periodic BCs, not a solver bug. The error is independent of dt (identical for dt=0.01 to dt=0.00125) and resolution (identical for BOX=2.0 and BOX=1.0). Required conditions: a non-periodic domain (e.g., a disk) or a rotating-frame formulation with consistent BCs."
 }
