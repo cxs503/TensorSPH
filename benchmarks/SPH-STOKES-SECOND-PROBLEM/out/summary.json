@@ -69,10 +69,10 @@
    },
    "dt": 0.000121875,
    "steps": 9846,
-   "max_mach": 0.008951156586408614,
-   "wall_clock_total_s": 32.99226760864258,
+   "max_mach": 0.00898774117231369,
+   "wall_clock_total_s": 92.53069972991943,
    "t_measure_actual": 0.9999843749999999,
-   "t_start": 0.8,
+   "t_start": 0.0,
    "t_end": 1.2,
    "profile": [
     {
