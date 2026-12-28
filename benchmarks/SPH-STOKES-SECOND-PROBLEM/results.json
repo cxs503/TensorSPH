@@ -1,0 +1,34 @@
+{
+  "case": "SPH-STOKES-SECOND-PROBLEM",
+  "gate_quantity": "profile_L2_over_boundary_layer_0_to_2_delta",
+  "rel_tol": 0.05,
+  "gate_value": 0.0392944270487342,
+  "verdict": "PASS",
+  "ladder": [
+    {
+      "H_over_dx": 32,
+      "l2_rel": 0.06425257364423241,
+      "linf_rel": 0.0373703568523466,
+      "steps": 9846,
+      "wall_clock_s": 92.53069972991943
+    },
+    {
+      "H_over_dx": 40,
+      "l2_rel": 0.0392944270487342,
+      "linf_rel": 0.023571264246202844,
+      "steps": 12308,
+      "wall_clock_s": 49.478113889694214
+    }
+  ],
+  "reference_check": {
+    "t": 1.0,
+    "delta": 0.06324555320336758,
+    "H_over_delta": 3.1622776601683795,
+    "mode_vs_closedform_max_diff_over_U": 0.010913073396792965,
+    "bc_bottom_rel": 0.0,
+    "top_wall_correction_at_2delta_over_U": 0.013481924826356404,
+    "wall_shear_amplitude_rel_err": 0.0,
+    "ok": true
+  },
+  "notes": ""
+}
