@@ -58,7 +58,7 @@
     }
   ],
   "test_suite": {
-    "platform": "/srv/tensor/shared/tensor_eco/agent_work/m281/TensorSPH",
+    "platform": "/nfs/wangxi/tensor_eco/agent_work/m281/TensorSPH",
     "head": "195bc3d6",
     "python": "3.12.13",
     "torch": "2.14.1+cu130",

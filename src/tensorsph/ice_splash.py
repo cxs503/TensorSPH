@@ -684,19 +684,6 @@ def _floe_launch_speed(impulse: float, cfg: IceSplashConfig) -> float:
     return impulse / _floe_mass_per_depth(cfg)
 
 
-from .registry import capability  # noqa: E402  (capability registry, m25063)
-
-
-@capability(
-    id="sph.ice.splash",
-    kind="solver",
-    maturity="developing",
-    wired=True,
-    tested=True,
-    verified=False,
-    test_path="tests/test_ice_splash.py",
-    evidence={"grade": "MECHANICS", "note": "ice-splash over deck (dam-break family); mechanics tests only"},
-)
 def run_case(cfg: IceSplashConfig, device: torch.device | None = None,
              snapshot_times=None) -> IceSplashRun:
     """Integrate the bow ice-splash event and return its gauges.
@@ -928,12 +915,7 @@ def build_dem_exchange(run: IceSplashRun, cfg: IceSplashConfig,
         rows.append([float(pos[k, 0]), float(pos[k, 1])])
         materials.append("water")
     velocities = [[float(vel[k, 0]), float(vel[k, 1])] for k in range(vel.shape[0])]
-    # Latticed mass unit of the run, not the raw rho0 dx^2: a DEM channel seeded
-    # with a 0.3 % heavier water particle shifts the coupled dynamics it is
-    # meant to represent (docs/verification_case_lattice_mass_calibration.md).
-    from .droplet_impact import lattice_mass_unit
-    mass_unit = lattice_mass_unit(cfg)
-    masses = [float(mass_unit) for _ in range(pos.shape[0])]
+    masses = [float(cfg.rho0 * dx * dx) for _ in range(pos.shape[0])]
     radii = [radius for _ in range(pos.shape[0])]
     if floes is None:
         floes = floe_layout(cfg, torch.device("cpu"))

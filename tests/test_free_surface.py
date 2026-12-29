@@ -95,13 +95,13 @@ def test_the_term_is_not_evaluated_when_it_is_off(monkeypatch):
     import tensorsph.droplet_impact as module
 
     calls = []
-    original = module.rate_from_positions  # m17109: rhs now calls rate_from_positions directly
+    original = module.density_diffusion_rate
 
     def spy(*args, **kwargs):
         calls.append(1)
         return original(*args, **kwargs)
 
-    monkeypatch.setattr(module, "rate_from_positions", spy)
+    monkeypatch.setattr(module, "density_diffusion_rate", spy)
     cfg = Config(**SMALL)
     pos, mass = make_particles(cfg, torch.device("cpu"))
     vel = torch.zeros_like(pos)

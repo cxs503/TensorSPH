@@ -21,7 +21,6 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from tensorsph.wave_flume import stability_verdict  # noqa: E402
 from tensorsph.wave_flume import (  # noqa: E402
     WaveFlumeConfig,
     flume_wave_spec,
@@ -30,12 +29,9 @@ from tensorsph.wave_flume import (  # noqa: E402
 
 
 def _step(args) -> float:
-    """Nominal step; preserve the original 0.25 start when no override is given."""
+    """Acoustic Courant step of the case (the driver clamps to the same value)."""
     h = 1.3 * args.depth / args.depth_cells
-    nominal = .25 if args.max_courant is None else args.max_courant
-    if not math.isfinite(nominal) or nominal <= 0:
-        raise ValueError("max_courant must be finite and positive")
-    return min(args.dt, nominal * h / args.sound_speed)
+    return min(args.dt, args.max_courant * h / args.sound_speed)
 
 
 def build_config(args) -> WaveFlumeConfig:
@@ -67,16 +63,6 @@ def build_config(args) -> WaveFlumeConfig:
     # away from it at start-up (see validate_flume).
     flume = max(round(flume / dx), int(round(2.5 * depth / dx))) * dx
     sponge = min(sponge, 0.4 * flume)
-
-    # Density regularization: either δ-SPH diffusion (default) or compression-
-    # based regularization (SPHinXsys port). They are mutually exclusive.
-    density_diffusion = args.density_diffusion
-    density_regularization = args.density_regularization
-    if density_regularization != "none" and density_diffusion > 0.0:
-        raise ValueError(
-            "density_regularization and density_diffusion are mutually exclusive; "
-            "use --density-diffusion 0 to enable compression regularization")
-
     cfg = WaveFlumeConfig(
         flume_length=flume,
         depth=depth,
@@ -84,10 +70,11 @@ def build_config(args) -> WaveFlumeConfig:
         wave_height=height,
         wave_period=args.wave_period or 1.0,
         dx=dx,
-        # The nominal step budget supplies a reproducible initial Courant step.
-        # run_case continues to the requested physical time after adaptive reductions.
+        # The acoustic Courant limit fixes the step; take it here so that
+        # ``--simulate-time`` is the time actually simulated (the driver also
+        # clamps dt, and a step shorter than requested would silently cut the run
+        # short because the step count is fixed).
         dt=_step(args),
-        max_courant=(WaveFlumeConfig.max_courant if args.max_courant is None else args.max_courant),
         steps=int(math.ceil(args.simulate_time / _step(args))),
         output_every=args.output_every,
         gravity=args.gravity,
@@ -96,18 +83,12 @@ def build_config(args) -> WaveFlumeConfig:
         active_absorption=args.active_absorption,
         settle_time=args.settle,
         xsph=args.xsph,
-        xsph_advection_only=args.xsph_advection_only,
         xsph_settle=args.xsph_settle,
         viscosity_settle=args.viscosity_settle,
         sound_speed=args.sound_speed,
         ramp_periods=args.ramp_periods,
         viscosity=args.viscosity,
-        density_diffusion=density_diffusion,
-        reference_density_increment=args.reference_density_increment,
-        density_regularization=density_regularization,
-        compression_regularization_rule=args.compression_rule,
-        transport_velocity=args.transport_velocity,
-        transport_velocity_strength=args.transport_velocity_strength,
+        density_diffusion=args.density_diffusion,
         device=args.device,
     )
     return cfg
@@ -138,20 +119,7 @@ def main(argv=None) -> int:
     parser.add_argument("--flume-length", type=float, default=3.2)
     parser.add_argument("--sound-speed", type=float, default=30.0)
     parser.add_argument("--viscosity", type=float, default=1.0e-6)
-    parser.add_argument("--reference-density-increment", action="store_true",
-                        help="add the rest-lattice density defect before pressure evaluation")
-    parser.add_argument("--density-diffusion", type=float, default=0.1,
-                        help="δ-SPH density diffusion coefficient (0 to disable)")
-    parser.add_argument("--density-regularization", choices=("none", "compression"),
-                        default="none",
-                        help="SPHinXsys-style compression-based density regularization")
-    parser.add_argument("--compression-rule", choices=("internal", "free_surface", "free_stream"),
-                        default="free_surface",
-                        help="Compression regularization rule (used with --density-regularization compression)")
-    parser.add_argument("--transport-velocity", choices=("off", "on"), default="off",
-                        help="Transport-velocity correction (Zhang, Hu & Adams 2017)")
-    parser.add_argument("--transport-velocity-strength", type=float, default=1.0,
-                        help="Strength coefficient for transport-velocity correction")
+    parser.add_argument("--density-diffusion", type=float, default=0.1)
     parser.add_argument("--sponge-strength", type=float, default=4.0)
     parser.add_argument("--active-absorption", type=float, default=0.0)
     parser.add_argument("--ramp-periods", type=float, default=2.0)
@@ -159,17 +127,12 @@ def main(argv=None) -> int:
                         help="override the derived sponge length")
     parser.add_argument("--xsph", type=float, default=0.0,
                         help="XSPH velocity-smoothing coefficient")
-    parser.add_argument("--xsph-advection-only", action="store_true",
-                        help="smooth only particle advection and retain the momentum velocity")
     parser.add_argument("--xsph-settle", type=float, default=0.0)
     parser.add_argument("--viscosity-settle", type=float, default=0.0)
     parser.add_argument("--settle", type=float, default=0.0,
                         help="seconds the paddle is held at rest before the wave")
     parser.add_argument("--dt", type=float, default=4.0e-4)
-    parser.add_argument("--max-courant", type=float, default=None,
-                        help="override both initial and adaptive acoustic Courant limits")
-    parser.add_argument("--stop-on-regime-exit", action="store_true",
-                        help="save the record at the first flume stability limit violation")
+    parser.add_argument("--max-courant", type=float, default=0.25)
     parser.add_argument("--simulate-time", type=float, default=5.0)
     parser.add_argument("--output-every", type=int, default=40)
     parser.add_argument("--snapshots", type=int, default=4)
@@ -183,8 +146,7 @@ def main(argv=None) -> int:
     spec = flume_wave_spec(cfg)
     stamps = snapshot_times_for(cfg, args)
     try:
-        run = run_case(cfg, snapshot_times=stamps, duration_s=args.simulate_time,
-                       stop_on_regime_exit=args.stop_on_regime_exit)
+        run = run_case(cfg, snapshot_times=stamps)
     except (FloatingPointError, ValueError) as exc:
         # A case that goes numerically unstable is a *result*, not a crash: the
         # record says so and the analysis reports it instead of losing the run.
@@ -197,11 +159,7 @@ def main(argv=None) -> int:
         print(f"FAILED {out}: {exc}")
         return 2
 
-    regime = stability_verdict({"max_speed": run.max_speed,
-                                "max_compression": run.max_density_compression}, cfg.sound_speed)
-    complete = run.simulated_time >= args.simulate_time - 1.e-12
     record = {
-        "requested_duration_s": args.simulate_time, "complete": complete, "regime": regime,
         "case": args.case,
         "config": run.config,
         "spec": {
@@ -218,7 +176,7 @@ def main(argv=None) -> int:
             "length_scale": spec.length_scale,
         },
         "diagnostics": {
-            "steps_taken": run.steps_taken, "first_regime_exit": run.first_regime_exit,
+            "steps_taken": run.steps_taken,
             "simulated_time": run.simulated_time,
             "dt": run.dt,
             "mass": run.mass,
@@ -247,9 +205,6 @@ def main(argv=None) -> int:
           f"{run.config['particle_count']} particles, "
           f"max|v| {run.max_speed:.3f} m/s, compression "
           f"{run.max_density_compression:.2e}")
-    if not complete or not regime["stable"]:
-        print(f"outside wave validation: completed={complete}, regime={regime}")
-        return 1
     if not math.isfinite(run.max_speed):
         return 1
     return 0

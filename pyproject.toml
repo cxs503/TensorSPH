@@ -16,10 +16,8 @@ dependencies = ["torch>=2.1"]
 Repository = "https://github.com/cxs503/TensorSPH"
 
 [project.optional-dependencies]
-banded = ["scipy>=1.9"]
-implicit = ["scipy>=1.12"]
 plot = ["matplotlib>=3.7"]
-test = ["pytest>=7.4", "matplotlib>=3.7", "ruff>=0.6", "scipy>=1.12"]
+test = ["pytest>=7.4", "matplotlib>=3.7", "ruff>=0.6"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -49,9 +47,3 @@ select = ["E", "F", "W"]
 # dead locals and unused imports in benchmark *runners* are still caught
 # (that is exactly the F841 this change clears in run.py).
 "benchmarks/**/make_doc.py" = ["E501"]
-# Same reason: the Poiseuille claim-provenance generator emits the generated record
-# (Chinese markdown tables), where a 100-column limit has no meaning.
-"benchmarks/poiseuille/provenance_audit.py" = ["E501"]
-# Same reason for the report generators under docs/reports: they emit CJK
-# markdown/LaTeX tables, and formatting is not what they are tested on.
-"docs/reports/*_make_report.py" = ["E501"]

@@ -87,39 +87,17 @@ def pair_geometry(pos, volume, h, eta_factor=0.01):
     return f_ij * v[None, :]
 
 
-def _pair_conductivity(left, right):
-    """Harmonic mean for positive conductivities without forming their product."""
-    lower = torch.minimum(left, right)
-    upper = torch.maximum(left, right)
-    return lower / (0.5 + 0.5 * (lower / upper))
-
-
-def _dense_pair_exchange(temperature, conductivity, volume_geometry, rho):
-    k = conductivity
-    pair_k = _pair_conductivity(k[:, None], k[None, :])
-    # Form each physical jump before summation to retain small contrasts
-    # on a common temperature background.
-    jumps = temperature[:, None] - temperature[None, :]
-    return (2.0 / rho) * ((pair_k * volume_geometry) * jumps).sum(dim=1)
-
-
-def conduction_rhs(temperature, conductivity, volume, rho, pos, h, eta_factor=0.01,
-                   fv=None):
-    """``dH/dt`` (J/(kg s)) from the SPH conduction operator; shapes (N,).
-
-    ``fv`` optionally carries the frozen pair matrix ``V_j F_ij`` (from
-    :func:`pair_geometry`) when the geometry does not change between calls --
-    a time loop that reuses it avoids rebuilding the ``O(N^2)`` kernel every
-    step.  It must have been built from the *same* positions/volumes.
-    """
+def conduction_rhs(temperature, conductivity, volume, rho, pos, h, eta_factor=0.01):
+    """``dH/dt`` (J/(kg s)) from the SPH conduction operator; shapes (N,)."""
     t = torch.as_tensor(temperature, dtype=DTYPE)
     k = torch.as_tensor(conductivity, dtype=DTYPE)
     v = torch.as_tensor(volume, dtype=DTYPE)
     rho_t = torch.as_tensor(rho, dtype=DTYPE)
     k, v, t = torch.broadcast_tensors(k, v, t)
-    if fv is None:
-        fv = pair_geometry(pos, v, h, eta_factor)
-    return _dense_pair_exchange(t, k, fv, rho_t)
+    fv = pair_geometry(pos, v, h, eta_factor)
+    k_ij = 2.0 * k[:, None] * k[None, :] / (k[:, None] + k[None, :])
+    kernel = k_ij * fv
+    return 2.0 / rho_t * (t * kernel.sum(dim=1) - kernel @ t)
 
 
 def lattice_diffusion_factor(n=256, h_factor=1.3, eta_factor=0.01, kmodes=None):
@@ -289,7 +267,9 @@ def run_stefan_sph(cfg: StefanConfig | None = None, model: EnthalpyModel | None 
         k_p = props.K_ICE + w_l * (props.K_FRESH - props.K_ICE)
         k_ext = k_p[mirror]
         t_ext = copper + mirror_sign * temperature[mirror]
-        rhs = _dense_pair_exchange(t_ext, k_ext, fv, rho)
+        k_ij = 2.0 * k_ext[:, None] * k_ext[None, :] / (k_ext[:, None] + k_ext[None, :])
+        kernel = k_ij * fv
+        rhs = 2.0 / rho * (t_ext * kernel.sum(dim=1) - kernel @ t_ext)
         h_field = h_field + dt * rhs[n:2 * n] * alpha_corr
         if cfg.pin_wall:
             h_field[0] = h_wall  # extra strong Dirichlet on the wall particle

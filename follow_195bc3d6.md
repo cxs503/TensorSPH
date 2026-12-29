@@ -134,9 +134,9 @@ git diff 847c34b5..195bc3d6 -- src/
 ## 7. 测试套件门禁
 
 ```
-平台: /srv/tensor/shared/tensor_eco/agent_work/m281/TensorSPH
+平台: /nfs/wangxi/tensor_eco/agent_work/m281/TensorSPH
 HEAD: 195bc3d6 (origin/main)
-Python: 3.12.13 (/srv/tensor/shared/hermes-agent/.venv/bin/python)
+Python: 3.12.13 (/nfs/wangxi/hermes-agent/.venv/bin/python)
 PyTorch: 2.14.1+cu130
 pytest: 9.1.1
 ```

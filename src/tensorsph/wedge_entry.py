@@ -77,17 +77,14 @@ same definition):
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 import json
 import math
-import random
 from pathlib import Path
 
 import torch
 
 from .droplet_impact import cubic_spline_kernel, lattice_kernel_sum, pair_kernels
-from .density_diffusion import FORMS as DENSITY_DIFFUSION_FORMS
-from .density_diffusion import rate_from_positions
 from .neighbor_search import cell_linked_pairs
 
 __all__ = [
@@ -101,8 +98,6 @@ __all__ = [
     "wagner_peak_tau",
     "wagner_p_over_q",
     "wagner_peak_over_q",
-    "wagner_force_coefficient",
-    "force_coefficient_from_profile",
     "resolved_band_tau",
     "band_peak",
     "profile_l2_rel_error",
@@ -234,59 +229,6 @@ def wagner_peak_over_q(beta: float) -> float:
     """Analytic peak of (2) in units of ``q``: ``C^2 + 1`` (``C >= 1``) / ``2C``."""
     C = wagner_c_coeff(beta)
     return C * C + 1.0 if C >= 1.0 else 2.0 * C
-
-
-def wagner_force_coefficient(beta: float) -> float:
-    """Wagner slamming force coefficient ``C_s = pi^2 / tan(beta)``.
-
-    From the added-mass route, *not* by integrating the pressure profile: the
-    ``-s^2`` term of (2) carries a ``1/sqrt(1-tau)`` cusp at the spray root
-    whose integral diverges, so the force of the linearised outer solution is
-    not defined as a profile integral.  With ``m_a = (pi/2) rho c^2`` and
-    ``c = C V t`` the force per unit length is ``F = d/dt[m_a V] = pi rho C^2
-    V^3 t`` and
-
-        C_s = F / (0.5 rho V^2 c) = 2 pi C = pi^2 / tan(beta)
-
-    which is *time independent*.  This is the same quantity as
-    :func:`tensorsph.slamming.slamming_force_coefficient`; it is re-exposed here
-    so the wedge-entry case can quote its reference without importing the
-    campaign module.  ``beta`` in radians.
-    """
-    return math.pi ** 2 / math.tan(beta)
-
-
-def force_coefficient_from_profile(tau_seq, cp_seq, tau_max: float = 1.0) -> float:
-    """Slamming force coefficient ``C_s = 2 ∫_0^1 cp(tau) dtau`` from a binned profile.
-
-    ``tau_seq``/``cp_seq`` are paired bin centres and mean wall pressures in
-    units of ``q = rho V^2/2`` (the ``profile_tau``/``profile_p_over_q`` pair of
-    :meth:`WedgeImpact.diagnostics`).  With ``x = c tau`` the force per unit
-    length is ``F = 2 q c ∫_0^1 cp dtau`` and ``C_s = F / (q c)``.
-
-    The trapezoid rule is applied on the bins whose centres lie inside
-    ``[0, tau_max]``; bins outside the window or with non-finite values are
-    skipped and a gap between two usable bins is bridged by a straight line
-    (the standard trapezoid convention).  Returns ``nan`` if fewer than two
-    usable bins remain.  Unlike the peak, this is an *integral* reading: the
-    square-root cusp of (2) is averaged over the last bin instead of being
-    sampled, which is exactly the robustness the peak metric lacks
-    (docs/case_sph_wedge_entry_2d_phase_ladder_consistency_m23321.md §7-4).
-    """
-    pts = []
-    for tau, val in zip(tau_seq, cp_seq):
-        if not (isinstance(val, (int, float)) and math.isfinite(val)):
-            continue
-        if tau < 0.0 or tau > tau_max:
-            continue
-        pts.append((float(tau), float(val)))
-    if len(pts) < 2:
-        return float("nan")
-    pts.sort(key=lambda p: p[0])
-    total = 0.0
-    for (t0, v0), (t1, v1) in zip(pts, pts[1:]):
-        total += 0.5 * (v0 + v1) * (t1 - t0)
-    return 2.0 * total
 
 
 def resolved_band_tau(c: float, dx: float, cells: float = 3.0) -> float:
@@ -422,51 +364,6 @@ class WetWidth:
 
 
 # --------------------------------------------------------------------------- #
-# Independent realizations of one case definition
-# --------------------------------------------------------------------------- #
-
-# Sub-cell bounds of the two discrete-phase offsets that distinguish one
-# *realization* of a case from another (see ``WedgeConfig.phase_x_dx``).
-# ``PHASE_X_MAX_DX`` is bounded by the clearance the symmetric lattice leaves to
-# the tank side walls: with ``nx = floor(2 half_width / dx)`` and
-# ``2 half_width = nx dx + f dx`` (``0 <= f < 1``) the outer column sits at
-# ``(nx-1) dx / 2``, i.e. ``(1+f) dx / 2 >= dx/2`` from the wall, so any
-# ``|phase_x_dx| <= 1/4`` keeps a fluid-wall separation of at least ``dx/4``.
-PHASE_X_MAX_DX = 0.25
-GAP_JITTER_MAX_DX = 0.25
-# Draw order is frozen: the first number of the stream is the lateral phase, the
-# second the gap offset.  ``random.Random`` (Mersenne Twister) is used because
-# its stream for an integer seed is stable across CPython versions and
-# platforms, so a seed quoted in a report reproduces the same case anywhere.
-REALISATION_DRAW_ORDER = ("phase_x_dx", "gap_jitter_dx")
-
-
-def realisation_phases(seed: int, scale: float = 1.0) -> tuple[float, float]:
-    """Discrete-phase offsets ``(phase_x_dx, gap_jitter_dx)`` for ``seed``.
-
-    ``scale`` in ``[0, 1]`` shrinks both offsets (``scale = 0`` reproduces the
-    unperturbed case bit for bit); it is the knob used to check that the answer
-    does not depend on the perturbation size, i.e. that the perturbation only
-    samples the discretisation phase rather than changing the flow.
-    """
-    if not 0.0 <= scale <= 1.0:
-        raise ValueError("scale must be in [0, 1]")
-    rng = random.Random(int(seed))
-    draws = [rng.uniform(-1.0, 1.0) for _ in REALISATION_DRAW_ORDER]
-    out = (draws[0] * PHASE_X_MAX_DX * scale,
-           draws[1] * GAP_JITTER_MAX_DX * scale)
-    return out
-
-
-def with_realisation(cfg: WedgeConfig, seed: int,
-                     scale: float = 1.0) -> WedgeConfig:
-    """Return a copy of ``cfg`` carrying realization ``seed`` (bit-identical
-    when ``scale = 0``)."""
-    phase_x, gap_jitter = realisation_phases(seed, scale)
-    return replace(cfg, phase_x_dx=phase_x, gap_jitter_dx=gap_jitter)
-
-
-# --------------------------------------------------------------------------- #
 # Configuration
 # --------------------------------------------------------------------------- #
 
@@ -533,48 +430,6 @@ class WedgeConfig:
     # one).  0 disables the profile.  Bins span tau in [0, 1.2] so the SPH
     # overshoot beyond the analytic footprint is visible instead of clipped.
     profile_bins: int = 40
-    # Coefficient ``delta`` of the diffusive density term of Antuono,
-    # Colagrossi & Marrone (2012).  Zero (default) disables it and reproduces
-    # the shipped solver bit for bit.  It is *not* delta-SPH proper: this
-    # solver obtains density by kernel summation every step, so the term acts
-    # as a rate applied to the summation density over the step (the same
-    # treatment as ``tensorsph.droplet_impact``, see
-    # docs/verification_density_diffusion.md).  Motivation here is measured,
-    # not assumed: the wall-pressure peak of the beta = 30 deg wedge case is
-    # noise limited by the density excursion of the impact flow -- see
-    # docs/case_sph_wedge_entry_2d.md and
-    # docs/case_sph_wedge_entry_2d_density_diffusion.md.
-    density_diffusion: float = 0.0
-    # ``"molteni"`` (Molteni & Colagrossi) or ``"antuono"`` (local
-    # density-gradient corrected form, which vanishes on a linear density
-    # field even where the support is truncated by the free surface).
-    density_diffusion_form: str = "molteni"
-    density_diffusion_eigenvalue_floor: float = 0.1
-    # ---- independent-realization knobs (m22826) --------------------------- #
-    # The peak wall pressure of this case is an *extremal* reading of a noisy
-    # field, so its uncertainty has to be quoted over **independent
-    # realizations** of the same continuum problem, not over frames of one
-    # trajectory (docs/case_sph_wedge_entry_2d_noise_floor_m22798.md, item 3).
-    # These two numbers are the only handle a realization has: both are pure
-    # *discrete-phase* offsets of magnitude < one cell, so neither changes the
-    # continuum problem, the particle count, the lattice spacing, the calibrated
-    # mass unit or the observation window.
-    #
-    # ``phase_x_dx``: lateral sub-cell shift of the fluid lattice, in units of
-    # ``dx``.  Random positional jitter was rejected on purpose: it perturbs the
-    # summation density of the initial state (the mass unit is calibrated for
-    # the perfect lattice) and therefore seeds an acoustic transient that is
-    # indistinguishable from the quantity being measured.  A rigid lateral
-    # phase shift leaves every particle-particle distance untouched -- it only
-    # changes how the fixed wedge wall nodes sample the fluid, which is exactly
-    # the discretisation phase that sets the extrapolated wall pressure.
-    # Vertical phase (a shift of the free surface) is *not* offered: it would
-    # move the free surface and hence the impact instant.
-    phase_x_dx: float = 0.0
-    # ``gap_jitter_dx``: sub-cell offset added to ``initial_gap_dx``, i.e. the
-    # impact phase of the body.  The clock is still rebased so that ``t = 0`` is
-    # first contact, so the window and the self-similar abscissa are unchanged.
-    gap_jitter_dx: float = 0.0
     device: str = "cpu"
 
     # ---- derived ---------------------------------------------------------- #
@@ -614,31 +469,12 @@ class WedgeConfig:
             raise ValueError("alpha_visc must be in [0, 1]")
         if self.wall_layers < 1:
             raise ValueError("wall_layers must be positive")
-        if not 0.0 <= self.density_diffusion <= 1.0:
-            raise ValueError("density_diffusion must be in [0, 1]")
-        if self.density_diffusion_form not in DENSITY_DIFFUSION_FORMS:
-            raise ValueError(
-                f"unknown density_diffusion_form {self.density_diffusion_form!r}"
-                f"; expected one of {DENSITY_DIFFUSION_FORMS}")
         if self.half_width <= 0 or self.depth <= 0:
             raise ValueError("half_width and depth must be positive")
         if self.body_span() > self.half_width:
             raise ValueError("body_span exceeds the tank half-width")
         if self.resolved_t_end() <= 0:
             raise ValueError("t_end must be positive")
-        if abs(self.phase_x_dx) > PHASE_X_MAX_DX:
-            raise ValueError(
-                f"phase_x_dx={self.phase_x_dx} exceeds PHASE_X_MAX_DX="
-                f"{PHASE_X_MAX_DX}: the shifted lattice must stay clear of the "
-                f"tank walls by >= 0.25 dx")
-        if abs(self.gap_jitter_dx) > GAP_JITTER_MAX_DX:
-            raise ValueError(
-                f"gap_jitter_dx={self.gap_jitter_dx} exceeds GAP_JITTER_MAX_DX="
-                f"{GAP_JITTER_MAX_DX}")
-        if self.initial_gap_dx + self.gap_jitter_dx < 1.0:
-            raise ValueError(
-                "initial_gap_dx + gap_jitter_dx < 1 dx: the apex wall particles "
-                "would start inside the support of the top fluid row")
         courant = self.dt_hint() * (self.sound_speed() + self.velocity) / self.h()
         if courant > self.max_courant * (1.0 + 1.0e-9):
             raise ValueError(
@@ -792,7 +628,7 @@ class WedgeImpact:
         self.wall_mass = torch.full((self.wall_local.shape[0],), self.mass_unit,
                                     dtype=self.dtype, device=self.device)
 
-        self.gap = (cfg.initial_gap_dx + cfg.gap_jitter_dx) * self.dx
+        self.gap = cfg.initial_gap_dx * self.dx
         self.t_contact = self.gap / self.V
         self.time = -self.t_contact          # t = 0 is first contact
         self.body_offset = torch.tensor((0.0, self.gap), dtype=self.dtype,
@@ -801,9 +637,6 @@ class WedgeImpact:
         self.wall_pos = torch.cat((self.wedge_world, self.tank_local), dim=0)
         self.max_rho_ratio = 0.0
         self.max_speed = 0.0
-        # Step size of the last advance(); the diffusive density term is a
-        # rate, so diagnostics must be evaluated with the step that was used.
-        self._last_dt: float | None = None
 
     # ---- initial state ---------------------------------------------------- #
     def _initial_fluid(self):
@@ -820,13 +653,6 @@ class WedgeImpact:
         # drift before contact at dx = 3 mm)
         x = (torch.arange(nx, dtype=self.dtype, device=self.device)
              - 0.5 * (nx - 1)) * dx
-        if cfg.phase_x_dx != 0.0:
-            # discrete-phase realization knob: rigid lateral shift of the whole
-            # column set (no particle-particle distance changes, so the initial
-            # density of the perfect lattice -- and the mass unit calibrated for
-            # it -- stay exact).  See the field docstring for why this and not
-            # random jitter.
-            x = x + float(cfg.phase_x_dx) * dx
         y = -cfg.depth + (torch.arange(ny, dtype=self.dtype, device=self.device) + 0.5) * dx
         gx, gy = torch.meshgrid(x, y, indexing="xy")
         pos = torch.stack((gx.reshape(-1), gy.reshape(-1)), dim=-1)
@@ -846,7 +672,7 @@ class WedgeImpact:
         return pairs[keep]
 
     # ---- right-hand side -------------------------------------------------- #
-    def _evaluate(self, dt: float | None = None):
+    def _evaluate(self):
         """Density, pressure, acceleration and wall state for the current state."""
         cfg = self.cfg
         h = self.h
@@ -869,17 +695,6 @@ class WedgeImpact:
         fw = ~ff
         rho_fluid = rho_fluid.index_add(0, i[fw], m * w[fw])
         rho_fluid = rho_fluid.clamp_min(0.1 * self.rho0)
-
-        # ---- diffusive density term (optional, delta = 0 keeps the old path) - #
-        if cfg.density_diffusion > 0.0 and dt is not None and bool(ff.any()):
-            scale = 2.0 * cfg.density_diffusion * self.c0 * self.h
-            radial = -(delta[ff] * gw[ff]).sum(dim=-1)
-            rate = rate_from_positions(
-                pos_all, rho_fluid, self.fluid_mass, delta[ff], gw[ff], radial,
-                delta[ff].square().sum(dim=-1), (i[ff], j[ff]), scale,
-                form=cfg.density_diffusion_form,
-                eigenvalue_floor=cfg.density_diffusion_eigenvalue_floor)
-            rho_fluid = (rho_fluid + dt * rate).clamp_min(0.1 * self.rho0)
 
         pressure = self.B * ((rho_fluid / self.rho0) ** cfg.gamma - 1.0)
         pressure = pressure.clamp_min(0.0)
@@ -930,8 +745,7 @@ class WedgeImpact:
         return self.cfg.max_courant * self.h / (self.c0 + speed)
 
     def advance(self, dt: float) -> None:
-        self._last_dt = float(dt)
-        state = self._evaluate(self._last_dt)
+        state = self._evaluate()
         self.fluid_vel = self.fluid_vel + dt * state["acc"]
         self.fluid_pos = self.fluid_pos + dt * self.fluid_vel
         self.time += dt
@@ -972,7 +786,7 @@ class WedgeImpact:
 
     def diagnostics(self, state=None, thresholds=(0.005, 0.02, 0.10)) -> dict:
         if state is None:
-            state = self._evaluate(self._last_dt)
+            state = self._evaluate()
         cfg = self.cfg
         p_wall = state["p_wall"][: self.n_wedge]
         den = state["den"][: self.n_wedge]
@@ -1053,15 +867,6 @@ class WedgeImpact:
         if cfg.cell_offset and x_jet > 0.0:
             x_jet += 0.5 * self.dx
 
-        # ---- slamming force coefficient (integral reading) -------------- #
-        # C_s = 2 ∫_0^1 cp dtau, an *integral* reading of the wall pressure:
-        # the square-root cusp of (2) is averaged over the last bin instead of
-        # being sampled, so it is far less sensitive to the discrete phase than
-        # the peak (docs/case_sph_wedge_entry_2d_phase_ladder_consistency_m23321.md
-        # §7-4).  Reference: wagner_force_coefficient(beta) = pi^2/tan(beta).
-        cs_profile = (force_coefficient_from_profile(prof_tau, prof_val, 1.0)
-                      if cfg.profile_bins > 0 else float("nan"))
-
         return {
             "t": self.time,
             "c": wet.value,
@@ -1071,7 +876,6 @@ class WedgeImpact:
             "p_max_interior": p_int,
             "p_centre": p_centre,
             "p_near_peak": p_near_peak,
-            "cs_profile": cs_profile,
             "x_jet": x_jet,
             "profile_tau": prof_tau,
             "profile_p_over_q": prof_val,

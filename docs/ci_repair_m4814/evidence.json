@@ -1,5 +1,5 @@
 {
- "repo": "/srv/tensor/agent/work/m4814",
+ "repo": "/root/tp-agent/work/m4814",
  "head": "d61b6c2",
  "before_ruff": {
   "total": 27,

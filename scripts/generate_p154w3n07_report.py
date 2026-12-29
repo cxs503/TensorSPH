@@ -19,8 +19,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 # Output directories
-OUT_DIR = Path("/srv/tensor/agent/work/m13901/docs/verification_p154w3n07")
-ARTIFACT_DIR = Path("/srv/tensor/agent/work/m13901/artifacts")
+OUT_DIR = Path("/root/tp-agent/work/m13901/docs/verification_p154w3n07")
+ARTIFACT_DIR = Path("/root/tp-agent/work/m13901/artifacts")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
 

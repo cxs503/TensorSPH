@@ -19,21 +19,7 @@ import warnings
 
 import torch
 
-from .density_diffusion import (
-    FORMS as DENSITY_DIFFUSION_FORMS,
-    molteni_colagrossi_rate,
-    rate_from_positions,
-)
-from .compression_regularization import (
-    NORMALIZATIONS as COMPRESSION_NORMALIZATIONS,
-    RULES as COMPRESSION_RULES,
-    CompressionRegularization,
-    average_inverse_reference_compression,
-    compression_summation,
-    regularize as regularize_compression,
-)
 from .neighbor_search import PairListCache, cell_linked_pairs
-from .transport_velocity import transport_velocity_correction
 
 
 __version__ = "0.8.0"
@@ -132,18 +118,6 @@ class Config:
     calibrate_initial_mass: bool = False
     wall_friction: float = 0.0
     density_diffusion: float = 0.0
-    # Form of the diffusive density term (:mod:`tensorsph.density_diffusion`).
-    # ``"molteni"`` is the shipped Molteni & Colagrossi term; ``"antuono"``
-    # adds the local density-gradient correction, which makes the term vanish
-    # identically on a hydrostatic (linear-density) field even where the
-    # kernel support is truncated by a free surface or a wall -- the
-    # resting-flume spurious-current defect F1 of
-    # benchmarks/startup_quiescence. See docs/verification_density_diffusion.md.
-    density_diffusion_form: str = "molteni"
-    # Eigenvalue floor (in units of trace(M)/D) of the renormalisation matrix
-    # used by the corrected form, so an almost missing support direction is
-    # left uncorrected instead of being amplified.
-    density_diffusion_eigenvalue_floor: float = 0.1
     density_calibration: bool = True
     # Adaptive time step. Off by default: a fixed step keeps every published
     # number reproducible bit for bit. When on, ``dt`` starts at the configured
@@ -169,16 +143,6 @@ class Config:
     # thickness can be studied without monkey-patching, see
     # benchmarks/contact_angle/diagnose_bc.py --study reach.
     contact_angle_reach: float = 2.0
-    # Contact-angle *force* model. "rotate" = the shipped interface-normal BC
-    # (tensorsph.csf_consistent.apply_contact_angle_boundary), which rotates the
-    # near-wall CSF force direction and therefore applies no per-unit-length
-    # traction -- measured response slope -0.025 over theta_set 60..120 deg
-    # (docs/verification_contact_angle_bc.md). "young" = explicit wall-adhesion
-    # traction sigma cos(theta) along the wall (tensorsph.contact_angle_isph,
-    # calibrated on analytic contact-line geometry); "brackbill" = the
-    # sigma (n_wall - cos theta n) amplitude form of the same literature, kept as
-    # the audited alternative.
-    contact_angle_model: str = "rotate"
     # CSF surface-tension discretisation. "consistent" = kernel-sum colour with
     # first-order (MLS) consistent operators (tensorsph.csf_consistent), the
     # scheme verified against the Young-Laplace law; "legacy" = the original
@@ -189,12 +153,6 @@ class Config:
     #   curvature error < 1 % on a circle (docs/verification_surface_tension_curvature.md);
     # "mls" = div n with MLS-consistent operators, +25 % on a circle, kept for A/B;
     # "fit_circle" = algebraic circle fit, unstable on lattice data.
-    #: Normalisation of the CSF surface delta function: ``"legacy"`` = 2*|grad c|
-    #: (the m2188 single-phase special case, which leaves the integrated force
-    #: 20-35 % low), ``"local_range"`` = |grad c| / (c_bulk - c_void) measured on
-    #: each particle's own support.  See
-    #: docs/verification_effective_sigma_delta_normalization.md.
-    csf_delta_normalization: str = "legacy"
     csf_curvature: str = "fit_quadratic"
     # Free-surface pressure closure. Density summation under-counts neighbours at
     # a free surface, so an outer-shell particle has rho < rho0 and the Tait law
@@ -225,48 +183,6 @@ class Config:
     # the surface and a hydrostatic column does not hold itself up. Off by
     # default so every published number stays reproducible.
     density_renormalization: bool = False
-    # Boundary-consistent summation density: the static wall particles enter the
-    # fluid's density summation with the density their own extrapolated pressure
-    # implies (Adami et al. 2012 eq. 11 -> Tait inverse) instead of the nominal
-    # rho0, and the wall-face pressure is then re-extrapolated from the corrected
-    # field. With a stiff Tait law the nominal rho0 walls put a density step at
-    # the interface that the EOS amplifies by ~100x: a hydrostatic column at
-    # c0 = 20 m/s, gamma = 7 supported only 73.4 % of its weight at its floor and
-    # that deficit sat in the two wall-adjacent rows, whose pressure gradient was
-    # *inverted* (docs/force_from_fluid/README.md). Enabling this closes both the
-    # floor reaction and the gate thrust to a few percent of the closed-form
-    # hydrostatic loads. Off by default so every published number stays
-    # reproducible; requires density_regularization='none' (see the check in
-    # ``rhs``).
-    boundary_consistent_density: bool = False
-    # Compression-based density regularization -- a port of SPHinXsys
-    # (:mod:`tensorsph.compression_regularization`, cross-checked in
-    # docs/xval_sphinxsys_compression_density_regularization.md). "none" keeps
-    # the summation density above; "compression" *replaces* it every step by
-    #     rho_i = rule(K_i) * rho0,   K_i = W(0) Vref_i + (1/Kref) sum_j W_ij Vref_j,
-    # with Vref = m / rho0 the reference volume, Kref the global inverse
-    # reference compression (AverageCompression) and rule in {"internal",
-    # "free_surface", "free_stream"}. It is an alternative to the summation
-    # density, not a term on top of it, so it cannot be combined with
-    # density_renormalization or density_diffusion (both raise).
-    density_regularization: str = "none"
-    compression_regularization_rule: str = "free_surface"
-    # "reference_mean" = SPHinXsys master (neighbour sum scaled by 1/Kref);
-    # "none" = the formulation before commit 375ec50b42 (2026-07-19).
-    compression_normalization: str = "reference_mean"
-    # Velocity-form particle shifting (Lind et al. 2012), *not* the SPHinXsys
-    # transport-velocity correction: "on" applies δv = -A·∇C/C to the advection
-    # velocity, A = C_d·h·v_ref·dt.  The upstream operator (grad-1 inconsistency,
-    # position update alpha·h²) lives in tensorsph.transport_velocity_correction
-    # and is the one graded by XVAL-SPH-TRANSPORT-VELOCITY-CORRECTION; see
-    # tests/test_tvc_attribution.py.
-    # See src/tensorsph/transport_velocity.py and docs/verification_transport_velocity.md.
-    transport_velocity: str = "off"
-    transport_velocity_strength: float = 1.0
-    # Reference speed for the transport-velocity coefficient. When None, uses
-    # the sound speed (c0); otherwise the given value. A resting column needs
-    # a non-zero floor to relax the lattice.
-    transport_velocity_v_ref: float | None = None
 
 
 # --------------------------------------------------------------------------- #
@@ -374,14 +290,7 @@ def pair_kernels(delta: torch.Tensor, h: float, eps: float = 1.0e-12):
 def density_diffusion_rate(rho: torch.Tensor, mass: torch.Tensor,
                            distance: torch.Tensor, radial: torch.Tensor,
                            neighbours: tuple, cfg: Config) -> torch.Tensor:
-    """Rate of the Molteni & Colagrossi diffusive term, on fluid pairs.
-
-    Kept as the public entry point of the shipped form. ``cfg`` selects the
-    form: ``"molteni"`` (default) is this function's original arithmetic bit for
-    bit, while ``"antuono"`` is rejected here because the hydrostatic correction
-    needs the pair displacement vectors and the particle positions -- call
-    :func:`tensorsph.density_diffusion.rate_from_positions` (what :func:`rhs`
-    does) instead of silently returning the uncorrected term.
+    """Rate of the Antuono-Colagrossi-Marrone diffusive term, on fluid pairs.
 
     ``rho`` is the summation density, ``radial`` is ``-(delta . grad W)`` per
     pair, and ``neighbours`` are the pair indices. The term is
@@ -401,19 +310,18 @@ def density_diffusion_rate(rho: torch.Tensor, mass: torch.Tensor,
     scheme integrates the continuity equation, while this solver obtains
     density by summation, so the rate is applied over one time step.
     """
-    if cfg.density_diffusion_form != "molteni":
-        raise ValueError(
-            "density_diffusion_rate implements the 'molteni' form only; the "
-            f"configured form is {cfg.density_diffusion_form!r}. The corrected "
-            "form needs the pair displacements and the particle positions: use "
-            "tensorsph.density_diffusion.rate_from_positions.")
+    i, j = neighbours
+    v_j = mass[j] / rho[j]
+    v_i = mass[i] / rho[i]
+    coupling = (rho[i] - rho[j]) * radial / (distance.square() + 1.0e-12)
     scale = 2.0 * cfg.density_diffusion * cfg.sound_speed * cfg.h_factor * cfg.dx
-    return molteni_colagrossi_rate(rho, mass, radial, distance.square(),
-                                   neighbours, scale)
+    rate = torch.zeros_like(rho)
+    rate = rate.index_add(0, i, -scale * v_j * coupling)
+    rate = rate.index_add(0, j, scale * v_i * coupling)
+    return rate
 
 
-def tait_pressure(rho: torch.Tensor, cfg: Config,
-                  rho0_field: torch.Tensor | None = None) -> torch.Tensor:
+def tait_pressure(rho: torch.Tensor, cfg: Config) -> torch.Tensor:
     """Tait equation of state, clamped to non-negative pressure.
 
     Density summation under-counts neighbours at a free surface, so
@@ -422,20 +330,9 @@ def tait_pressure(rho: torch.Tensor, cfg: Config,
     the well-known tensile instability. Clamping at zero pressure is the
     standard first-order free-surface treatment for WCSPH; it is not a
     surface-tension model.
-
-    ``rho0_field`` optionally supplies a *per-particle* reference density
-    (two-fluid WCSPH, e.g. a lock-exchange gravity current): each particle is
-    then measured against its own rest density, so a light fluid whose rest
-    density is below ``cfg.rho0`` is no longer clamped to zero pressure by the
-    heavy fluid's reference. With ``rho0_field=None`` the scalar ``cfg.rho0``
-    is used and the result is bit-identical to the historical behaviour.
     """
-    if rho0_field is None:
-        rho0 = cfg.rho0
-    else:
-        rho0 = rho0_field
-    bulk = rho0 * cfg.sound_speed**2 / cfg.gamma
-    ratio = (rho / rho0).clamp_min(0.01)
+    bulk = cfg.rho0 * cfg.sound_speed**2 / cfg.gamma
+    ratio = (rho / cfg.rho0).clamp_min(0.01)
     return (bulk * (ratio.pow(cfg.gamma) - 1.0)).clamp_min(0.0)
 
 def free_surface_pressure(pos, rho, pressure, delta, wij, i, j, cfg) -> torch.Tensor:
@@ -820,35 +717,8 @@ def drop_wall_wall_pairs(pairs: torch.Tensor, fluid_count: int) -> torch.Tensor:
 
 
 def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
-        wall_vel=None, wall_accel=None, state=None, split: bool = False,
-        wrap_width: float | None = None, nu_field: torch.Tensor | None = None,
-        density_offset: torch.Tensor | None = None, wall_plane_y=None,
-        rho0_field: torch.Tensor | None = None,
-        wall_mass_field: torch.Tensor | None = None):
+        wall_vel=None, wall_accel=None):
     """Compute WCSPH RHS with pair-based compact-support interactions.
-
-    ``density_offset`` is an optional material reference correction in kg/m³,
-    added to the raw density sum before diffusion and the equation of state.
-
-    ``rho0_field`` is an optional per-particle reference density (shape
-    ``(n,)``) handed to the Tait equation of state, enabling two-fluid WCSPH
-    (each particle measured against its own rest density). ``None`` keeps the
-    scalar ``cfg.rho0`` reference and the historical result.
-
-    ``wall_mass_field`` is an optional per-wall-particle mass (shape
-    ``(nw,)``). The default ``wall_mass(cfg, nw, ...)`` gives every wall site
-    the single-fluid lattice mass, which is only correct when one fluid touches
-    the wall; in a two-fluid case (e.g. a closed lock-exchange channel) the
-    wall mass must match the adjacent fluid, otherwise the wall inflates or
-    deflates the neighbouring summation density and the Tait law turns the
-    offset into a spurious pressure. ``None`` keeps the historical behaviour.
-
-    ``state`` is an optional mutable dict carrying the cross-step scalar of the
-    compression regularization (``AverageCompression``'s
-    ``InverseReferenceCompression``).  Without it a
-    ``density_regularization="compression"`` call is the *first* step of a run
-    (the scalar still at its registered value 1); a driver that integrates over
-    time must hand the same dict to every step.
 
     ``wall`` is an optional ``(W, D)`` tensor of static wall particles. When it
     is given, wall particles contribute to the fluid density summation, their
@@ -871,32 +741,6 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
     default to ``None``, which is the static-wall case and reproduces the
     previous numbers bit for bit.
 
-    ``wall_plane_y`` optionally supplies horizontal boundary ordinates for
-    tangential viscous extrapolation. Mark other sites with NaN. The fit
-    uses wet-side particle samples and the prescribed physical wall speed.
-
-    ``wrap_width`` makes the ``x`` direction periodic with that period: every
-    pair separation is reduced to its minimum image,
-    ``dx - L round(dx / L)``, before the kernel is evaluated. Nothing else
-    changes -- the density summation, the wall extrapolation and the viscous
-    terms all see the same wrapped separations, so the operator is exactly
-    translation invariant in ``x`` instead of being truncated by a side wall.
-    ``None`` (the default) is the previous code path, bit for bit; a caller
-    that keeps a cached pair list must make sure every physical interaction
-    within the support is in it, because the pair list is *not* rebuilt here
-    (see :func:`tensorsph.lake_at_rest.periodic_pairs`).
-
-    ``nu_field`` overrides the constant ``cfg.viscosity`` with a per-particle
-    *kinematic* viscosity, shape ``(n,)``. It exists so a generalised-Newtonian
-    closure (:mod:`tensorsph.rheology`) can drive this operator: the fluid/fluid
-    pair value is the arithmetic mean of the two particles' viscosities, and a
-    fluid/wall pair uses the fluid partner's value, which is the right rule for
-    a mirror ghost because that ghost *is* the image of the same fluid particle.
-    The wall blend factor (``cfg.wall_friction``) multiplies it as before, so the
-    no-slip mechanism is untouched. ``None`` (the default) is the constant path,
-    bit for bit; ``nu_field = full(n, cfg.viscosity)`` reproduces it as well,
-    which ``tests/test_case_poiseuille_powerlaw.py`` pins.
-
     Returns ``(rho, pressure, acceleration)`` for the fluid particles.
     """
     h = cfg.h_factor * cfg.dx
@@ -914,11 +758,7 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
             raise ValueError("wall must share pos device and dtype")
         nw = wall.shape[0]
         all_pos = torch.cat((pos, wall), dim=0)
-        if wall_mass_field is None:
-            wall_mass_vec = wall_mass(cfg, nw, pos.device)
-        else:
-            wall_mass_vec = wall_mass_field
-        all_mass = torch.cat((mass, wall_mass_vec), dim=0)
+        all_mass = torch.cat((mass, wall_mass(cfg, nw, pos.device)), dim=0)
 
     if pairs is None:
         pairs = cell_linked_pairs(all_pos, 2.0 * h)
@@ -929,41 +769,6 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
         raise ValueError("pairs must be a long tensor with shape (pair_count, 2)")
     if pairs.device != pos.device:
         raise ValueError("pairs and pos must be on the same device")
-    if nu_field is not None:
-        if not torch.is_tensor(nu_field) or nu_field.shape != (n,):
-            raise ValueError(
-                f"nu_field must be a tensor of shape ({n},), got "
-                f"{None if not torch.is_tensor(nu_field) else tuple(nu_field.shape)}")
-        if nu_field.device != pos.device or nu_field.dtype != pos.dtype:
-            raise ValueError("nu_field must share pos device and dtype")
-        if not bool(torch.isfinite(nu_field).all()):
-            raise ValueError("nu_field must be finite")
-        if bool((nu_field < 0).any()):
-            raise ValueError("nu_field must be non-negative")
-    if rho0_field is not None:
-        if not torch.is_tensor(rho0_field) or rho0_field.shape != (n,):
-            raise ValueError(
-                f"rho0_field must be a tensor of shape ({n},), got "
-                f"{None if not torch.is_tensor(rho0_field) else tuple(rho0_field.shape)}")
-        if rho0_field.device != pos.device or rho0_field.dtype != pos.dtype:
-            raise ValueError("rho0_field must share pos device and dtype")
-        if not bool(torch.isfinite(rho0_field).all()):
-            raise ValueError("rho0_field must be finite")
-        if bool((rho0_field <= 0).any()):
-            raise ValueError("rho0_field must be strictly positive")
-    if wall_mass_field is not None:
-        if wall is None:
-            raise ValueError("wall_mass_field requires wall particles")
-        if not torch.is_tensor(wall_mass_field) or wall_mass_field.shape != (nw,):
-            raise ValueError(
-                f"wall_mass_field must be a tensor of shape ({nw},), got "
-                f"{None if not torch.is_tensor(wall_mass_field) else tuple(wall_mass_field.shape)}")
-        if wall_mass_field.device != pos.device or wall_mass_field.dtype != pos.dtype:
-            raise ValueError("wall_mass_field must share pos device and dtype")
-        if not bool(torch.isfinite(wall_mass_field).all()):
-            raise ValueError("wall_mass_field must be finite")
-        if bool((wall_mass_field <= 0).any()):
-            raise ValueError("wall_mass_field must be strictly positive")
 
     zero = torch.zeros(n, dtype=pos.dtype, device=pos.device)
     rho_all = torch.zeros(n + nw, dtype=pos.dtype, device=pos.device)
@@ -975,44 +780,16 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
 
     if pairs.numel() == 0:
         rho = rho_all[:n].clamp_min(0.1 * cfg.rho0)
-        result = (rho, tait_pressure(rho, cfg, rho0_field), gravity)
-        if split:
-            return (*result, {"reaction": pos.new_zeros((nw, pos.shape[1])),
-                              "face_pressure": pos.new_zeros(nw)})
-        return result
+        return rho, tait_pressure(rho, cfg), gravity
 
     i, j = pairs.unbind(dim=1)
     delta = all_pos[i] - all_pos[j]
-    if wrap_width is not None:
-        width = float(wrap_width)
-        if not math.isfinite(width) or width <= 0.0:
-            raise ValueError("wrap_width must be a positive finite length")
-        delta = torch.stack(
-            (delta[:, 0] - width * torch.round(delta[:, 0] / width),
-             delta[:, 1]), dim=1)
     distance = torch.linalg.vector_norm(delta, dim=1)
     wij, grad_w = pair_kernels(delta, h)
 
     rho_all = rho_all.index_add(0, i, all_mass[j] * wij)
     rho_all = rho_all.index_add(0, j, all_mass[i] * wij)
     rho = rho_all[:n].clamp_min(0.1 * cfg.rho0)
-
-    if density_offset is not None:
-        if density_offset.shape != rho.shape or density_offset.device != rho.device:
-            raise ValueError("density_offset must match the fluid particles")
-        if density_offset.dtype != rho.dtype:
-            raise ValueError("density_offset must have the fluid dtype")
-        if cfg.density_regularization != "none" or cfg.density_renormalization:
-            raise ValueError("density_offset requires unnormalised summation density")
-        rho = (rho + density_offset).clamp_min(0.1 * cfg.rho0)
-
-    if cfg.boundary_consistent_density and cfg.density_regularization != "none":
-        # The compression regularizer *replaces* the summation density from a
-        # reference volume, so an additive wall-mass correction would double
-        # count the boundary support it already models.
-        raise ValueError(
-            "boundary_consistent_density corrects the summation density and "
-            "cannot be combined with density_regularization != 'none'")
 
     if cfg.density_renormalization:
         # Shepard normalization of the summation density. Only the *truncation*
@@ -1032,65 +809,12 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
         # the solved field.
         fluid_only = (i < n) & (j < n)
         radial = -(delta[fluid_only] * grad_w[fluid_only]).sum(dim=1)
-        scale = (2.0 * cfg.density_diffusion * cfg.sound_speed
-                 * cfg.h_factor * cfg.dx)
-        rate = rate_from_positions(
-            all_pos[:n], rho, mass, delta[fluid_only], grad_w[fluid_only],
-            radial, distance[fluid_only].square(),
-            (i[fluid_only], j[fluid_only]), scale,
-            form=cfg.density_diffusion_form,
-            eigenvalue_floor=cfg.density_diffusion_eigenvalue_floor)
+        rate = density_diffusion_rate(
+            rho, mass, distance[fluid_only], radial,
+            (i[fluid_only], j[fluid_only]), cfg)
         rho = (rho + step_dt * rate).clamp_min(0.1 * cfg.rho0)
 
-    if cfg.density_regularization != "none":
-        if cfg.density_regularization != "compression":
-            raise ValueError(
-                f"unknown density_regularization {cfg.density_regularization!r};"
-                " expected 'none' or 'compression'")
-        if cfg.density_renormalization:
-            raise ValueError(
-                "density_regularization='compression' replaces the summation "
-                "density; combining it with density_renormalization would "
-                "normalise an already-normalised field")
-        if cfg.compression_regularization_rule not in COMPRESSION_RULES:
-            raise ValueError(
-                f"unknown compression_regularization_rule "
-                f"{cfg.compression_regularization_rule!r}; expected one of "
-                f"{COMPRESSION_RULES}")
-        if cfg.compression_normalization not in COMPRESSION_NORMALIZATIONS:
-            raise ValueError(
-                f"unknown compression_normalization "
-                f"{cfg.compression_normalization!r}; expected one of "
-                f"{COMPRESSION_NORMALIZATIONS}")
-        if cfg.density_diffusion > 0.0:
-            raise ValueError(
-                "density_regularization='compression' and density_diffusion are "
-                "two different ways of obtaining the density (an overwrite and "
-                "an integrated rate); pick one")
-        vol_ref = all_mass / cfg.rho0
-        w_self = float(cubic_spline_kernel(zero, h)[0])
-        regularizer = None if state is None else state.get("compression")
-        if regularizer is None:
-            regularizer = CompressionRegularization(
-                rule=cfg.compression_regularization_rule,
-                normalization=cfg.compression_normalization)
-        comp_sum = compression_summation(
-            vol_ref, w_self, pairs, wij, n,
-            inverse_reference_compression=(regularizer.inverse_reference_compression
-                                           if cfg.compression_normalization
-                                           == "reference_mean" else 1.0))
-        # AverageCompression: the reduce writes the scalar *after* step 1 has
-        # consumed it, exactly as the reference dynamics list does.
-        written, comp_counted = average_inverse_reference_compression(comp_sum)
-        regularizer.inverse_reference_compression = written
-        compression = regularize_compression(
-            comp_sum, cfg.compression_regularization_rule)
-        rho = (compression * cfg.rho0).clamp_min(0.1 * cfg.rho0)
-        if state is not None:
-            state["compression"] = regularizer
-            state["compression_counted"] = comp_counted
-
-    pressure = tait_pressure(rho, cfg, rho0_field)
+    pressure = tait_pressure(rho, cfg)
     if cfg.surface_pressure_closure:
         # The closure extrapolates between fluid particles only: the wall
         # pressure is extrapolated separately below (Adami et al. eq. 11), and a
@@ -1112,6 +836,9 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
         wall_idx = (torch.where(i_fluid, j, i) - n).clamp_(0, nw - 1)
         weight = torch.where(crossing, wij, torch.zeros_like(wij))
         zeros = torch.zeros(nw, dtype=pos.dtype, device=pos.device)
+        pressure_ext = torch.cat((pressure, zeros))
+        numerator = torch.zeros(nw, dtype=pos.dtype, device=pos.device)
+        denominator = torch.zeros(nw, dtype=pos.dtype, device=pos.device)
 
         # Adami et al. (2012) eq. (11) carries a body-force term next to the
         # kernel-weighted pressure average:
@@ -1133,47 +860,14 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
             dx_wall = torch.where(i_fluid, -delta[:, 0], delta[:, 0])
             body = body - (wall_accel[wall_idx, 0] * dx_wall
                            + wall_accel[wall_idx, 1] * dy)
-
-        def extrapolate_wall(pressure_vec, rho_vec):
-            """Wall-face pressure (Adami eq. 11) and EOS density from a fluid field."""
-            source = torch.cat((pressure_vec, zeros))[fluid_idx]
-            if cfg.gravity != 0.0:
-                source = source + torch.cat((rho_vec, zeros))[fluid_idx] * body
-            numerator = torch.zeros(nw, dtype=pos.dtype, device=pos.device)
-            numerator = numerator.index_add(0, wall_idx, source * weight)
-            denominator = torch.zeros(nw, dtype=pos.dtype, device=pos.device)
-            denominator = denominator.index_add(0, wall_idx, weight)
-            p_wall = (numerator / denominator.clamp_min(1.0e-30)).clamp_min(0.0)
-            rho_wall = (cfg.rho0 * (p_wall / bulk + 1.0).pow(1.0 / cfg.gamma)
+        source = pressure_ext[fluid_idx]
+        if cfg.gravity != 0.0:
+            source = source + torch.cat((rho, zeros))[fluid_idx] * body
+        numerator = numerator.index_add(0, wall_idx, source * weight)
+        denominator = denominator.index_add(0, wall_idx, weight)
+        wall_pressure = (numerator / denominator.clamp_min(1.0e-30)).clamp_min(0.0)
+        wall_density = (cfg.rho0 * (wall_pressure / bulk + 1.0).pow(1.0 / cfg.gamma)
                         ).clamp_min(cfg.rho0)
-            return p_wall, rho_wall
-
-        wall_pressure, wall_density = extrapolate_wall(pressure, rho)
-
-        if cfg.boundary_consistent_density:
-            # Second pass. The wall particles enter the fluid's *summation*
-            # density, but they carried the nominal lattice mass, i.e. rho0 dx^2,
-            # whatever pressure the fluid extrapolates onto them. Under a stiff
-            # Tait law the mismatch is amplified: at c0 = 20 m/s, gamma = 7 the
-            # bulk modulus is 57 kPa, so a 0.3 % density step becomes a 30 %
-            # pressure step, and a hydrostatic column then supports only ~74 %
-            # of its own weight at its floor (docs/force_from_fluid/README.md,
-            # measured). Feeding the extrapolated wall density back into the
-            # summation removes the step. The summation is linear in the masses,
-            # so the correction is one index_add over the crossing pairs, not a
-            # second kernel sweep.
-            wall_mass_old = all_mass[n:]
-            delta_mass = wall_mass_old * (wall_density / cfg.rho0) - wall_mass_old
-            correction = torch.zeros(n, dtype=pos.dtype, device=pos.device)
-            correction = correction.index_add(
-                0, fluid_idx[crossing],
-                delta_mass[wall_idx[crossing]] * wij[crossing])
-            rho = (rho + correction).clamp_min(0.1 * cfg.rho0)
-            pressure = tait_pressure(rho, cfg, rho0_field)
-            # The wall face pressure is re-extrapolated from the corrected
-            # fluid field, so both sides of the interface use one state.
-            wall_pressure, wall_density = extrapolate_wall(pressure, rho)
-
         pressure_all = torch.cat((pressure, wall_pressure))
         density_all = torch.cat((rho, wall_density))
     else:
@@ -1189,23 +883,6 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
             if wall_vel.device != pos.device or wall_vel.dtype != pos.dtype:
                 raise ValueError("wall_vel must share pos device and dtype")
             wall_speed = wall_vel
-        if wall_plane_y is not None and cfg.wall_friction > 0.:
-            if wall_plane_y.shape != (nw,):
-                raise ValueError("wall_plane_y must give one plane ordinate per wall site")
-            # Fit u_x(y) = U_wall + slope * (y - y_plane) at each ghost.
-            # NaN marks bodies and end walls that retain their supplied velocity.
-            selected = crossing & torch.isfinite(wall_plane_y[wall_idx])
-            f, g = fluid_idx[selected], wall_idx[selected]
-            d = pos[f, 1] - wall_plane_y[g]
-            ghost_depth = wall[g, 1] - wall_plane_y[g]
-            w = wij[selected] * (d * ghost_depth < 0)
-            numerator = zeros.index_add(0, g, w * d * (vel[f, 0] - wall_speed[g, 0]))
-            moment = zeros.index_add(0, g, w * d.square())
-            # Limit amplification when the only wet sample grazes the plane.
-            floor = zeros.index_add(0, g, w) * (0.1 * cfg.dx)**2
-            slope = numerator / torch.maximum(moment, floor).clamp_min(torch.finfo(pos.dtype).tiny)
-            wall_speed = wall_speed.clone()
-            wall_speed[:, 0] += slope * (wall[:, 1] - wall_plane_y).nan_to_num()
         all_vel = torch.cat((vel, wall_speed))
     else:
         all_vel = vel
@@ -1219,53 +896,21 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
     acc = acc.index_add(0, j, all_mass[i, None] * pair_pressure)
     acc_pressure = acc[:n]
 
-    # ``split=True`` additionally reports, per wall particle, the force the
-    # fluid exerts on it (Newton's third law applied to the very same pair
-    # term above). This is the "force from fluid" the FSI coupling needs and
-    # what :mod:`tensorsph.force_from_fluid` audits; it is computed only when
-    # asked for, so no published number moves.
-    wall_loads = None
-    if split:
-        wall_reaction = torch.zeros((nw, pos.shape[1]), dtype=pos.dtype,
-                                    device=pos.device)
-        face_pressure = torch.zeros(nw, dtype=pos.dtype, device=pos.device)
-        if nw:
-            # ``acc`` above is a per-unit-mass acceleration, so the force on the
-            # fluid side of a crossing pair is ``m_i * acc``; Newton's third law
-            # then gives the force on the wall particle as
-            # ``m_i m_j (p_i/rho_i^2 + p_j/rho_j^2) gradW`` (sign flipped).
-            pair_mass = all_mass[i] * all_mass[j]
-            sign = torch.where(i_fluid, -1.0, 1.0).to(pos.dtype)
-            wall_reaction = wall_reaction.index_add(
-                0, wall_idx,
-                (-sign[:, None] * pair_mass[:, None] * pair_pressure
-                 * crossing[:, None].to(pos.dtype)))
-
     # Viscosity acts on fluid-fluid pairs and, when a no-slip wall is asked
     # for, on fluid-wall pairs with a blend factor. Wall-wall pairs never
     # contribute (the wall is static), so the mask only has to separate
     # fluid-fluid from fluid-wall.
     fluid_pair = (i < n) & (j < n)
-    if nu_field is None:
-        visc_nu = cfg.viscosity
-    else:
-        nu_pad = torch.cat((nu_field, nu_field.new_zeros(nw)))
-        visc_nu = torch.where(
-            fluid_pair,
-            0.5 * (nu_pad[i] + nu_pad[j]),
-            torch.where(i < n, nu_pad[i], nu_pad[j]))
     if nw and cfg.wall_friction > 0.0:
         crossing = torch.logical_xor(i < n, j < n)
         blend = (fluid_pair.to(pos.dtype)
                  + cfg.wall_friction * crossing.to(pos.dtype))
-        visc_scale = (VISCOUS_LAPLACIAN_FACTOR * visc_nu * blend)[:, None]
+        visc_scale = (VISCOUS_LAPLACIAN_FACTOR * cfg.viscosity * blend)[:, None]
     elif nw:
-        visc_scale = (VISCOUS_LAPLACIAN_FACTOR * visc_nu
+        visc_scale = (VISCOUS_LAPLACIAN_FACTOR * cfg.viscosity
                       * fluid_pair.to(pos.dtype))[:, None]
     else:
-        visc_scale = VISCOUS_LAPLACIAN_FACTOR * visc_nu
-        if nu_field is not None:
-            visc_scale = visc_scale[:, None]
+        visc_scale = VISCOUS_LAPLACIAN_FACTOR * cfg.viscosity
     dv = all_vel[i] - all_vel[j]
     denom = distance.square() + 0.01 * h * h
     laplace_weight = torch.relu(-(delta * grad_w).sum(dim=1)) / denom
@@ -1278,16 +923,6 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
     acc_visc = acc_visc.index_add(0, i, visc_i)
     acc_visc = acc_visc.index_add(0, j, visc_j)
 
-    if split and nw and cfg.wall_friction > 0.0:
-        # A no-slip wall also exchanges momentum by friction; it belongs to the
-        # force from fluid, otherwise the budget below would show a leak that
-        # is really a term the caller forgot to count.
-        visc_fluid = torch.where(i_fluid[:, None], visc_i, visc_j)
-        fluid_mass = torch.where(i_fluid, all_mass[i], all_mass[j])
-        wall_reaction = wall_reaction.index_add(
-            0, wall_idx,
-            -visc_fluid * fluid_mass[:, None] * crossing[:, None].to(pos.dtype))
-
     # Surface tension (CSF model) - only if coefficient > 0
     acc_st_total = torch.zeros((n, pos.shape[1]), dtype=pos.dtype, device=pos.device)
     if cfg.surface_tension_coefficient > 0.0:
@@ -1299,18 +934,11 @@ def rhs(pos, vel, mass, cfg: Config, pairs=None, wall=None, dt=None,
             acc_st_total = compute_surface_tension_force(
                 pos, rho, mass, fluid_pairs, cfg, wall=wall)
 
-    acc_total = acc_pressure + acc_visc[:n] + acc_st_total + gravity
-    if split:
-        if nw:
-            face_pressure = wall_pressure
-        wall_loads = {"reaction": wall_reaction, "face_pressure": face_pressure}
-        return rho, pressure, acc_total, wall_loads
-    return rho, pressure, acc_total
+    return rho, pressure, acc_pressure + acc_visc[:n] + acc_st_total + gravity
 
 
 
-def rhs_all_pairs(pos, vel, mass, cfg: Config, dt=None,
-                  rho0_field: torch.Tensor | None = None):
+def rhs_all_pairs(pos, vel, mass, cfg: Config, dt=None):
     """Dense O(N^2) reference implementation used for regression comparisons.
 
     This is an independent formulation of the same physics with full pairwise
@@ -1332,7 +960,7 @@ def rhs_all_pairs(pos, vel, mass, cfg: Config, dt=None,
         scale = 2.0 * cfg.density_diffusion * cfg.sound_speed * cfg.h_factor * cfg.dx
         rate = -scale * (mass[None, :] / rho[None, :] * coupling).sum(dim=1)
         rho = (rho + step_dt * rate).clamp_min(0.1 * cfg.rho0)
-    pressure = tait_pressure(rho, cfg, rho0_field)
+    pressure = tait_pressure(rho, cfg)
     if cfg.surface_pressure_closure:
         dense_i, dense_j = torch.nonzero(w > 0.0, as_tuple=True)
         pressure = free_surface_pressure(
@@ -1418,20 +1046,10 @@ def validate_config(cfg: Config) -> None:
         raise ValueError("wall_friction must be in [0, 1]")
     if cfg.density_diffusion < 0.0:
         raise ValueError("density_diffusion must be non-negative")
-    if cfg.density_diffusion_form not in DENSITY_DIFFUSION_FORMS:
-        raise ValueError(
-            "density_diffusion_form must be one of "
-            f"{DENSITY_DIFFUSION_FORMS}, got {cfg.density_diffusion_form!r}")
-    if not 0.0 <= cfg.density_diffusion_eigenvalue_floor < 1.0:
-        raise ValueError("density_diffusion_eigenvalue_floor must be in [0, 1)")
     if cfg.csf_curvature not in ("mls", "fit_quadratic", "fit_circle"):
         raise ValueError(
             "csf_curvature must be 'mls', 'fit_quadratic' or 'fit_circle', "
             f"got {cfg.csf_curvature!r}")
-    if cfg.csf_delta_normalization not in ("legacy", "local_range"):
-        raise ValueError(
-            "csf_delta_normalization must be 'legacy' or 'local_range', "
-            f"got {cfg.csf_delta_normalization!r}")
     if cfg.csf_scheme not in ("consistent", "legacy"):
         raise ValueError(
             f"csf_scheme must be 'consistent' or 'legacy', got {cfg.csf_scheme!r}")
@@ -1671,20 +1289,6 @@ def _write_manifest(out: Path, cfg: Config, device: torch.device, initial_n: int
     return metadata
 
 
-from .registry import capability  # noqa: E402  (capability registry, m25063)
-
-
-@capability(
-    id="sph.solver.wcsp",
-    kind="solver",
-    maturity="developing",
-    wired=True,
-    tested=True,
-    verified=False,
-    test_path="tests/test_droplet_impact.py",
-    evidence={"grade": "MECHANICS", "note": "core WCSPH solver (droplet impact demo); conservation/stability mechanics only, no analytic error band"},
-    endpoint="cli:python -m tensorsph",
-)
 def run(cfg: Config, output: str | Path, plot: bool = True):
     """Run the case, write artifacts, and enforce numerical acceptance gates.
 
@@ -1824,17 +1428,7 @@ def run(cfg: Config, output: str | Path, plot: bool = True):
             break
         # Semi-implicit Euler with explicit boundary handling.
         vel = vel + step_dt * acc
-        if cfg.transport_velocity == "on":
-            v_ref = (cfg.transport_velocity_v_ref
-                     if cfg.transport_velocity_v_ref is not None
-                     else cfg.sound_speed)
-            vol = mass / rho
-            delta_v = transport_velocity_correction(
-                pos, vol, h, dt=step_dt, v_ref=v_ref,
-                strength=cfg.transport_velocity_strength)
-            pos = pos + step_dt * (vel + delta_v)
-        else:
-            pos = pos + step_dt * vel
+        pos = pos + step_dt * vel
         boundary_events += apply_boundary(pos, vel, cfg)
         elapsed += step_dt
         last_step_dt = step_dt

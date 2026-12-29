@@ -44,7 +44,7 @@ TensorSPH 是一个基于 PyTorch 的二维 WCSPH（弱可压缩光滑粒子流�
 
 ### 流程
 
-1. **环境校准**：发现 `PYTHONPATH` 被其他 mission 工作目录污染，导致 `tensorsph` 模块从 `m507/src/` 而非当前目录加载。修复：设置 `PYTHONPATH=/srv/tensor/agent/work/m1833/src:$PYTHONPATH`。
+1. **环境校准**：发现 `PYTHONPATH` 被其他 mission 工作目录污染，导致 `tensorsph` 模块从 `m507/src/` 而非当前目录加载。修复：设置 `PYTHONPATH=/root/tp-agent/work/m1833/src:$PYTHONPATH`。
 
 2. **逐文件测试**：因完整套件超时（工具限制 120s），按文件分批运行，每批设 30–90s 超时。
 

@@ -141,5 +141,5 @@
       "result": "pass"
     }
   },
-  "plot_path": "/srv/tensor/agent/work/m2502/artifacts/dam_break_exp/dam_break_exp_comparison.png"
+  "plot_path": "/root/tp-agent/work/m2502/artifacts/dam_break_exp/dam_break_exp_comparison.png"
 }

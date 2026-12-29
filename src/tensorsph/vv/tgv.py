@@ -30,8 +30,8 @@ analytic exponent ``4 nu k^2`` directly. That is the quantity gated here.
 Discretisation notes
 --------------------
 * Periodicity is enforced by the **minimum image** convention on a square box of
-  side ``L``; the neighbour list is rebuilt every ``rebuild_every`` steps from the
-  current (wrapped) positions with a skin of ``0.4 h``.
+  side ``L``; the neighbour list is rebuilt every ``rebuild_every`` steps from
+  the current (wrapped) positions with a skin of ``0.4 h``.
 * Particle masses use :func:`tensorsph.droplet_impact.calibrated_particle_mass`,
   so the lattice summation density is ``rho0`` to machine precision at ``t = 0``
   and there is no spurious startup pressure.
@@ -171,18 +171,11 @@ def periodic_pairs(pos: torch.Tensor, cutoff: float, box: float,
     return torch.cat(rows_i), torch.cat(rows_j)
 
 
-def tgv_rhs(pos, vel, mass, cfg: TGVConfig, pairs=None, ignore_pressure=False):
+def tgv_rhs(pos, vel, mass, cfg: TGVConfig, pairs=None):
     """Periodic WCSPH right-hand side (no gravity, no walls, no surface tension).
 
     Mirrors :func:`tensorsph.droplet_impact.rhs` for the fluid-fluid terms so the
     anchor measures the production discretisation.
-
-    Parameters
-    ----------
-    ignore_pressure : bool
-        If True, skip the pressure force calculation. Useful for constant-density
-        flows where pressure should not contribute to acceleration (e.g. solid-body
-        rotation benchmark).
     """
     h = cfg.h()
     if pairs is None:
@@ -202,13 +195,11 @@ def tgv_rhs(pos, vel, mass, cfg: TGVConfig, pairs=None, ignore_pressure=False):
     rho = rho.index_add(0, i, mass[j] * wij).index_add(0, j, mass[i] * wij)
 
     pressure = tait_pressure(rho, cfg)
+    term = pressure[i] / rho[i].square() + pressure[j] / rho[j].square()
+    pair_pressure = term[:, None] * grad_w
     acc = torch.zeros_like(pos)
-    
-    if not ignore_pressure:
-        term = pressure[i] / rho[i].square() + pressure[j] / rho[j].square()
-        pair_pressure = term[:, None] * grad_w
-        acc = acc.index_add(0, i, -mass[j, None] * pair_pressure)
-        acc = acc.index_add(0, j, mass[i, None] * pair_pressure)
+    acc = acc.index_add(0, i, -mass[j, None] * pair_pressure)
+    acc = acc.index_add(0, j, mass[i, None] * pair_pressure)
 
     acc_visc = viscous_acceleration(pos, vel, mass, cfg, pairs=(i, j), rho=rho,
                                     delta=delta, grad_w=grad_w)
@@ -297,59 +288,101 @@ def fit_decay_rate(times, energies, t_lo: float, t_hi: float):
     # R^2 of the log-linear fit, reported as a fit-quality diagnostic.
     ss_tot = sum((y - mean_y) ** 2 for y in ys)
     ss_res = sum((y - (mean_y + slope * (x - mean_x))) ** 2 for x, y in zip(xs, ys))
-    r_squared = 1.0 - ss_res / ss_tot if ss_tot > 0 else 0.0
-    return -slope, r_squared
+    r2 = 1.0 - ss_res / ss_tot if ss_tot > 0 else float("nan")
+    return -slope, r2
 
 
-def run_tgv(cfg: TGVConfig, t_end_override: float = None) -> dict:
-    """Run the Taylor-Green vortex benchmark.
+def run_tgv(cfg: TGVConfig, viscosity_override: float | None = None,
+            gravity_free: bool = True) -> dict:
+    """Integrate the Taylor-Green vortex and measure its decay rate.
 
-    Returns a dict with diagnostics.
+    ``viscosity_override`` exists for the negative control (``0.0`` must leave
+    the energy flat); everything else is taken from ``cfg``.
     """
-    t_end = t_end_override if t_end_override is not None else cfg.t_end
+    if viscosity_override is not None:
+        cfg = TGVConfig(**{**cfg.__dict__, "viscosity": viscosity_override})
     pos, mass = make_lattice(cfg)
     vel = analytic_field(pos, 0.0, cfg)
-    times, energies = [0.0], [kinetic_energy(vel, mass)]
-
+    e0 = kinetic_energy(vel, mass)
     dt = cfg.dt()
-    n_steps = int(round(t_end / dt))
-    actual_dt = t_end / n_steps
+    steps = int(math.ceil(cfg.t_end / dt))
+    dt = cfg.t_end / steps
+    h = cfg.h()
+    cutoff = 2.0 * h + cfg.skin_factor * h
 
-    for step in range(n_steps):
-        pairs = periodic_pairs(pos, 2.0 * cfg.h(), cfg.L)
-        rho, pressure, acc = tgv_rhs(pos, vel, mass, cfg, pairs)
-
-        # Leapfrog integration
-        vel = vel + 0.5 * actual_dt * acc
-        pos = pos + actual_dt * vel
-        pos = minimum_image(pos, cfg.L)
-
-        pairs = periodic_pairs(pos, 2.0 * cfg.h(), cfg.L)
-        rho, pressure, acc = tgv_rhs(pos, vel, mass, cfg, pairs)
-
-        vel = vel + 0.5 * actual_dt * acc
-        t = (step + 1) * actual_dt
-
-        if step % cfg.sample_every == 0 or step == n_steps - 1:
-            energies.append(kinetic_energy(vel, mass))
+    pairs = periodic_pairs(pos, cutoff, cfg.L)
+    times: list[float] = []
+    energies: list[float] = []
+    peak_speed: list[float] = []
+    t = 0.0
+    for step in range(steps + 1):
+        if step % cfg.rebuild_every == 0:
+            pairs = periodic_pairs(pos, cutoff, cfg.L)
+        if step % cfg.sample_every == 0 or step == steps:
             times.append(t)
+            energies.append(kinetic_energy(vel, mass))
+            peak_speed.append(float(torch.linalg.vector_norm(vel, dim=-1).max()))
+        if step == steps:
+            break
+        rho, _p, acc = tgv_rhs(pos, vel, mass, cfg, pairs=pairs)
+        vel = vel + dt * acc
+        pos = torch.remainder(pos + dt * vel, cfg.L)
+        t += dt
 
-    # Fit decay rate
-    rate, r2 = fit_decay_rate(times, energies, t_lo=0.1 * t_end, t_hi=0.9 * t_end)
+    # Fit window: skip the first 10 % (acoustic settling) and stop at 85 % of
+    # the run, where the energy has decayed but has not reached the noise floor
+    # (E/E0 ~ 0.15 for the defaults).
+    t_lo = 0.10 * cfg.t_end
+    t_hi = 0.85 * cfg.t_end
+    rate, r2 = fit_decay_rate(times, energies, t_lo, t_hi)
+    rate_analytic = cfg.analytic_decay_rate()
+
+    e_end = energies[-1]
+    e_start_window = min(e for tt, e in zip(times, energies) if tt >= t_lo)
+    t_start_window = min(tt for tt in times if tt >= t_lo)
+    rate_from_ratio = (math.log(e_start_window) - math.log(e_end)) / (cfg.t_end - t_start_window)
+
+    amplitude_ratio = peak_speed[-1] / max(peak_speed[0], 1e-300)
+    amplitude_analytic = math.exp(-cfg.analytic_amplitude_rate() * cfg.t_end)
+
+    if rate_analytic > 0.0:
+        rel_err = abs(rate - rate_analytic) / rate_analytic * 100.0
+    else:
+        # Negative control (nu = 0): the analytic reference is a flat energy.
+        rel_err = float("inf") if abs(rate) > 0.0 else 0.0
     return {
-        "grid": int(cfg.L / cfg.dx),
-        "n_particles": pos.shape[0],
-        "dx": cfg.dx,
-        "U0": cfg.U0,
-        "Re": cfg.U0 / (cfg.viscosity * cfg.k),
-        "t_end": t_end,
-        "n_steps": n_steps,
-        "dt": actual_dt,
-        "analytic_decay_rate": cfg.analytic_decay_rate(),
-        "measured_decay_rate": rate,
-        "fit_r_squared": r2,
-        "rel_decay_error": abs(rate - cfg.analytic_decay_rate()) / cfg.analytic_decay_rate(),
-        "final_energy": energies[-1],
-        "initial_energy": energies[0],
-        "energy_ratio": energies[-1] / energies[0],
+        "case": "taylor_green_vortex_2d_periodic",
+        "config": {
+            "L": cfg.L, "dx": cfg.dx, "h_over_dx": cfg.h_factor,
+            "particles": int(pos.shape[0]), "steps": steps, "dt": dt,
+            "t_end": cfg.t_end, "viscosity": cfg.viscosity, "U0": cfg.U0,
+            "sound_speed": cfg.sound_speed, "gamma": cfg.gamma,
+            "rho0": cfg.rho0, "waves": cfg.waves,
+            "reynolds": (cfg.U0 / (cfg.viscosity * cfg.k)
+                         if cfg.viscosity > 0.0 else float("inf")),
+            "mach": cfg.U0 / cfg.sound_speed, "dtype": cfg.dtype,
+        },
+        "reference": {
+            "kind": "analytic",
+            "solution": "u = U0 exp(-2 nu k^2 t) sin(kx) cos(ky), "
+                        "v = -U0 exp(-2 nu k^2 t) cos(kx) sin(ky)",
+            "energy_decay_rate": rate_analytic,
+            "amplitude_decay_rate": cfg.analytic_amplitude_rate(),
+            "energy_ratio_analytic": math.exp(-rate_analytic * cfg.t_end),
+        },
+        "measured": {
+            "energy_decay_rate": rate,
+            "energy_decay_rate_r2": r2,
+            "energy_decay_rate_ratio_estimate": rate_from_ratio,
+            "energy_ratio": e_end / e0,
+            "energy_ratio_analytic": math.exp(-rate_analytic * cfg.t_end),
+            "amplitude_ratio": amplitude_ratio,
+            "amplitude_ratio_analytic": amplitude_analytic,
+            "fit_window": [t_lo, t_hi],
+        },
+        "error_pct": rel_err,
+        "series": {"time": times, "energy": energies,
+                   "energy_analytic": [e0 * math.exp(-rate_analytic * tt) for tt in times]},
+        "gate": {"quantity": "energy decay rate vs analytic 4 nu k^2",
+                 "limit_pct": 3.0, "pass": bool(rel_err < 3.0)},
     }

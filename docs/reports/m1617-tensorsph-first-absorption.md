@@ -72,7 +72,7 @@ f = σ κ n̂ δ_s ,   κ = ∇·n̂ ,  n̂ = -∇c / |∇c| ,  δ_s = |∇c|
 
 * 未修改版本的源码副本由 `git archive HEAD` 解到 `/tmp/pristine_tp`，用 `PYTHONPATH` 切换被测源码，保证红/绿两次跑的是**同一组测试、不同源码**。
 * 所有数字由 `runs/make_metrics.py` 程序化产出 → `artifacts/m1617_metrics.json`，图由同一脚本生成；本报告不手抄任何数字。
-* **环境陷阱（重要）**：本镜像里 `pip` 的可编辑安装把 `tensorsph` 指向**另一个 agent 的工作树** `/srv/tensor/agent/work/m507/src`。首次运行测试时被测源码并非本分支。发现后用 `PYTHONPATH=<本树>/src` 显式钉住，并 `diff` 确认 m507 的 `surface_tension.py` 与 `400db02` 逐字节一致，红/绿证据全部重新采集。所有跨 agent 的测试证据都受此风险影响。
+* **环境陷阱（重要）**：本镜像里 `pip` 的可编辑安装把 `tensorsph` 指向**另一个 agent 的工作树** `/root/tp-agent/work/m507/src`。首次运行测试时被测源码并非本分支。发现后用 `PYTHONPATH=<本树>/src` 显式钉住，并 `diff` 确认 m507 的 `surface_tension.py` 与 `400db02` 逐字节一致，红/绿证据全部重新采集。所有跨 agent 的测试证据都受此风险影响。
 
 ---
 
@@ -205,7 +205,7 @@ grad(c)_j = V_i (c_j − c_i) ∇_i W_ij        （体积用 i 的，符号与 i
 
 ## 7. 注意点与局限
 
-1. **环境陷阱（跨 agent 通用）**：`import tensorsph` 解析到 `/srv/tensor/agent/work/m507/src`。任何 agent 若不显式 `PYTHONPATH`，跑出来的红/绿都是别人的源码。本单已重采全部证据；建议生态侧给每个 worktree 统一 `pip install -e` 隔离或强制 `PYTHONPATH`。
+1. **环境陷阱（跨 agent 通用）**：`import tensorsph` 解析到 `/root/tp-agent/work/m507/src`。任何 agent 若不显式 `PYTHONPATH`，跑出来的红/绿都是别人的源码。本单已重采全部证据；建议生态侧给每个 worktree 统一 `pip install -e` 隔离或强制 `PYTHONPATH`。
 2. **还缺的修复（后续单）**：`compute_surface_tension_force` 的颜色函数用「邻居计数 / 平均邻居数」，rim 上 c 只从 1.0 掉到 0.63–0.66，跨界面只变化 ~0.36，因此 `δ_s = |∇c|` 沿法向积分 ≈ 0.22（应有 1.0）；同时法向在带外被置零，使 κ 只到 0.53–0.8/R。两者叠加即 §6 的 −41 %…−83 %。建议改法：c_i = Σ_j V_j W_ij（核和指示函数）+ 对 δ_s 做离散归一化（Σ|Δc| 或跨越积分=1），并以 L1 判据做门禁。本单不实施，避免在无收敛证据时改物理标定。
 3. **格点台阶效应**：在直角点阵切出的圆盘上，rim 是阶梯状，局部曲率符号会翻转，修复后**净**径向加速度在点阵几何上仍可为正（+0.077 m/s²），在同心环几何上为负（−0.24…−2.19，内向）。测试因此用同心环几何，并在报告里同时给出两个数，不做几何挑选式叙事。
 4. **README 失真**：仍写「No surface-tension model」、测试数 104（实际 114/119）。未改 README，原因是该文档的 Verification 表由既有门禁维护，需与前一条「CSF 未验证」的结论一起改，留给后续单。
@@ -223,7 +223,7 @@ grad(c)_j = V_i (c_j − c_i) ∇_i W_ij        （体积用 i 的，符号与 i
 ## 9. 复现
 
 ```bash
-cd /srv/tensor/agent/work/m1617
+cd /root/tp-agent/work/m1617
 export PYTHONPATH=$PWD/src OMP_NUM_THREADS=4
 python3 runs/make_metrics.py                       # 数字 + 图 + artifacts/m1617_metrics.json
 python3 -m pytest tests/test_surface_tension.py -q # 15 passed
