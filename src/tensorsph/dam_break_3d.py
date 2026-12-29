@@ -22,7 +22,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import math
-from functools import lru_cache
 
 import torch
 
@@ -37,7 +36,6 @@ from .droplet_impact import (
     free_surface_pressure,
     VISCOUS_LAPLACIAN_FACTOR,
 )
-from .transport_velocity_correction import transport_velocity_correction
 from .neighbor_search import PairListCache, cell_linked_pairs
 
 
@@ -122,28 +120,6 @@ class DamBreak3DConfig(Config):
     output_every: int = 100
     device: str = "cpu"
     hydrostatic_init: bool = True
-    # Transport-velocity correction (:mod:`tensorsph.transport_velocity_correction`),
-    # the operator the 2-D dam break has been verified with since the
-    # XVAL-SPH-TRANSPORT-VELOCITY-CORRECTION port.  A value of 0 (the default)
-    # keeps the solver bit-identical to the pre-existing 3-D case.
-    # ``tvc_alpha = None`` selects the module default (0.05); the 2-D leg
-    # calibrates 0.10 on Martin & Moyce, which cannot be transferred here
-    # without a 3-D reference -- see docs/xval_sphinx_tvc/SOLVER_3D_LEG.md.
-    tvc_every: int = 0
-    tvc_alpha: float | None = None
-    tvc_scope_tol: float | None = None
-    #: Clip the per-pass displacement at ``tvc_max_shift * h`` (same knob and
-    #: units as ``DamBreakConfig.tvc_max_shift`` in the 2-D case).
-    tvc_max_shift: float | None = None
-
-    #: Density quadrature and all interparticle pressure/viscosity gradients.
-    #: ``density_renormalization_alpha`` blends the Shepard density correction:
-    #: 1.0 = full normalisation (S_full/S_actual), 0.0 = off.  Values below 1
-    #: keep the free-surface density correction but limit the over-correction
-    #: that a full Shepard pass applies to a freshly released column.
-    kernel_3d: str = "cubic"
-    density_renormalization_alpha: float = 1.0
-    artificial_viscosity_alpha: float = 0.0
 
     def tank_top(self) -> float:
         return float(self.tank_height)
@@ -157,10 +133,6 @@ def validate_case(cfg: DamBreak3DConfig) -> None:
         raise ValueError(
             "the 3-D dam-break case integrates static wall particles only; "
             f"boundary={cfg.boundary!r} would be silently ignored")
-    if not math.isfinite(cfg.artificial_viscosity_alpha) or cfg.artificial_viscosity_alpha < 0:
-        raise ValueError("artificial_viscosity_alpha must be finite and nonnegative")
-    if cfg.kernel_3d not in ("cubic", "wendland_c2"):
-        raise ValueError(f"unsupported 3-D kernel {cfg.kernel_3d!r}")
     if cfg.dx <= 0 or cfg.h_factor <= 0:
         raise ValueError("dx and h_factor must be positive")
     if cfg.column_width <= 0 or cfg.column_height <= 0 or cfg.column_depth <= 0:
@@ -173,8 +145,6 @@ def validate_case(cfg: DamBreak3DConfig) -> None:
         raise ValueError("column_depth must fit inside the tank")
     if cfg.sound_speed <= 0 or cfg.rho0 <= 0 or cfg.gamma <= 0:
         raise ValueError("rho0, sound_speed, and gamma must be positive")
-    if cfg.tvc_every < 0:
-        raise ValueError("tvc_every must be non-negative (0 disables)")
     courant = cfg.dt * cfg.sound_speed / (cfg.h_factor * cfg.dx)
     if courant > cfg.max_courant * (1.0 + 1.0e-9):
         raise ValueError(
@@ -185,23 +155,6 @@ def validate_case(cfg: DamBreak3DConfig) -> None:
 # --------------------------------------------------------------------------- #
 # Particle initialisation
 # --------------------------------------------------------------------------- #
-
-@lru_cache(maxsize=64)
-def _mass_3d(dx: float, h_factor: float, rho0: float, calibrated: bool, kernel: str = "cubic") -> float:
-    """Reference mass shared by the 3-D fluid lattice and fixed wall quadrature."""
-    if kernel not in ("cubic", "wendland_c2"):
-        raise ValueError(f"unsupported 3-D kernel {kernel}")
-    if calibrated and kernel == "wendland_c2":
-        from .threed.kernel3 import wendland_c2_kernel
-        extent = math.ceil(2 * h_factor)
-        x = torch.arange(-extent, extent + 1, dtype=torch.float64) * dx
-        r = torch.linalg.vector_norm(torch.cartesian_prod(x, x, x), dim=1)
-        return rho0 / float(wendland_c2_kernel(r, h_factor * dx).sum())
-    if calibrated:
-        from .threed.kernel3 import calibrated_particle_mass
-        return calibrated_particle_mass(dx, h_factor * dx, rho0)
-    return rho0 * dx**3
-
 
 def make_column_3d(cfg: DamBreak3DConfig, device: torch.device,
                    seed: int | None = None):
@@ -225,15 +178,12 @@ def make_column_3d(cfg: DamBreak3DConfig, device: torch.device,
         noise = torch.randn(positions.shape, generator=gen, device=device) * dx * 1e-4
         positions = positions + noise
 
-    # Calibrated 3-D lattice mass (tensorsph.threed.kernel3): the 3-D cubic
-    # lattice needs the 3-D-normalised kernel for this, so it cannot reuse the
-    # 2-D helper.  ``density_calibration`` on Config used to be ignored here.
-    mass_unit = _mass_3d(dx, cfg.h_factor, cfg.rho0, cfg.density_calibration, cfg.kernel_3d)
     if cfg.hydrostatic_init:
         mass = hydrostatic_density(positions[:, 1], cfg,
-                                   surface=cfg.column_height) * (mass_unit / cfg.rho0)
+                                   surface=cfg.column_height) * dx * dx * dx
     else:
-        mass = torch.full((positions.shape[0],), mass_unit, device=device)
+        mass = torch.full((positions.shape[0],), cfg.rho0 * dx * dx * dx,
+                          device=device)
     return positions, mass
 
 
@@ -309,25 +259,13 @@ def wall_lattice_3d(cfg: DamBreak3DConfig, device: torch.device,
 # --------------------------------------------------------------------------- #
 
 def rhs_3d(pos, vel, mass, cfg: DamBreak3DConfig, pairs=None, wall=None,
-           dt=None, *, return_wall_force=False, periodic_box=None,
-           artificial_viscosity_alpha=None, wall_velocity=None):
+           dt=None):
     """Compute density, pressure, and acceleration for a 3-D particle set.
 
-    Set ``return_wall_force`` to append the force exerted by the fluid on each
-    wall particle in N (pressure plus configured wall friction, before any
-    position/velocity clamp). The default returns the original three tensors.
-    Optional periodic_box=(Lx, Ly, Lz) applies minimum-image separations.
-    Set open axes to zero. Supplied pair lists must include cross-seam pairs.
-    Gravity and free-surface extrapolation require an open vertical axis.
-    Positive artificial_viscosity_alpha adds linear Monaghan dissipation on
-    approaching fluid pairs. Supply prescribed wall_velocity (nw, 3) to
-    include approaching fluid/wall pairs and use relative wall friction.
+    Same physics as the 2-D ``rhs`` but with the 3-D kernel.
     """
     n = pos.shape[0]
     nw = wall.shape[0] if wall is not None else 0
-    if wall_velocity is not None and (wall is None or wall_velocity.shape != wall.shape
-            or wall_velocity.device != pos.device or wall_velocity.dtype != pos.dtype):
-        raise ValueError("wall_velocity must match wall shape and fluid device and dtype")
     h = cfg.h_factor * cfg.dx
     step_dt = dt if dt is not None else cfg.dt
     gravity = torch.tensor([0.0, -cfg.gravity, 0.0], dtype=pos.dtype,
@@ -335,31 +273,12 @@ def rhs_3d(pos, vel, mass, cfg: DamBreak3DConfig, pairs=None, wall=None,
 
     if wall is not None:
         all_pos = torch.cat((pos, wall), dim=0)
-        wall_mass = _mass_3d(cfg.dx, cfg.h_factor, cfg.rho0, cfg.density_calibration, cfg.kernel_3d)
-        all_mass = torch.cat((mass, mass.new_full((nw,), wall_mass)))
+        all_mass = torch.cat((mass, torch.zeros(nw, dtype=mass.dtype,
+                                                device=mass.device)))
     else:
         all_pos = pos
         all_mass = mass
 
-    # A positive edge is periodic; zero leaves that coordinate open.  Build
-    # the same minimum-image geometry for fluid/fluid and fluid/wall links.
-    if periodic_box is not None:
-        box = torch.as_tensor(periodic_box, dtype=pos.dtype, device=pos.device)
-        if box.shape != (3,) or not bool(torch.isfinite(box).all()) or bool((box < 0).any()):
-            raise ValueError("periodic_box needs three finite nonnegative lengths")
-        if bool(box[1] > 0) and (cfg.gravity != 0 or cfg.surface_pressure_closure):
-            raise ValueError("a gravity or surface-pressure case requires an open vertical axis")
-        periodic = box > 0
-        if bool((periodic & (box <= 4 * h)).any()):
-            raise ValueError("periodic edges must exceed twice the kernel support")
-        safe_box = torch.where(periodic, box, 1.)
-        if pairs is None and len(all_pos) > 1 and bool(periodic.any()):
-            from .threed.neighbors3 import periodic_pairs
-            lo = all_pos.amin(0)
-            span = all_pos.amax(0) - lo
-            search_box = torch.where(periodic, box, span + 8 * h)
-            wrapped = torch.remainder(all_pos - lo, search_box)
-            pairs = periodic_pairs(wrapped, search_box, 2 * h)
     if pairs is not None:
         i, j = pairs[:, 0], pairs[:, 1]
     else:
@@ -367,53 +286,13 @@ def rhs_3d(pos, vel, mass, cfg: DamBreak3DConfig, pairs=None, wall=None,
         i, j = pairs[:, 0], pairs[:, 1]
 
     delta = all_pos[i] - all_pos[j]
-    if periodic_box is not None:
-        delta = delta - box * torch.round(delta / safe_box)
     distance = torch.linalg.vector_norm(delta, dim=1)
-    if cfg.kernel_3d == "cubic":
-        wij, grad_w = pair_kernels_3d(delta, h)
-        rho_all = all_mass / (math.pi * h**3)
-    elif cfg.kernel_3d == "wendland_c2":
-        from .threed.kernel3 import wendland_c2_gradient, wendland_c2_kernel
-        wij = wendland_c2_kernel(distance, h)
-        grad_w = wendland_c2_gradient(delta, h)
-        rho_all = all_mass * (21.0 / (16.0 * math.pi * h**3))
-    else:
-        raise ValueError(f"unsupported 3-D kernel {cfg.kernel_3d}")
+    wij, grad_w = pair_kernels_3d(delta, h)
 
-    # Neighbour lists contain distinct pairs only. The lattice calibration
-    # includes W(0), which must enter density once per particle.
+    rho_all = torch.zeros(n + nw, dtype=pos.dtype, device=pos.device)
     rho_all = rho_all.index_add(0, i, all_mass[j] * wij)
     rho_all = rho_all.index_add(0, j, all_mass[i] * wij)
     rho = rho_all[:n].clamp_min(0.1 * cfg.rho0)
-
-    if cfg.density_renormalization:
-        # Shepard normalisation of the summation density (3-D).  A particle at
-        # the free surface sees only part of its kernel support, so the
-        # summation density (and hence the Tait pressure) is under-estimated
-        # there and the pressure gradient that drives the dam-break front is
-        # too weak.  Scaling by S_full / S_actual removes exactly that
-        # truncation: on a complete lattice the factor is 1 (the calibrated
-        # mass already assumes it), so the correction is confined to the free
-        # surface.  S_full = rho0 / m_calib (the calibrated lattice mass is
-        # rho0 dx^3 / C with C = dx^3 * sum_lattice W); _mass_3d is lru-cached,
-        # so this is a constant lookup, not a per-step lattice sum.
-        s_full = cfg.rho0 / _mass_3d(cfg.dx, cfg.h_factor, cfg.rho0,
-                                     cfg.density_calibration, cfg.kernel_3d)
-        kernel_total = torch.zeros(n + nw, dtype=pos.dtype, device=pos.device)
-        kernel_total = kernel_total.index_add(0, i, wij)
-        kernel_total = kernel_total.index_add(0, j, wij)
-        w0 = (1.0 / (math.pi * h ** 3) if cfg.kernel_3d == "cubic"
-              else 21.0 / (16.0 * math.pi * h ** 3))
-        kernel_total[:n] = kernel_total[:n] + w0
-        alpha = cfg.density_renormalization_alpha
-        if alpha >= 1.0:
-            rho = (rho * (s_full / kernel_total[:n].clamp_min(1.0e-12))
-                   ).clamp_min(0.1 * cfg.rho0)
-        elif alpha > 0.0:
-            factor = s_full / kernel_total[:n].clamp_min(1.0e-12)
-            rho = (rho * (1.0 + alpha * (factor - 1.0))
-                   ).clamp_min(0.1 * cfg.rho0)
 
     if cfg.density_diffusion > 0.0:
         fluid_only = (i < n) & (j < n)
@@ -425,9 +304,7 @@ def rhs_3d(pos, vel, mass, cfg: DamBreak3DConfig, pairs=None, wall=None,
 
     pressure = tait_pressure(rho, cfg)
     if cfg.surface_pressure_closure:
-        fluid_pair = (i < n) & (j < n)
-        pressure = free_surface_pressure(pos, rho, pressure, delta[fluid_pair], wij[fluid_pair],
-                                         i[fluid_pair], j[fluid_pair], cfg)
+        pressure = free_surface_pressure(pos, rho, pressure, delta, wij, i, j, cfg)
 
     if nw:
         bulk = cfg.rho0 * cfg.sound_speed ** 2 / cfg.gamma
@@ -457,24 +334,13 @@ def rhs_3d(pos, vel, mass, cfg: DamBreak3DConfig, pairs=None, wall=None,
         pressure_all, density_all = pressure, rho
 
     if nw:
-        prescribed = wall_velocity if wall_velocity is not None else torch.zeros_like(wall)
-        all_vel = torch.cat((vel, prescribed))
+        all_vel = torch.cat((vel, torch.zeros((nw, pos.shape[1]),
+                                              dtype=pos.dtype, device=pos.device)))
     else:
         all_vel = vel
 
     pressure_term = (pressure_all[i] / density_all[i].square()
                      + pressure_all[j] / density_all[j].square())
-    if artificial_viscosity_alpha is None:
-        artificial_viscosity_alpha = cfg.artificial_viscosity_alpha
-    if artificial_viscosity_alpha:
-        if not math.isfinite(artificial_viscosity_alpha) or artificial_viscosity_alpha < 0:
-            raise ValueError("artificial_viscosity_alpha must be finite and nonnegative")
-        # Apply acoustic damping to approaching pairs with known velocities.
-        approaching = ((all_vel[i] - all_vel[j]) * delta).sum(dim=1).clamp_max(0)
-        mu = h * approaching / (distance.square() + 0.01 * h * h)
-        pi_ij = -artificial_viscosity_alpha * cfg.sound_speed * mu / ((density_all[i] + density_all[j]) * 0.5)
-        damped = ((i < n) | (j < n)) if wall_velocity is not None else ((i < n) & (j < n))
-        pressure_term = pressure_term + torch.where(damped, pi_ij, 0)
     pair_pressure = pressure_term[:, None] * grad_w
 
     acc = torch.zeros((n + nw, pos.shape[1]), dtype=pos.dtype, device=pos.device)
@@ -506,19 +372,7 @@ def rhs_3d(pos, vel, mass, cfg: DamBreak3DConfig, pairs=None, wall=None,
     acc_visc = acc_visc.index_add(0, i, visc_i)
     acc_visc = acc_visc.index_add(0, j, visc_j)
 
-    result = rho, pressure, acc_pressure + acc_visc[:n] + gravity
-    if not return_wall_force:
-        return result
-    reaction = pos.new_zeros((nw, 3))
-    if nw:
-        # Use the fluid-side viscous acceleration: the Morris volume weight
-        # contains the neighbour density and need not be symmetric at the wall.
-        sign = torch.where(i_fluid, 1., -1.)
-        pressure_force = (sign * all_mass[i] * all_mass[j])[:, None] * pair_pressure
-        fluid_visc = torch.where(i_fluid[:, None], visc_i, visc_j)
-        load = pressure_force - all_mass[fluid_idx, None] * fluid_visc
-        reaction.index_add_(0, wall_idx[crossing], load[crossing])
-    return (*result, reaction)
+    return rho, pressure, acc_pressure + acc_visc[:n] + gravity
 
 
 # --------------------------------------------------------------------------- #
@@ -608,14 +462,6 @@ class DamBreak3DRun:
     dt_max: float = 0.0
     max_acoustic_courant: float = 0.0
     snapshots: list = field(default_factory=list)
-    #: Leading edge at ``t = 0`` (m).  The reference ``Z/a`` of Martin & Moyce
-    #: and of the Ritter solution is measured *from the initial column face*,
-    #: so this offset has to be subtracted before any comparison; see
-    #: :meth:`dimensionless`.
-    initial_front: float = 0.0
-    #: One row per applied TVC pass: ``step``, ``time``, ``max_shift_over_h``,
-    #: ``mean_shift_over_h``, ``kept_fraction`` (``None`` without ``tvc_scope_tol``).
-    tvc_log: list = field(default_factory=list)
 
     @property
     def mass_drift(self) -> float:
@@ -629,42 +475,16 @@ class DamBreak3DRun:
         return (self.final_energy - self.initial_energy) / self.initial_energy
 
     def dimensionless(self, cfg: DamBreak3DConfig):
-        """``(tau, Z/a)`` with ``Z`` measured from the initial column face.
-
-        ``self.front`` stores the *absolute* leading-edge coordinate
-        ``x_max``; both references this case is graded against -- the Ritter
-        shallow-water front ``Z/a = 2 tau`` and the Martin & Moyce
-        digitisation -- measure the distance travelled from the dam face.
-        Dividing ``x_max`` by ``a`` therefore adds a spurious ``+1`` in
-        ``Z/a`` (``+1 - dx/(2a)`` on the lattice, which is where the
-        ``0.9`` at ``t = 0`` came from); the 2-D case documents the same
-        frame trap in ``docs/xval_sphinx_tvc/README.md``.  The offset
-        subtracted here is the leading edge at ``t = 0``, not the nominal
-        column width, so ``Z/a(0) = 0`` exactly on any lattice.
-        """
         scale = cfg.column_width
         return ([t * math.sqrt(2.0 * cfg.gravity / cfg.column_width)
                  for t in self.times],
-                [(z - self.initial_front) / scale for z in self.front])
+                [z / scale for z in self.front])
 
 
 # --------------------------------------------------------------------------- #
 # run_case
 # --------------------------------------------------------------------------- #
 
-from .registry import capability  # noqa: E402  (capability registry, m25063)
-
-
-@capability(
-    id="sph.case.dam_break_3d",
-    kind="solver",
-    maturity="developing",
-    wired=True,
-    tested=True,
-    verified=False,
-    test_path="tests/test_dam_break_3d.py",
-    evidence={"grade": "MECHANICS", "note": "3D dam break; mechanics/conservation tests only"},
-)
 def run_case(cfg: DamBreak3DConfig, pair_skin_factor: float | None = None,
              snapshot_times=None, seed: int | None = None):
     """Integrate the 3-D dam break and return the measured trajectory.
@@ -707,10 +527,6 @@ def run_case(cfg: DamBreak3DConfig, pair_skin_factor: float | None = None,
     impact_limit = cfg.pool_width - 3.0 * cfg.dx
     compression_at_impact = None
     wall_impact_time = None
-
-    wall_unit = _mass_3d(cfg.dx, cfg.h_factor, cfg.rho0, cfg.density_calibration, cfg.kernel_3d)
-    wall_volume = positions.new_full((wall.shape[0],), wall_unit / cfg.rho0)
-    tvc_log: list = []
 
     dt = cfg.dt
     elapsed = 0.0
@@ -771,36 +587,6 @@ def run_case(cfg: DamBreak3DConfig, pair_skin_factor: float | None = None,
         velocity = velocity + step_dt * acc
         positions = positions + step_dt * velocity
         escaped += apply_boundary_3d(positions, velocity, cfg, top=top)
-        if cfg.tvc_every and step > 0 and step % cfg.tvc_every == 0:
-            # Upstream applies the correction inside the advection step, i.e.
-            # after the position update and before the next density solve.
-            all_positions[:fluid_count] = positions
-            fluid_volume = mass / density.clamp_min(1.0e-12)
-            tvc = transport_velocity_correction(
-                all_positions,
-                torch.cat((fluid_volume, wall_volume)),
-                h,
-                alpha=cfg.tvc_alpha,
-                pairs=pairs,
-                wall_count=int(wall_volume.numel()),
-                h_ref=h,
-                scope_tol=cfg.tvc_scope_tol,
-                max_shift=(None if cfg.tvc_max_shift is None
-                           else cfg.tvc_max_shift * h),
-                dim=3,
-            )
-            shift = tvc.shift[:fluid_count]
-            shift_norm = torch.linalg.vector_norm(shift, dim=-1)
-            positions = positions + shift
-            escaped += apply_boundary_3d(positions, velocity, cfg, top=top)
-            tvc_log.append({
-                "step": int(step),
-                "time": float(elapsed),
-                "max_shift_over_h": float(shift_norm.max() / h),
-                "mean_shift_over_h": float(shift_norm.mean() / h),
-                "kept_fraction": tvc.extras["scope_tol_kept_fraction"],
-                "clipped_fraction": float(tvc.clipped),
-            })
         elapsed += step_dt
         if cfg.adaptive_dt:
             dt = next_dt(cfg, dt, speed_scalar)
@@ -828,8 +614,6 @@ def run_case(cfg: DamBreak3DConfig, pair_skin_factor: float | None = None,
         dt_min=dt_min, dt_max=dt_max,
         max_acoustic_courant=float(courant_peak),
         snapshots=snapshots,
-        tvc_log=tvc_log,
-        initial_front=float(front[0]) if front else 0.0,
     )
 
 

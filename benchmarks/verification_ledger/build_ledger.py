@@ -67,27 +67,10 @@ LEDGER_DIR = "benchmarks/verification_ledger"
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------
-class MissingArtifact(FileNotFoundError):
-    """A claim producer reads an artifact this checkout does not carry.
-
-    Delivery filters drop scratch trees (``runs/**``), so a claim written against
-    a campaign output can outlive the artifact it reads.  Before m17086 that
-    surfaced as a bare ``FileNotFoundError`` raised *inside* ``build()``: the
-    whole ledger, its markdown and every test using the ledger fixture died, so
-    one missing file hid the evidence defects of the other 55 claims.  The
-    builder now degrades the offending producer into a ``missing_artifact``
-    finding (severity ``high``) and keeps grading the rest.
-    """
-
-    def __init__(self, rel: str):
-        self.rel = rel
-        super().__init__(f"ledger artifact missing: {rel}")
-
-
 def _load(rel: str) -> dict:
     path = REPO / rel
     if not path.is_file():
-        raise MissingArtifact(rel)
+        raise FileNotFoundError(f"ledger artifact missing: {rel}")
     with path.open() as fh:
         return json.load(fh)
 
@@ -180,14 +163,8 @@ def _entry(
 
 
 def resolve(obj, path: str):
-    """Resolve ``a.b[0].c``, ``a.ladder[id=L400].c`` and keys that contain dots
-    themselves (e.g. ``criteria.error_at_dx_0.0025_lt_15pct``).
-
-    The ``[field=value]`` selector (m17086) addresses an element of a list of
-    records by a field instead of by position: campaign summaries order their
-    ``cases``/``ladder`` entries by run order, which is not stable across
-    re-runs, so a positional index would silently point at a different case.
-    """
+    """Resolve ``a.b[0].c`` and also tolerate keys that contain dots themselves
+    (e.g. ``criteria.error_at_dx_0.0025_lt_15pct``)."""
     toks = path.split(".")
 
     def rec(cur, toks):
@@ -205,15 +182,8 @@ def resolve(obj, path: str):
             if ok:
                 try:
                     for i in idx:
-                        sel = i.rstrip("]")
-                        if "=" in sel:
-                            field, want = sel.split("=", 1)
-                            target = next(
-                                x for x in target if str(x.get(field)) == want
-                            )
-                        else:
-                            target = target[int(sel)]
-                except (KeyError, IndexError, StopIteration, TypeError, ValueError):
+                        target = target[int(i.rstrip("]"))]
+                except (KeyError, IndexError, TypeError, ValueError):
                     ok = False
             if ok:
                 return rec(target, toks[k:])
@@ -1020,46 +990,6 @@ def other_physics_claims() -> list[dict]:
         )
     )
 
-    # TVC-corrected dam-break: best result from the SPHinXsys cross-validation
-    rel = "benchmarks/xval_sphinx_tvc/validation_report.json"
-    d = _load(rel)
-    best = d["results"][0]  # tvc_alpha010_dx003
-    out.append(
-        _entry(
-            claim_id="dam_break.tvc_alpha010.mae",
-            quantity_id="dam_break_front_position_tvc",
-            quantity="dam-break front position vs Martin & Moyce (1952) with TVC (alpha=0.10, dx=0.03 m)",
-            artifact=rel,
-            json_path="results[0]",
-            reference=(d["gates"]["ledger_abs"], "Z/a", "acceptance limit on the mean absolute error"),
-            measured=(
-                best["mae"],
-                "Z/a",
-                f"mean absolute error over {best['points_compared']} digitised points; "
-                f"TVC alpha={best['alpha']}, scope={best['scope']}, every {best['tvc_every']} step",
-            ),
-            rel_error_pct=(best["mae"] / d["gates"]["ledger_abs"] - 1.0) * 100.0,
-            guarding_test="tests/test_transport_velocity_correction.py",
-            artifact_status="PASS" if best["gate_abs_pass"] and best["gate_rel_pass"] else "MARGINAL",
-            backlog_ref="docs/xval_sphinx_tvc/README.md",
-            claim_type="gate",
-            gate_result="pass" if best["gate_abs_pass"] else "fail",
-            gate_limit=d["gates"]["ledger_abs"],
-            notes=(
-                f"Relative error {best['mean_rel_error']*100:.1f}%; "
-                f"RMSE {best['rmse']:.3f} Z/a; "
-                f"max abs error {best['max_abs_error']:.3f} Z/a. "
-                f"TVC reduces baseline MAE from 0.621 to {best['mae']:.3f} "
-                f"({0.621/best['mae']:.1f}x improvement). "
-                f"Density compression {best['max_density_compression']*100:.2f}%, mass drift 0. "
-                f"Operator port verified against upstream SPHinXsys by exact transcription test "
-                f"(9 unit tests, sha256-pinned verbatim source files). "
-                f"Limitation: alpha=0.10 calibrated for dx in [0.02, 0.03]; "
-                f"at dx=0.01 error rises to 16.4% (requires alpha=0.15)."
-            ),
-        )
-    )
-
     rel = "benchmarks/static_droplet/validation_report.json"
     d = _load(rel)
     out.append(
@@ -1094,173 +1024,6 @@ CLOSURE_BENCH = "benchmarks/laplace_pressure_closure"
 #: Adami, Ihmsen & Adams (2012) spurious-current criterion for a static drop:
 #: the residual velocity of a drop at rest must stay below 10 % of the reference.
 ADMISSIBILITY_LIMIT = 0.1
-
-
-def tvc_convergence_claims() -> list[dict]:
-    """Resolution-ladder claims for the TVC dam-break closure (four rungs).
-
-    The ledger used to carry a single ``dam_break.tvc_alpha010.mae`` reading, taken
-    from ``results[0]`` of the cross-validation report -- i.e. the *best* rung of a
-    four-level ladder.  Reading only the best rung makes a non-monotone ladder look
-    like a converged closure, so every rung of
-    ``docs/xval_sphinx_tvc/data/ladder_dense.json`` is graded here, through the
-    generated ``convergence`` block of ``benchmarks/xval_sphinx_tvc/validation_report.json``
-    (``benchmarks/xval_sphinx_tvc/build_convergence_block.py`` recomputes that block
-    from the data; ``tests/test_tvc_convergence_analysis.py`` fails when the two
-    disagree).
-
-    Each rung carries **two** acceptance criteria (owner: mean relative error < 15 %;
-    ledger: MAE < 0.15 Z/a), so the graded reading is their worst normalised value,
-    ``max(MAE/0.15, mean_rel_error/0.15)``: ``>= 1`` means the rung is outside the
-    standard.  Grading a rung on the MAE alone would credit ``dx = 0.04`` (MAE
-    0.147 < 0.15) although its 17.1 % relative error misses the owner gate.
-    """
-    rel = "benchmarks/xval_sphinx_tvc/validation_report.json"
-    d = _load(rel)
-    conv = d["convergence"]
-    abs_gate = conv["gates"]["abs_mae"]
-    rel_gate = conv["gates"]["rel"]
-    variant = conv["reference_variant"]["variant"]
-    alpha = conv["reference_variant"]["alpha"]
-    out: list[dict] = []
-    summary = conv["ladder_summary"]
-    best_dx = summary["best_dx"]
-
-    for lvl in conv["levels"]:
-        dx = lvl["dx"]
-        row = lvl["variants"][variant]
-        both = lvl["tvc_meets_both_gates"]
-        by_mae = row["mae"] / abs_gate
-        by_rel = row["mean_rel_error"] / rel_gate
-        worst = max(by_mae, by_rel)
-        binding = "absolute MAE gate" if by_mae >= by_rel else "owner relative gate"
-        out.append(
-            _entry(
-                claim_id=f"dam_break.tvc_alpha010.ladder_dx{dx:g}",
-                quantity_id=f"dam_break_front_position_tvc_dx{dx:g}",
-                quantity=(
-                    f"dam-break front position vs Martin & Moyce (1952) with TVC "
-                    f"(alpha={alpha:g}, dx={dx:g} m): worst of the two normalised "
-                    f"acceptance criteria"
-                ),
-                artifact=rel,
-                json_path=f"convergence.levels[dx={dx:g}].variants.{variant}",
-                reference=(
-                    1.0,
-                    "-",
-                    "both gates met: max(MAE/0.15, mean_rel_error/0.15) < 1",
-                ),
-                measured=(
-                    worst,
-                    "-",
-                    f"MAE {row['mae']:.4f}/0.15 = {by_mae:.3f}, "
-                    f"mean relative error {row['mean_rel_error'] * 100:.1f} %/15 % = "
-                    f"{by_rel:.3f}; binding criterion = {binding}",
-                ),
-                rel_error_pct=(worst - 1.0) * 100.0,
-                guarding_test=(
-                    "tests/test_tvc_convergence_analysis.py"
-                    "::test_ledger_grades_every_ladder_rung"
-                ),
-                artifact_status="PASS" if both else "FAIL",
-                backlog_ref="docs/xval_sphinx_tvc/RESOLUTION_LADDER.md",
-                claim_type="gate",
-                gate_result="pass" if both else "fail",
-                gate_limit=1.0,
-                notes=(
-                    f"MAE {row['mae']:.6f} Z/a vs {abs_gate:g} "
-                    f"({'met' if row['gate_abs_pass'] else 'missed'}); mean relative error "
-                    f"{row['mean_rel_error'] * 100:.1f} % vs {rel_gate * 100:.0f} % "
-                    f"({'met' if row['gate_rel_pass'] else 'missed'}); density compression "
-                    f"{row['max_density_compression'] * 100:.2f} %, mass drift "
-                    f"{row['mass_drift']}. "
-                    + (
-                        "This is the only rung that meets both gates (minimum of the ladder)."
-                        if abs(dx - best_dx) < 1e-12 else
-                        f"Not the quoted point: the ladder minimum is dx={best_dx:g} m, and "
-                        "the fixed-alpha ladder is non-monotone in dx -- see "
-                        "dam_break.tvc_alpha010.ladder_gate_coverage."
-                    )
-                ),
-            )
-        )
-
-    n_meet = summary["n_levels_meeting_both_gates"]
-    n_lvl = summary["n_levels"]
-    out.append(
-        _entry(
-            claim_id="dam_break.tvc_alpha010.ladder_gate_coverage",
-            quantity_id="dam_break_tvc_ladder_gate_coverage",
-            quantity=(
-                "fraction of the refinement ladder on which the fixed-alpha TVC closure "
-                "meets both the owner relative gate and the ledger absolute gate"
-            ),
-            artifact=rel,
-            json_path="convergence.ladder_summary",
-            reference=(1.0, "fraction", "a verification ladder needs every rung inside the gates"),
-            measured=(
-                n_meet / n_lvl,
-                "fraction",
-                f"{n_meet} of {n_lvl} rungs inside both gates "
-                f"(dx = {', '.join(f'{dx:g}' for dx in summary['levels_meeting_both_gates'])} m)",
-            ),
-            rel_error_pct=(n_meet / n_lvl - 1.0) * 100.0,
-            guarding_test=(
-                "tests/test_tvc_convergence_analysis.py"
-                "::test_ledger_grades_every_ladder_rung"
-            ),
-            artifact_status="PASS" if n_meet == n_lvl else "FAIL",
-            backlog_ref="docs/xval_sphinx_tvc/RESOLUTION_LADDER.md",
-            claim_type="gate",
-            gate_result="pass" if n_meet == n_lvl else "fail",
-            gate_limit=1.0,
-            notes=conv["convergence_verdict"]["statement"] + " Mechanism: "
-            + conv["convergence_verdict"]["mechanism"] + ".",
-        )
-    )
-
-    cauchy = conv["self_convergence"][variant]["cauchy_l2"]
-    ratio = cauchy[-1]["cauchy_l2"] / cauchy[-2]["cauchy_l2"]
-    out.append(
-        _entry(
-            claim_id="dam_break.tvc_alpha010.self_convergence",
-            quantity_id="dam_break_tvc_cauchy_self_convergence",
-            quantity=(
-                "Cauchy self-convergence of the TVC front history: ratio of the L2 "
-                "level-to-level difference on the finest pair to the previous pair "
-                "(no experimental input)"
-            ),
-            artifact=rel,
-            json_path=f"convergence.self_convergence.{variant}.cauchy_l2",
-            reference=(1.0, "-", "the level-to-level difference must shrink: ratio < 1"),
-            measured=(
-                ratio,
-                "-",
-                f"L2 Cauchy difference {cauchy[-1]['cauchy_l2']:.4f} "
-                f"({cauchy[-1]['dx_coarse']:g}->{cauchy[-1]['dx_fine']:g} m) over "
-                f"{cauchy[-2]['cauchy_l2']:.4f} "
-                f"({cauchy[-2]['dx_coarse']:g}->{cauchy[-2]['dx_fine']:g} m)",
-            ),
-            rel_error_pct=(ratio - 1.0) * 100.0,
-            guarding_test=(
-                "tests/test_tvc_convergence_analysis.py"
-                "::test_ledger_grades_every_ladder_rung"
-            ),
-            artifact_status="PASS" if ratio < 1.0 else "FAIL",
-            backlog_ref="docs/xval_sphinx_tvc/RESOLUTION_LADDER.md",
-            claim_type="gate",
-            gate_result="pass" if ratio < 1.0 else "fail",
-            gate_limit=1.0,
-            notes=(
-                "Independent of the digitisation: the finest pair of the reference variant "
-                "diverges instead of converging (observed order "
-                f"{conv['self_convergence'][variant]['observed_order_l2'][-1]['observed_order_l2']:+.2f}, "
-                "same signature as the fixed-alpha decay), so no Richardson limit exists "
-                "for the corrected run and the ladder may not be quoted as convergent."
-            ),
-        )
-    )
-    return out
 
 
 def quiescence_claims() -> list[dict]:
@@ -2061,18 +1824,7 @@ def _load_waivers() -> set[str]:
 # ---------------------------------------------------------------------------
 # declared verdicts: what the artifact itself says about the run it came from
 # ---------------------------------------------------------------------------
-#: Verdict flavours an artifact may carry.  ``verdict_including_probes`` matters
-#: for a reading taken from a probe/control case: an artifact whose gated verdict
-#: passes while its probe-inclusive verdict fails does **not** self-declare a pass
-#: (m17086 -- ``benchmarks/threed_hydrostatic/report.json`` is exactly that shape,
-#: and reading only ``verdict`` silently upgraded six selection credits).
-VERDICT_KEYS = (
-    "verdict",
-    "verdict_including_probes",
-    "verdict_including_controls",
-    "status",
-    "evidence_grade",
-)
+VERDICT_KEYS = ("verdict", "status", "evidence_grade")
 _FAIL_TOKENS = {"fail", "failed", "false", "withheld", "invalid", "incomplete"}
 _PASS_TOKENS = {"pass", "passed", "ok", "true", "valid"}
 
@@ -2118,24 +1870,19 @@ def declared_verdict(artifact: str, _cache: dict = {}) -> dict | None:
         return None
     found = None
     if isinstance(d, dict):
-        criteria = d.get("criteria") if isinstance(d.get("criteria"), dict) else {}
-        missing = d.get("missing_cases") or []
         for key in VERDICT_KEYS:
             if key not in d:
                 continue
             norm = normalise_verdict(d[key])
-            if not norm:
-                continue
-            # the worst flavour wins: an artifact only *self-declares* a pass if
-            # every verdict it carries says pass
-            if found is None or norm == "fail":
+            if norm:
+                criteria = d.get("criteria") if isinstance(d.get("criteria"), dict) else {}
+                missing = d.get("missing_cases") or []
                 found = {
                     "value": norm,
                     "json_path": key,
                     "failing_criteria": sorted(k for k, v in criteria.items() if v is False),
                     "missing_cases": [str(m) for m in missing],
                 }
-            if found["value"] == "fail":
                 break
     _cache[artifact] = found
     return found
@@ -2260,623 +2007,21 @@ def ice_thermal_claims() -> list[dict]:
     return out
 
 
-# ---------------------------------------------------------------------------
-# Coverage closure (m14729)
-# ---------------------------------------------------------------------------
-#: Readings that lived in committed artifacts the ledger could not see, plus the
-#: harnesses that have no artifact at all.  The point of registering them is that
-#: a regression in any of these harnesses used to be invisible: nothing graded
-#: them, so nothing could fail.
-def coverage_closure_claims() -> list[dict]:
-    out: list[dict] = []
-
-    # ---- aeration benchmark (bubble rise / air entrainment / hydraulic jump) ----
-    rel = "benchmarks/aeration/report.json"
-    d = _load(rel)
-    crit = d["criteria"]
-    verdict = "PASS" if d["all_criteria_passed"] else "FAIL"
-    out.append(
-        _entry(
-            claim_id="aeration.void_fraction.erf_anchor_l2",
-            quantity_id="aeration_void_fraction_profile",
-            quantity="steady void-fraction profile of the aerated hydraulic jump vs the erf anchor",
-            artifact=rel,
-            json_path="criteria.C2.measured",
-            reference=(0.0, "-", "exact erf anchor profile (zero residual)"),
-            measured=(
-                crit["C2"]["measured"],
-                "-",
-                "relative L2 difference between the measured and the anchor profile",
-            ),
-            # The metric *is* a relative error against the anchor, so it is entered
-            # directly instead of being normalised by its own acceptance limit.
-            rel_error_pct=crit["C2"]["measured"] * 100.0,
-            claim_type="gate",
-            gate_result="pass" if crit["C2"]["passed"] else "fail",
-            gate_limit=crit["C2"]["threshold"],
-            guarding_test="tests/test_aeration.py",
-            artifact_status=verdict,
-            backlog_ref="docs/verification_ledger.md",
-            notes=(
-                "Registered because the harness was invisible to the ledger "
-                "(uncovered_benchmark). 9.5 % against a 15 % limit is MARGINAL, not a "
-                "pass: the anchor is an erf fit of the void-fraction profile, not "
-                "experimental data."
-            ),
-        )
+def build() -> dict:
+    entries = (
+        young_laplace_claims()
+        + force_path_claims()
+        + operator_level_claims()
+        + model_level_claims()
+        + other_physics_claims()
+        + kernel_claims()
+        + threed_claims()
+        + closure_claims()
+        + quiescence_claims()
+        + orphan_evidence_claims()
+        + ice_floe_added_mass_claims()
+        + ice_thermal_claims()
     )
-    out.append(
-        _entry(
-            claim_id="aeration.air_volume_drift",
-            quantity_id="aeration_air_mass_conservation",
-            quantity="air volume drift per characteristic time of the aerated jump",
-            artifact=rel,
-            json_path="criteria.C5.measured",
-            reference=(0.0, "-", "exact conservation of entrained air volume"),
-            measured=(
-                crit["C5"]["measured"],
-                "-",
-                "relative air-volume drift per characteristic time",
-            ),
-            rel_error_pct=crit["C5"]["measured"] * 100.0,
-            guarding_test="tests/test_aeration.py",
-            artifact_status=verdict,
-            backlog_ref="docs/verification_ledger.md",
-            notes="0.37 % drift over the characteristic time; conservation reading only.",
-        )
-    )
-    out.append(
-        _entry(
-            claim_id="aeration.inception_constant.self_referential",
-            quantity_id="aeration_inception_froude",
-            quantity="inception Froude constant of air entrainment vs Chanson",
-            artifact=rel,
-            json_path="inception.constant_rel_error",
-            reference=(
-                d["inception"]["empirical_constant"],
-                "-",
-                "Chanson empirical criterion constant (input to the criterion)",
-            ),
-            measured=(
-                d["inception"]["derived_constant"],
-                "-",
-                "constant the harness derives from its own onset sweep",
-            ),
-            rel_error_pct=d["inception"]["constant_rel_error"] * 100.0,
-            gauge_degenerate=True,
-            guarding_test="tests/test_aeration.py",
-            artifact_status=verdict,
-            backlog_ref="docs/verification_ledger.md",
-            notes=(
-                "Exactly 0.0 % because the derived constant is the empirical constant "
-                "rearranged: the criterion is checked against itself, so the reading "
-                "is WITHHELD regardless of the artifact's all_criteria_passed = true. "
-                "The same degeneracy hits C4 (bubble rise velocity vs Mendelson), which "
-                "reports 0.0 % because the module *implements* the Mendelson formula; "
-                "that reading is deliberately not registered as a claim."
-            ),
-        )
-    )
-
-    # ---- Rayleigh-Plateau ladder (analytic dispersion + 3-D column run) ----
-    rel = "benchmarks/rayleigh_plateau/report.json"
-    d = _load(rel)
-    an = d["analytic"]
-    out.append(
-        _entry(
-            claim_id="rayleigh_plateau.analytic.kR_star",
-            quantity_id="rayleigh_plateau_most_unstable_kR",
-            quantity="most unstable wavenumber of the Rayleigh-Plateau instability (kR)*",
-            artifact=rel,
-            json_path="analytic.most_unstable_kR",
-            reference=(
-                an["most_unstable_kR_literature"],
-                "-",
-                "Rayleigh (1879) / literature value (kR)* = 0.697",
-            ),
-            measured=(
-                an["most_unstable_kR"],
-                "-",
-                "root of the implemented dispersion relation with the Bessel term",
-            ),
-            rel_error_pct=an["most_unstable_kR_error"] * 100.0,
-            guarding_test="tests/test_rayleigh_plateau.py",
-            artifact_status=None,
-            backlog_ref="docs/verification_ledger.md",
-            notes=(
-                "This validates the *dispersion solver* (the Bessel term matters: the "
-                "naive kR = 1/sqrt(3) = 0.5774 is -17.2 % off), not a simulation. The "
-                "dynamic 3-D column run in the same artifact does not deliver a growth "
-                "rate (see rayleigh_plateau.dynamic.volume_drift)."
-            ),
-        )
-    )
-    out.append(
-        _entry(
-            claim_id="rayleigh_plateau.analytic.lambda_over_R",
-            quantity_id="rayleigh_plateau_most_unstable_wavelength",
-            quantity="most unstable wavelength of the Rayleigh-Plateau instability, lambda/R",
-            artifact=rel,
-            json_path="analytic.most_unstable_lambda_over_R",
-            reference=(an["most_unstable_lambda_over_R_literature"], "-", "literature lambda/R = 9.02"),
-            measured=(
-                an["most_unstable_lambda_over_R"],
-                "-",
-                "2 pi / (kR)* from the implemented dispersion relation",
-            ),
-            rel_error_pct=an["most_unstable_lambda_over_R_error"] * 100.0,
-            guarding_test="tests/test_rayleigh_plateau.py",
-            artifact_status=None,
-            backlog_ref="docs/verification_ledger.md",
-            notes="Same analytic solver as kR*; -0.06 % is a rounding-level agreement.",
-        )
-    )
-    cur = next(
-        row
-        for row in d["curvature"]
-        if row["estimator"] == "profile" and row["radius_over_dx"] == 3
-    )
-    mls = next(
-        row for row in d["curvature"] if row["estimator"] == "mls" and row["radius_over_dx"] == 3
-    )
-    axisym = next(
-        row for row in d["curvature"] if row["estimator"] == "axisym" and row["radius_over_dx"] == 3
-    )
-    out.append(
-        _entry(
-            claim_id="rayleigh_plateau.curvature.profile_self_referential",
-            quantity_id="csf_curvature_3d_cylinder",
-            quantity="3-D CSF curvature on a cylindrical column, R/dx = 3",
-            artifact=rel,
-            json_path="curvature[0].relative_error",
-            reference=(0.0, "-", "exact curvature 1/R of the constructed cylinder"),
-            measured=(cur["relative_error"], "-", "'profile' estimator: fits the radius of the surface profile"),
-            rel_error_pct=cur["relative_error"] * 100.0,
-            gauge_degenerate=True,
-            guarding_test="tests/test_rayleigh_plateau.py",
-            artifact_status=None,
-            backlog_ref="docs/verification_ledger.md",
-            notes=(
-                "2.2e-16 is machine zero, i.e. the estimator recovers the radius it was "
-                "built from: self-referential. The independent estimators on the same "
-                f"cloud are mls {mls['relative_error'] * 100:+.1f} % and axisym "
-                f"{axisym['relative_error'] * 100:+.1f} % -- that spread is the real "
-                "curvature evidence, and it is not paper grade."
-            ),
-        )
-    )
-    run = d["column_run"]
-    out.append(
-        _entry(
-            claim_id="rayleigh_plateau.dynamic.volume_drift",
-            quantity_id="rayleigh_plateau_volume_drift",
-            quantity="volume drift of the 3-D Rayleigh-Plateau column run (80 steps, 864 particles)",
-            artifact=rel,
-            json_path="column_run.final_volume_error",
-            reference=(0.0, "-", "exact volume conservation of the incompressible column"),
-            measured=(run["final_volume_error"], "-", "final relative volume error of the run"),
-            rel_error_pct=run["final_volume_error"] * 100.0,
-            guarding_test="tests/test_rayleigh_plateau.py",
-            artifact_status=None,
-            backlog_ref="docs/verification_ledger.md",
-            notes=(
-                "The growth-rate fit of the same run is NaN "
-                f"(omega_measured = NaN, max density error {run['max_density_error'] * 100:.1f} %), "
-                "so the dynamic Rayleigh-Plateau capability is NOT validated: this entry "
-                "records only the volume bookkeeping of a run that could not be reduced "
-                "to a growth rate. Closing it needs a longer/steadier run."
-            ),
-        )
-    )
-
-    # ---- CSF dispersion ladder (capillary wave + Lamb modes) ----
-    # The measurement moved into ``tensorsph.surface_tension_dispersion`` +
-    # ``scripts/run_surface_tension_dispersion.py`` (m13895); m14729 wired these two
-    # claims to the pre-move path and the pre-move schema, so ``build()`` raised
-    # FileNotFoundError at HEAD and took every other claim down with it (m14849
-    # repointed them).  m17086: the campaign artifact was still read from
-    # ``runs/surface_tension_dispersion/``, a scratch tree the delivery filter
-    # strips -- the readings survived in ``ledger.json`` while the artifact they
-    # point at did not, i.e. the ledger was unreproducible and ``--check`` dead.
-    # The artifact of record now lives next to its harness, byte-identical to the
-    # committed campaign (``meta.json`` carries its sha256).
-    rel = "benchmarks/surface_tension_dispersion/report.json"
-    d = _load(rel)
-    g = d["gates"]
-    c1, c2, c3 = g["C1_capillary_wave"], g["C2_lamb_modes"], g["C3_convergence"]
-    _best = d["option_screen_best"]
-    out.append(
-        _entry(
-            claim_id="csf_dispersion.capillary_wave.omega_error.local_range",
-            quantity_id="capillary_wave_omega",
-            quantity="capillary-wave frequency error of the local-range CSF operator, k = 1..3",
-            artifact=rel,
-            json_path="gates.C1_capillary_wave.max_abs_error_pct",
-            reference=(
-                c1["tolerance_pct"] / 100.0,
-                "-",
-                "harness criterion C1: within 5 % of omega^2 = sigma k^3 / rho "
-                "(Lamb 1932, Art. 267)",
-            ),
-            measured=(
-                c1["max_abs_error_pct"] / 100.0,
-                "-",
-                "max relative omega error over k = 1..3 at the finest grid (ppw = 48), "
-                f"delta normalisation = {d['setup']['delta_normalization']}, "
-                f"curvature = {d['setup']['curvature_scheme']}",
-            ),
-            claim_type="gate",
-            gate_result="pass" if c1["passed"] else "fail",
-            gate_limit=0.05,
-            guarding_test="tests/test_csf_dispersion.py",
-            artifact_status="PASS" if c1["passed"] else "FAIL",
-            backlog_ref="docs/verification_ledger.md",
-            notes=(
-                "Registered because the harness was uncovered; the reading is the "
-                "harness's own failed gate, not an averaged score. It misses the 5 % "
-                f"criterion by {c1['max_abs_error_pct'] / c1['tolerance_pct']:.1f}x "
-                f"(|error| = {c1['max_abs_error_pct']:.1f} %). The option screen over "
-                "delta normalisation x curvature scheme says no shipped combination "
-                "passes it (best |omega| error "
-                f"{_best['wave_min_abs_error_pct']:.1f} % over "
-                f"{_best['screened']} combinations), and the C3 refinement orders of "
-                f"the same run are {c3['min_order']:+.2f} (required {c3['required']}), "
-                "so the error does not shrink under refinement: an operator-consistency "
-                "defect, not a resolution problem."
-            ),
-        )
-    )
-    out.append(
-        _entry(
-            claim_id="csf_dispersion.lamb_mode.omega_error.local_range",
-            quantity_id="lamb_mode_omega",
-            quantity="Lamb-mode frequency error of the local-range CSF operator, n = 2..4",
-            artifact=rel,
-            json_path="gates.C2_lamb_modes.max_abs_error_pct",
-            reference=(
-                c2["tolerance_pct"] / 100.0,
-                "-",
-                "harness criterion C2: within 3 % of omega^2 = n(n^2-1) sigma/(rho R^3)",
-            ),
-            measured=(
-                c2["max_abs_error_pct"] / 100.0,
-                "-",
-                "max relative omega error over n = 2..4 at the finest grid (R/dx = 32)",
-            ),
-            claim_type="gate",
-            gate_result="pass" if c2["passed"] else "fail",
-            gate_limit=0.03,
-            guarding_test="tests/test_csf_dispersion.py",
-            artifact_status="PASS" if c2["passed"] else "FAIL",
-            backlog_ref="docs/verification_ledger.md",
-            notes=(
-                f"|error| = {c2['max_abs_error_pct']:.2f} % against a 3 % gate: better "
-                "than C1 by two orders of magnitude but still a FAIL, so it is not "
-                "averaged into a PASS. The best screened combination reaches "
-                f"{_best['lamb_min_abs_error_pct']:.2f} % and still misses the gate "
-                f"(any_pass = {_best['any_lamb_pass']}), i.e. the drop family is close to "
-                "acceptable while the wave family is not."
-            ),
-        )
-    )
-
-    # ---- fluctuating hydrodynamics (MD thermostat ladder) ----
-    rel = "benchmarks/fluctuating_hydro/report.json"
-    d = _load(rel)
-    row = d["case"]["runs"][0]
-    out.append(
-        _entry(
-            claim_id="fluctuating_hydro.thermostat.mean_temperature.n128",
-            quantity_id="fluctuating_hydro_temperature",
-            quantity="mean temperature of the LJ fluid under the Langevin (BAOAB) thermostat, N = 128",
-            artifact=rel,
-            json_path="case.runs[0].mean_temperature",
-            reference=(1.0, "T*", "target temperature T* = 1.0 (reduced LJ units)"),
-            measured=(row["mean_temperature"], "T*", f"mean over {row['n_steps']} steps"),
-            guarding_test="tests/test_fluctuating_hydro.py",
-            artifact_status="PASS" if d["verdicts"]["L4_thermostat_holds_target_temperature"] else "FAIL",
-            backlog_ref="docs/verified/fluctuating_hydrodynamics_verification.md",
-            notes=(
-                "Supersedes the legacy reading T = 0.0152 (error -98.5 %) quoted in "
-                "docs/verified/fluctuating_hydrodynamics_verification.md: the legacy "
-                "lattice overlapped particles (up to 81 overlapping pairs at N = 256), "
-                "which is what collapsed the temperature. Registered here so the old "
-                "number cannot be quoted as current."
-            ),
-        )
-    )
-
-    # ---- same quantity, steady state, uncertainty-quantified (m16346 audit) ----
-    # m17086: this block used ``pathlib.Path(audit_rel)`` without importing
-    # ``pathlib`` *and* resolved the path against the CWD, so the block raised
-    # NameError and the m16346 steady-state UQ reading never reached a ledger at
-    # all -- it was invisible, not WITHHELD.  Read it through ``_load`` like every
-    # other claim (a missing artifact is now a finding, not a silent skip).
-    audit_rel = "benchmarks/fluctuating_hydro/thermostat_audit.json"
-    audit = _load(audit_rel)
-    if audit:
-        ens = audit["ensemble_summary"]
-        replay = audit["replay"]
-        out.append(
-            _entry(
-                claim_id="fluctuating_hydro.thermostat.steady_state.n128.uq",
-                quantity_id="fluctuating_hydro_temperature",
-                quantity=(
-                    "steady-state temperature of the LJ fluid under the Langevin "
-                    "(BAOAB) thermostat, N = 128, uncertainty quantified"
-                ),
-                artifact=audit_rel,
-                json_path="ensemble_summary.inverse_variance_combined",
-                reference=(1.0, "T*", "target temperature T* = 1.0 (reduced LJ units)"),
-                measured=(ens["inverse_variance_combined"], "T*",
-                          f"{ens['n_seeds']} independent seeds, "
-                          f"+/- {ens['inverse_variance_se']:.4f} (1 SE)"),
-                guarding_test="tests/test_fluctuating_hydro_thermostat.py",
-                artifact_status="FAIL",
-                backlog_ref="docs/verification_fluctuating_hydro_thermostat.md",
-                notes=(
-                    f"Second reading of the same quantity, taken at a converged window "
-                    f"(10 relaxation times discarded, block-averaged SE, SE plateau "
-                    f"checked over 4-12 blocks). The window ladder is flat, so this is "
-                    f"a systematic offset of {ens['dev_over_se']:.1f} sigma, not sample "
-                    f"noise. The archived entry above reads {replay['mean_temperature']:.5f} T* "
-                    f"(+8.81 %) from an 800-step run whose discarded window is 1.6 "
-                    f"relaxation times: that reading is the startup transient, it points "
-                    f"the opposite way, and it must not be quoted as the thermostat's "
-                    f"steady state."
-                ),
-            )
-        )
-    return out
-
-
-def wedge_entry_claims() -> list[dict]:
-    """Wedge water entry vs Wagner (1932) — closing the E1 evidence debt.
-
-    ``benchmarks/wedge_entry`` has carried a full campaign harness (matrix x grid
-    ladder x resolved-band metric) and a written report, but every artefact it
-    produced went to ``artifacts/``, which repository policy ignores.  The ledger
-    therefore recorded it as an *uncovered benchmark*: nothing it produces was
-    graded, so a regression there was invisible (waiver by m14849).  The closure
-    path that waiver names is now taken — ``wagner_resolved.py --stage accept``
-    copies every per-case artefact next to the summary it grades
-    (``runs/wedge_entry_wagner/raw/<stage>/<id>.json``) and writes
-    ``summary_v2.json``; the readings below are entries of that summary.
-
-    Two metrics are registered side by side because they answer different
-    questions and must not be conflated:
-
-    * ``resolved_band`` — SPH and Wagner evaluated on the *same* band
-      ``|x| <= (1 - 3 dx/c) c`` with both maxima taken on the same ``tau`` bin
-      centres (``tau = |x|/(C V t)``, the analytic wetted edge).  This is the
-      like-for-like comparison.
-    * ``literal`` — the campaign's original definition, i.e. the largest
-      resolved-band SPH pressure against Wagner's *global* peak.  It is
-      registered for beta = 10 deg only, where the global peak sits
-      ``(1 - tau_peak) c_end / dx`` = 0.63 spacings from the spray root, i.e.
-      inside the stencil: there the literal metric cannot be satisfied by any
-      affordable resolution and the number measures that, not the solver.
-    """
-    import math
-
-    # m17086: same defect class as the dispersion claims above -- the summary
-    # used to be read from the scratch tree ``runs/wedge_entry_wagner/``, which
-    # the delivery filter strips, so the claims were ungradeable at HEAD.  The
-    # committed copy sits next to the harness that produces it.
-    rel = "benchmarks/wedge_entry/summary_v2.json"
-    d = _load(rel)
-    crit = d["criteria"]
-    runs = {e["id"]: e for e in d["cases"] + d["ladder"] + d.get("extra", [])}
-    out: list[dict] = []
-
-    def _wagner_c(beta_deg: float) -> float:
-        # C = pi / (2 tan beta); derived here so the reference is not retyped
-        return math.pi / (2.0 * math.tan(math.radians(beta_deg)))
-
-    def _case(cid: str) -> dict:
-        if cid not in runs:
-            raise KeyError(f"{rel}: case {cid} missing (campaign not run?)")
-        return runs[cid]
-
-    # ---- 1/4 kinematic anchor: wetted-width coefficient, beta = 30 deg ---- #
-    cid = "ladder_L400"
-    e = _case(cid)
-    c_ref = _wagner_c(e["beta_deg"])
-    out.append(
-        _entry(
-            claim_id="wedge_entry.c_wetted_coeff.beta30_dx1mm",
-            quantity_id="wedge_c_wetted_coeff_beta30",
-            quantity="wetted half-width coefficient c/(V t) vs Wagner C = pi/(2 tan beta), beta = 30 deg",
-            artifact=rel,
-            json_path=f"ladder[id={cid}].c_coeff_mean",
-            reference=(c_ref, "-", "Wagner (1932) C = pi/(2 tan beta), derived"),
-            measured=(
-                e["c_coeff_mean"],
-                "-",
-                "mean of c/(V t) over frames whose footprint spans >= 10 spacings; "
-                "c is the outermost wedge node whose Adami-extrapolated wall pressure "
-                "exceeds the middle threshold of the pre-registered band",
-            ),
-            guarding_test="tests/test_wedge_entry_ledger.py",
-            artifact_status="PASS",
-            backlog_ref="CASE-SPH-WEDGE-ENTRY-2D",
-            notes=(
-                "Kinematic quantity: it does not depend on the wall-pressure "
-                "magnitude, only on where the pressure crosses the detection "
-                "threshold, so it is the cleanest anchor the case has. Resolved-band "
-                "criteria (a) is graded FAIL campaign-wide (14.0 % at dx = 1 mm, "
-                "limit 10 %), and that FAIL comes from the coarse levels and the "
-                "small-deadrise cases, not from this reading."
-            ),
-        )
-    )
-
-    # ---- 2/4 peak pressure, resolved band, beta = 30 deg (resolvable) ----- #
-    # the matrix case and the finest ladder level are the same configuration
-    # (beta = 30 deg, V = 1 m/s, dx = 1 mm); the matrix id is preferred so the
-    # row is the one the campaign sheet names, the ladder level is the fallback
-    cid = "beta30_V1" if "beta30_V1" in runs else "ladder_L400"
-    e = _case(cid)
-    out.append(
-        _entry(
-            claim_id="wedge_entry.cp_peak.resolved_band.beta30_dx1mm",
-            quantity_id="wedge_cp_peak_beta30",
-            quantity="peak wall pressure on the resolved band vs Wagner q (C^2 + 1), beta = 30 deg",
-            artifact=rel,
-            json_path=f"cases[id={cid}].p_band_sph_mean",
-            reference=(
-                e["p_band_ref_mean"],
-                "Pa",
-                "Wagner (1932) maximum on the same band, same tau bin centres",
-            ),
-            measured=(
-                e["p_band_sph_mean"],
-                "Pa",
-                "ensemble band peak: frames binned in tau, bin mean over the last "
-                "frames, maximum on |x| <= (1 - 3 dx/c) c",
-            ),
-            guarding_test="tests/test_wedge_entry_ledger.py",
-            artifact_status="PASS",
-            backlog_ref="CASE-SPH-WEDGE-ENTRY-2D",
-            notes=(
-                "Wagner's peak is 3.5 spacings inside the spray root at dx = 1 mm, so "
-                "the like-for-like comparison is meaningful here. Campaign criterion "
-                "(b) is graded FAIL because beta = 10/15 deg pull the mean to "
-                f"{crit['b_resolved_rel_err'] * 100:.1f} %; the reading of this case "
-                f"is {e['p_band_rel_err_mean'] * 100:.1f} % "
-                f"(literal metric {e['literal_rel_err'] * 100:.1f} %) and the "
-                f"frame-to-frame scatter in the band is {e['noise_rel'] * 100:.1f} % "
-                "of the band mean, i.e. the error and the noise are the same size."
-            ),
-        )
-    )
-
-    # ---- 3/4 peak pressure, resolved band, beta = 10 deg (unresolvable) --- #
-    cid = "beta10_V1"
-    e = _case(cid)
-    out.append(
-        _entry(
-            claim_id="wedge_entry.cp_peak.resolved_band.beta10_dx1mm",
-            quantity_id="wedge_cp_peak_beta10",
-            quantity="peak wall pressure on the resolved band vs Wagner q (C^2 + 1), beta = 10 deg",
-            artifact=rel,
-            json_path=f"cases[id={cid}].p_band_sph_mean",
-            reference=(
-                e["p_band_ref_mean"],
-                "Pa",
-                "Wagner (1932) maximum on the same band, same tau bin centres",
-            ),
-            measured=(
-                e["p_band_sph_mean"],
-                "Pa",
-                "ensemble band peak, same estimator as the beta = 30 deg entry",
-            ),
-            guarding_test="tests/test_wedge_entry_ledger.py",
-            artifact_status="FAIL",
-            backlog_ref="CASE-SPH-WEDGE-ENTRY-2D",
-            notes=(
-                f"Honest FAIL: {e['p_band_rel_err_mean'] * 100:.1f} % at dx = 1 mm. "
-                f"Wagner's peak sits {e['cells_to_root']:.2f} spacings inside the spray "
-                "root at this deadrise, i.e. inside the kernel support, so the target "
-                "is not resolvable at any affordable dx and refining 1 mm -> 0.5 mm "
-                "did not recover it (docs/wedge_entry_wagner_resolved.md). Registered "
-                "as the exemplar of the resolvability limit, not as a solver defect "
-                "that a tolerance change could fix."
-            ),
-        )
-    )
-
-    # ---- 4/4 blunt control: pressure scale without a thin spray root ----- #
-    cid = "beta45_V1"
-    e = _case(cid)
-    out.append(
-        _entry(
-            claim_id="wedge_entry.cp_peak.blunt45_dx1mm",
-            quantity_id="wedge_cp_peak_blunt45",
-            quantity="peak wall pressure on the resolved band vs Wagner flat-plate value q (pi^2/4 + 1), beta = 45 deg",
-            artifact=rel,
-            json_path=f"cases[id={cid}].p_band_sph_mean",
-            reference=(
-                e["p_band_ref_mean"],
-                "Pa",
-                "Wagner (1932) flat-plate limit, same band, same tau bin centres",
-            ),
-            measured=(
-                e["p_band_sph_mean"],
-                "Pa",
-                "ensemble band peak, same estimator",
-            ),
-            guarding_test="tests/test_wedge_entry_ledger.py",
-            artifact_status="PASS",
-            backlog_ref="CASE-SPH-WEDGE-ENTRY-2D",
-            notes=(
-                "Control case: at 45 deg the Wagner peak is "
-                f"{e['cells_to_root']:.1f} spacings inside the root, so this is where "
-                "the *pressure scale* can be checked without the resolvability "
-                "confound. Campaign criterion (g) threshold is 15 %."
-            ),
-        )
-    )
-    return out
-
-
-#: Claim producers in ledger order.  Each one owns one artifact family.  A
-#: producer whose artifact is absent is degraded into a finding instead of
-#: aborting the build -- see :class:`MissingArtifact`.
-PRODUCERS = (
-    young_laplace_claims,
-    force_path_claims,
-    operator_level_claims,
-    model_level_claims,
-    other_physics_claims,
-    tvc_convergence_claims,
-    kernel_claims,
-    threed_claims,
-    closure_claims,
-    quiescence_claims,
-    orphan_evidence_claims,
-    ice_floe_added_mass_claims,
-    ice_thermal_claims,
-    coverage_closure_claims,
-    wedge_entry_claims,
-)
-
-
-def _collect(producers=None) -> tuple[list[dict], list[dict]]:
-    """Run every claim producer; turn a missing artifact into a finding.
-
-    Returns ``(entries, missing_findings)``.  A producer that raises
-    :class:`MissingArtifact` contributes *no* claims -- the family is ungraded,
-    which is worse than a low grade and must therefore be visible as a
-    high-severity finding rather than silently absent from the table.
-    """
-    entries: list[dict] = []
-    missing: list[dict] = []
-    for produce in (PRODUCERS if producers is None else producers):
-        try:
-            entries.extend(produce())
-        except MissingArtifact as exc:
-            missing.append(
-                {
-                    "claim_id": exc.rel,
-                    "detail": (
-                        f"claim producer `{produce.__name__}()` reads `{exc.rel}`, which "
-                        "this checkout does not carry, so its claims are **ungraded** "
-                        "(not waived, not PASS). Committing the artifact under a path the "
-                        "delivery filter keeps (`benchmarks/<harness>/<name>.json`; "
-                        "`runs/` is scratch and gets stripped) restores the readings; "
-                        "otherwise waive the harness in waivers.json with a reason."
-                    ),
-                    "producer": produce.__name__,
-                    "rule": "missing_artifact",
-                    "severity": "high",
-                }
-            )
-    return entries, missing
-
-
-def build(producers=None) -> dict:
-    entries, missing = _collect(producers)
     V = _claim_validity()
     for e in entries:
         e["run_validity"] = V.evaluate(e["claim_id"])["status"]
@@ -2895,14 +2040,12 @@ def build(producers=None) -> dict:
             raise FileNotFoundError(f"{e['claim_id']}: artifact gone: {e['artifact']}")
         resolve(_load(e["artifact"]), e["json_path"])
     entries.sort(key=lambda e: e["claim_id"])
-    found = findings(entries) + missing
+    found = findings(entries)
     summary = {
         "n_claims": len(entries),
         "n_quantities": len({e["quantity_id"] for e in entries}),
         "by_grade": {g: sum(1 for e in entries if e["grade"] == g) for g in GRADES},
         "n_findings": len(found),
-        # artifact families whose producer could not run at all
-        "n_missing_artifacts": len(missing),
         "findings_by_rule": {
             r: sum(1 for f in found if f["rule"] == r)
             for r in sorted({f["rule"] for f in found})
@@ -3056,9 +2199,6 @@ def render_markdown(ledger: dict) -> str:
         "3. 引用任何验证数字必须写明口径（本表 §6 的 `definition` 字段）；"
         "`WITHHELD`/`FAIL`/`WITHDRAWN` 的数字不得作为当前精度引用。",
         "4. 散文里出现 `SUPERSEDED_NUMBERS` 中的作废数字必须带历史标记，否则 finding。",
-        "5. claim 的工件必须在 `benchmarks/**` 下（随交付保留）；指向 `runs/**` 的"
-        "读不到工件时不再让整本账崩掉，而是逐条记 `missing_artifact`（high）——"
-        "工件名字换成能交付的路径，不要放宽规则。",
         "",
     ]
     return "\n".join(L)

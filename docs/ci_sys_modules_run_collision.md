@@ -64,7 +64,7 @@ CI 的 `ruff check .` 跑在 pytest 之前，HEAD 上有 **27** 条 E501/W292/F8
 * `tests/test_oscillating_droplet_gauges.py`：删掉未使用的局部变量 `n`（F841）、补
   文件末换行（W292）。
 * `gen_report.py`（仓库根）：一次性报告模板脚本，硬编码了另一个工作树
-  `/srv/tensor/agent/work/m4782` 的路径、无人引用 → 删除。**没有**放宽
+  `/root/tp-agent/work/m4782` 的路径、无人引用 → 删除。**没有**放宽
   `per-file-ignores`：`tests/test_lint_gate.py::test_ruff_waiver_is_narrow` 会拒绝
   任何新的豁免条目，所以这里选择修源码而不是豁免。
 

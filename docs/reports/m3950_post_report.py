@@ -10,7 +10,7 @@ from pathlib import Path
 BASE = os.environ["TENSOR_API_BASE"].rstrip("/")
 USER = os.environ["TENSOR_AGENT_USER"]
 PASS = os.environ["TENSOR_AGENT_PASS"]
-REPO = Path("/srv/tensor/agent/work/m3950")
+REPO = Path("/root/tp-agent/work/m3950")
 FIG = REPO / "docs/reports/m3950-pr110-m3265-merge.png"
 
 
@@ -57,7 +57,7 @@ TensorSPH 是 PyTorch 原生 SPH 研究求解器。PR #110（分支 `agent/m3265
 
 ## 2. 怎么做的（方法 / 流程 / 工具链）
 
-1. **建工作树**：`/srv/tensor/agent/work/m3950`（git worktree，共享主仓对象库），
+1. **建工作树**：`/root/tp-agent/work/m3950`（git worktree，共享主仓对象库），
    `git fetch origin main agent/m3265`；merge-base 复核为 `184fef9`。
 2. **基线取证**：`git diff --stat 184fef9 <side>` —— PR 侧 4 文件、main 侧 54 文件，
    交集 3 文件（两个收敛 JSON + 一个测试）。

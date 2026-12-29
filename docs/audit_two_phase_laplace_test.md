@@ -13,11 +13,11 @@
 ## 2. Root Cause Analysis
 
 ### 2.1 Environment mismatch (primary)
-The editable install of `tensorsph` points to `/srv/tensor/agent/work/m10660`, not this worktree (`m13785`). The `conftest.py` path insertion (`sys.path.insert(0, str(_SRC))`) is overridden by the `.pth`-based editable finder, so the test runs against a *different* codebase than the one being developed.
+The editable install of `tensorsph` points to `/root/tp-agent/work/m10660`, not this worktree (`m13785`). The `conftest.py` path insertion (`sys.path.insert(0, str(_SRC))`) is overridden by the `.pth`-based editable finder, so the test runs against a *different* codebase than the one being developed.
 
 ```
 $ python -c "import tensorsph; print(tensorsph.__file__)"
-/srv/tensor/agent/work/m10660/src/tensorsph/__init__.py   ← wrong worktree
+/root/tp-agent/work/m10660/src/tensorsph/__init__.py   ← wrong worktree
 ```
 
 ### 2.2 Colour function overshoot (secondary)

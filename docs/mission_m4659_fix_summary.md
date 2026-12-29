@@ -143,7 +143,7 @@ python -m ruff check tests docs/reports
 
 - **Worktree shadowing (found here).** This machine has editable installs of *other*
   agent worktrees on `sys.path` (`.pth` files). `import tensorsph` without
-  `PYTHONPATH=$PWD/src` resolves to `/srv/tensor/agent/work/m4635/src/tensorsph`, i.e. a
+  `PYTHONPATH=$PWD/src` resolves to `/root/tp-agent/work/m4635/src/tensorsph`, i.e. a
   test run can silently grade a different tree. Every command above sets
   `PYTHONPATH=$PWD/src`; without it the numbers in this document are not reproducible.
   This is the most likely explanation for the "different tree, different bias" episode

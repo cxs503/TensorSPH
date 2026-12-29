@@ -23,17 +23,12 @@ import math
 
 import torch
 
-from .particle_shifting import (concentration, estimate_reference_concentration,
-                                shift_positions)
-from .transport_velocity_correction import (transport_velocity_correction,
-                                           truncated_linear)
 from .droplet_impact import (
     Config,
     apply_boundary,
     boundary_box,
     cell_centres,
     hydrostatic_density,
-    lattice_mass_unit,
     next_dt,
     resolve_device,
     rhs,
@@ -63,55 +58,6 @@ class DamBreakConfig(Config):
     output_every: int = 100
     device: str = "cpu"
     hydrostatic_init: bool = True
-    # Particle shifting (Lind, Xu, Stansby & Rogers 2012; implemented in
-    # ``tensorsph.particle_shifting``). Every ``shift_every`` steps the fluid
-    # positions are relaxed down ``grad C`` with the free-surface shift projected
-    # onto the surface tangent. 0 disables it, so every published B2 number is
-    # bit-identical to the pre-shifting solver.
-    shift_every: int = 0
-    shift_strength: float = 1.0
-    shift_limit: float = 0.25
-    # Reference speed of the shift coefficient. None = max(current speed,
-    # 0.05 c0): a resting column has v_max -> 0, and a shift that vanishes at
-    # rest cannot relax the lattice, which is precisely defect F1
-    # (docs/verification_startup_quiescence.md).
-    shift_v_ref: float | None = None
-    # Transport-velocity correction (Adami, Hu & Adams 2013) in the
-    # position-correction form of SPHinXsys, ported in
-    # ``tensorsph.transport_velocity_correction``. ``tvc_every`` = 0 disables
-    # it, so every published number without it is bit-identical.
-    tvc_every: int = 0
-    # None selects the SPHinXsys default for a single acoustic step
-    # (0.2 / 4 = 0.05); 0.2 is the literal constructor default, valid for the
-    # dual-criteria scheme.
-    tvc_alpha: float | None = None
-    # "all" = every fluid particle (upstream ParticleScope=AllParticles);
-    # "bulk" = interior particles only (ParticleScope=BulkParticles, the scope
-    # used by the upstream channel-flow examples), detected by the zeroth
-    # moment (concentration); "bulk_g" = interior detected by the first moment
-    # (|g| h <= tvc_bulk_g), which is the criterion the correction itself uses
-    # and the only one that leaves a narrow resting column at rest.
-    tvc_scope: str = "all"
-    # Free-surface detector threshold for scope="bulk": C_i < tvc_bulk_c * c_ref.
-    tvc_bulk_c: float = 0.95
-    # First-moment scope criterion for scope="bulk_g": keep the correction only
-    # on particles with |g_i| h <= tvc_bulk_g, i.e. on particles whose kernel
-    # support is complete in the *gradient* sense the correction actually uses.
-    # The concentration criterion above is a zeroth-moment proxy; it admits
-    # truncated-support particles and that is what makes the 0.95 default
-    # unstable in a narrow resting column (docs/xval_sphinx_tvc/
-    # BULK_SCOPE_CRITERION.md).
-    tvc_bulk_g: float = 0.02
-    # Safety cap on the per-step displacement in units of h; None keeps the
-    # upstream behaviour (no cap).
-    tvc_max_shift: float | None = None
-    # Limiter applied to the correction: None/"none" = upstream ``NoLimiter``
-    # (the alias ``TransportVelocityCorrectionComplex`` of most upstream
-    # examples); "truncated_linear" = upstream ``TruncatedLinear`` used by the
-    # ``TransportVelocityLimitedCorrection*Complex`` examples.
-    tvc_limiter: str | None = None
-    # ``TruncatedLinear(Real slope = 100.0)`` argument.
-    tvc_limiter_slope: float = 100.0
 
     def tank_top(self) -> float:
         return float(self.tank_height)
@@ -154,18 +100,11 @@ def make_column(cfg: DamBreakConfig, device: torch.device):
         raise ValueError("column discretization produced no particles")
     gx, gy = torch.meshgrid(xs, ys, indexing="xy")
     positions = torch.stack((gx.reshape(-1), gy.reshape(-1)), dim=-1)
-    # Lattice mass unit, calibrated unless ``Config.density_calibration`` is
-    # off (droplet_impact.lattice_mass_unit).  The flag was documented on
-    # Config but this case ignored it: the column started with the raw
-    # ``rho0 dx^2``, i.e. with the lattice kernel-sum bias ``b`` of the chosen
-    # h/dx baked in as a spurious pressure.  See
-    # docs/verification_case_lattice_mass_calibration.md.
-    mass_unit = lattice_mass_unit(cfg)
     if cfg.hydrostatic_init:
         mass = hydrostatic_density(positions[:, 1], cfg, surface=cfg.column_height
-                                   ) * (mass_unit / cfg.rho0)
+                                   ) * dx * dx
     else:
-        mass = torch.full((positions.shape[0],), mass_unit, device=device)
+        mass = torch.full((positions.shape[0],), cfg.rho0 * dx * dx, device=device)
     return positions, mass
 
 
@@ -254,14 +193,6 @@ class DamBreakRun:
     # a fixed-step run is ``dt c0 / h``; this is the number the stability
     # condition actually bounds, and the two differ by |v|/c0.
     max_acoustic_courant: float = 0.0
-    # Largest transport-velocity-correction displacement applied in the run
-    # (meters); 0 for a run without the correction.
-    max_tvc_shift: float = 0.0
-    # Largest fraction of particles whose correction displacement was scaled
-    # down by ``tvc_max_shift`` in a single application (0 = cap never engaged).
-    # This is the diagnostic that separates "the cap is inert" from "the cap is
-    # carrying the run", which ``max_tvc_shift`` alone cannot tell apart.
-    max_tvc_clipped: float = 0.0
     # ``(time, positions, velocities)`` captured at the requested
     # ``snapshot_times``.
     # Used by the shallow-water (Ritter) verification, which needs the depth
@@ -284,35 +215,6 @@ class DamBreakRun:
                 [z / scale for z in self.front])
 
 
-def tvc_limiter_callable(cfg: "DamBreakConfig"):
-    """Resolve ``cfg.tvc_limiter`` to the limiter callable of the operator.
-
-    ``None``/``"none"`` is upstream's ``NoLimiter`` (the operator's own
-    default); ``"truncated_linear"`` is upstream's ``TruncatedLinear``.  An
-    unknown name raises instead of silently falling back, so a variant label in
-    a benchmark payload can never disagree with the run it names.
-    """
-    name = cfg.tvc_limiter
-    if name is None or str(name).lower() in ("none", "no_limiter", "nolimiter"):
-        return None
-    if str(name).lower() in ("truncated_linear", "truncatedlinear"):
-        return truncated_linear(cfg.tvc_limiter_slope)
-    raise ValueError(f"unknown tvc_limiter {name!r}")
-
-
-from .registry import capability  # noqa: E402  (capability registry, m25063)
-
-
-@capability(
-    id="sph.case.dam_break",
-    kind="solver",
-    maturity="developing",
-    wired=True,
-    tested=True,
-    verified=False,
-    test_path="tests/test_dam_break.py",
-    evidence={"grade": "MECHANICS", "note": "2D dam break; Ritter front-position reference available in ritter.py, SPH error band not yet measured here"},
-)
 def run_case(cfg: DamBreakConfig, pair_skin_factor: float | None = None,
              snapshot_times=None):
     """Integrate the dam break and return the measured trajectory.
@@ -360,8 +262,6 @@ def run_case(cfg: DamBreakConfig, pair_skin_factor: float | None = None,
     wall_impact_time = None
 
     dt = cfg.dt
-    tvc_shift_peak = 0.0
-    tvc_clipped_peak = 0.0
     elapsed = 0.0
     dt_min = dt_max = dt
     # Same semantics as ``droplet_impact.run``: ``cfg.steps`` at ``cfg.dt`` is
@@ -421,43 +321,6 @@ def run_case(cfg: DamBreakConfig, pair_skin_factor: float | None = None,
         velocity = velocity + step_dt * acc
         positions = positions + step_dt * velocity
         escaped += apply_boundary(positions, velocity, cfg, top=top)
-        if cfg.shift_every and step > 0 and step % cfg.shift_every == 0:
-            v_ref = (cfg.shift_v_ref if cfg.shift_v_ref is not None
-                     else max(speed_scalar, 0.05 * cfg.sound_speed))
-            # Volumes come from the summation density of this step; the shift
-            # moves positions only, so mass and velocity are untouched.
-            volume = mass / density
-            positions = shift_positions(positions, volume, h, dt=step_dt,
-                                        v_ref=v_ref,
-                                        strength=cfg.shift_strength,
-                                        limit=cfg.shift_limit)
-        if cfg.tvc_every and step > 0 and step % cfg.tvc_every == 0:
-            # Volumes from the summation density of this step; the correction
-            # moves positions only (mass and velocity untouched), exactly as the
-            # upstream ``update()`` does.
-            volume = mass / density
-            active = None
-            scope_tol = None
-            if cfg.tvc_scope == "bulk":
-                c_ref = estimate_reference_concentration(
-                    concentration(positions, volume, h))
-                active = concentration(positions, volume, h) >= cfg.tvc_bulk_c * c_ref
-            elif cfg.tvc_scope == "bulk_g":
-                scope_tol = cfg.tvc_bulk_g
-            all_positions[:fluid_count] = positions
-            wall_volume_p = torch.full((wall.shape[0],), cfg.dx ** positions.shape[1],
-                                       dtype=mass.dtype, device=device)
-            tvc = transport_velocity_correction(
-                all_positions, torch.cat((volume, wall_volume_p)), h,
-                alpha=cfg.tvc_alpha, pairs=pairs, wall_count=wall.shape[0],
-                limiter=tvc_limiter_callable(cfg),
-                max_shift=(None if cfg.tvc_max_shift is None
-                           else cfg.tvc_max_shift * h),
-                active=active, scope_tol=scope_tol)
-            positions = positions + tvc.shift
-            tvc_shift_peak = max(tvc_shift_peak, tvc.max_shift)
-            tvc_clipped_peak = max(tvc_clipped_peak, float(tvc.clipped))
-            escaped += apply_boundary(positions, velocity, cfg, top=top)
         elapsed += step_dt
         if cfg.adaptive_dt:
             dt = next_dt(cfg, dt, speed_scalar)
@@ -480,8 +343,6 @@ def run_case(cfg: DamBreakConfig, pair_skin_factor: float | None = None,
         steps_taken=step, simulated_time=elapsed,
         dt_min=dt_min, dt_max=dt_max,
         max_acoustic_courant=float(courant_peak),
-        max_tvc_shift=float(tvc_shift_peak),
-        max_tvc_clipped=float(tvc_clipped_peak),
         snapshots=snapshots,
     )
 

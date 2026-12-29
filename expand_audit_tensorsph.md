@@ -10,7 +10,7 @@
 ## 1. 环境与测试基线
 
 **测试环境**:
-- Python: 3.12.13 (`/srv/tensor/shared/hermes-agent/.venv/bin/python`)
+- Python: 3.12.13 (`/nfs/wangxi/hermes-agent/.venv/bin/python`)
 - PyTorch: 2.14.1+cu130
 - pytest: 9.1.1
 - PYTHONPATH: `<worktree>/src`

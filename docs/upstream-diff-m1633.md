@@ -1,7 +1,7 @@
 # TensorSPH 上游差集巡更报告（m1633）
 
 **任务**：生态巡更 · TensorSPH · 上游差集（remote upstream vs local HEAD）
-**仓库**：`/srv/tensor/agent/work/m1633/TensorSPH`，remote `origin = https://github.com/cxs503/TensorSPH.git`
+**仓库**：`/root/tp-agent/work/m1633/TensorSPH`，remote `origin = https://github.com/cxs503/TensorSPH.git`
 **分支**：`agent/m1633`（工作树），HEAD `400db02c`
 **巡更日期**：2026-11-01
 **产物**：`benchmarks/audit/upstream_diff.py`（可复现脚本）、`docs/audit/m1633/upstream_diff_m1633.json`、`docs/audit/m1633/upstream_diff_tables.md`、`docs/audit/m1633/figs/*.png`（`artifacts/` 被 `.gitignore` 忽略，故证据落 `docs/` 跟踪路径）

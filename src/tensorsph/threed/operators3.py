@@ -26,21 +26,8 @@ import math
 
 import torch
 
-from ..density_diffusion import rate_from_positions
 from .kernel3 import cubic_spline_kernel, pair_kernels
 from .neighbors3 import minimum_image
-
-def pressure_cut(pressure: torch.Tensor, width: float = 1e-4) -> torch.Tensor:
-    """Smooth approximation of ``max(pressure, 0)``.
-    
-    Uses ``width * softplus(pressure / width)``. At ``width=0`` falls back to
-    ``clamp_min(0.0)``. The transition region has width ``~3.7 * width`` where
-    the deviation from the hard clamp is < 1 %.
-    """
-    if width <= 0.0:
-        return pressure.clamp_min(0.0)
-    return width * torch.nn.functional.softplus(pressure / width)
-
 
 __all__ = [
     "pair_geometry",
@@ -50,7 +37,6 @@ __all__ = [
     "pressure_acceleration",
     "viscous_acceleration",
     "wall_pressure_adami",
-    "density_diffusion_rate_3d",
     "accelerations",
     "laplacian_of_field",
     "laplacian_second_moment",
@@ -72,11 +58,7 @@ def pair_geometry(pos: torch.Tensor, pairs: torch.Tensor, h: float,
     if box is not None:
         delta = minimum_image(delta, box)
     weight, grad, lap = pair_kernels(delta, h)
-    # ``pair_kernels`` is evaluated in the kernel's own precision; a cloud in a
-    # different precision (float64 is the default of ``cubic_lattice``) would
-    # otherwise blow up in ``index_add`` with a Float/Double mismatch.
-    weight = weight.to(delta.dtype)
-    return delta, weight, grad.to(delta.dtype), lap.to(delta.dtype)
+    return delta, weight, grad, lap
 
 
 def summation_density(pos: torch.Tensor, mass: torch.Tensor, h: float,
@@ -92,17 +74,17 @@ def summation_density(pos: torch.Tensor, mass: torch.Tensor, h: float,
 
 
 def tait_pressure(rho: torch.Tensor, rho0: float, sound_speed: float,
-                  gamma: float, width: float = 1e-4) -> torch.Tensor:
+                  gamma: float) -> torch.Tensor:
     """Tait equation of state, clamped at ``p = 0`` (no tensile stress)."""
     stiffness = rho0 * sound_speed ** 2 / gamma
-    return pressure_cut(stiffness * ((rho / rho0).pow(gamma) - 1.0), width * stiffness)
+    return (stiffness * ((rho / rho0).pow(gamma) - 1.0)).clamp_min(0.0)
 
 
 def tait_density(pressure: torch.Tensor, rho0: float, sound_speed: float,
-                 gamma: float, width: float = 1e-4) -> torch.Tensor:
+                 gamma: float) -> torch.Tensor:
     """Inverse of :func:`tait_pressure` (used for Tait-consistent wall density)."""
     stiffness = rho0 * sound_speed ** 2 / gamma
-    return rho0 * (1.0 + pressure_cut(pressure, width * stiffness) / stiffness).pow(1.0 / gamma)
+    return rho0 * (1.0 + pressure.clamp_min(0.0) / stiffness).pow(1.0 / gamma)
 
 
 def pressure_acceleration(pos: torch.Tensor, mass: torch.Tensor,
@@ -184,8 +166,7 @@ def _pair_laplacian(field: torch.Tensor, i: torch.Tensor, j: torch.Tensor,
 
 def wall_pressure_adami(pos: torch.Tensor, mass: torch.Tensor, rho: torch.Tensor,
                         pressure: torch.Tensor, h: float, pairs: torch.Tensor,
-                        n_fluid: int, gravity_vec=None, box=None,
-                        width: float = 1e-4, stiffness: float = 1e6) -> torch.Tensor:
+                        n_fluid: int, gravity_vec=None, box=None) -> torch.Tensor:
     """Adami et al. (2012) eq. (11) pressure for the static wall particles.
 
     ``p_w = sum_{f in fluid} (p_f + rho_f g . (r_w - r_f)) W_wf / sum W_wf``,
@@ -219,7 +200,7 @@ def wall_pressure_adami(pos: torch.Tensor, mass: torch.Tensor, rho: torch.Tensor
                       torch.zeros_like(numerator))
     # Returned for the *wall* particles only: a wall particle with no fluid
     # neighbour in support gets p = 0, which is the correct "nothing to hold up".
-    return pressure_cut(out[n_fluid:], width * stiffness)
+    return out[n_fluid:].clamp_min(0.0)
 
 
 def accelerations(pos: torch.Tensor, vel: torch.Tensor, mass: torch.Tensor,
@@ -227,11 +208,7 @@ def accelerations(pos: torch.Tensor, vel: torch.Tensor, mass: torch.Tensor,
                   sound_speed: float, gamma: float = 7.0, viscosity: float = 0.0,
                   gravity=None, box=None, n_fluid: int | None = None,
                   renormalise: bool = True, wall_model: str = "adami",
-                  viscous_order: int = 2, density_diffusion: float = 0.0,
-                  dt: float | None = None,
-                  density_diffusion_form: str = "antuono",
-                  density_diffusion_eigenvalue_floor: float = 0.1,
-                  width: float = 1e-4):
+                  viscous_order: int = 2):
     """Full right-hand side for a fluid (+ optional static wall) particle set.
 
     Returns ``(acc, rho, pressure)``; ``acc`` rows for wall particles are the
@@ -240,24 +217,13 @@ def accelerations(pos: torch.Tensor, vel: torch.Tensor, mass: torch.Tensor,
     n = pos.shape[0]
     n_fluid = n if n_fluid is None else n_fluid
     rho = summation_density(pos, mass, h, pairs, box)
-    if density_diffusion > 0.0:
-        # ``density_diffusion > 0`` without a step would silently mean "no term".
-        if dt is None or dt <= 0.0:
-            raise ValueError("density_diffusion > 0 requires a positive dt")
-        rate = density_diffusion_rate_3d(
-            pos, rho, mass, h, pairs, sound_speed=sound_speed,
-            delta=density_diffusion, form=density_diffusion_form,
-            eigenvalue_floor=density_diffusion_eigenvalue_floor,
-            n_fluid=n_fluid, box=box)
-        rho = (rho + dt * rate).clamp_min(0.1 * rho0)
-    pressure = tait_pressure(rho, rho0, sound_speed, gamma, width=width)
+    pressure = tait_pressure(rho, rho0, sound_speed, gamma)
     rho_used = rho
     if n_fluid < n and wall_model == "adami":
         p_wall = wall_pressure_adami(pos, mass, rho, pressure, h, pairs,
-                                     n_fluid, gravity, box,
-                                     width=width, stiffness=stiffness)
+                                     n_fluid, gravity, box)
         pressure = torch.cat((pressure[:n_fluid], p_wall))
-        rho_wall = tait_density(p_wall, rho0, sound_speed, gamma, width=width)
+        rho_wall = tait_density(p_wall, rho0, sound_speed, gamma)
         rho_used = torch.cat((rho[:n_fluid], rho_wall))
     elif n_fluid < n and wall_model != "tait":
         raise ValueError(f"unknown wall_model {wall_model!r}")
@@ -269,46 +235,6 @@ def accelerations(pos: torch.Tensor, vel: torch.Tensor, mass: torch.Tensor,
         g = torch.as_tensor(gravity, dtype=pos.dtype, device=pos.device).reshape(1, -1)
         acc[:n_fluid] = acc[:n_fluid] + g
     return acc, rho, pressure
-
-
-def density_diffusion_rate_3d(pos: torch.Tensor, rho: torch.Tensor,
-                              mass: torch.Tensor, h: float, pairs: torch.Tensor,
-                              *, sound_speed: float, delta: float,
-                              form: str = "antuono",
-                              eigenvalue_floor: float = 0.1,
-                              n_fluid: int | None = None, box=None):
-    """Volumetric diffusive density *rate* for the 3-D WCSPH summation-density path.
-
-    The 2-D solver has carried this term since 0.6.0
-    (:mod:`tensorsph.density_diffusion`); the 3-D operator set did not, so a
-    resting 3-D column kept whatever layer-to-layer (odd-even) density mode the
-    initial condition handed it -- the mode lives in the null space of the
-    symmetric SPH gradient on a regular lattice and nothing in the 3-D right-hand
-    side damps it.  This function is the missing term, with the same
-    normalisation the 2-D path uses,
-
-        scale = 2 delta c0 h,   d rho_i/dt = scale sum_j V_j psi_ij . grad W_ij,
-
-    and it is **fluid/fluid only** (``n_fluid`` masks the wall rows out): wall
-    particles carry an extrapolated density, not a material one, so diffusing
-    into them would push the wall pressure away from the Adami prediction.
-    """
-    if delta <= 0.0:
-        return torch.zeros_like(rho)
-    pair_delta, _, grad, _ = pair_geometry(pos, pairs, h, box)
-    i, j = pairs[:, 0], pairs[:, 1]
-    if n_fluid is not None and n_fluid < pos.shape[0]:
-        mask = (i < n_fluid) & (j < n_fluid)
-        i, j = i[mask], j[mask]
-        pair_delta = pair_delta[mask]
-        grad = grad[mask]
-    distance_sq = pair_delta.square().sum(dim=1)
-    radial = -(pair_delta * grad).sum(dim=1)
-    return rate_from_positions(pos, rho, mass, pair_delta, grad, radial,
-                               distance_sq, (i, j),
-                               2.0 * delta * sound_speed * h,
-                               form=form, eigenvalue_floor=eigenvalue_floor)
-
 
 
 def laplacian_of_field(pos: torch.Tensor, field: torch.Tensor, volume: torch.Tensor,

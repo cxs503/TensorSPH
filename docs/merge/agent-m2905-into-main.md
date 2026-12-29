@@ -69,7 +69,7 @@ reproducible from the merged code instead of being a hand-maintained file.
 Surface-level (non-semantic) normalisations, all documented:
 
 1. `tables.*.path` and the ladder's `references.*.path` / `plot_path` held
-   `/srv/tensor/agent/work/m2905/...` (the worktree that produced them). They are
+   `/root/tp-agent/work/m2905/...` (the worktree that produced them). They are
    now repo-relative (`benchmarks/dam_break/...`); no number changed.
 2. Two writers rendered the same document path. The merge keeps **one**
    generator (`make_audit_doc.py`, now rendering both layers);

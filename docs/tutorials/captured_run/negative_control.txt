@@ -15,7 +15,7 @@ examples/tutorial/first_steps.py:114: AssertionError
 === NEGATIVE CONTROL 2: src/tensorsph/droplet_impact.py: kernel normalisation 10/(7 pi h^2) * 1.05
 E       AssertionError: Traceback (most recent call last):
 E         AssertionError: kernel integral 1.049999984375 != 1
-E        +  where 1 = CompletedProcess(args=['/usr/bin/python3', '/srv/tensor/agent/work/m4707/examples/tutorial/first_steps.py', '--json', '/t...gral {integral} != 1"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: kernel integral 1.049999984375 != 1\n').returncode
+E        +  where 1 = CompletedProcess(args=['/usr/bin/python3', '/root/tp-agent/work/m4707/examples/tutorial/first_steps.py', '--json', '/t...gral {integral} != 1"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: kernel integral 1.049999984375 != 1\n').returncode
 tests/test_tutorial_first_steps.py:197: AssertionError
 FAILED tests/test_tutorial_first_steps.py::test_script_runs_standalone_and_reports_measured_values
 1 failed, 13 passed, 1 warning in 25.88s

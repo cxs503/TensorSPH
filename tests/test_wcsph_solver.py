@@ -19,9 +19,7 @@ def _cfg(**kw):
 
 
 def test_tait_pressure_is_zero_at_reference_density():
-    # rho0 is the corner of the cut-off: exactly zero with the classic cut-off, while
-    # the rounded corner carries pressure_cut_width * B ln 2 (test_pressure_cut.py)
-    cfg = _cfg(pressure_cut_width=0.0)
+    cfg = _cfg()
     rho = torch.tensor([1000.0], dtype=torch.float64)
     assert float(tait_pressure(rho, cfg)) == 0.0
 

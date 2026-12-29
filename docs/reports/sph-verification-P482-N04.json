@@ -12,7 +12,7 @@
     "dt": 0.000312,
     "dx": 0.02,
     "experimental_grade": "WITHHELD",
-    "experimental_reference": "/srv/tensor/agent/work/m10344/benchmarks/dam_break/martin_moyce_1952.json",
+    "experimental_reference": "/root/tp-agent/work/m10344/benchmarks/dam_break/martin_moyce_1952.json",
     "seconds": 0.45,
     "sound_speed": 25.0,
     "steps": 1442,

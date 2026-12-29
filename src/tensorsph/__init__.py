@@ -33,21 +33,6 @@ from .droplet_impact import (
     viscous_dt_limit,
     wall_lattice,
 )
-from . import case_poiseuille_morris
-from .case_poiseuille_morris import (
-    MorrisConfig,
-    run_ladder as run_poiseuille_morris_ladder,
-)
-from . import eos_hydrostatics
-from .eos_hydrostatics import (
-    acoustic_mach,
-    acoustic_parameter,
-    compressibility_bias_pct,
-    eos_hydrostatic_density,
-    eos_hydrostatic_pressure,
-    pointwise_eos_pressure,
-)
-from .delta_plus import DeltaPlusStep, delta_plus_step
 from .dam_break import DamBreakConfig, make_column, run_case
 from .dam_break_3d import (
     DamBreak3DConfig,
@@ -83,14 +68,6 @@ from .ice_splash import (
     validate_dem_exchange,
     write_dem_exchange,
 )
-from .case_hydrostatic import (
-    CASE_ID as HYDROSTATIC_CASE_ID,
-    analytic_pressure,
-    evaluate as evaluate_hydrostatic,
-    pressure_profile,
-    run_case as run_hydrostatic_profile_case,
-    run_initial_state as hydrostatic_initial_state,
-)
 from .initial_density import (
     calibration_factor,
     calibrate_mass,
@@ -108,8 +85,6 @@ from .neighbor_search import (
     cell_linked_pairs_host,
 )
 from . import ice_thermal
-from . import taylor_green
-from .taylor_green import CASE_KEY as TAYLOR_GREEN_CASE_KEY
 from .ice_thermal import (
     EnthalpyModel,
     StefanConfig,
@@ -124,18 +99,6 @@ from .ice_thermal import (
     run_three_field,
     strength_band,
 )
-from . import wall_mirror as wall_mirror
-from .stokes_second import (
-    CASE_KEY as STOKES_SECOND_CASE_KEY,
-    finite_depth,
-    finite_depth_amplitude,
-    harmonic_fit,
-    penetration_depth,
-    semi_infinite,
-    semi_infinite_amplitude,
-    verify_numeric as verify_stokes_second_numeric,
-    verify_symbolic as verify_stokes_second_symbolic,
-)
 from .surface_tension import (
     apply_contact_angle_boundary,
     compute_color_gradient,
@@ -145,33 +108,13 @@ from .surface_tension import (
     capillary_dt_limit,
 )
 
-from .sphinxys_css import (
-    SPHINXSYS_H_SPACING_RATIO,
-    SPHINXSYS_HOURGLASS_COEFF,
-    SPHINXSYS_CAPILLARY_CFL,
-    HOURGLASS_SCOPES,
-    StressFields,
-    contact_fraction,
-    contact_colour_gradient,
-    single_phase_colour_gradient,
-    surface_stress,
-    inner_stress_force,
-    contact_stress_force,
-    surface_tension_acceleration,
-    capillary_dt_limit as sphinxys_capillary_dt_limit,
-)
-
 __all__ = [
-    "DeltaPlusStep", "delta_plus_step",
     "Config", "SimulationUnstableError", "__version__", "acoustic_courant",
     "apply_boundary", "boundary_box", "cubic_spline_gradient",
     "cubic_spline_kernel", "density_diffusion_rate",
     "wendland_c2_gradient", "wendland_c2_kernel", "density_from_neighbor_pairs",
     "diffusion_dt_limit", "drop_wall_wall_pairs",
     "evaluate_acceptance", "gravity_dt_limit", "hydrostatic_density",
-    "eos_hydrostatics", "eos_hydrostatic_pressure", "eos_hydrostatic_density",
-    "compressibility_bias_pct", "pointwise_eos_pressure", "acoustic_parameter",
-    "acoustic_mach",
     "make_particles", "pair_kernels",
     "acoustic_dt_limit", "next_dt", "stable_dt",
     "resolve_device", "rhs", "rhs_all_pairs", "run", "suggested_dt",
@@ -193,29 +136,8 @@ __all__ = [
     "spurious_pressure", "spurious_pressure_ratio",
     "apply_contact_angle_boundary", "compute_color_gradient", "compute_curvature", "compute_normal",
     "compute_surface_tension_force", "capillary_dt_limit",
-    "HYDROSTATIC_CASE_ID", "analytic_pressure", "evaluate_hydrostatic",
-    "pressure_profile", "run_hydrostatic_profile_case", "hydrostatic_initial_state",
-    "ice_thermal", "taylor_green", "TAYLOR_GREEN_CASE_KEY",
-    "EnthalpyModel", "StefanConfig", "StefanResult",
+    "ice_thermal", "EnthalpyModel", "StefanConfig", "StefanResult",
     "ThreeFieldConfig", "ThreeFieldResult", "crack_assessment",
     "critical_temperature_drop", "flexural_strength", "restrained_stress",
     "run_stefan_sph", "run_three_field", "strength_band",
-    "sphinxys_css",
-    "SPHINXSYS_H_SPACING_RATIO",
-    "SPHINXSYS_HOURGLASS_COEFF",
-    "SPHINXSYS_CAPILLARY_CFL",
-    "HOURGLASS_SCOPES",
-    "StressFields",
-    "contact_fraction",
-    "contact_colour_gradient",
-    "single_phase_colour_gradient",
-    "surface_stress",
-    "inner_stress_force",
-    "contact_stress_force",
-    "surface_tension_acceleration",
-    "sphinxys_capillary_dt_limit",
-    "case_poiseuille_morris", "MorrisConfig", "run_poiseuille_morris_ladder",
-    "STOKES_SECOND_CASE_KEY", "penetration_depth", "semi_infinite",
-    "semi_infinite_amplitude", "finite_depth", "finite_depth_amplitude",
-    "harmonic_fit", "verify_stokes_second_numeric", "verify_stokes_second_symbolic",
 ]

@@ -50,8 +50,7 @@ measured numbers, including what did not meet its target.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
-from itertools import count
+from dataclasses import dataclass, field
 import math
 
 import torch
@@ -65,7 +64,7 @@ from .droplet_impact import (
     resolve_device,
     rhs,
 )
-from .neighbor_search import PairListCache, cell_linked_pairs
+from .neighbor_search import PairListCache
 
 
 __all__ = [
@@ -76,8 +75,6 @@ __all__ = [
     "apply_flume_boundary",
     "default_probe_positions",
     "dominant_omega",
-    "envelope_peak_position",
-    "group_envelope",
     "flume_particle_mass",
     "flume_wave_spec",
     "flume_water_lattice",
@@ -350,11 +347,6 @@ class WaveFlumeConfig(Config):
     # Raised-cosine ramp of the paddle amplitude. Without it the paddle starts
     # with a velocity step and radiates a high-frequency transient.
     ramp_periods: float = 2.0
-    # Wave-group (packet) mode: when wave_type=='group', the paddle
-    # amplitude envelope is a single raised-cosine hump spanning this many
-    # periods (0 disables it).  The generated field is a finite wave group whose
-    # envelope peak propagates at the group celerity.
-    group_periods: float = 0.0
     sponge_length: float = 0.9
     sponge_strength: float = 4.0
     sponge_exponent: float = 3.0
@@ -364,10 +356,13 @@ class WaveFlumeConfig(Config):
     # under-supported), so the first fraction of a second carries a start-up
     # transient; waiting it out gives the wave a quiet medium to propagate into.
     settle_time: float = 0.0
-    # The historical normalized smoother filters the momentum velocity each
-    # acoustic step. The comparison mode filters only the particle trajectory.
+    # XSPH velocity smoothing (Monaghan 1989, J. Comput. Phys. 82:1; the "delta"
+    # of DualSPHysics): v_i <- v_i + xsph * sum_j (m_j/rbar)(v_j - v_i) W_ij /
+    # sum_j (m_j/rbar) W_ij. It damps particle-scale velocity noise -- which is
+    # exactly what the under-supported free-surface shell generates in a still
+    # flume -- while a coherent wave is a smooth field and is left almost
+    # untouched. Zero disables it.
     xsph: float = 0.0
-    xsph_advection_only: bool = False
     # Start-up damping. The resting lattice is not an exact discrete equilibrium,
     # so the first instants carry a particle-scale churn. Both knobs below are
     # active only while ``elapsed < settle_time``: a much larger XSPH coefficient
@@ -385,7 +380,6 @@ class WaveFlumeConfig(Config):
     surface_offset_cells: float = 0.5
     freeboard: float = 0.03
     hydrostatic_init: bool = True
-    reference_density_increment: bool = False
     # Flume defaults: fresh-water laminar viscosity, delta-SPH density diffusion
     # for pressure noise, and an acoustic speed that keeps the O(g h/c0^2)
     # compressibility bias of the celerity below 0.3 %.
@@ -437,11 +431,11 @@ def flume_wave_spec(cfg: WaveFlumeConfig) -> WaveSpec:
     height = _positive("wave_height", cfg.wave_height)
     depth = _positive("depth", cfg.depth)
     gravity = _positive("gravity", cfg.gravity)
-    if cfg.wave_type in ("regular", "group"):
+    if cfg.wave_type == "regular":
         period = _positive("wave_period", cfg.wave_period)
         k = wavenumber_from_period(period, depth, gravity)
         omega = linear_dispersion_omega(k, depth, gravity)
-        return WaveSpec(kind=cfg.wave_type, height=height, depth=depth,
+        return WaveSpec(kind="regular", height=height, depth=depth,
                         gravity=gravity,
                         stroke=piston_stroke_amplitude(height, k, depth),
                         celerity=omega / k, k=k, omega=omega, period=period,
@@ -481,7 +475,7 @@ def validate_flume(cfg: WaveFlumeConfig) -> None:
         raise ValueError("sponge_strength and sponge_exponent must be positive")
     if cfg.active_absorption < 0.0:
         raise ValueError("active_absorption is a non-negative gain")
-    if spec.kind in ("regular", "group"):
+    if spec.kind == "regular":
         if spec.wavelength > cfg.flume_length:
             raise ValueError("the flume is shorter than one wavelength")
         if cfg.sponge_length < 0.5 * spec.wavelength:
@@ -489,10 +483,6 @@ def validate_flume(cfg: WaveFlumeConfig) -> None:
                 "the sponge must be at least half a wavelength long, otherwise the "
                 f"damping profile acts as a wall (sponge {cfg.sponge_length:g} m, "
                 f"wavelength {spec.wavelength:g} m)")
-    if cfg.wave_type == "group" and cfg.group_periods < 2.0:
-        raise ValueError(
-            "wave_type='group' needs group_periods >= 2 so the packet has a "
-            "resolvable envelope peak")
     if cfg.wave_height / cfg.dx < 2.0:
         raise ValueError(
             f"wave_height/dx = {cfg.wave_height / cfg.dx:.2f}: the crest is not "
@@ -536,9 +526,9 @@ def flume_particle_mass(cfg: WaveFlumeConfig, positions: torch.Tensor,
     """Particle masses: hydrostatic Tait profile times the calibrated lattice mass.
 
     Both factors matter.  The calibrated lattice mass (:func:`lattice_mass_unit`)
-    makes the uniform interior summation density equal to rho0. The hydrostatic
-    factor approximates the mass gradient. Truncated boundary support can still
-    produce a large initial acceleration.  See
+    makes the interior summation density exactly ``rho0``; the hydrostatic factor
+    ``rho(y)`` makes the initial state a discrete equilibrium instead of a column
+    that first has to collapse.  See
     ``docs/verification_lattice_mass_calibration.md``.
     """
     unit = lattice_mass_unit(cfg)
@@ -546,18 +536,6 @@ def flume_particle_mass(cfg: WaveFlumeConfig, positions: torch.Tensor,
         return hydrostatic_density(positions[:, 1], cfg,
                                    surface=cfg.depth) * (unit / cfg.rho0)
     return torch.full((positions.shape[0],), unit, device=device)
-
-
-def flume_density_offset(cfg, pos, mass, wall):
-    """Analytic Tait density minus the raw rest-lattice density, attached to each particle."""
-    if not cfg.reference_density_increment:
-        return None
-    if (not cfg.hydrostatic_init or cfg.boundary_consistent_density
-            or cfg.density_regularization != "none" or cfg.density_renormalization):
-        raise ValueError("reference density requires hydrostatic mass and raw summation")
-    unfiltered = replace(cfg, density_diffusion=0.0)
-    raw, _, _ = rhs(pos, torch.zeros_like(pos), mass, unfiltered, wall=wall)
-    return hydrostatic_density(pos[:, 1], cfg, surface=cfg.depth) - raw
 
 
 def static_wall_lattice(cfg: WaveFlumeConfig, device) -> torch.Tensor:
@@ -622,21 +600,6 @@ def _ramp(time: float, duration: float):
             0.5 * omega * omega * math.cos(omega * time))
 
 
-def group_envelope(time: float, duration: float):
-    """Symmetric raised-cosine envelope and its first two time derivatives.
-
-    A single hump: zero outside ``[0, duration]``, peaking at ``duration/2``.
-    Driving the paddle with this envelope generates a finite wave group (a
-    packet of waves) whose envelope peak propagates at the group celerity.
-    """
-    if duration <= 0.0 or time <= 0.0 or time >= duration:
-        return 0.0, 0.0, 0.0
-    omega = 2.0 * math.pi / duration
-    return (0.5 * (1.0 - math.cos(omega * time)),
-            0.5 * omega * math.sin(omega * time),
-            0.5 * omega * omega * math.cos(omega * time))
-
-
 def solitary_time_origin(spec: WaveSpec) -> float:
     """Lead time before the crest passes the paddle, so the start velocity is ~0.
 
@@ -656,12 +619,8 @@ def paddle_motion(spec: WaveSpec, cfg: WaveFlumeConfig, time: float):
     Goring's displacement and velocity, evaluated a few characteristic times
     before the crest so the paddle starts from rest.
     """
-    if cfg.wave_type in ("regular", "group"):
-        if cfg.wave_type == "group":
-            duration = cfg.group_periods * spec.period
-            ramp, ramp_dot, ramp_ddot = group_envelope(time, duration)
-        else:
-            ramp, ramp_dot, ramp_ddot = _ramp(time, cfg.ramp_periods * spec.period)
+    if cfg.wave_type == "regular":
+        ramp, ramp_dot, ramp_ddot = _ramp(time, cfg.ramp_periods * spec.period)
         half = 0.5 * spec.stroke
         phase = spec.omega * time
         offset = half * ramp * math.sin(phase)
@@ -751,35 +710,6 @@ def surface_profile(positions: torch.Tensor, depth: float, dx: float,
     return centres[keep], top[keep] + surface_offset - depth
 
 
-def envelope_peak_position(x, eta, wavelength: float):
-    """Position of the wave-group envelope peak from a surface profile.
-
-    The envelope is a Gaussian-smoothed ``|eta|`` (sigma = ``wavelength/4``,
-    wide enough to bridge one crest-trough pair, narrow enough to localise the
-    packet centre) and the peak position is the argmax of that envelope.
-    Returns ``nan`` when the profile is too short.
-    """
-    x = torch.as_tensor(x, dtype=torch.float64).reshape(-1)
-    e = torch.as_tensor(eta, dtype=torch.float64).reshape(-1)
-    if x.numel() < 8 or e.numel() != x.numel():
-        return float("nan")
-    ae = e.abs()
-    sigma = 0.25 * float(wavelength)
-    dx = float(x[1] - x[0])
-    if dx <= 0.0:
-        return float("nan")
-    radius = int(math.ceil(3.0 * sigma / dx))
-    kx = torch.arange(-radius, radius + 1, dtype=torch.float64) * dx
-    kernel = torch.exp(-0.5 * (kx / sigma) ** 2)
-    kernel = kernel / kernel.sum()
-    # manual replicate-pad + conv (torch F.pad lacks 1-D replicate)
-    padded = torch.cat((ae[:1].expand(radius), ae, ae[-1:].expand(radius)))
-    env = torch.conv1d(padded.unsqueeze(0).unsqueeze(0),
-                       kernel.unsqueeze(0).unsqueeze(0)).squeeze()
-    peak_idx = int(torch.argmax(env))
-    return float(x[peak_idx])
-
-
 def default_probe_positions(cfg: WaveFlumeConfig, spec: WaveSpec) -> tuple:
     """Four gauges in the propagation zone, upstream of the sponge.
 
@@ -830,9 +760,12 @@ def xsph_correction(positions: torch.Tensor, velocity: torch.Tensor,
     """One XSPH smoothing pass over the fluid-fluid pairs.
 
     ``v_i <- v_i + eps * sum_j (m_j/rho_bar)(v_j - v_i) W_ij
-    / sum_j (m_j/rho_bar) W_ij`` with ``rho_bar`` the pair mean density. Uniform
-    velocity is a fixed point. Different local normalizations can break pairwise
-    momentum cancellation when the result is fed back to the momentum equation.
+    / sum_j (m_j/rho_bar) W_ij`` with ``rho_bar`` the pair mean density. The
+    operator is a weighted average, so a uniform velocity is a fixed point; it
+    removes velocity differences on the scale of the kernel (particle disorder)
+    and leaves a field that is smooth on that scale -- a wave -- alone. Pair
+    contributions are added to both ends with opposite signs so the smoothing
+    conserves total momentum exactly (the weights are symmetric).
     """
     if epsilon <= 0.0 or pairs.numel() == 0:
         return velocity
@@ -887,7 +820,6 @@ class WaveFlumeRun:
     speed_history: list = field(default_factory=list)
     compression_history: list = field(default_factory=list)
     mass_final: float | None = None
-    first_regime_exit: dict | None = None
 
     @property
     def mass_drift(self) -> float:
@@ -906,50 +838,8 @@ class WaveFlumeRun:
         return (self.mass_final - self.mass) / self.mass
 
 
-from .registry import capability  # noqa: E402  (capability registry, m25063)
-
-
-def stability_verdict(metrics: dict, sound_speed: float,
-                      compression_limit: float = 0.01,
-                      mach_limit: float = 0.5) -> dict:
-    """Judge whether a flume record is a *wave* or a numerical event.
-
-    Two independent red flags are reported, because they fail differently:
-
-    * ``mach`` = ``max|v| / c0``.  Weakly compressible SPH assumes ``M << 1``;
-      a record whose peak particle speed exceeds half the artificial sound speed
-      is not resolving an acoustic-free gravity wave any more.
-    * ``compression`` = ``max(rho/rho0) - 1``.  Tait's equation of state is used
-      at O(1 %) density variation; 45 % is a shock in a gravity-wave case.
-
-    Both are reported with the measured value *and* the flag, so a caller can
-    print a number instead of a boolean.
-    """
-    speed = float(metrics.get("max_speed", float("nan")))
-    comp = float(metrics.get("max_compression", float("nan")))
-    mach = speed / sound_speed if sound_speed > 0 else float("nan")
-    return {
-        "mach": mach,
-        "compression": comp,
-        "mach_flag": bool(mach > mach_limit),
-        "compression_flag": bool(comp > compression_limit),
-        "stable": math.isfinite(mach) and math.isfinite(comp)
-                  and mach <= mach_limit and comp <= compression_limit,
-    }
-
-
-@capability(
-    id="sph.case.wave_flume",
-    kind="solver",
-    maturity="developing",
-    wired=True,
-    tested=True,
-    verified=False,
-    test_path="tests/test_wave_flume.py",
-    evidence={"grade": "MECHANICS", "note": "regular-wave flume (piston + sponge); honest FAIL at H/dx=2.6: wave-height error 65.5%, reflection 82% (DELIVERABLE_WAVE_FLUME_M17051.md); convergence campaign pending"},
-)
 def run_case(cfg: WaveFlumeConfig, snapshot_times=None,
-             probe_positions=None, *, duration_s=None, stop_on_regime_exit=False) -> WaveFlumeRun:
+             probe_positions=None) -> WaveFlumeRun:
     """Integrate the flume and return the gauge records and snapshots.
 
     ``snapshot_times`` (seconds, increasing) captures the particle state and the
@@ -957,8 +847,6 @@ def run_case(cfg: WaveFlumeConfig, snapshot_times=None,
     :func:`default_probe_positions`.
     """
     validate_flume(cfg)
-    if duration_s is not None and (not math.isfinite(duration_s) or duration_s <= 0):
-        raise ValueError("duration_s must be finite and positive")
     device = resolve_device(cfg.device)
     spec = flume_wave_spec(cfg)
     probes = (tuple(probe_positions) if probe_positions is not None
@@ -979,7 +867,6 @@ def run_case(cfg: WaveFlumeConfig, snapshot_times=None,
     paddle_rest = paddle_lattice(cfg, device)
     fixed_count = fixed_wall.shape[0]
     wall = torch.cat((fixed_wall, paddle_rest), dim=0)
-    density_offset = flume_density_offset(cfg, positions, mass, wall)
     wall_vel = torch.zeros_like(wall)
     wall_accel = torch.zeros_like(wall)
 
@@ -988,7 +875,7 @@ def run_case(cfg: WaveFlumeConfig, snapshot_times=None,
              if skin > 0 else None)
     all_positions = torch.cat((positions, wall), dim=0)
 
-    target_time = cfg.steps * cfg.dt if duration_s is None else duration_s
+    target_time = cfg.steps * cfg.dt
     snap_targets = sorted(float(t) for t in (snapshot_times or []))
     snap_next = 0
     profiles: list = []
@@ -1008,11 +895,8 @@ def run_case(cfg: WaveFlumeConfig, snapshot_times=None,
     elapsed = 0.0
     absorption_state = 0.0
     physical_viscosity = cfg.viscosity
-    first_violation = None
     step = 0
-    for step in count():
-        if duration_s is not None and target_time-elapsed > 1e-12:
-            dt = min(dt, target_time-elapsed)
+    for step in range(cfg.steps + 1):
         # --- paddle kinematics, plus the optional absorption feedback ---------
         wave_time = max(0.0, elapsed - cfg.settle_time)
         settling = elapsed < cfg.settle_time
@@ -1046,7 +930,7 @@ def run_case(cfg: WaveFlumeConfig, snapshot_times=None,
 
         density, _, acc = rhs(positions, velocity, mass, cfg, pairs=pairs,
                               wall=wall, dt=dt, wall_vel=wall_vel,
-                              wall_accel=wall_accel, density_offset=density_offset)
+                              wall_accel=wall_accel)
         if not torch.isfinite(acc).all():
             raise FloatingPointError(f"non-finite acceleration at step {step}")
         compression_scalar = float(density.max().double() / cfg.rho0 - 1.0)
@@ -1058,16 +942,7 @@ def run_case(cfg: WaveFlumeConfig, snapshot_times=None,
         speed_scalar = float(speed_now.max()) if speed_now.numel() else 0.0
         max_speed = max(max_speed, speed_scalar)
 
-        final = elapsed >= target_time - 1.e-12 or (duration_s is None and step >= cfg.steps)
-        if first_violation is None:
-            regime = stability_verdict({"max_speed": speed_scalar,
-                                        "max_compression": compression_scalar}, cfg.sound_speed)
-            if not regime["stable"]:
-                first_violation = dict(t_s=elapsed, step=step, paddle_offset_m=total_offset,
-                                       speed_xy_m=positions[speed_now.argmax()].tolist(),
-                                       compression_xy_m=positions[density.argmax()].tolist(),
-                                       **regime)
-        final = final or (stop_on_regime_exit and first_violation is not None)
+        final = step == cfg.steps or elapsed >= target_time - 1.0e-12
         if step % cfg.output_every == 0 or final:
             times.append(elapsed)
             paddle_offset.append(total_offset)
@@ -1091,20 +966,13 @@ def run_case(cfg: WaveFlumeConfig, snapshot_times=None,
             break
 
         velocity = velocity + dt * acc
-        transport_v = velocity
-        if xsph_now > 0.0:
-            if pairs is None:
-                pairs = cell_linked_pairs(positions, 2.0 * h)
-            transport_v = xsph_correction(positions, velocity, mass, density,
-                                          pairs, h, xsph_now)
-            if not cfg.xsph_advection_only:
-                velocity = transport_v
+        if xsph_now > 0.0 and pairs is not None:
+            velocity = xsph_correction(positions, velocity, mass, density,
+                                       pairs, h, xsph_now)
         alpha = sponge_rate(positions[:, 0], cfg, spec)
         if float(alpha.max()) > 0.0:
-            damping = (1.0 - alpha * dt).clamp_min(0.0)[:, None]
-            velocity = velocity * damping
-            transport_v = transport_v * damping
-        positions = positions + dt * transport_v
+            velocity = velocity * (1.0 - alpha * dt).clamp_min(0.0)[:, None]
+        positions = positions + dt * velocity
         escaped += apply_flume_boundary(positions, velocity, cfg)
         elapsed += dt
         # Acoustic Courant control with the current maximum speed.
@@ -1115,14 +983,10 @@ def run_case(cfg: WaveFlumeConfig, snapshot_times=None,
         "dx": cfg.dx,
         "h_factor": cfg.h_factor,
         "dt_requested": cfg.dt,
-        "max_courant": cfg.max_courant,
-        "requested_duration_s": duration_s,
-        "stop_on_regime_exit": stop_on_regime_exit,
         "dt_final": dt,
         "sound_speed": cfg.sound_speed,
         "viscosity": cfg.viscosity,
         "density_diffusion": cfg.density_diffusion,
-        "reference_density_increment": cfg.reference_density_increment,
         "gravity": cfg.gravity,
         "flume_length": cfg.flume_length,
         "depth": cfg.depth,
@@ -1136,7 +1000,6 @@ def run_case(cfg: WaveFlumeConfig, snapshot_times=None,
         "active_absorption": cfg.active_absorption,
         "settle_time": cfg.settle_time,
         "xsph": cfg.xsph,
-        "xsph_advection_only": cfg.xsph_advection_only,
         "xsph_settle": cfg.xsph_settle,
         "viscosity_settle": cfg.viscosity_settle,
         "surface_offset_cells": cfg.surface_offset_cells,
@@ -1163,7 +1026,7 @@ def run_case(cfg: WaveFlumeConfig, snapshot_times=None,
         profiles=profiles, snapshots=snapshots,
         final_positions=positions.detach().clone(),
         speed_history=speed_history, compression_history=compression_history,
-        mass_final=float(mass.sum()), first_regime_exit=first_violation,
+        mass_final=float(mass.sum()),
     )
 
 
