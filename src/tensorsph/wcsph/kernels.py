@@ -18,8 +18,8 @@ argument ``q = r / h``:
 
 ``gaussian``
     ``W = (pi h^2)^(-d/2) exp(-q^2)`` truncated at ``q = 3``.  The truncation
-    costs ``exp(-9) ~ 1.2e-4`` of the unit mass in one dimension, so the kernel
-    integrates to ``1 - 1.2e-4`` (reported, not hidden, by the test).
+    loses approximately 2.209e-5, 1.234e-4, and 4.399e-4 of unit mass in
+    dimensions 1, 2, and 3 respectively; the 2D deficit equals exp(-9).
 
 Why a second kernel at all: the compact quintic is what the production cases
 use, and the Gaussian is kept as an independent quadrature-friendly kernel so
@@ -41,7 +41,7 @@ SUPPORT_FACTOR = {"quintic": 3.0, "gaussian": 3.0}
 
 
 def normalisation(dim: int, kind: str = "quintic") -> float:
-    """``alpha_d`` such that ``W = alpha_d / h**dim * f(r/h)`` integrates to 1."""
+    """``alpha_d`` for the spline or the untruncated Gaussian normalization."""
     if kind == "quintic":
         if dim == 1:
             return 1.0 / 120.0
@@ -125,19 +125,19 @@ def kernel_pairs(delta: torch.Tensor, h: torch.Tensor | float, dim: int,
     ``grad_w[p] = grad_{x_i} W(x_i - x_j)``.
     """
     h_t = torch.as_tensor(h, dtype=delta.dtype, device=delta.device)
-    h_col = h_t.reshape(-1, 1) if h_t.dim() else h_t
     r = torch.linalg.vector_norm(delta, dim=1) if eta == 0.0 else torch.sqrt(
         delta.square().sum(dim=1) + eta * eta)
-    q = r / (h_t if h_t.dim() == 0 else h_t)
+    q = r / h_t
     f, df = shape(q, kind)
     alpha = normalisation(dim, kind)
     w = alpha / h_t.pow(dim) * f
-    # dW/dr = alpha / h**(d+1) * f'(q);  grad = dW/dr * delta / r
-    dwdr = alpha / h_t.pow(dim + 1) * df
-    inv_r = torch.where(r > 0.0, 1.0 / r.clamp_min(1.0e-300),
-                        torch.zeros_like(r))
-    grad = (dwdr * inv_r).reshape(-1, 1) * delta
-    del h_col
+    # Stable f'(q)/q, including the exact central limit.
+    if kind == "gaussian":
+        ratio = -2.0 * f
+    else:
+        safe_q = torch.where(q < 1.0, torch.ones_like(q), q)
+        ratio = torch.where(q < 1.0, -120.0 + 120.0*q.square() - 50.0*q**3, df / safe_q)
+    grad = (alpha / h_t.pow(dim + 2) * ratio).reshape(-1, 1) * delta
     return w, grad
 
 
