@@ -125,10 +125,27 @@ def kernel_pairs(delta: torch.Tensor, h: torch.Tensor | float, dim: int,
     ``grad_w[p] = grad_{x_i} W(x_i - x_j)``.
     """
     h_t = torch.as_tensor(h, dtype=delta.dtype, device=delta.device)
-    r = torch.linalg.vector_norm(delta, dim=1) if eta == 0.0 else torch.sqrt(
-        delta.square().sum(dim=1) + eta * eta)
-    q = r / h_t
+    # Use a safe norm at exact coincidence: its Hessian is undefined there,
+    # even though the composite radial kernel has a finite Hessian.
+    if eta == 0.0:
+        zero = (delta == 0).all(dim=1)
+        safe_delta = torch.where(zero[:, None], torch.ones_like(delta), delta)
+        r = torch.linalg.vector_norm(safe_delta, dim=1)
+        q = torch.where(zero, torch.zeros_like(r), r / h_t)
+    else:
+        q = torch.sqrt(delta.square().sum(dim=1) + eta * eta) / h_t
     f, df = shape(q, kind)
+    # Inner spline polynomial in q^2 preserves the central curvature and
+    # avoids cancellation. Mask inactive terms before taking powers.
+    inner = q < (1.0 if kind == "quintic" else 3.0)
+    scaled = torch.where(inner[:, None], delta / h_t.reshape(-1, 1), 0.0)
+    reg = torch.where(inner, eta / h_t, 0.0)
+    z = scaled.square().sum(dim=1) + reg.square()
+    if kind == "quintic":
+        qi = torch.where(inner, q, 0.0)
+        f = torch.where(inner, 66.0 - 60.0*z + 30.0*z.square() - 10.0*z.square()*qi, f)
+    else:
+        f = torch.where(inner, torch.exp(-z), torch.zeros_like(z))
     alpha = normalisation(dim, kind)
     w = alpha / h_t.pow(dim) * f
     # Stable f'(q)/q, including the exact central limit.
